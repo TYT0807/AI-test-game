@@ -1,0 +1,1135 @@
+{
+ "schema": "W8F-2",
+ "sheet": "W8.png",
+ "cell": 32,
+ "grid": {
+  "cols": 4,
+  "rows": 20
+ },
+ "row_id": 8,
+ "facing": "right",
+ "pose": "idle",
+ "provenance": "procedural",
+ "meta": {
+  "batch": "R2c38",
+  "issued_by": "帧表工坊",
+  "ruling_source": "裁-35…裁-42（SPR43_主理人裁定_断缘绫正名与三答落地.md 第七次追加）",
+  "caliber": {
+   "ruler_ver": "A5",
+   "boil_cap_idle": 0.08,
+   "frame_cap": 9,
+   "edge_margin": 1,
+   "stairs": [
+    0.5,
+    4
+   ],
+   "slots_source": "spr25_art_gen.py 在册 11 名（交集闸，裁-38-6）"
+  },
+  "slots_allowed": [
+   "CLR",
+   "INK",
+   "GREY",
+   "BROWN",
+   "STONE",
+   "BONE",
+   "RUST",
+   "RUST_DIM",
+   "LIT",
+   "CYAN",
+   "COPPER"
+  ],
+  "slots_note": "⛔ RED/RED_DIM（尺子在册、渲染器无槽＝ACCEPTED 也渲不出，裁-38-6 第二道闸）",
+  "dispatch": {
+   "kind": "程序化出表",
+   "consumes_roll": false,
+   "roll": null,
+   "session": null,
+   "send_owner": "n/a（⛔ 发单、⛔ 挂附件）",
+   "second_ledger": "本件记『程序化出表』账，⛔ 入 R1 掷数账"
+  },
+  "anchor": {
+   "registry": "reference/REGISTRY.md",
+   "visual_canon": "gen/hero_d2.png",
+   "geometry_skeleton": "GEN_W8-B02_row08.json",
+   "skeleton_md5_note": "骨架已 ACCEPTED（A5 预检 ncolor[9,9]，主理人复跑）",
+   "note": "参数表通道⛔ 图像锚（裁-35-2）；hero_d2 只在发单通道当身份锚"
+  }
+ },
+ "pinned": {
+  "frames": 2,
+  "fps": 3.0,
+  "loop": true,
+  "frame_ms": 333.3,
+  "timeline": "assets.gd:288-293 现网口径 idle 2@3.0 loop；⛔ 写死秒数（player.gd:679）",
+  "ops_frames": [
+   36,
+   37
+  ],
+  "lamp_center_x": 16,
+  "lighting_rule": "顶边1px较亮(STONE/BONE)、最下1行与最左1列较暗(INK/BROWN/RUST_DIM)",
+  "warm_highlight": "全图唯一暖色高光＝LIT 3x3 挖心矿灯；RUST_DIM 属暗部不占高光额",
+  "identity_elements_present": [
+   "墨笠",
+   "帽檐",
+   "矿灯(LIT)",
+   "空白铜牌(COPPER)",
+   "断缘绫(RUST_DIM)"
+  ],
+  "erase_ops": [
+   [
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     15
+    ],
+    [
+     21,
+     24
+    ]
+   ],
+   [
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     15
+    ],
+    [
+     21,
+     24
+    ]
+   ]
+  ],
+  "forbidden_in_frame": [
+   "文字/字母/logo",
+   "角尾结晶",
+   "浅色长发＋红黑主色",
+   "徽章制服",
+   "背面视角灯芯光（本帧 facing=right，不适用）"
+  ]
+ },
+ "envelope": {
+  "body_disp_px": {
+   "amp": [
+    0,
+    0
+   ],
+   "axis": "y",
+   "why": "裁-38-2 原写 [0,1]，但 A5 尺子 idle 的 y_shift 硬上限＝0（audit_frame_table.py:657 cap=0 if pose=='idle'）⇒ ±1px 整体上下必 REJECTED。本件按『A5 可实现的合法两态』出表，冲突已上报，⛔ 自裁改尺。"
+  },
+  "boot_alt_x": {
+   "amp": [
+    0,
+    0
+   ],
+   "diag_amp": [
+    2,
+    2
+   ],
+   "cardinal_amp": [
+    1,
+    1
+   ],
+   "note": "裁-38-4 入表头；idle 无走步交替，对角 [2,2] 只作用 walk 对角行"
+  },
+  "bob": {
+   "amp": [
+    0,
+    0
+   ]
+  },
+  "hair": {
+   "amp": [
+    0,
+    0
+   ],
+   "state": "钉死（裁-38-2：三元件 idle 一律 [0,0]）"
+  },
+  "red_silk": {
+   "amp": [
+    0,
+    0
+   ],
+   "color": "RUST",
+   "shape": "宽≥2px、带摆动、可外伸轮廓"
+  },
+  "duanyuan_ling": {
+   "amp": [
+    0,
+    0
+   ],
+   "color": "RUST_DIM",
+   "shape": "1px 绷直、x 单调不增 y 单调不减、全长 4px、末端接铜牌右缘、不外伸轮廓",
+   "cells": [
+    [
+     22,
+     21
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     21,
+     23
+    ],
+    [
+     20,
+     24
+    ]
+   ],
+   "identity_gate": "裁-38-3：绫逐帧必在且 amp≤1px；amp>1px ⇒ 判『被画成第二条绸』⇒ REROLL",
+   "pending": "骨架既有 x11/y17..20 竖线（同色 RUST_DIM）归属未裁，已上报"
+  },
+  "lamp_swing_px": {
+   "amp": [
+    0,
+    0
+   ],
+   "note": "walk 才摆（renderer swing=±1 by phase）"
+  },
+  "ink_drop": {
+   "amp": [
+    0,
+    0
+   ],
+   "state": "墨三档『将滴未滴』只在攻击/死亡链用"
+  },
+  "delta_vs_prev_pct": "见 _selfcheck.delta_vs_prev_frame（本件实测，非自报）",
+  "edge_stair": "见 _selfcheck.edge_stair（尺B：ratio≥0.50 且 jump≤4）",
+  "back_view": {
+   "lit_zero_required": false,
+   "note": "仅 up/upright 生效"
+  }
+ },
+ "mirror_of": null,
+ "frames": [
+  {
+   "frame": 0,
+   "ops": [
+    {
+     "o": "box",
+     "x": 13,
+     "y": 6,
+     "w": 6,
+     "h": 1,
+     "c": "STONE"
+    },
+    {
+     "o": "box",
+     "x": 12,
+     "y": 7,
+     "w": 8,
+     "h": 1,
+     "c": "GREY"
+    },
+    {
+     "o": "box",
+     "x": 11,
+     "y": 8,
+     "w": 10,
+     "h": 1,
+     "c": "GREY"
+    },
+    {
+     "o": "box",
+     "x": 10,
+     "y": 9,
+     "w": 12,
+     "h": 1,
+     "c": "GREY"
+    },
+    {
+     "o": "put",
+     "x": 12,
+     "y": 7,
+     "c": "INK"
+    },
+    {
+     "o": "put",
+     "x": 11,
+     "y": 8,
+     "c": "INK"
+    },
+    {
+     "o": "put",
+     "x": 10,
+     "y": 9,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 9,
+     "y": 10,
+     "w": 14,
+     "h": 2,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 23,
+     "y": 11,
+     "w": 2,
+     "h": 1,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 14,
+     "y": 12,
+     "w": 3,
+     "h": 3,
+     "c": "GREY"
+    },
+    {
+     "o": "put",
+     "x": 14,
+     "y": 12,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 17,
+     "y": 12,
+     "w": 6,
+     "h": 3,
+     "c": "STONE"
+    },
+    {
+     "o": "put",
+     "x": 20,
+     "y": 12,
+     "c": "INK"
+    },
+    {
+     "o": "put",
+     "x": 13,
+     "y": 13,
+     "c": "BROWN"
+    },
+    {
+     "o": "put",
+     "x": 12,
+     "y": 14,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 10,
+     "y": 15,
+     "w": 13,
+     "h": 10,
+     "c": "GREY"
+    },
+    {
+     "o": "box",
+     "x": 10,
+     "y": 15,
+     "w": 2,
+     "h": 10,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 21,
+     "y": 15,
+     "w": 2,
+     "h": 10,
+     "c": "BROWN"
+    },
+    {
+     "o": "put",
+     "x": 9,
+     "y": 17,
+     "c": "BROWN"
+    },
+    {
+     "o": "vline",
+     "x": 9,
+     "y": 18,
+     "n": 4,
+     "c": "BROWN"
+    },
+    {
+     "o": "vline",
+     "x": 11,
+     "y": 17,
+     "n": 4,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "box",
+     "x": 12,
+     "y": 24,
+     "w": 3,
+     "h": 5,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 16,
+     "y": 24,
+     "w": 4,
+     "h": 5,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 16,
+     "y": 24,
+     "w": 4,
+     "h": 2,
+     "c": "COPPER"
+    },
+    {
+     "o": "put",
+     "x": 22,
+     "y": 21,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "put",
+     "x": 22,
+     "y": 22,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "put",
+     "x": 21,
+     "y": 23,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "put",
+     "x": 20,
+     "y": 24,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "erase",
+     "x": 9,
+     "y": 10
+    },
+    {
+     "o": "erase",
+     "x": 10,
+     "y": 15
+    },
+    {
+     "o": "erase",
+     "x": 21,
+     "y": 24
+    },
+    {
+     "o": "box",
+     "x": 14,
+     "y": 17,
+     "w": 5,
+     "h": 5,
+     "c": "RUST"
+    },
+    {
+     "o": "box",
+     "x": 15,
+     "y": 18,
+     "w": 3,
+     "h": 3,
+     "c": "LIT"
+    },
+    {
+     "o": "put",
+     "x": 16,
+     "y": 19,
+     "c": "BONE"
+    },
+    {
+     "o": "box",
+     "x": 11,
+     "y": 29,
+     "w": 5,
+     "h": 2,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 16,
+     "y": 29,
+     "w": 5,
+     "h": 2,
+     "c": "INK"
+    }
+   ]
+  },
+  {
+   "frame": 1,
+   "ops": [
+    {
+     "o": "box",
+     "x": 13,
+     "y": 6,
+     "w": 6,
+     "h": 1,
+     "c": "BONE"
+    },
+    {
+     "o": "box",
+     "x": 12,
+     "y": 7,
+     "w": 8,
+     "h": 1,
+     "c": "GREY"
+    },
+    {
+     "o": "box",
+     "x": 11,
+     "y": 8,
+     "w": 10,
+     "h": 1,
+     "c": "GREY"
+    },
+    {
+     "o": "box",
+     "x": 10,
+     "y": 9,
+     "w": 12,
+     "h": 1,
+     "c": "GREY"
+    },
+    {
+     "o": "put",
+     "x": 12,
+     "y": 7,
+     "c": "INK"
+    },
+    {
+     "o": "put",
+     "x": 11,
+     "y": 8,
+     "c": "INK"
+    },
+    {
+     "o": "put",
+     "x": 10,
+     "y": 9,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 9,
+     "y": 10,
+     "w": 14,
+     "h": 2,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 23,
+     "y": 11,
+     "w": 2,
+     "h": 1,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 14,
+     "y": 12,
+     "w": 3,
+     "h": 3,
+     "c": "GREY"
+    },
+    {
+     "o": "put",
+     "x": 14,
+     "y": 12,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 17,
+     "y": 12,
+     "w": 6,
+     "h": 3,
+     "c": "STONE"
+    },
+    {
+     "o": "put",
+     "x": 20,
+     "y": 12,
+     "c": "INK"
+    },
+    {
+     "o": "put",
+     "x": 20,
+     "y": 13,
+     "c": "BROWN"
+    },
+    {
+     "o": "put",
+     "x": 13,
+     "y": 13,
+     "c": "BROWN"
+    },
+    {
+     "o": "put",
+     "x": 12,
+     "y": 14,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 10,
+     "y": 15,
+     "w": 13,
+     "h": 10,
+     "c": "GREY"
+    },
+    {
+     "o": "box",
+     "x": 10,
+     "y": 15,
+     "w": 2,
+     "h": 10,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 21,
+     "y": 15,
+     "w": 2,
+     "h": 10,
+     "c": "BROWN"
+    },
+    {
+     "o": "put",
+     "x": 9,
+     "y": 17,
+     "c": "BROWN"
+    },
+    {
+     "o": "vline",
+     "x": 9,
+     "y": 18,
+     "n": 4,
+     "c": "BROWN"
+    },
+    {
+     "o": "vline",
+     "x": 11,
+     "y": 17,
+     "n": 4,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "box",
+     "x": 12,
+     "y": 24,
+     "w": 3,
+     "h": 5,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 16,
+     "y": 24,
+     "w": 4,
+     "h": 5,
+     "c": "BROWN"
+    },
+    {
+     "o": "box",
+     "x": 16,
+     "y": 24,
+     "w": 4,
+     "h": 2,
+     "c": "COPPER"
+    },
+    {
+     "o": "put",
+     "x": 22,
+     "y": 21,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "put",
+     "x": 22,
+     "y": 22,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "put",
+     "x": 21,
+     "y": 23,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "put",
+     "x": 20,
+     "y": 24,
+     "c": "RUST_DIM"
+    },
+    {
+     "o": "erase",
+     "x": 9,
+     "y": 10
+    },
+    {
+     "o": "erase",
+     "x": 10,
+     "y": 15
+    },
+    {
+     "o": "erase",
+     "x": 21,
+     "y": 24
+    },
+    {
+     "o": "box",
+     "x": 14,
+     "y": 17,
+     "w": 5,
+     "h": 5,
+     "c": "RUST"
+    },
+    {
+     "o": "box",
+     "x": 15,
+     "y": 18,
+     "w": 3,
+     "h": 3,
+     "c": "LIT"
+    },
+    {
+     "o": "put",
+     "x": 16,
+     "y": 19,
+     "c": "BONE"
+    },
+    {
+     "o": "box",
+     "x": 11,
+     "y": 29,
+     "w": 5,
+     "h": 2,
+     "c": "INK"
+    },
+    {
+     "o": "box",
+     "x": 16,
+     "y": 29,
+     "w": 5,
+     "h": 2,
+     "c": "INK"
+    }
+   ]
+  }
+ ],
+ "_selfcheck": {
+  "opaque_px": [
+   275,
+   275
+  ],
+  "distinct_opaque_colors": [
+   9,
+   9
+  ],
+  "lit_px": [
+   8,
+   8
+  ],
+  "bbox": [
+   {
+    "x0": 9,
+    "y0": 6,
+    "x1": 24,
+    "y1": 30
+   },
+   {
+    "x0": 9,
+    "y0": 6,
+    "x1": 24,
+    "y1": 30
+   }
+  ],
+  "delta_vs_prev_frame": [
+   0,
+   7
+  ],
+  "y_shift": [
+   0,
+   0
+  ],
+  "outline_signature": [
+   [
+    [
+     6,
+     13,
+     18
+    ],
+    [
+     7,
+     12,
+     19
+    ],
+    [
+     8,
+     11,
+     20
+    ],
+    [
+     9,
+     10,
+     21
+    ],
+    [
+     10,
+     10,
+     22
+    ],
+    [
+     11,
+     9,
+     24
+    ],
+    [
+     12,
+     14,
+     22
+    ],
+    [
+     13,
+     13,
+     22
+    ],
+    [
+     14,
+     12,
+     22
+    ],
+    [
+     15,
+     11,
+     22
+    ],
+    [
+     16,
+     10,
+     22
+    ],
+    [
+     17,
+     9,
+     22
+    ],
+    [
+     18,
+     9,
+     22
+    ],
+    [
+     19,
+     9,
+     22
+    ],
+    [
+     20,
+     9,
+     22
+    ],
+    [
+     21,
+     9,
+     22
+    ],
+    [
+     22,
+     10,
+     22
+    ],
+    [
+     23,
+     10,
+     22
+    ],
+    [
+     24,
+     10,
+     22
+    ],
+    [
+     25,
+     12,
+     19
+    ],
+    [
+     26,
+     12,
+     19
+    ],
+    [
+     27,
+     12,
+     19
+    ],
+    [
+     28,
+     12,
+     19
+    ],
+    [
+     29,
+     11,
+     20
+    ],
+    [
+     30,
+     11,
+     20
+    ]
+   ],
+   [
+    [
+     6,
+     13,
+     18
+    ],
+    [
+     7,
+     12,
+     19
+    ],
+    [
+     8,
+     11,
+     20
+    ],
+    [
+     9,
+     10,
+     21
+    ],
+    [
+     10,
+     10,
+     22
+    ],
+    [
+     11,
+     9,
+     24
+    ],
+    [
+     12,
+     14,
+     22
+    ],
+    [
+     13,
+     13,
+     22
+    ],
+    [
+     14,
+     12,
+     22
+    ],
+    [
+     15,
+     11,
+     22
+    ],
+    [
+     16,
+     10,
+     22
+    ],
+    [
+     17,
+     9,
+     22
+    ],
+    [
+     18,
+     9,
+     22
+    ],
+    [
+     19,
+     9,
+     22
+    ],
+    [
+     20,
+     9,
+     22
+    ],
+    [
+     21,
+     9,
+     22
+    ],
+    [
+     22,
+     10,
+     22
+    ],
+    [
+     23,
+     10,
+     22
+    ],
+    [
+     24,
+     10,
+     22
+    ],
+    [
+     25,
+     12,
+     19
+    ],
+    [
+     26,
+     12,
+     19
+    ],
+    [
+     27,
+     12,
+     19
+    ],
+    [
+     28,
+     12,
+     19
+    ],
+    [
+     29,
+     11,
+     20
+    ],
+    [
+     30,
+     11,
+     20
+    ]
+   ]
+  ],
+  "edge_stair": [
+   {
+    "flat": 10,
+    "stair": 11,
+    "jump": 3,
+    "ratio": 0.786
+   },
+   {
+    "flat": 10,
+    "stair": 11,
+    "jump": 3,
+    "ratio": 0.786
+   }
+  ],
+  "violations": [],
+  "how_measured": "本 _selfcheck 由 build_row08_v1.py 直接调 audit_frame_table 的 render/metrics/outline_sig/edge_stair 实算落盘；帧表工坊判收仍独立重跑，⛔ 拿这块当依据（先例：2026-12-02 源石虫 row0 自报全绿实测全红）。"
+ },
+ "model_claim": {
+  "author": "帧表工坊（程序化，⛔ 模型产出）",
+  "authority": "无——本块天生是被推翻对象，判收只认 workshop_verdict",
+  "claims": {
+   "frames": 2,
+   "colors_budget": "9/9 顶格零余量，本件加绫靠换色不靠加色",
+   "shape_change_vs_skeleton": "0（每行 x0..x1 逐行恒等，断言 A 已过）"
+  }
+ },
+ "workshop_verdict": {
+  "verdict": "ACCEPTED",
+  "ruler_ver": "A5",
+  "measured_by": "audit_frame_table.py 子进程独立重算（⛔ 读 _selfcheck）",
+  "opaque_px": [
+   275,
+   275
+  ],
+  "ncolor": [
+   9,
+   9
+  ],
+  "lit": [
+   8,
+   8
+  ],
+  "delta": [
+   0,
+   7
+  ],
+  "boil": [
+   0.0,
+   0.025
+  ],
+  "y_shift": [
+   0,
+   0
+  ],
+  "stair": [
+   {
+    "ratio": 0.786,
+    "stair": 11,
+    "jump": 3,
+    "flat": 10
+   },
+   {
+    "ratio": 0.786,
+    "stair": 11,
+    "jump": 3,
+    "flat": 10
+   }
+  ],
+  "v1_56_report_only": [
+   {
+    "seg_rows": 2,
+    "rr_new": 1.077,
+    "rr_old": 1.077
+   },
+   {
+    "seg_rows": 2,
+    "rr_new": 1.077,
+    "rr_old": 1.077
+   }
+  ],
+  "reasons": [],
+  "vs_skeleton": {
+   "file": "GEN_W8-B02_row08.json",
+   "cells_changed": 4,
+   "cells": [
+    [
+     22,
+     21,
+     "BROWN",
+     "RUST_DIM"
+    ],
+    [
+     22,
+     22,
+     "BROWN",
+     "RUST_DIM"
+    ],
+    [
+     21,
+     23,
+     "BROWN",
+     "RUST_DIM"
+    ],
+    [
+     20,
+     24,
+     "GREY",
+     "RUST_DIM"
+    ]
+   ],
+   "silhouette_identical": true
+  }
+ }
+}

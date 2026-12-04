@@ -1,0 +1,57 @@
+# MANIFEST_裁35-43落地轮_写盘终账
+
+生成时刻（本机本地时间）：2026-12-05 00:35:28
+规则：本清单**最后写盘**；此后本批已列件**⛔ 再改**（要改进下一轮的 `SEND_右侧待机_v1_2233.md` 新增 §十九，⛔ 就地编辑 §十八）。
+本批性质＝**程序化出表账**（第二本账）：⛔ 生成类动作、⛔ 占额度、⛔ 占掷数。
+第一本账不变：R1 右侧待机 **掷 3／3 封顶跨日有效**，第 6 掷⛔ 放行。
+
+## 一、本批写盘终值（现读复跑，⛔ 抄上一张清单）
+
+| 件 | 状态 | 字节 | md5 | nl | CR |
+|---|---|---|---|---|---|
+| `GEN_W8_row08_right_idle_v1.json` | 新（**交付①：row 8 right/idle，ACCEPTED**） | 15,109 | `e7c33883f883e04fcd4c2800eb60279f` | 1134 | 0 |
+| `HEADER_W8五朝向_参数表_v3.md` | 新（**交付②：八开关定完**） | 11,021 | `83fbb9ec20f9618e079cbda31aa2857f` | 140 | 0 |
+| `reference/REGISTRY.md` | 改写为 v2（**交付③：锚名册**） | 5,571 | `296015222535667f6f52a72ed6afb725` | 74 | 0 |
+| `CTRL_row08_bodybob1.json` | 新（18-3 裁定依据，`PROBE_ONLY`，⛔ 交付） | 14,128 | `58dc73b6f6c6109baf7cc9cb8e12cb18` | 1051 | 0 |
+| `CTRL_row08_lampsway1.json` | 新（同上） | 14,129 | `0373859f83fd3a91a6f9b759218ac2c5` | 1051 | 0 |
+| `CTRL_row08_lingsway1.json` | 新（同上） | 14,129 | `98e99345a9217b5d78a818a0d3b36197` | 1051 | 0 |
+| `GEN_W8_row08_right_idle_v1_preview.png` | 新（预览 8x，只在 inbox） | 2,193 | `d5471b282be16f9b83c304295f94d3dd` | — | 二进制，CR 计数无意义 |
+| `GEN_W8_row08_right_idle_v1_preview_1x.png` | 新（预览 1x） | 470 | `c72e2704a0b134c20ea5118a5f19955f` | — | 同上 |
+| `build_row08_v1.py` | 新（出表＋五道断言） | 11,651 | `6b05abe2d95818cdce350e3e38baeda4` | 208 | 0 |
+| `probe_idle_amp1.py` | 新（三种读法现跑） | 4,941 | `9a706e9f753295ca8c6015629d613a13` | 112 | 0 |
+| `stamp_verdict.py` | 新（判卡回盖＋盖后再跑） | 3,890 | `8904ef0f84913d5234f182be1cc9f1ea` | 86 | 0 |
+| `gate_row08.py` | 新（交集／R2 双渲／真渲染／尺子 四道闸） | 5,052 | `067b66e54f6b264fc981c4ce72b5ff25` | 115 | 0 |
+| `render_ascii.py` | 新（复用尺子 render，⛔ 另起栅格） | 1,646 | `ec4527d5887d304d0ff2d7e214b42701` | 39 | 0 |
+| `append_sec18.py` | 新（台账追加，前置断言 md5／CR／首行） | 1,961 | `d87fef9bfac9f920de65353cbde3f922` | 46 | 0 |
+| `measure_prompt_sections.py` | 改（卫生①：删默认路径，无参 exit 2） | 2,955 | `90ac901be4e23ab2bd2e1824561c482b` | 61 | 0 |
+| `SEND_右侧待机_v1_2233.md` | 改（＋§十八，disk :519-:642） | 76,971 | `6f1c31eb592f3ce72015ed081a6a6305` | 642 | 0 |
+| `GEN_W8-B02_row08.json` | **未动**（骨架，只读） | 3,847 | `d1625a8f75e2f1c8356436c55f549782` | 0 | 0 |
+
+## 二、增量表（裁-42 末段／裁-43 新规：清单落盘前同窗改过的件，逐条列改前→改后）
+
+| 件 | 改前 | 改后 | 改的是哪一节／为什么 |
+|---|---|---|---|
+| `GEN_W8_row08_right_idle_v1.json` | 15,188／`fdbc4d94`（CRLF） | 14,137／`3993ea99`（LF） | 行尾归一：`json.dump` 文本模式在 Windows 写出 CR 1051，违反"CR 0"交付口径 |
+| 同上 | 14,137／`3993ea99` | **15,109／`e7c33883`** | `stamp_verdict.py` 把尺子判卡盖进 `workshop_verdict`（盖前／盖后判卡逐字段相同，`stamp_verdict.py` 已打印 `盖前==盖后：True`） |
+| `CTRL_row08_bodybob1.json` | 15,188／（builder 首版） | **14,128／`58dc73b6`** | **写主迁移**：先由 `build_row08_v1.py` 写，后定为 `probe_idle_amp1.py` 独占写（一文件一写主，⛔ 两个脚本抢同一件＝上一轮"同一件终账 39 分钟变三次"的同类病灶） |
+| `build_row08_v1.py` | 首版（含对照组段） | 11,651／`6b05abe2` | 两处：`newline=LF`；删掉 CTRL 段，改为提示行 |
+| `reference/REGISTRY.md` | 3,813／`4d6aed80`（v1，待点名） | **5,571／`29601522`（v2）** | 裁-40-8／裁-43 点名后全文重写：唯一合法锚、不合格锚、几何骨架表、出生单指针、取证卫生 |
+| `SEND_右侧待机_v1_2233.md` | 67,560／`8376a5c8` | **76,971／`6f1c31eb`** | 只追加 §十八（disk :519-:642），⛔ 回改 §十二～§十七 任何旧行 |
+| `measure_prompt_sections.py` | **改前指纹未留痕**（此件从未进任何 MANIFEST） | 2,955／`90ac901b` | 卫生①；本批起入册，下轮才有可比基线——**这条缺口照实报，⛔ 事后补一个"改前值"冒充** |
+
+## 三、四条对账说明
+
+1. **引用串已改指 v5.1 新 md5**：`production/sprint-43/SPR43_帧表工坊_出生单_正面待机链_v5.1.md`
+   ＝ **52,590 B／`e5df4bb3d355f8f2e469990662ae6210`／240 行／CR 0**（本轮自己现读复跑，与主理人更正逐字一致）；
+   上一条消息里的 `697db8df…`／52,541 **作废，⛔ 再引用**。旧 v5 件 37,029／`885f23b6` 保留不动。
+   D9 分段尺复跑：**A 段 1,229／E 段 136**。
+2. **`_tools/` 不在 git 里**：`git show HEAD:_tools/spr42_gemini_inbox/measure_prompt_sections.py` 返回空
+   （md5 `d41d8cd9…` ＝空串哈希），`reference/REGISTRY.md` 同。⇒ 主理人的 commit（`ebcce30`／`2a41b3f`）
+   **从不携带我域内任何件**，我这边的可追溯性**只靠本清单＋逐件 md5**，⛔ 拿 `git log` 当我这批的凭据。
+3. **未越界断言**：本批全部写盘落点均在 `D:\Create\Game\test-1\_tools\spr42_gemini_inbox\`（含 `gen/`、`reference/`）内；
+   `resources/`、`scripts/*.gd`、`scene/`、`production/`、`D:\大纲` **一个字节未写**；
+   ⛔ commit、⛔ push、⛔ 刷冻结表、⛔ 改门控断言、⛔ 点发送、⛔ 挂任何放大／重采样副本（本批零发单）。
+4. **量测全部带脚本名＋参数（R-8 规矩）**：判收数出自 `python audit_frame_table.py --json GEN_W8_row08_right_idle_v1.json`
+   与 `python gate_row08.py GEN_W8_row08_right_idle_v1.json`（cwd＝本目录）；
+   对照数出自 `python probe_idle_amp1.py`；锚头五字段出自本轮 `struct.unpack(">II", b[16:24])` ＋ `b[24]/b[25]`
+   （⚠ 未用 `">IIBB"` 塞 8 字节切片那条坑，主理人 §五八-3 已记）。
