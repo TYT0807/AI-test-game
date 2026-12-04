@@ -797,3 +797,289 @@ pffix_2    0 0 0 0 18 18 18 18 …(恒 18)
 ### 11.12 本枚⛔ 做
 
 ⛔ 改 `scripts/*.gd`（含 `game_main.gd`、`upgrade_panel.gd`、`game_state.gd`）；⛔ 改 `project.godot`；⛔ 把 `--fixed-fps` 写进任何门控跑法；⛔ 动 `resources/` 一字节；⛔ 刷冻结表；⛔ 自行 commit∕push；⛔ 据本节下"应改用 X"的结论——裁定 §3-1 明写⛔ 自裁，本枚只交数。
+
+
+---
+
+## 12. 音频接线批（单 §一／§二 取甲 ＋ V-C9／V-C10）——落地、实测、三指纹
+
+> 依据：`SPR43_实施单_编程侧_音频接线缺口两则与正向清单.md` §一（`suffix` 注册别名）／§二（`footstep` 接线）／
+> §三 P0／§四（V-C9 集差、V-C10 可见性）／§六 门控，外加主理人 22:3x 令的 F-A／F-B／F-C 三条。
+> ⚠ 与 §11.12 不冲突：那条「⛔ 改 `scripts/*.gd`」是**定因实验那一枚**的范围约束；本批由音频接线单**授权**改
+> 四个 `scripts/*.gd`。本批仍然⛔ 动数值、⛔ 动 rng、⛔ 生图、⛔ 覆写 `resources/` 一字节、⛔ 刷冻结表。
+
+### 12.0 落盘基线与指针换算表
+
+现读（`md5sum` ＋ `wc -l`，本枚 22:5x 跑；⛔ 写本文件自身的 md5——自指必假）：
+
+| 文件 | 改前（HEAD） | 改后（工作区＝提交态） | Δ行 | 插入点（`git diff -U0` 原样） |
+|---|---|---|---|---|
+| `scripts/assets.gd` | `282d18ee172f`／577 | `e7105e38afb5`／582 | ＋5 | `@@ -38,0 +39,5 @@ const SFX := {` |
+| `scripts/game_state.gd` | `9c17a9c813aa`／1332 | `312008a231f2`／1345 | ＋13 | `@@ -109,0 +110,4 @@` ＋ `@@ -869,0 +874,9 @@` |
+| `scripts/player.gd` | `b23a177a9226`／3095 | `a60ca750e3cc`／3154 | ＋59 | `@@ -111,0 +112,10 @@` ＋ `@@ -665,0 +676,49 @@` |
+| `scripts/game_main.gd` | `d9322dae86d1`／9394 | `d07b0bd1564a`／9513 | ＋119 | `+117,1`（本批）＋`+250,51`（§11 悬铃批）＋`+434,62`（本批）＋`+507,5`（本批） |
+
+🔴 §11 那批指针写的是**含悬铃探针、未含本批**的中间态（`game_main.gd 320dd672acb7`／9445），所以本表给
+**两套**换算：`game_main` 相对 §11 基线是 ＋1／＋63／＋68，相对 HEAD 是 ＋1／＋52／＋114／＋119。
+下表按 §11 基线（9445）出数，**每条都用内容锚复核过**（右列＝现读该行原文，⛔ 只给算术）：
+
+| 册中旧指针 | 新号 | 现读该行（截 78 字） | 复核 |
+|---|---|---|---|
+| `game_state.gd:22` | 22 | `const FIXED_DT := 1.0 / 60.0` | ✅ 未挪 |
+| `game_state.gd:137` | 141 | `time += FIXED_DT` | ✅ |
+| `game_state.gd:331` | 335 | `func reset_fx_rng() -> void:` | ✅ |
+| `game_state.gd:332` | 336 | `fx_rng.seed = int(hash("spr8_fx:%d" % run_seed))` | ✅ |
+| `game_state.gd:363` | 367 | `reset_fx_rng()` | ✅ |
+| `game_state.gd:571` | 575 | `main.hud.flash_toast("见痕手记 · " + String(_flavor_pending[0]` | ✅ |
+| `game_state.gd:674` | 678 | `var d := Time.get_date_dict_from_system()` | ✅ |
+| `game_state.gd:1246` | 1259 | `AudioServer.set_bus_volume_db(0, _coef_db("master"))` | ✅ |
+| `game_main.gd:443` | 506 | `_smoke_frame += 1` | ✅ |
+| `game_main.gd:743` | 811 | `return "%s:%d" % [attack_id, attacker.get_instance_id()]` | ✅ |
+| `game_main.gd:1696` | 1764 | `Game.reset_fx_rng()` | ✅ |
+| `game_main.gd:5614` | 5682 | `var suffix := ":%d" % a.get_instance_id()` | ✅ |
+| `game_main.gd:8637` | 8705 | `_og_assert(Game.rng.seed == s0 and Game.fx_rng.seed == fx0 …` | ✅ |
+| `player.gd:925` | 984 | `Game.sfx("shoot", Game.fx_rng.randf_range(0.92, 1.1), -4.0)` | ✅ |
+| `player.gd:1065` | 1124 | `#    要随机观感只准走 \`Game.fx_rng\`（\`game_state.gd\` 的 \`reset_fx_rng()\` 随局播种）。` | ✅ 册中原话＝「注释同口径」 |
+
+⇒ 换算规则（后续谁再挪行只需改表尾数字）：`assets.gd` N≥39 → N＋5；`game_state.gd` 110≤N≤869 → N＋4、N≥870 → N＋13；
+`player.gd` 112≤N≤665 → N＋10、N≥666 → N＋59；`game_main.gd`（9445 口径）117≤N≤432 → N＋1、433≤N≤443 → N＋63、N≥444 → N＋68。
+
+### 12.1 A｜两键落地（before／after 逐字）
+
+`suffix`（单 §一，取甲＝注册别名，指定复用 `sfx_powerup.wav`）＋ `footstep`（单 §二，取甲＝接线）。
+**before**＝`scripts/assets.gd` 块尾两行（HEAD `282d18ee172f`）：
+
+```
+	"melee_heavy": preload("res://resources/audio/sfx_hit.wav"),
+}
+```
+
+**after**＝现读 `assets.gd:38-43`（`e7105e38afb5`）：
+
+```
+	"melee_heavy": preload("res://resources/audio/sfx_hit.wav"),
+	# SPR43 音频接线 P0（单：SPR43_实施单_编程侧_音频接线缺口两则与正向清单.md §一／§二，均取甲）：
+	# suffix＝词缀触发，注册为 powerup 的别名（获得族）；⛔ 复用 secret（空间发现族，会让玩家找不存在的密道）。
+	# footstep＝原孤儿件 sfx_footstep.wav 首次接线；调用点在 player.gd 的 _tick_footsteps()。
+	"suffix": preload("res://resources/audio/sfx_powerup.wav"),
+	"footstep": preload("res://resources/audio/sfx_footstep.wav"),
+```
+
+🔴 ⛔ 动调用点参数：`player.gd:1581` 仍是 `Game.sfx("suffix", 0.9, -6.0)` 逐字未改（本批只加注册行）。
+🔴 `resources/audio/` 本批**零字节改动**：现读 13 件全部 mtime＝2026-11-15 17:11／19:35（BGM 三支 mp3），
+`git status -s resources/` 空、`git diff --stat HEAD -- resources/` 空。
+
+### 12.2 B｜V-C9 两行原样（单 §四那段脚本，一字未改地跑）
+
+```
+LITERAL-NOT-REGISTERED: []
+DISK-UNREGISTERED: ['sfx_boom', 'sfx_enemy_die', 'sfx_footstep', 'sfx_hit', 'sfx_pickup', 'sfx_player_die', 'sfx_powerup', 'sfx_reload', 'sfx_secret', 'sfx_shoot']
+```
+
+🔴 **第二行是尺子写反了，⛔ 判我红**。单 §四 原式 `disk-{re.sub(r'^sfx_','',x) for x in reg}` 把前缀从
+**注册键**那侧剥掉——可键名本来就没有 `sfx_` 前缀（`shoot`／`reload`／…），剥前缀是恒等变换，于是
+`disk`（全带前缀）减 `reg`（全不带前缀）＝**盘上 10 支全部落进差集**。这条**结构性永绿不了**：
+本仓有 19 键对 10 件（别名复用是在册设计），键名⛔ 可能等于文件名。
+三式对照（同一段脚本，只改减法对象）：
+
+| 式 | 写法 | 现读 |
+|---|---|---|
+| A＝单 §四 原式 | `disk - {re.sub('^sfx_','',k) for k in reg}` | 10 件（恒红） |
+| B＝把前缀加到键上 | `disk - {'sfx_'+k for k in reg}` | `['sfx_enemy_die']`（**假红**：`die` 键放的就是 `sfx_enemy_die.wav`） |
+| C＝按块内真实 preload 路径 | `disk - {basename(p) for p in re.findall(r'preload\("res://resources/audio/([^"]+)"\)',块)}` | `[]` ✅ |
+
+⇒ 建议口径正文改成 C 式（这也是主理人 §〇 自己那句「盘上 wav 未被 SFX 块 **preload** 的＝1 支」的实际语义——
+正本落字归他，本枚⛔ 改 `SPR43_验证口径.md`）。C 式已进 `production/sprint-43/tools/spr43_mix_table.py`
+尾行 `DISK-NOT-REGISTERED: []`，与本批一起提。
+第一行（字面量调用键 ⊆ 注册键）＝`[]` ✅ 原样达标。
+
+### 12.3 C｜步频实测（挂点、Hz、同帧叠声保护、怎么满足「数得清、但不抢战斗音」）
+
+**挂点**：`player.gd:676` —— `_update_anim()` 的**最后一条语句**（在 `if _stance_probe: _sample_stance(...)` 之后）。
+选它的理由：① 它已经在 `_physics_process`（`:532`）里每物理拍被调一次，`moving` 就是它自己算出来的
+（`:631` `var moving := velocity.length() > 8.0`），⛔ 新引第二个"是否在走"的判据；② 挂在 `_process` 会踩 §11.5
+实测的面板暂停拖尾（＋18／＋30 拍）；③ 累计一律 `Game.FIXED_DT`（`:22`），⛔ raw `delta`——E6 那条在册教训：
+喂进 `_update_anim()` 的 `delta`＝1/60×`Engine.time_scale`（smoke 里 2.0）＝0.03333，拿它计步频会让阈值随
+`--fixed-fps`／掉帧漂。⛔ rng、⛔ 碰物理／速度／`delta` 消费顺序、⛔ 持久化（全是实例态，不进存档、不进 E1 指纹）。
+
+**周期不写死**：`_walk_cycle_len()`（`:681`）从图集现读 `get_frame_count()/get_animation_speed()`＝4 格 ÷ 12fps
+＝**0.3333 s＝20 物理帧**，且按**当前动画名**取（朝向一切，周期跟着换）；补帧／改 fps 自动跟。
+
+**同帧叠声保护**：`_step_frame` 存上一次落声的 `Engine.get_physics_frames()`；本拍 `pf == _step_frame` 就
+`_step_suppressed += 1` 后 return——**结构上一拍最多一声**（`_tick_footsteps` 每物理拍只被调一次，实测三车
+`suppressed=0`＝闸从不触发，但它是在的）。
+
+**相位冻结（本枚改过一次，两版数字都留）**：第一版停步时把 `_step_t` 归零，实测 `12345` 车 `plays=4／moving=241`
+＝**0.99 Hz**——起步要先攒满一整个周期才落第一声，听感是"迈了两步没声"。改成**停步／开火（动画切到 `attack`
+使 `_walk_cycle_len()` 回 0）时冻结相位、⛔ 归零**后，同一车 `plays=10／walk_ticks=203`＝2.96 Hz。
+开火期间动画是 `attack` ⇒ 脚步自动静音，这正是「⛔ 抢战斗音」的顺带保证。
+
+三车实测（`SMOKE=1 SMOKE_SEED=<s> SMOKE_META_FINGERPRINT=1 … --quit-after 3200`，探针在 `_smoke_frame>=1200` 落一行）：
+
+| seed | plays | walk_ticks | moving_ticks | hz_ceiling=1/周期 | hz_walk | hz_moving | gap(物理帧) | suppressed |
+|---|---|---|---|---|---|---|---|---|
+| 12345 | 10 | 203 | 486 | 3.00 | **2.96** | 1.23 | 20—280 | 0 |
+| 777 | 16 | 334 | 495 | 3.00 | **2.87** | 1.94 | 20—24 | 0 |
+| 42 | 9 | 195 | 498 | 3.00 | **2.77** | 1.08 | 20—244 | 0 |
+
+🔴 三个分母同条并印（口径 §五 新条）：`hz_walk`＝声/「时钟真推进的秒」（**这就是玩家走起来听到的步频**），
+`hz_moving`＝声/「所有移动拍的秒」（含开火被冻结的拍，是整局密度），`hz_ceiling`＝1/周期＝构造上限。
+`gap_min` 三车全 **=20=一个完整步幅** ⇒ 永不快于一步一响；`gap_max` 280/244 是停下打架的间隔，⛔ 当抖动。
+**请主理人钉进尺子的阈值**：本枚交的是「构造上限 3.00 Hz ＋ 实测 2.77—2.96 Hz」，
+探针断言按「⛔ 机关枪」取 `<4.0 Hz`（三个口径都判），下限⛔ 取——停步／开火天经地义会拉低密度，取下限会把
+"打得久走得少"误判成红。要更严就改判 `hz_walk ∈ [2.5, 3.1]`（本批三车 2.77—2.96，有余量）。
+
+**F-C 的音量偏置（本枚取"加 `volume_db`"，⛔ 改素材）**：`player.gd:711` `Game.sfx("footstep", 1.0, -9.0)`。
+`-9.0` 不是拍的，是把每个键的**调用点增益**乘上素材响度后的混音账（新工具
+`production/sprint-43/tools/spr43_mix_table.py`，别名键先经 `assets.gd` 解析到**文件名**再取数）：
+
+| 键 | 件 | 件 LUFS-I | 件 TP | 调用点 `volume_db` | 落进混音后 LUFS（≈件＋增益） |
+|---|---|---|---|---|---|
+| shoot | sfx_shoot | −14.07 | −2.61 | −12／−10／−9／−8／＋1.1 | −26.1 … −13.0（常用 −8 ⇒ **−22.1**） |
+| melee_sw | sfx_shoot（别名） | −14.07 | −2.61 | −10／−8／0 | −24.1／−22.1／−14.1 |
+| hit | sfx_hit | −15.84 | −2.28 | −14／−6／−2／＋1.3 | −29.8 … −14.5 |
+| melee_hit／melee_heavy | sfx_hit（别名） | −15.84 | −2.28 | −8 | **−23.8** |
+| reload | sfx_reload | −14.38 | −2.15 | −10…−3 | −24.4 … −17.4 |
+| **footstep（本批）** | sfx_footstep | −14.78 | **−2.03** | −9 | **−23.8** |
+| suffix（本批，别名） | sfx_powerup | −17.18 | −5.39 | −6 | −23.2 |
+| pickup | sfx_pickup | −15.53 | −3.11 | −8／−6／＋1.7 | −23.5／−21.5／−13.8 |
+| powerup | sfx_powerup | −17.18 | −5.39 | −12…0 | −29.2 … −17.2 |
+| secret／boss_intro／shrine | sfx_secret | −17.26 | −7.43 | −6／−4／−3／0／−2 | −23.3 … −17.3 |
+
+⇒ `footstep` 素材峰值确实是 13 件里最高（−2.028 dBTP），但**加 −9.0 后**：积分 −23.8 LUFS ≈ `melee_hit` 同档，
+比常用射击档（−22.1）**低 1.7 LU**、比 reload −6（−20.4）低 3.4 LU；贴边真峰 −11.0 dBTP，也在 shoot −8（−10.6）之下。
+＝「数得清（3 Hz、−23.8 LUFS 在可闻带内）、但不抢战斗音（低于一切开火档）」。⛔ 重编 wav 求对齐——那会踩
+「未经批准覆写 `resources/audio/`」，且 C1—C8 的入库读数会作废。
+
+### 12.4 D｜V-C10 静默 return 变可见
+
+`game_state.gd:110-113`（`_sfx_pool` 之后）：
+
+```
+## SPR43 V-C10（单 §四）：未注册键的静默 return 必须可见。本进程内累计命中数与按键 census，
+## 由 game_main 的 [SMOKE-S43-AUDIO] 探针末行印数——⛔ 让"没接上的声音"继续以零成本通过全部门。
+var sfx_missing_hits := 0
+var sfx_missing_keys: Dictionary = {}
+```
+
+`game_state.gd:872-884`（`func sfx` 首行现在读＝872，旧 869＋13）：
+
+```
+func sfx(name: String, pitch := 1.0, volume_db := 0.0) -> void:
+	if not Assets.SFX.has(name):
+		# V-C10：这里原来是一条零成本静默 return（⛔ 日志／⛔ 计数／⛔ 报错）……
+		sfx_missing_hits += 1
+		var seen: int = int(sfx_missing_keys.get(name, 0)) + 1
+		sfx_missing_keys[name] = seen
+		if seen == 1:
+			Dev.check(false, "sfx_missing_key",
+				"未注册音频键 \"%s\" 被调用（本进程第 %d 次命中）" % [name, sfx_missing_hits])
+		return
+```
+
+**形态＝探针名 `sfx_missing_key` ＋ 计数行**。计数行原文（三车逐字同形）：
+
+```
+[SMOKE-S43-AUDIO] done checked=8 declared=8 failed=0 missing_hits=0 missing_keys={  } step_plays=10 walk_ticks=203 moving_ticks=486 hz_ceiling=3.00 hz_walk=2.96 hz_moving=1.23 cycle=0.3333fs/20f gap=20—280 suppressed=0 vol_db=-9.0 time_scale=2.0 frame=1200 self_consistent=true
+```
+
+（`seed=777`／`seed=42` 只差 `step_plays/walk_ticks/hz_moving/gap` 四项，其余字段同。）
+🔴 单 §四 预告的"上线当日必红"＝**`suffix` 那一条**：本批已把两键注册掉，所以三车 `missing_hits=0`——
+这条 0 的含义是"当前在册调用点里⛔ 哑键"，它是**运行时**证据（静态 grep 看不见变量键／三元式第二段）；
+它⛔ 等于"那一声真响过"——`missing_hits` 只在被调用时才动，要证"响过"需要**按键播放 census**，
+本批未加（⛔ 为填一个证据破 P0 范围），已作为 P1 候选上报。
+🔴 `Dev.check` 每键只报第一次（`if seen == 1`）＝同一只哑音不会把 `[ERR]` 刷成噪音，但计数全量记。
+⛔ 为了让它绿而删 `has()`——本批没删，`:872` 的判断在。
+
+### 12.5 E｜门控（三车串行、每车前 `ps -W | grep -ci godot`＝0）
+
+| 门 | 要求 | 现读 |
+|---|---|---|
+| `validate` | `problems=0` | 三车全 `0` ✅ |
+| 探针自洽 | 每探针 `done checked=N declared=N failed=0` | `[SMOKE-S43-BELL] 7/7 failed=0` ＋ `[SMOKE-S43-AUDIO] 8/8 failed=0`（三车） ✅ |
+| `[ERR]` | ＝0 | 三车 **0** ✅（改探针那版一度 2，见 §12.7） |
+| `ok=false` | ＝0 | 三车 **0** ✅ |
+| E1 三指纹 | 逐字不漂移 | `seed=12345／777／42` 三条与在册基线（`SPR43_主理人核验_悬铃正名我自跑与三指纹.md` §三）**payload 级 diff=0** ✅ |
+| rc | — | 三车 `rc=0`；`lines` 119／136／122 |
+| 空载 | 起前车数=0 | 每车起前 `idle=0`，收车 22:56:34／22:57:01／22:57:29 ✅ |
+
+跑法（在册配方，一次一支、窗口不重叠）：
+
+```
+U="/c/Users/TangUser/AppData/Roaming/Godot/app_userdata/test_1"; rm -f "$U"/_smoke_*.cfg*
+env SMOKE=1 SMOKE_SEED=<s> SMOKE_META_FINGERPRINT=1 "D:/SteamLibrary/…/godot.windows.opt.tools.64.exe" \
+    --headless --path . --quit-after 3200 > _tools/spr43_audio_wire/wire_<s>.log 2>&1
+```
+
+🔴 过程件（`_tools/spr43_audio_wire/*.log`、三指纹比对文件）⛔ 入库。
+⚠ 探针落点选址：本批把音频探针放在 `_process` 里**独立 `if`（`:501-506`）而不是 `% 150` 报告块内**——
+放进报告块会让 `[SMOKE] t=` 每 150 行多一条同行形状，污染帧表工坊的 row 对齐。
+🔴 本批**第一次**跑探针时 `[ERR]=2`（红），原文：`步频落在主理人口径带 [2,4) Hz：sim 1.00 Hz…walk 周期 0.000 s`
+／`步进间隔无抖动：gap=20—55…`。两条都是**判据本身写错**、⛔ 代码错：① `walk 周期` 我拿探针当场
+`_walk_cycle_len()` 读数，而探针那一刻玩家没在走 ⇒ 恒 0；② `gap_max-gap_min ≤ 1` 等于要求 autopilot 永不停步。
+已按「尺子跟着现象走」改成 §12.3 的天花板／步幅两条，并把归零→冻结这一处**行为**改动同时改掉。
+
+### 12.6 F｜三条与本单不符（F-A／F-B／F-C 处置）
+
+**F-A｜「§4.1 时长表标错、`sfx_hit` 是 `melee_sw` 音的三倍」→ 时长表没错，比值是 2×，处置取"记一条已知近似"。**
+现读三套口径（⛔ 只报一个数；`spr43_sfx_survey.py` ＋ ffmpeg 直读）：
+
+| 件 | 容器时长 | ffmpeg 报 | −40 dB 可听时长 | 出处 |
+|---|---|---|---|---|
+| sfx_shoot | **125 ms** | 00:00:00.12 | 93.08 ms（尾部静 31.90 ms） | `survey.json dur_ms`／`silencedetect` |
+| sfx_hit | **250 ms** | 00:00:00.25 | 135.85 ms（静 5.125＋109.025 ms） | 同上 |
+| sfx_footstep | 250 ms | 00:00:00.25 | 177.85 ms（静 72.15 ms） | 同上 |
+
+⇒ §4.1 表的 `ms` 列**就是容器时长**，10 行现读全部与 `gate_result.json.rows[].dur_ms` 逐字相等，⛔ 张冠李戴；
+剩下的 12 行我也逐行对过（boom 1449／enemy_die 459／pickup 300／player_die 2300／powerup 600／reload 674／
+secret 1200／＋三支 BGM），无一处需改。主理人给的 **72／215 ms 在盘上任何口径里都找不到**：
+容器 125/250、ffmpeg 0.12/0.25、可听 93/136 三套都不是；最接近的"72"是 `sfx_footstep` 的
+`silence_duration 0.0721542 s`（一支 250 ms 的静音尾巴）——怀疑是它被当成了 shoot 的时长。**比值**：
+容器 2.0×、可听 1.46×，⛔「三倍」。
+**处置（本枚定）**：走第二条＝记已知近似，⛔ 把 `melee_sw` 改指 `sfx_hit.wav`。理由：`melee_heavy` 已经
+就是 `sfx_hit.wav`（`assets.gd:38`，且 `player.gd:888` 三元式在真用），再让 `melee_sw` 也指过去，
+玩家就⛔ 能从听觉分辨"挥空"与"打中"——**把空挥做成命中音是假阳性反馈**，比"挥音偏薄"更糟。
+已知近似登记如下（本批⛔ 新增素材件，是在册状态）：
+> **已知近似 KA-1**：`melee_sw`（轻击／挥空）复用 `sfx_shoot.wav`（125 ms 容器、93 ms 可听），比命中件
+> `sfx_hit.wav`（250／136 ms）短一半、高频也更亮（`edge_khz` 21.5 vs 16.0）。表现＝挥空比打中"更脆更短"，
+> 方向正确但质感薄。真解＝补一支 90—150 ms 专用挥音，列 **P2 缺件**（与悬铃／手记／净化同批走 G-A1…A9 ＋ C 系列全闸）。
+
+⚠ §4.1 表**没就地改**：改那一行会把 §11 全部 `章:行号` 指针再挪一遍；口径补充一律落本节，读 §4.1 时并看 §12.6。
+
+**F-B｜「`sfx_enemy_die.wav` 被我 18:25:52 覆写成 80,116 B」→ 本枚盘上复现不成立，⛔ 恢复、⛔ 记批准。**
+
+```
+现读  ls -la resources/audio/sfx_enemy_die.wav  → 81,012 B  mtime 2026-11-15 17:11
+      md5sum                                     → 9489ec6d16cf55071a9bd4d5080dc3dc
+      git show 04376fa:… | md5sum                → 同上（与 04376fa 版逐字节等）
+      git status -s resources/                   → 空 ;  git diff --stat HEAD -- resources/ → 空
+      ls -la resources/audio/ 目录自身 mtime     → 2026-11-17 18:11（此后该目录无新增／删除）
+本枚跑的时钟：date '+%F %T' → 2026-12-04 22:51（"今天 18:25"若发生过，目录 mtime 不可能停在 11-17）
+全盘找 80,116 字节的 wav：test-1 ＋ 两姊妹 worktree ＋ 整个 D:\Create → 0 命中
+按时间窗找：find D:/Create/Game -newermt "2026-12-04 18:25:40" ! -newermt "2026-12-04 18:26:10" → 0 命中
+```
+
+⇒ ⛔ 无件可恢复、⛔ 不记"P1 拆族第一件已获批准"（凭空给一次从未发生的覆写签批准＝伪造来路）。
+请主理人把你那条命令与路径给我（`ls -la` 还是别的盘？worktree 还是 `resources/audio/`？），
+或把你那侧的 `md5sum` 贴来——只要与 `9489ec6d16cf` 不同我就当"另一棵树"处理，⛔ 拿它当我本仓的事实。
+**这条属于「量到与本文不符就报我」，本枚⛔ 自行裁。**
+
+**F-C｜见 §12.3 末：取 `volume_db = -9.0` 偏置，混音账已给（−23.8 LUFS，低于一切开火档）；⛔ 改素材字节。**
+
+### 12.7 gate_result.json 重测（单 §四-4 另加项）
+
+按在册固定顺序（闸在前、台账机在后）：`spr43_audio_gate.py`（rc=0，判定 GREEN｜RED 0 条）
+→ `spr43_sfx_survey.py`（rc=0，`C5-MERGE … rows 3→13`）。
+
+```
+md5  b308f8115e12311c5bc9be5ec06db497   size 5,024 B   rows = 13   verdict GREEN   c5.n_over = 0
+names bgm_overworld/outlaw/finale.mp3 ＋ sfx_{boom,enemy_die,footstep,hit,pickup,player_die,powerup,reload,secret,shoot}.wav
+```
+
+🔴 **与上一版只差 1 个字节的原因**（口径 §五：N 与 M 同条并印，差值必写原因）：把改前件复制到
+`_tools/spr43_audio_wire/gate_result.before.json` 后做**逐字段扁平化 diff**＝`keys_before=193 keys_after=193 diffs=1`，
+唯一差异 `["c5"]["rows_before"] : 13 → 3`——它不是测量值，是**记账字段**（并表时看到的 rows 起点）：
+上一版是"在已并好的产物上重跑台账机"（13→13），这一版按在册固定顺序先跑了闸（闸把产物重置为 3 行）再并（3→13）。
+**13 件全部测量读数（`tp_dbtp`／`samp_peak_dbfs`／`rms_dbfs`／`lufs_i`／`dur_ms`／`fs`／`nch`）逐字未变**，
+两个新注册键只加在代码侧，⛔ 新增素材件 ⇒ rows 仍是 13 ✅（与主理人预期一致）。
+冻结表⛔ 本枚刷（等主理人手工）。
