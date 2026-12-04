@@ -104,6 +104,12 @@
    - ③ 每个探针 `done checked=N declared=N failed=0` 行逐字等值（**N 允许变**，但 `checked==declared` 且 `failed==0` 恒成立）；
    - ④ `[ERR]` == **0** 且 `ok=false` == **0**；
    - ⑤ 其余行先 `s/-?\d+(\.\d+)?/#/g` 掩数字、再取**模式集合**做差集；差集必须 ⊆ 白名单（下表）。**冒出白名单外的新签名⇒停下报我**，⛔ 自行解释成"抖动"。
+   - 🔴 ⑥ **但 ⑤ 单独不够——掩码会把状态计数一起抹掉**（2026-12-04 二次重订，正本见 `SPR43_主理人裁定_VE拆三层与D9数法钉死.md` §1；洞是我自己的：编程侧实测 `kills=19 enemies=1` vs `kills=18 enemies=2` 被抹成 `kills=# enemies=#`，`MASK-EQUAL` 照样成立）。⇒ 判据分**三层**：
+     **L1 结构层**＝①—⑤（现有条原样，日常 churn 门走这层）；
+     **L2 状态层**＝**离散身份字段⛔ 掩码、逐字比**：`state floor room cell kills enemies doors dead locked cleared weapon skill mag dir neighbor neighbors kind rooms seed self_consistent resonance`（字段名与出现次数现场取自 `grep -aoE "[a-zA-Z_]+=" fixf1.log | sort | uniq -c`）——同负载、同帧数、同旗标下两车 L2 **全等**，**差 1 就是 FAIL**，⛔ 读成抖动；
+     **L3 连续层**＝`pos player camera hp t scale from` **只报量级**（`n 对里 m 对不等，max／mean`），⛔ 设阈、⛔ 当放行依据。⚠ `hp` 归 L3 而⛔ L2（每 tick 都在变，进 L2 会让任何长车恒红），但**必须单独印 `hp changed=/max=`**，⛔ 混进 `other`；`mag` 反之归 L2（`scarce_ammo` 的直接观测量、整数档）。
+   - 🔴 ⑦ **`MASK-EQUAL` 的中文含义自此限定为「日志形状一致」**，⛔ 写成"仿真一致／行为未变"。要证行为等价，必须 **L1＋L2 同过**。
+   - 🔴 ⑧ **负载标注入册**：同机 dt mean 实测 **7.21（并发）vs 7.85（空载）＝ +8.9 %** ⇒ 任何用于 **L2 比对的两车必须空载独跑**，报告写明「空载／并发」。⚠ 主理人 19:3x 那组 `min 0.016／mean 7.21／max 142.09` 是**并发量得**，已降级为"并发参考值"。
    ⚠ 我历版白名单（`[SMOKE-NAV]/[SMOKE-CAM]/[SMOKE-E]/[SMOKE-LOOP]/[SMOKE-STALL]`）**本来就是错的**：实测最大两个抖动源是 **`[SMOKE]` 43 行／`[SMOKE-P]` 26 行**，从未被我列进去。
    ⚠ **钉种子≠可复现**：掩掉数字后仍有 **16 类（19 行）**单边模式，且是**真分岔**（下表＝现读白名单，`#` 为掩掉的数字）。
    机理判断（⛔ 当事实）：smoke 自动驾驶按真实帧推进 ⇒ 同种子下 **rng 抽取次数**不同 ⇒ 后续每次取模错位。**种子钉住抽取序列，⛔ 钉住抽取次数。**
