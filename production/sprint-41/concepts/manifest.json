@@ -1,0 +1,272 @@
+{
+ "accepted_count": 14,
+ "flare_generation_status": "paused: images/generations returns 401 Invalid API key while /v1/models remains available",
+ "contact_sheet": "liudao_flare_contact_sheet_v4.png",
+ "items": [
+  {
+   "file": "liudao_boss_phase_concept.png",
+   "source": "Qoder/ImageGen",
+   "status": "accepted",
+   "bytes": 2612114,
+   "md5": "3ba4c178d6c5fe9d6c1c661f302fd317",
+   "width": 1536,
+   "height": 1024
+  },
+  {
+   "file": "liudao_enemy_tell_concept.png",
+   "source": "Qoder/ImageGen",
+   "status": "accepted",
+   "bytes": 936067,
+   "md5": "f496889e95966283bbd441525ba6ff33",
+   "width": 1536,
+   "height": 1024
+  },
+  {
+   "file": "liudao_enemy_role_roster.png",
+   "source": "Qoder/ImageGen",
+   "status": "accepted",
+   "bytes": 1503235,
+   "md5": "33c5f504b8c9af20e9598b050de4ef58",
+   "width": 1536,
+   "height": 1024
+  },
+  {
+   "file": "liudao_boss_phase_keyframe_gpt25flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1873310,
+   "md5": "fda50fd1c1ed92a993fef6ed88b6c41b",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_prism_warden_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1910616,
+   "md5": "0203d223818549505fe706028b21e14d",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_pyrothalassian_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 2034526,
+   "md5": "b87e21bdab614373a64b7c0cf10852a4",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_abyss_lord_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1673342,
+   "md5": "80ec57131ce0eff6368aceb3d16af045",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_player_concept_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1357679,
+   "md5": "0786adec3a912b45b776e3dbe0c7db8c",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_enemy_tells_flare_v2.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1012312,
+   "md5": "5a6f697e934b22cbc1c8551e46bd1af2",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_prism_attack_board_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1966411,
+   "md5": "803a8ef443c6948ccc36b59546621da2",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_weapon_tools_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1094151,
+   "md5": "56ded587fc9a8912a6be2a69d691ce9b",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_pyro_attack_board_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1768762,
+   "md5": "d1f2bcc491ad71abf7a8065771b83a47",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_abyss_attack_board_flare.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1860580,
+   "md5": "9da1ed5862df0044a4992d65352a6a72",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "liudao_enemy_roster_flare_v3.png",
+   "source": "gpt-image-2.5-flare",
+   "status": "accepted",
+   "bytes": 1028950,
+   "md5": "7af8e3243d6f510d1aaa4823e9364b49",
+   "width": 1024,
+   "height": 1024
+  }
+ ],
+ "derivatives": [
+  {
+   "file": "derivatives/contact_sheet_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 1282393,
+   "md5": "76fdb984b2c175807fbe6b9c631ca73f",
+   "width": 1152,
+   "height": 768,
+   "colors": 56101
+  },
+  {
+   "file": "derivatives/liudao_abyss_attack_board_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 606544,
+   "md5": "064188153b5e6277e742385862bec532",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_abyss_lord_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 611316,
+   "md5": "a9fc10e8864a8d74fdeee87470f07bec",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_enemy_tells_flare_v2_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 342384,
+   "md5": "ad98c5c8f001ace14c28396c8b079fd3",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_player_concept_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 646617,
+   "md5": "874e58b822ce32429ec9baf0419bec6a",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_prism_attack_board_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 550083,
+   "md5": "55ed08486bbbeac973ee49643e02f3ad",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_prism_warden_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 679282,
+   "md5": "c24132391b87b0d3bf452b25d21231a7",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_pyro_attack_board_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 447212,
+   "md5": "d103e99d1b430e9157b4d1f2e3385e58",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_pyrothalassian_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 616542,
+   "md5": "1a6ee2ecfa7e8e48d04f973dbd54feca",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  },
+  {
+   "file": "derivatives/liudao_weapon_tools_flare_palette16.png",
+   "source": "programmatic palette reduction",
+   "status": "accepted",
+   "bytes": 477533,
+   "md5": "49b571240070725059dcdf1c251574fa",
+   "width": 1024,
+   "height": 1024,
+   "colors": 16
+  }
+ ],
+ "derivative_count": 10,
+ "production_keyframe_count": 3,
+ "production_keyframes": [
+  {
+   "file": "../boss_keyframes/liudao_prism_warden_qoder_keyframes_v1.png",
+   "source": "Qoder/ImageGen",
+   "status": "accepted-production-reference-not-engine-frames",
+   "engine_ready": false,
+   "bytes": 1794048,
+   "md5": "105cf4cd933eab794dfae9b520a7647f",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original 3x3 sprite animation keyframe board for a game boss called Prism Warden, a faceless symmetrical multi-armed guardian made of pale porcelain plates, dark bronze joints, floating prism shards and hard cyan rule-lines. Exactly nine equal panels, full body centered in every panel, same character scale, anatomy, camera angle, lighting and palette in all panels. Poses in reading order: idle, alert, special-attack windup, white-arc strike active, sweeping slash, recovery stagger, exposed luminous core, phase-shift ritual, death collapse. High-fidelity hand-painted 2D game sprite art with crisp hard edges and subtle pixel-art structure, dark navy background, no gradients blurring silhouette, no labels, no text, no borders, no watermark, no logo. This is an original character, not based on any existing game character. Make the multiple arms and shard arrangement readable at small size and keep every pose production-reference quality."
+  },
+  {
+   "file": "../boss_keyframes/liudao_pyrothalassian_qoder_keyframes_v1.png",
+   "source": "Qoder/ImageGen",
+   "status": "accepted-production-reference-not-engine-frames",
+   "engine_ready": false,
+   "bytes": 2456500,
+   "md5": "2228a7413bc647adca443b8545f9ba32",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original 3x3 sprite animation keyframe board for a game boss called Pyrothalassian, a massive faceless symmetrical multi-armed molten sovereign with a black iron shell, glowing lava seams, heavy symmetrical horns and a central furnace core. Exactly nine equal panels, full body centered in every panel, same character scale, anatomy, camera angle, lighting and palette in all panels. Poses in reading order: idle, heat building, charge windup, charge active, overhead hammer raise, ground slam, overheated exposed core, phase-shift eruption, death collapse. High-fidelity hand-painted 2D game sprite art with crisp hard edges and subtle pixel-art structure, near-black charcoal background with restrained orange highlights, no labels, no text, no borders, no watermark, no logo. This is an original character, not based on any existing game character. Make the silhouette, arms and furnace core readable at small size and keep every pose production-reference quality."
+  },
+  {
+   "file": "../boss_keyframes/liudao_abyss_lord_qoder_keyframes_v1.png",
+   "source": "Qoder/ImageGen",
+   "status": "accepted-production-reference-not-engine-frames",
+   "engine_ready": false,
+   "bytes": 2349552,
+   "md5": "a726d27684285c373b45b779d5560654",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original 3x3 sprite animation keyframe board for a game boss called Abyss Lord, a tall faceless symmetrical multi-armed shadow sovereign with layered ceremonial plates, floating void fragments, narrow violet eyes implied by light and faint teal old-path echo lines. Exactly nine equal panels, full body centered in every panel, same character scale, anatomy, camera angle, lighting and palette in all panels. Poses in reading order: idle, echo reveal, lateral dash windup, old-path sweep active, recovery dissolve, desynchronized exposed core, phase-shift rupture, terminal cast, death collapse. High-fidelity hand-painted 2D game sprite art with crisp hard edges and subtle pixel-art structure, deep ink-blue background, no labels, no text, no borders, no watermark, no logo. This is an original character, not based on any existing game character. Make the layered silhouette, arms and echo fragments readable at small size and keep every pose production-reference quality."
+  }
+ ]
+}

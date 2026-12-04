@@ -146,9 +146,15 @@ func _build_main_page() -> void:
 	hbox.add_child(right)
 	_add_main_button(right, "开始游戏", "diamond", func() -> void:
 		Game.daily_mode = false
+		Game.run_mode = "campaign"
+		if Game.main != null and is_instance_valid(Game.main):
+			Game.main.abyss_tier = 0
 		start_game(), true)
 	_add_main_button(right, "每日挑战", "icon_suffix", func() -> void:
 		Game.daily_mode = true
+		Game.run_mode = "campaign"
+		if Game.main != null and is_instance_valid(Game.main):
+			Game.main.abyss_tier = 0
 		start_game(), false)
 	# Sprint 21 C：深渊档入口（通关解锁；未解锁禁用）
 	var _abyss_unlocked: bool = bool(Game.meta.get("abyss_unlocked", false))
@@ -983,10 +989,11 @@ func _build_abyss() -> void:
 	# staircase 门控（design 推荐）：最高可选 best_tier + 1；全开放 1..MAX 为待用户拍板备选
 	var max_sel: int = mini(Data.ABYSS_MAX_TIER, int(Game.meta.get("abyss_best_tier", 0)) + 1)
 	for t in range(0, max_sel + 1):
-		var label: String = "关闭（普通模式）" if t == 0 else "t%d" % t
+		var label: String = "关闭（主线模式）" if t == 0 else "t%d" % t
 		var cb := func(tier: int) -> void:
 			if Game.main != null and is_instance_valid(Game.main):
 				Game.main.abyss_tier = tier
+			Game.run_mode = "abyss" if tier > 0 else "campaign"
 			show_page("main")
 		_add_button(label, cb.bind(t))
 	_add_button("返回", func() -> void: show_page(_back_page))

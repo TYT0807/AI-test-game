@@ -1,0 +1,79 @@
+GENERATOR-SELFTEST-OK files=12 scenes=3 gifs=3 audio=3
+DRY_RESULT production/sprint-42/showcase/coin-collect.gif exists=True before_md5=d2072dc84321efdcae8ab3cc23c6b776 after_md5=5a8d3775d19666375f534e7cd4138bda bytes=193552
+DRY_RESULT production/sprint-42/showcase/k3-borrow.gif exists=True before_md5=80c2b98f2aa9f2263fdea729ae6e12c4 after_md5=ee46600152d98c56fb19424a825a5471 bytes=152846
+DRY_RESULT production/sprint-42/showcase/manifest.json exists=True before_md5=4aa7022b9e2406391198bfa9121f7568 after_md5=4dd5d043648c824b5fe7f01fd2d4b315 bytes=1036
+DRY_RESULT production/sprint-42/showcase/white-perfect-parry.gif exists=True before_md5=72fc26544cfe537b3a1a008f7bf60caf after_md5=e04c032ebbe2a63de09df12bc4437eef bytes=74442
+DRY_RESULT tools/vfx_lab/assets/audio/coin.wav exists=True before_md5=2444301a68934ed1fa9ed197f955dd69 after_md5=2444301a68934ed1fa9ed197f955dd69 bytes=19448
+DRY_RESULT tools/vfx_lab/assets/audio/heavy-hit.wav exists=True before_md5=16457607a72e2bccbbd23ec80e6a0e1f after_md5=16457607a72e2bccbbd23ec80e6a0e1f bytes=28268
+DRY_RESULT tools/vfx_lab/assets/audio/perfect-parry.wav exists=True before_md5=a45aa669d6731bfdf02a6d5c08a3865c after_md5=a45aa669d6731bfdf02a6d5c08a3865c bytes=24740
+DRY_RESULT tools/vfx_lab/assets/showcase_recipes.json exists=True before_md5=0ab8ee299789e8bc512f46394fc0fa1f after_md5=0ab8ee299789e8bc512f46394fc0fa1f bytes=1059
+DRY_RESULT tools/vfx_lab/showcase.gd exists=True before_md5=adc1b25d11963bcea831d0bbf6c75e50 after_md5=a2f82f0fd9d6828668b40a86d4a9a67f bytes=9426
+DRY_RESULT tools/vfx_lab/showcase.tscn exists=True before_md5=7c89c7f16ed22adc470063c84847cf37 after_md5=7c89c7f16ed22adc470063c84847cf37 bytes=273
+DRY_RESULT tools/vfx_lab/tests/capture_showcase.gd exists=True before_md5=4468b1eed2bad9aeb36b25d56b71aca2 after_md5=cebafd641f3fcd175804c2df65f475e6 bytes=1068
+DRY_RESULT tools/vfx_lab/tests/smoke_showcase.gd exists=True before_md5=f49f3ee410096517c96cf30cb0714a85 after_md5=2c6efd925fd4f29a324002303b8cecc0 bytes=3682
+DRY-RUN-OK files=12 production_writes=0
+DRY_RESULT production/sprint-42/showcase/coin-collect.gif exists=True before_md5=d2072dc84321efdcae8ab3cc23c6b776 after_md5=5a8d3775d19666375f534e7cd4138bda bytes=193552
+DRY_RESULT production/sprint-42/showcase/k3-borrow.gif exists=True before_md5=80c2b98f2aa9f2263fdea729ae6e12c4 after_md5=ee46600152d98c56fb19424a825a5471 bytes=152846
+DRY_RESULT production/sprint-42/showcase/manifest.json exists=True before_md5=4aa7022b9e2406391198bfa9121f7568 after_md5=4dd5d043648c824b5fe7f01fd2d4b315 bytes=1036
+DRY_RESULT production/sprint-42/showcase/white-perfect-parry.gif exists=True before_md5=72fc26544cfe537b3a1a008f7bf60caf after_md5=e04c032ebbe2a63de09df12bc4437eef bytes=74442
+DRY_RESULT tools/vfx_lab/assets/audio/coin.wav exists=True before_md5=2444301a68934ed1fa9ed197f955dd69 after_md5=2444301a68934ed1fa9ed197f955dd69 bytes=19448
+DRY_RESULT tools/vfx_lab/assets/audio/heavy-hit.wav exists=True before_md5=16457607a72e2bccbbd23ec80e6a0e1f after_md5=16457607a72e2bccbbd23ec80e6a0e1f bytes=28268
+DRY_RESULT tools/vfx_lab/assets/audio/perfect-parry.wav exists=True before_md5=a45aa669d6731bfdf02a6d5c08a3865c after_md5=a45aa669d6731bfdf02a6d5c08a3865c bytes=24740
+DRY_RESULT tools/vfx_lab/assets/showcase_recipes.json exists=True before_md5=0ab8ee299789e8bc512f46394fc0fa1f after_md5=0ab8ee299789e8bc512f46394fc0fa1f bytes=1059
+DRY_RESULT tools/vfx_lab/showcase.gd exists=True before_md5=adc1b25d11963bcea831d0bbf6c75e50 after_md5=a2f82f0fd9d6828668b40a86d4a9a67f bytes=9426
+DRY_RESULT tools/vfx_lab/showcase.tscn exists=True before_md5=7c89c7f16ed22adc470063c84847cf37 after_md5=7c89c7f16ed22adc470063c84847cf37 bytes=273
+DRY_RESULT tools/vfx_lab/tests/capture_showcase.gd exists=True before_md5=4468b1eed2bad9aeb36b25d56b71aca2 after_md5=cebafd641f3fcd175804c2df65f475e6 bytes=1068
+DRY_RESULT tools/vfx_lab/tests/smoke_showcase.gd exists=True before_md5=f49f3ee410096517c96cf30cb0714a85 after_md5=2c6efd925fd4f29a324002303b8cecc0 bytes=3682
+APPLY_OK production/sprint-42/showcase/coin-collect.gif
+APPLY_OK production/sprint-42/showcase/k3-borrow.gif
+APPLY_OK production/sprint-42/showcase/manifest.json
+APPLY_OK production/sprint-42/showcase/white-perfect-parry.gif
+APPLY_OK tools/vfx_lab/assets/audio/coin.wav
+APPLY_OK tools/vfx_lab/assets/audio/heavy-hit.wav
+APPLY_OK tools/vfx_lab/assets/audio/perfect-parry.wav
+APPLY_OK tools/vfx_lab/assets/showcase_recipes.json
+APPLY_OK tools/vfx_lab/showcase.gd
+APPLY_OK tools/vfx_lab/showcase.tscn
+APPLY_OK tools/vfx_lab/tests/capture_showcase.gd
+APPLY_OK tools/vfx_lab/tests/smoke_showcase.gd
+APPLY-OK files=12 production_writes=0
+S438-SHOWCASE-STATIC MATCH scenes=3 gifs=3 audio=3 sync=contact
+GODOT godot_import rc=0
+GODOT godot_smoke rc=0
+GODOT godot_capture rc=0
+GENERATOR-CHECK MATCH files=12 drift=0
+MODE=APPLY production_writes=0 generated=12 screenshots=3 freeze=UNCHANGED
+TIMEOUTS python=180 tasklist=10 godot=300
+LOCK exclusive-create owner-token-only stale=preserved path=D:\Create\Game\test-1\_tools\spr42_r114\.s438_showcase.lock
+ROLLBACK all-targets-and-screenshots byte-snapshot independent-certificate logs-and-backups=retained
+CHECK chain-lock-absent OK chain lock absent
+CHECK godot-absent OK no Godot process
+CHECK freeze OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK r114-order OK D:\Create\Game\test-1\production\sprint-42\SPR42_实施单_R114_表现层吸收与音画同步_s434至s439.md
+CHECK target-scope OK generated=12 screenshots=3
+CHECK generator-selftest OK three scenes/GIF/audio
+CHECK generator-dryrun OK 12 targets
+CHECK generator-apply OK showcase scripts/assets/GIF/manifest
+CHECK static OK standalone static gate
+CHECK godot_import-rc OK rc=0
+CHECK godot_import-clean OK bad=[]
+CHECK godot_smoke-rc OK rc=0
+CHECK godot_smoke-needle OK [SHOWCASE-S438] done checked=17 declared=17 failed=0 coverage=OK
+CHECK godot_smoke-clean OK bad=[]
+CHECK godot_capture-rc OK rc=0
+CHECK godot_capture-needle OK [SHOWCASE-CAPTURE] k3-borrow save=0
+CHECK godot_capture-needle OK [SHOWCASE-CAPTURE] white-perfect-parry save=0
+CHECK godot_capture-needle OK [SHOWCASE-CAPTURE] coin-collect save=0
+CHECK godot_capture-clean OK bad=[]
+CHECK screenshot-k3-borrow OK D:\Create\Game\test-1\production\sprint-42\showcase\k3-borrow.png
+CHECK screenshot-white-perfect-parry OK D:\Create\Game\test-1\production\sprint-42\showcase\white-perfect-parry.png
+CHECK screenshot-coin-collect OK D:\Create\Game\test-1\production\sprint-42\showcase\coin-collect.png
+CHECK godot-absent-after OK no residual Godot process
+CHECK production-unchanged OK changed=[]
+CHECK freeze-final OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK lab-scope OK drift=['tools/vfx_lab/showcase.gd', 'tools/vfx_lab/tests/capture_showcase.gd', 'tools/vfx_lab/tests/smoke_showcase.gd']
+CHECK showcase-scope OK drift=['production/sprint-42/showcase/coin-collect.gif', 'production/sprint-42/showcase/coin-collect.png', 'production/sprint-42/showcase/k3-borrow.gif', 'production/sprint-42/showcase/k3-borrow.png', 'production/sprint-42/showcase/manifest.json', 'production/sprint-42/showcase/white-perfect-parry.gif', 'production/sprint-42/showcase/white-perfect-parry.png']
+CHECK generator-final OK 12 generated targets exact
+CERTIFICATE=D:\Create\Game\test-1\_tools\spr42_r114\s438_showcase9.txt
+RUN_DIR=D:\Create\Game\test-1\_tools\spr42_r114\runtime\20261129T102546Z_pid32352
+S438-R114 DONE stage=showcase trip=9 checks=28 failed=0 production_writes=0 generated_targets=12 screenshots=3 godot_started=3

@@ -1,0 +1,8 @@
+R114 SHOWCASE PACKAGE
+stations=s434,s435,s436,s437,s438
+vfx=58/28/75 hard-palette SpriteFrames; GIF semantic gate 6/6
+audio=8 WAV; audit 4/4; rfxgen/earshot=UNEXECUTED; builtin=EXECUTED
+timeline=3 recipes; contact/sfx/recovery knives 3/3
+showcase=3 scenes; runtime 17/17; GIF=3; screenshots=4
+production_scripts=unchanged resources=unchanged freeze=80cee5cba0f64a3bd92fa687dafef463
+issue_108=moved_to_s440_not_closed

@@ -1,0 +1,75 @@
+AUDIO-SELFTEST_OK clean=1 mutations=4/4 clipping,dc,click,tail
+GENERATOR-SELFTEST-OK files=14 sounds=8 mutations=4/4
+DRY_RESULT production/sprint-42/audio_audition/boss-start.wav exists=False before_md5=missing after_md5=a73e25224d7de865553afaee84dc2975 bytes=79424
+DRY_RESULT production/sprint-42/audio_audition/coin.wav exists=False before_md5=missing after_md5=2444301a68934ed1fa9ed197f955dd69 bytes=19448
+DRY_RESULT production/sprint-42/audio_audition/door.wav exists=False before_md5=missing after_md5=57f4e74c27313fcc5d5ccc8c317566d0 bytes=44144
+DRY_RESULT production/sprint-42/audio_audition/footstep.wav exists=False before_md5=missing after_md5=8c919033b7f66656545a50734466dc55 bytes=14156
+DRY_RESULT production/sprint-42/audio_audition/heavy-hit.wav exists=False before_md5=missing after_md5=16457607a72e2bccbbd23ec80e6a0e1f bytes=28268
+DRY_RESULT production/sprint-42/audio_audition/light-hit.wav exists=False before_md5=missing after_md5=312b11045f5ce36cb70c0a5cf7c4c923 bytes=15920
+DRY_RESULT production/sprint-42/audio_audition/manifest.json exists=False before_md5=missing after_md5=8ea452bb62e2382c99061ed65da4b9b0 bytes=3833
+DRY_RESULT production/sprint-42/audio_audition/perfect-parry.wav exists=False before_md5=missing after_md5=a45aa669d6731bfdf02a6d5c08a3865c bytes=24740
+DRY_RESULT production/sprint-42/audio_audition/report.json exists=False before_md5=missing after_md5=6c75b903ffedcab10967438b9bcf141b bytes=3803
+DRY_RESULT production/sprint-42/audio_audition/upgrade.wav exists=False before_md5=missing after_md5=0ba2cf7472d1c8c79c6215e86ca949fc bytes=57374
+DRY_RESULT tools/audio_pipeline/audio_pipeline.py exists=False before_md5=missing after_md5=fac574bb32276e6d611de147069d5f70 bytes=9657
+DRY_RESULT tools/audio_pipeline/audio_presets.json exists=False before_md5=missing after_md5=af0c713ce97c2c7f0c468bf6095c91f2 bytes=1577
+DRY_RESULT tools/audio_pipeline/earshot_wrapper.py exists=False before_md5=missing after_md5=dd6ead013e44a690d0e8983f99e8c15d bytes=1382
+DRY_RESULT tools/audio_pipeline/rfxgen_wrapper.py exists=False before_md5=missing after_md5=296147ccd5a91a27b295f869c50bcbe3 bytes=1280
+DRY-RUN-OK files=14 production_writes=0
+DRY_RESULT production/sprint-42/audio_audition/boss-start.wav exists=False before_md5=missing after_md5=a73e25224d7de865553afaee84dc2975 bytes=79424
+DRY_RESULT production/sprint-42/audio_audition/coin.wav exists=False before_md5=missing after_md5=2444301a68934ed1fa9ed197f955dd69 bytes=19448
+DRY_RESULT production/sprint-42/audio_audition/door.wav exists=False before_md5=missing after_md5=57f4e74c27313fcc5d5ccc8c317566d0 bytes=44144
+DRY_RESULT production/sprint-42/audio_audition/footstep.wav exists=False before_md5=missing after_md5=8c919033b7f66656545a50734466dc55 bytes=14156
+DRY_RESULT production/sprint-42/audio_audition/heavy-hit.wav exists=False before_md5=missing after_md5=16457607a72e2bccbbd23ec80e6a0e1f bytes=28268
+DRY_RESULT production/sprint-42/audio_audition/light-hit.wav exists=False before_md5=missing after_md5=312b11045f5ce36cb70c0a5cf7c4c923 bytes=15920
+DRY_RESULT production/sprint-42/audio_audition/manifest.json exists=False before_md5=missing after_md5=8ea452bb62e2382c99061ed65da4b9b0 bytes=3833
+DRY_RESULT production/sprint-42/audio_audition/perfect-parry.wav exists=False before_md5=missing after_md5=a45aa669d6731bfdf02a6d5c08a3865c bytes=24740
+DRY_RESULT production/sprint-42/audio_audition/report.json exists=False before_md5=missing after_md5=6c75b903ffedcab10967438b9bcf141b bytes=3803
+DRY_RESULT production/sprint-42/audio_audition/upgrade.wav exists=False before_md5=missing after_md5=0ba2cf7472d1c8c79c6215e86ca949fc bytes=57374
+DRY_RESULT tools/audio_pipeline/audio_pipeline.py exists=False before_md5=missing after_md5=fac574bb32276e6d611de147069d5f70 bytes=9657
+DRY_RESULT tools/audio_pipeline/audio_presets.json exists=False before_md5=missing after_md5=af0c713ce97c2c7f0c468bf6095c91f2 bytes=1577
+DRY_RESULT tools/audio_pipeline/earshot_wrapper.py exists=False before_md5=missing after_md5=dd6ead013e44a690d0e8983f99e8c15d bytes=1382
+DRY_RESULT tools/audio_pipeline/rfxgen_wrapper.py exists=False before_md5=missing after_md5=296147ccd5a91a27b295f869c50bcbe3 bytes=1280
+APPLY_OK production/sprint-42/audio_audition/boss-start.wav
+APPLY_OK production/sprint-42/audio_audition/coin.wav
+APPLY_OK production/sprint-42/audio_audition/door.wav
+APPLY_OK production/sprint-42/audio_audition/footstep.wav
+APPLY_OK production/sprint-42/audio_audition/heavy-hit.wav
+APPLY_OK production/sprint-42/audio_audition/light-hit.wav
+APPLY_OK production/sprint-42/audio_audition/manifest.json
+APPLY_OK production/sprint-42/audio_audition/perfect-parry.wav
+APPLY_OK production/sprint-42/audio_audition/report.json
+APPLY_OK production/sprint-42/audio_audition/upgrade.wav
+APPLY_OK tools/audio_pipeline/audio_pipeline.py
+APPLY_OK tools/audio_pipeline/audio_presets.json
+APPLY_OK tools/audio_pipeline/earshot_wrapper.py
+APPLY_OK tools/audio_pipeline/rfxgen_wrapper.py
+APPLY-OK files=14 production_writes=0
+S436-AUDIO-PIPELINE-STATIC MATCH sounds=8 mutations=4/4 tools=transparent
+AUDIO-SELFTEST_OK clean=1 mutations=4/4 clipping,dc,click,tail
+AUDIO-VERIFY_OK sounds=8 peak/clipping/dc/click/tail=green hashes=match
+RFXGEN-UNEXECUTED reason=executable-missing
+EARSHOT-UNEXECUTED reason=module-or-executable-missing
+GENERATOR-CHECK MATCH files=14 drift=0
+MODE=APPLY production_writes=0 tools=4 previews=10 freeze=UNCHANGED
+TIMEOUTS python=180 tasklist=10
+LOCK exclusive-create owner-token-only stale=preserved path=D:\Create\Game\test-1\_tools\spr42_r114\.s436_audio_audition.lock
+ROLLBACK all-targets byte-snapshot independent-certificate logs-and-backups=retained
+CHECK chain-lock-absent OK chain lock absent
+CHECK godot-absent OK no Godot process
+CHECK freeze OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK r114-order OK D:\Create\Game\test-1\production\sprint-42\SPR42_实施单_R114_表现层吸收与音画同步_s434至s439.md
+CHECK target-scope OK tools=4 preview=10
+CHECK generator-selftest OK generator and audio knives
+CHECK generator-dryrun OK 14 targets
+CHECK generator-apply OK four tools and ten preview/provenance files
+CHECK static OK standalone static gate
+CHECK audio-selftest OK clipping/DC/click/tail knives
+CHECK audio-verify OK eight WAV semantic audit
+CHECK rfxgen-wrapper-transparent OK rc=3
+CHECK earshot-wrapper-transparent OK rc=3
+CHECK production-unchanged OK changed=[]
+CHECK freeze-final OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK generator-final OK 14 targets exact
+CERTIFICATE=D:\Create\Game\test-1\_tools\spr42_r114\s436_audio_audition3.txt
+RUN_DIR=D:\Create\Game\test-1\_tools\spr42_r114\runtime\20261129T100400Z_pid23820
+S436-R114 DONE stage=audio_audition trip=3 checks=16 failed=0 production_writes=0 tool_writes=4 preview_writes=10 godot_started=0

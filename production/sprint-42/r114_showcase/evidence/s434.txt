@@ -1,0 +1,87 @@
+SELFTEST_OK files=17 effects=3 frames=58,28,75 lf=yes path_rewrite=yes
+DRY_RESULT tools/vfx_lab/assets/PIXELFX_LICENSE.txt exists=False before_md5=missing after_md5=24a6fefbfcb26a812075181dba032e08 bytes=1093
+DRY_RESULT tools/vfx_lab/assets/PIXELFX_NOTICE.md exists=False before_md5=missing after_md5=74a4335f8c457cdf8271c0defb3aa4cc bytes=620
+DRY_RESULT tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.json exists=False before_md5=missing after_md5=04ceaa1d19d0a5b66e864862de5e39f3 bytes=9130
+DRY_RESULT tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.png exists=False before_md5=missing after_md5=157783e3e86594f841c23562653010d1 bytes=16678
+DRY_RESULT tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.tres exists=False before_md5=missing after_md5=cea7a5c233a89d7e17a317417f793b9c bytes=5677
+DRY_RESULT tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.json exists=False before_md5=missing after_md5=a7888aca4a736ff563346860788f505f bytes=21988
+DRY_RESULT tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.png exists=False before_md5=missing after_md5=4152ab38ebc5e63e32dc9ad574137dd6 bytes=48248
+DRY_RESULT tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.tres exists=False before_md5=missing after_md5=773ac6e2b2d385ec1a99694904d7174e bytes=11536
+DRY_RESULT tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.json exists=False before_md5=missing after_md5=ce03ca57399808dba12a6b47cf91041b bytes=23921
+DRY_RESULT tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.png exists=False before_md5=missing after_md5=2bee5225459ff1b0c05b1e88d4bb2e25 bytes=56514
+DRY_RESULT tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.tres exists=False before_md5=missing after_md5=bd6bff395228a2a50be3e8d22ceb9e0e bytes=14852
+DRY_RESULT tools/vfx_lab/assets/manifest.json exists=False before_md5=missing after_md5=f4901fe128f54e798530d1cc95fde24f bytes=1415
+DRY_RESULT tools/vfx_lab/main.tscn exists=False before_md5=missing after_md5=8b87940ce6270b525668dee2f8297b73 bytes=270
+DRY_RESULT tools/vfx_lab/project.godot exists=False before_md5=missing after_md5=bd3747985d7c315d2470b09ad485c92a bytes=575
+DRY_RESULT tools/vfx_lab/sync_assets.py exists=False before_md5=missing after_md5=1bf1f3a167eb3758ed44ec5d0f5b2896 bytes=2700
+DRY_RESULT tools/vfx_lab/tests/smoke_vfx_lab.gd exists=False before_md5=missing after_md5=8ccf2e1cd71eeaa82a0df5820529a511 bytes=4160
+DRY_RESULT tools/vfx_lab/vfx_lab.gd exists=False before_md5=missing after_md5=6ddcd4d51ab878a6127db95815696547 bytes=10580
+DRY-RUN-OK files=17 production_writes=0
+DRY_RESULT tools/vfx_lab/assets/PIXELFX_LICENSE.txt exists=False before_md5=missing after_md5=24a6fefbfcb26a812075181dba032e08 bytes=1093
+DRY_RESULT tools/vfx_lab/assets/PIXELFX_NOTICE.md exists=False before_md5=missing after_md5=74a4335f8c457cdf8271c0defb3aa4cc bytes=620
+DRY_RESULT tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.json exists=False before_md5=missing after_md5=04ceaa1d19d0a5b66e864862de5e39f3 bytes=9130
+DRY_RESULT tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.png exists=False before_md5=missing after_md5=157783e3e86594f841c23562653010d1 bytes=16678
+DRY_RESULT tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.tres exists=False before_md5=missing after_md5=cea7a5c233a89d7e17a317417f793b9c bytes=5677
+DRY_RESULT tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.json exists=False before_md5=missing after_md5=a7888aca4a736ff563346860788f505f bytes=21988
+DRY_RESULT tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.png exists=False before_md5=missing after_md5=4152ab38ebc5e63e32dc9ad574137dd6 bytes=48248
+DRY_RESULT tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.tres exists=False before_md5=missing after_md5=773ac6e2b2d385ec1a99694904d7174e bytes=11536
+DRY_RESULT tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.json exists=False before_md5=missing after_md5=ce03ca57399808dba12a6b47cf91041b bytes=23921
+DRY_RESULT tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.png exists=False before_md5=missing after_md5=2bee5225459ff1b0c05b1e88d4bb2e25 bytes=56514
+DRY_RESULT tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.tres exists=False before_md5=missing after_md5=bd6bff395228a2a50be3e8d22ceb9e0e bytes=14852
+DRY_RESULT tools/vfx_lab/assets/manifest.json exists=False before_md5=missing after_md5=f4901fe128f54e798530d1cc95fde24f bytes=1415
+DRY_RESULT tools/vfx_lab/main.tscn exists=False before_md5=missing after_md5=8b87940ce6270b525668dee2f8297b73 bytes=270
+DRY_RESULT tools/vfx_lab/project.godot exists=False before_md5=missing after_md5=bd3747985d7c315d2470b09ad485c92a bytes=575
+DRY_RESULT tools/vfx_lab/sync_assets.py exists=False before_md5=missing after_md5=1bf1f3a167eb3758ed44ec5d0f5b2896 bytes=2700
+DRY_RESULT tools/vfx_lab/tests/smoke_vfx_lab.gd exists=False before_md5=missing after_md5=8ccf2e1cd71eeaa82a0df5820529a511 bytes=4160
+DRY_RESULT tools/vfx_lab/vfx_lab.gd exists=False before_md5=missing after_md5=6ddcd4d51ab878a6127db95815696547 bytes=10580
+APPLY_OK tools/vfx_lab/assets/PIXELFX_LICENSE.txt
+APPLY_OK tools/vfx_lab/assets/PIXELFX_NOTICE.md
+APPLY_OK tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.json
+APPLY_OK tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.png
+APPLY_OK tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.tres
+APPLY_OK tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.json
+APPLY_OK tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.png
+APPLY_OK tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.tres
+APPLY_OK tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.json
+APPLY_OK tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.png
+APPLY_OK tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.tres
+APPLY_OK tools/vfx_lab/assets/manifest.json
+APPLY_OK tools/vfx_lab/main.tscn
+APPLY_OK tools/vfx_lab/project.godot
+APPLY_OK tools/vfx_lab/sync_assets.py
+APPLY_OK tools/vfx_lab/tests/smoke_vfx_lab.gd
+APPLY_OK tools/vfx_lab/vfx_lab.gd
+APPLY-OK files=17 production_writes=0
+S434-VFX-LAB-STATIC MATCH files=17 effects=3 frames=58,28,75 lf=yes autoload=none
+SELFTEST_OK quantization=hard palette=subset alpha=binary
+VERIFY_OK effects=3 palette=subset alpha=hard hashes=match
+GODOT godot_import rc=0
+GODOT godot_smoke rc=0
+GENERATOR-CHECK MATCH files=17 drift=0
+MODE=APPLY production_writes=0 freeze=UNCHANGED
+TIMEOUTS python=120 tasklist=10 godot=300
+LOCK exclusive-create owner-token-only stale=preserved path=D:\Create\Game\test-1\_tools\spr42_r114\.s434_vfx_lab.lock
+ROLLBACK all-targets byte-snapshot independent-certificate logs-and-backups=retained
+CHECK chain-lock-absent OK chain lock absent
+CHECK godot-absent OK no Godot process
+CHECK freeze OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK r114-order OK D:\Create\Game\test-1\production\sprint-42\SPR42_实施单_R114_表现层吸收与音画同步_s434至s439.md
+CHECK source-manifest OK D:\Create\Game\test-1\production\sprint-42\vfx_previews\manifest.json
+CHECK target-scope OK targets=17
+CHECK generator-selftest OK generator self-test
+CHECK generator-dryrun OK 17 targets, zero production writes
+CHECK generator-apply OK 17 tool/preview targets
+CHECK static OK standalone static gate
+CHECK pipeline-selftest OK source pipeline self-test
+CHECK pipeline-verify OK source preview hashes
+CHECK godot_import-rc OK rc=0
+CHECK godot_import-clean OK bad=[]
+CHECK godot_smoke-rc OK rc=0
+CHECK godot_smoke-needle OK [VFX-S434] done checked=15 declared=15 failed=0 coverage=OK
+CHECK godot_smoke-clean OK bad=[]
+CHECK production-unchanged OK changed=[]
+CHECK freeze-final OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK generator-final OK all 17 targets exact
+CERTIFICATE=D:\Create\Game\test-1\_tools\spr42_r114\s434_vfx_lab9.txt
+RUN_DIR=D:\Create\Game\test-1\_tools\spr42_r114\runtime\20261129T093150Z_pid31136
+S434-R114 DONE stage=vfx_lab trip=9 checks=20 failed=0 production_writes=0 godot_started=2

@@ -25,6 +25,10 @@ var hp := 3
 var bombs := 2
 var bomb_cap := 3
 var bomb_level := 0
+var incense := 0
+var incense_cap := 3
+var insight := 0
+var record: Array[String] = []
 
 # 武器双槽
 var weapon_slots: Array = ["zhushan", ""]
@@ -105,6 +109,23 @@ var _reload_gen := 0
 var _swap_t := 0.0
 var _fire_cd := 0.0
 var _heavy_hold_t := 0.0	# R99a §H-2：长按 melee_heavy 的累计秒数——按下期间累加、松手当帧结算后立即归零（⛔ 另起第二把秒表）。
+## R106 WP2b：本拍补投标记；只置位，具体动作仍走原输入更新与三闸。
+var _r106_replay_shoot := false
+var _r106_replay_aim := Vector2.DOWN
+var _r106_replay_bomb := false
+var _r106_replay_bomb_target := Vector2.ZERO
+var _r106_replay_skill := false
+var _r106_replay_swap := false
+var _r106_replay_relic_id := ""
+var _r106_replay_heavy_press := false
+var _r106_replay_heavy_released := false
+## R111 K3：白色特殊攻击完美盾反后，下一次有效挥击借用的攻击 id；一次即清。
+var _borrow_attack_id := ""
+## R112 s408：借寿鬼权威时钟镜像；实例态，不持久化、不进观测指纹。
+var life_borrow_source: Node = null
+var life_borrow_frames_left: int = 0
+var life_borrow_stage: String = "youth"
+var life_borrow_shorten_count: int = 0
 # S38 T-N N10（HP-1 要求它先于任何近战逻辑落地）：近战族计数器，口径 V-E1a 的唯一观测面。
 # 🔴 `static`：探针与 `_smoke_rngcount_probe()` 读同一对账本；本批不每局归零，
 #    所以**所有判据都记前后差值**——拿绝对值断言会在第二局假红（那是判据的错，不是实现的错）。
@@ -120,6 +141,8 @@ static var last_sweep_count := 0
 static var parry_count := 0
 static var block_count := 0
 static var shield_absorbed_dmg := 0
+## R106 WP2c：自动硬格只读审计计数；与 parry_count 分开，⛔ 进存档/E1 指纹。
+static var auto_guard_count := 0
 # S40-c／C1（裁定件 §1-C1 施工口径逐字）：完美窗＝**物理帧计数**，⛔ 写成秒的浮点常量。
 # 🔴 `_parry_frames_left` 是 `_stance_t` 的**派生态**、不是第二套窗口计时：只由 `_stance_open()` 那一拍
 # 置位、只在 RAISE 成立期间被读取（RAISE 一假 ⇒ PARRY/BLOCK 同时假，⛔「架式已关、完美窗还开着」双账）。
@@ -128,6 +151,9 @@ static var shield_absorbed_dmg := 0
 # **0＝可开新结算**；向零递减，⛔ 第二个 bool 位。
 const PARRY_FRAMES := 12
 const PARRY_HIT_CD := 6
+const BREAK_CONTROL_FRAMES := 12
+static var punish_state_counts := {}
+var _break_control_frames_left := 0
 var _parry_frames_left := 0
 var _parry_hit_cd := 0
 # S40-c／C6 **占位常数**（🔴 作者保留域②未点头）：取主理人推荐的 0.5，且按同一条裁定的后半句
@@ -328,6 +354,171 @@ func skill_active() -> bool:
 	return skill_t > 0.0
 
 
+## R106 WP2b：dead 后、_tick_timers 前消费；同拍去重与抑制保留由 Game 单槽负责。
+func _consume_r106_input_buffer() -> void:
+	if Game.main == null or not is_instance_valid(Game.main):
+		return
+	if autopilot:
+		if Game.clear_r106_input_buffer():
+			Game.r106_note_buffer_blocked()
+		return
+	var action := Game.peek_r106_input_action()
+	if action == "":
+		return
+	if not control_locked and not Input.is_action_just_pressed(action) \
+			and action in ["shoot", "melee_heavy"] \
+			and (_fire_cd > 0.0 or _reload_t > 0.0 or _swap_t > 0.0):
+		Game.r106_note_buffer_blocked()
+		return
+	var engine_edge := Input.is_action_just_pressed(action)
+	var relic_suppressed := relic_suppress_t > 0.0 and Game._r106_is_relic_action(action)
+	var entry := Game.consume_r106_input(action, engine_edge, control_locked, relic_suppressed)
+	if entry.is_empty():
+		return
+	match action:
+		"shoot":
+			_r106_replay_shoot = true
+			_r106_replay_aim = entry.get("aim_snapshot", _aim)
+		"bomb":
+			_r106_replay_bomb = true
+			_r106_replay_bomb_target = entry.get("target_snapshot", global_position + _aim * 90.0)
+		"skill":
+			_r106_replay_skill = true
+		"swap":
+			_r106_replay_swap = true
+		"melee_heavy":
+			_r106_replay_heavy_press = true
+			_r106_replay_heavy_released = bool(entry.get("released_in_freeze", false))
+		_:
+			for id in Data.ACTIVE_RELICS:
+				if String(Data.ACTIVE_RELICS[id]["key_action"]) == action:
+					_r106_replay_relic_id = String(id)
+					break
+
+
+## R112 s408：重连前拆旧连接；同一 source 不重复接线。
+func _connect_life_borrow_source(source: Node) -> void:
+	if not is_instance_valid(source):
+		return
+	if life_borrow_source == source:
+		return
+	_disconnect_life_borrow_source()
+	if not source.is_connected("life_borrow_started", _on_life_borrow_started):
+		source.connect("life_borrow_started", _on_life_borrow_started)
+	if not source.is_connected("life_borrow_shortened", _on_life_borrow_shortened):
+		source.connect("life_borrow_shortened", _on_life_borrow_shortened)
+	if not source.is_connected("life_borrow_ended", _on_life_borrow_ended):
+		source.connect("life_borrow_ended", _on_life_borrow_ended)
+	life_borrow_source = source
+
+
+func _disconnect_life_borrow_source() -> void:
+	var source := life_borrow_source
+	life_borrow_source = null
+	if not is_instance_valid(source):
+		return
+	if source.is_connected("life_borrow_started", _on_life_borrow_started):
+		source.disconnect("life_borrow_started", _on_life_borrow_started)
+	if source.is_connected("life_borrow_shortened", _on_life_borrow_shortened):
+		source.disconnect("life_borrow_shortened", _on_life_borrow_shortened)
+	if source.is_connected("life_borrow_ended", _on_life_borrow_ended):
+		source.disconnect("life_borrow_ended", _on_life_borrow_ended)
+
+
+func _on_life_borrow_started(source: Node, frames: int) -> void:
+	if not is_instance_valid(source):
+		return
+	_connect_life_borrow_source(source)
+	life_borrow_frames_left = frames
+	life_borrow_shorten_count = int(source.get("life_borrow_shorten_count"))
+	_sync_life_borrow_source()
+	_tick_buffs(0.0)
+
+
+func _on_life_borrow_shortened(source: Node, frames: int, count: int) -> void:
+	if not is_instance_valid(source):
+		return
+	if is_instance_valid(life_borrow_source) and source != life_borrow_source:
+		return
+	_connect_life_borrow_source(source)
+	life_borrow_frames_left = frames
+	life_borrow_shorten_count = count
+	_sync_life_borrow_source()
+	_tick_buffs(0.0)
+
+
+func _on_life_borrow_ended(source: Node) -> void:
+	if not is_instance_valid(source) or source != life_borrow_source:
+		return
+	_clear_life_borrow()
+
+
+## 鬼是唯一时钟：信号只通知， frames/count 一律从 source 现读。
+func _sync_life_borrow_source() -> void:
+	var source := life_borrow_source
+	if not is_instance_valid(source):
+		_clear_life_borrow()
+		return
+	var count := int(source.get("life_borrow_shorten_count"))
+	# STAGGER 只镜像借寿预算；破绽窗本身不催玩家变老。
+	var source_state = source.get("life_borrow_state")
+	if String(source_state) == "STAGGER":
+		life_borrow_shorten_count = count
+		life_borrow_stage = "youth"
+		_sync_life_borrow_sprite()
+		return
+	var frames := int(source.get("life_borrow_frames_left"))
+	if frames <= 0:
+		_clear_life_borrow()
+		return
+	life_borrow_frames_left = frames
+	life_borrow_shorten_count = count
+	life_borrow_stage = _life_borrow_stage_for_frames(frames, count)
+	_sync_life_borrow_sprite()
+
+
+func _life_borrow_stage_for_frames(frames: int, count: int) -> String:
+	if frames <= 0:
+		return "youth"
+	# 裁定探针 300→240→180→180：第 3 次挣脱同拍 old，第 4 次数不变。
+	if count >= 3:
+		return "old"
+	if frames >= 241:
+		return "youth"
+	if frames >= 121:
+		return "middle"
+	return "old"
+
+
+func _sync_life_borrow_sprite() -> void:
+	if sprite == null:
+		return
+	var next_frames := Assets.w_frames(life_borrow_stage)
+	if sprite.sprite_frames == next_frames:
+		return
+	var keep_animation := sprite.animation
+	var keep_frame := sprite.frame
+	var keep_playing := sprite.is_playing()
+	sprite.sprite_frames = next_frames
+	if next_frames.has_animation(keep_animation):
+		sprite.animation = keep_animation
+		sprite.frame = mini(keep_frame, next_frames.get_frame_count(keep_animation) - 1)
+	else:
+		sprite.animation = "idle"
+		sprite.frame = 0
+	if keep_playing:
+		sprite.play()
+
+
+func _clear_life_borrow() -> void:
+	_disconnect_life_borrow_source()
+	life_borrow_stage = "youth"
+	life_borrow_shorten_count = 0
+	life_borrow_frames_left = 0
+	_sync_life_borrow_sprite()
+	_tick_buffs(0.0)
+
+
 # ---------------- 主循环 ----------------
 
 func _physics_process(delta: float) -> void:
@@ -340,6 +531,8 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, 300.0 * delta)
 		move_and_slide()
 		return
+	_consume_r106_input_buffer()
+	_sync_life_borrow_source()
 	_tick_buffs(delta)
 	_tick_timers(delta)
 	_tick_relic_timers()
@@ -652,6 +845,7 @@ func _stance_probe_report() -> void:
 
 
 func _update_aim_and_fire(delta: float) -> void:
+	var replay_shoot := _r106_replay_shoot
 	var want_shoot := false
 	if autopilot:
 		var target := _nearest_enemy()
@@ -664,10 +858,14 @@ func _update_aim_and_fire(delta: float) -> void:
 				_aim = Vector2.DOWN
 			want_shoot = true
 	elif not control_locked:
-		_aim = (get_global_mouse_position() - global_position).normalized()
-		if _aim == Vector2.ZERO:
-			_aim = Vector2.DOWN
-		want_shoot = Input.is_action_pressed("shoot")
+		if replay_shoot:
+			_aim = _r106_replay_aim
+		else:
+			_aim = (get_global_mouse_position() - global_position).normalized()
+			if _aim == Vector2.ZERO:
+				_aim = Vector2.DOWN
+		want_shoot = Input.is_action_pressed("shoot") or replay_shoot
+	_r106_replay_shoot = false
 
 	_fire_cd -= delta
 	if want_shoot and _fire_cd <= 0.0 and _reload_t <= 0.0 and _swap_t <= 0.0:
@@ -680,12 +878,28 @@ func _update_aim_and_fire(delta: float) -> void:
 		else:
 			_fire()
 		_fire_cd = _interval()
+	elif replay_shoot:
+		Game.r106_note_buffer_blocked()
 
 
 func _swing_sfx(heavy: bool) -> void:
 	# R99 §C-4／补裁 §J7：抖程只走 fx_rng（呈现层旁路・E1 合法面）・⛔ 动主序列取数（那会漂 E1 指纹）・⛔ 把抖程塞进 Game.sfx 默认参
 	var pitch := Game.fx_rng.randf_range(0.92, 1.1) * (0.8 if not heavy else 0.7)
 	Game.sfx("melee_sw" if not heavy else "melee_heavy", pitch, -8.0 if not heavy else 0.0)
+
+
+func _phase_boom_check(d: Dictionary, muzzle: Vector2) -> void:
+	var raw = d.get("phase_boom", null)
+	if not raw is Dictionary:
+		return
+	var n := int(raw.get("n", 0))
+	if n <= 0:
+		return
+	var used := int(d["mag"]) - int(slot_mags.get(cur_weapon(), int(d["mag"])))
+	if used % n != 0:
+		return
+	Game.main.explode(muzzle, float(raw["radius"]),
+		float(d["dmg"]) * damage_mult * bullet_dmg_mult * float(raw["mult"]), false)
 
 
 func _interval() -> float:
@@ -709,7 +923,19 @@ func _fire() -> void:
 	var muzzle := global_position + _aim * 10.0 + Vector2(0, -6)
 	Game.main.spawn_muzzle_spark(muzzle, _aim.x < 0.0)
 	Game.sfx("shoot", Game.fx_rng.randf_range(0.92, 1.1), -4.0)
+	_phase_boom_check(d, muzzle)
 	var n: int = int(d["count"]) + extra_count
+	var echo_range := 240.0
+	if float(d["life"]) > 0.0:
+		echo_range = minf(float(d["speed"]) * float(d["life"]), 240.0)
+	var echo_arc := maxf(1.0, float(maxi(0, n - 1)) * absf(float(d["spread"])))
+	Game.main.record_player_attack_echo({
+		"id": "player_shot:" + String(d.get("id", cur_weapon())),
+		"range": echo_range, "arc": echo_arc, "width": 2.0,
+		"edge_tint": d["tint"], "edge_alpha": 1.0, "direction": _aim,
+		"path": PackedVector2Array([muzzle, muzzle + _aim * echo_range]),
+		"origin": global_position,
+	})
 	var base_angle := _aim.angle()
 	for i in n:
 		var offset_deg := (float(i) - float(n - 1) * 0.5) * float(d["spread"])
@@ -747,7 +973,17 @@ func _swing(heavy := false) -> void:
 		_swing_sfx(true)
 	else:
 		_swing_sfx(false)
-	var d := cur_def()
+	var d := cur_def().duplicate(true)
+	var borrow_id := _borrow_attack_id
+	_borrow_attack_id = ""
+	var borrowed := borrow_id != "" and Data.K3_BORROW_MELEE.has(borrow_id)
+	if borrowed:
+		var borrow: Dictionary = Data.K3_BORROW_MELEE[borrow_id]
+		d["kind"] = String(borrow["kind"])
+		d["reach"] = float(borrow["reach"])
+		d["arc_deg"] = float(borrow["arc_deg"])
+		d["dmg"] = float(borrow["dmg"])
+		d["tint"] = borrow["tint"]
 	var kind := String(d["kind"])
 	# 🔴 这一发排在任何命中分支之前：抽进循环＝「命中几个抽几个」，抽进 `if hits > 0` 之后
 	#    ＝「空挥不抽」（HP-3 禁第③条的字面形态），补进 start_run ＝「整局凑一次」（禁第①条）。
@@ -762,9 +998,20 @@ func _swing(heavy := false) -> void:
 	_probe_stance_shot()
 	var reach := float(d["reach"])
 	var half := deg_to_rad(float(d["arc_deg"])) * 0.5 * (1.5 if _sweep_flow_t > 0.0 else 1.0)
+	Game.main.record_player_attack_echo({
+		"id": "player_melee:" + String(d.get("id", cur_weapon())),
+		"range": reach, "arc": rad_to_deg(half * 2.0), "width": 2.0,
+		"edge_tint": d["tint"], "edge_alpha": 1.0, "direction": _aim,
+		"path": PackedVector2Array(), "origin": global_position,
+	})
+	if borrowed and Game.main != null and Game.main.has_method("spawn_borrow_slash"):
+		Game.main.spawn_borrow_slash(borrow_id, global_position, _aim, rad_to_deg(half * 2.0))
 	# N5／V-D1：乘区与弹幕侧同式；`bullet_dmg_mult` 名字带 bullet 但它是玩家侧全局伤害倍率，
 	# 近战吃它是有意的（否则一半升级卡对近战失效）；⛔ `bullet_scale`——那是贴图尺寸。
 	var dmg := float(d["dmg"]) * damage_mult * bullet_dmg_mult * (2.0 if crit else 1.0)
+	# R112 s408/K3：当前挥击伤害已快照；挣脱记账只影响下一拍倍率，命中/空挥都调。
+	if borrowed and is_instance_valid(life_borrow_source) and life_borrow_source.has_method("shorten_life_borrow"):
+		life_borrow_source.shorten_life_borrow()
 	var booms := []
 	# N9／V-B7：spear 无视正面甲（实稿 §3.4）。🔴 只在本结算内有效，置位与清零夹住整个扫描，
 	#    ⛔ 改 slug.take_damage 签名、⛔ 写进任何持久字段（跨帧残留＝下一发子弹也不减甲，红）。
@@ -780,13 +1027,16 @@ func _swing(heavy := false) -> void:
 		if to_e.length() > reach:
 			continue
 		# `angle_difference` 而非减法：±180° 环绕处直接相减会把正后方读成「在扇内」。
-		if absf(angle_difference(to_e.angle(), _aim.angle())) > half:
+		# 半角等号需吸收浮点角差；扇区定义与 rng 不变。
+		if absf(angle_difference(to_e.angle(), _aim.angle())) > half + 0.000001:
 			continue
 		# HP-4／V-B6：from_dir 必须是玩家指向敌人的单位向量——正面减伤只认它，⛔ Vector2.ZERO。
 		if hits == 0:
 			Game.hitstop_t = (Game.HITSTOP_STEPS_HEAVY if heavy else Game.HITSTOP_STEPS) * Game.FIXED_DT
 		hits += 1
 		e.take_damage(dmg, to_e.normalized(), crit, float(d.get("knock", 60.0)))
+		if d.get("slow_on_hit", null) != null and is_instance_valid(e) and not e.dead:
+			e.apply_slow(float(d["slow_on_hit"]["mult"]), float(d["slow_on_hit"]["dur"]))
 		if kind == "shieldbash" and is_instance_valid(e) and not e.dead:
 			e.apply_slow(0.6, 1.2)		# N8／V-B5；⛔ 击退（apply_blast_push 与 dash 位移区间纠缠）
 		if crit and crit_boom:
@@ -808,7 +1058,7 @@ func _swing(heavy := false) -> void:
 		var to_b: Vector2 = b.global_position - global_position
 		if to_b.length() > reach:
 			continue
-		if absf(angle_difference(to_b.angle(), _aim.angle())) > half:
+		if absf(angle_difference(to_b.angle(), _aim.angle())) > half + 0.000001:
 			continue
 		# A5 视觉：确定性迸星。`flip` 取「回指玩家的方向」`-b.vel.normalized()` 的 x 符号，
 		#    符号约定照 `bullet.gd` 的 `ex.setup("spark", 0.35, vel.x < 0.0)`；⛔ 抽 `Game.rng`，
@@ -858,6 +1108,72 @@ func _shield_reach() -> float:
 	return float(cur_def().get("reach", 0.0))
 
 
+## R106 WP2c：空 id 只保留旧敌弹扫描行为；接触侧必须显式 contact 才自动防御。
+func _r106_guard_policy(attack_id: String) -> String:
+	if attack_id == "":
+		return "auto"
+	if not Data.ATTACKS.has(attack_id) or not Data.ATTACKS[attack_id] is Dictionary:
+		return "none"
+	return String(Data.ATTACKS[attack_id].get("guard_policy", "none"))
+
+
+## R111 K3：只有顶层白招且借用表有该 id 才武装；空 id/auto/红招一律不武装。
+func _arm_k3_borrow(attack_id: String, from_pos: Vector2) -> void:
+	if attack_id == "" or _r106_guard_policy(attack_id) != "parry":
+		return
+	if Data.K3_BORROW_MELEE.has(attack_id):
+		_borrow_attack_id = attack_id
+		if Game.main != null and Game.main.has_method("spawn_borrow_trace"):
+			Game.main.spawn_borrow_trace(attack_id, from_pos, global_position)
+
+
+## 特殊白色近战只接手动完美窗；不写通用 stun、不调用 Boss.apply_stun。
+func _r106_try_contact_parry(attack_id: String, from_node: Node) -> bool:
+	if _r106_guard_policy(attack_id) != "parry" or not _shield_parry() or not is_instance_valid(from_node):
+		return false
+	if from_node.global_position.distance_to(global_position) > _shield_reach():
+		return false
+	parry_count += 1
+	_record_punish_state("stagger")
+	if from_node.has_method("apply_parry_punish"):
+		from_node.apply_parry_punish(attack_id)
+	if "variant" in from_node and String(from_node.get("variant")) == "jie_shou":
+		var life_borrow_count := int(from_node.get("life_borrow_shorten_count"))
+		_on_life_borrow_shortened(from_node, maxi(1, 360 - life_borrow_count * 60), life_borrow_count)
+	_arm_k3_borrow(attack_id, from_node.global_position)
+	_parry_hit_cd = PARRY_HIT_CD
+	Game.main.spawn_muzzle_spark(from_node.global_position, (global_position - from_node.global_position).x < 0.0)
+	return true
+
+
+func _r106_can_auto_guard_contact(attack_id: String, from_node: Node) -> bool:
+	if attack_id != "contact" or _r106_guard_policy(attack_id) != "auto":
+		return false
+	if not _shield_raise() or _parry_hit_cd < 0 or not is_instance_valid(from_node):
+		return false
+	return from_node.global_position.distance_to(global_position) <= _shield_reach()
+
+
+## 接触侧自动硬格：同一 BLOCK_MULT、同一截断到 0 守卫；零返还/stun/parry_count。
+func _settle_auto_contact(dmg: int, from_node: Node, attack_id: String) -> void:
+	var raw := int(dmg)
+	var after := int(float(raw) * BLOCK_MULT)
+	var from_pos: Vector2 = from_node.global_position
+	shield_absorbed_dmg += raw - after
+	block_count += 1
+	auto_guard_count += 1
+	_parry_hit_cd = -PARRY_HIT_CD
+	Game.main.spawn_muzzle_spark(from_pos, (global_position - from_pos).x < 0.0)
+	if after > 0:
+		take_damage(after, from_pos, null, attack_id)
+
+
+## 敌弹侧自动硬格完整复用 _settle_block；本函数只补审计计数。
+func _settle_auto_guard(b: Node) -> void:
+	_settle_block(b)
+	auto_guard_count += 1
+
+
 ## 每颗敌弹各自结算（裁定件 §1-C2 第 1~4 条），优先级照实稿 §3.2 步骤 3，⛔ 窗口内全吃。
 func _update_shield_scan() -> void:
 	if not _shield_raise():
@@ -876,6 +1192,16 @@ func _update_shield_scan() -> void:
 		#    不可清扫的＝不可盾反的，⛔ 两套『什么算激光』的说法」⇒ ⛔ 在此内联重写那七个条件。
 		if not b.is_sweepable():
 			continue
+		var attack_id := "" if b.get("attack_id") == null else String(b.get("attack_id"))
+		var guard_policy := _r106_guard_policy(attack_id)
+		if attack_id != "" and guard_policy == "none":
+			continue
+		if attack_id != "" and guard_policy == "parry":
+			## 白色特殊只认手动完美窗，不落自动/后续硬格。
+			if _parry_frames_left > 0:
+				k_in_raise += 1
+				_settle_parry(b, k_in_raise)
+			continue
 		var to_b: Vector2 = b.global_position - global_position
 		if to_b.length() > reach:
 			continue
@@ -886,8 +1212,10 @@ func _update_shield_scan() -> void:
 		elif _parry_frames_left > 0:
 			k_in_raise += 1
 			_settle_parry(b, k_in_raise)
+		elif guard_policy == "auto":
+			_settle_auto_guard(b)
 		else:
-			_settle_block(b)
+			continue
 
 
 ## PARRY：弹被消耗、不结算伤害、`parry_count` 单独记一条。
@@ -898,6 +1226,8 @@ func _update_shield_scan() -> void:
 ## ⛔ 改写成「同帧敌弹总数」：八向环 8 颗同帧入盾那一拍，实测＝1 颗走 PARRY＋1 颗走 BLOCK＋6 颗因负号冷却本拍不处理（证据面 P-K8 #81/#82），k 只能等于 1。
 ## A-2 只递不用：本函数行为一字不变（计数、置冷却、迸星、queue_free），返还表落地前 k 仅作可观测入参。
 func _settle_parry(b: Node, k: int) -> void:
+	var attack_id := "" if b.get("attack_id") == null else String(b.get("attack_id"))
+	_arm_k3_borrow(attack_id, b.global_position)
 	parry_count += 1
 	_parry_hit_cd = PARRY_HIT_CD
 	_shield_spark(b)
@@ -946,6 +1276,7 @@ func _start_reload() -> void:
 
 
 func _update_bomb_input() -> void:
+	var replay_bomb := _r106_replay_bomb
 	var want_bomb := false
 	var target := global_position + _aim * 90.0
 	if autopilot:
@@ -954,26 +1285,37 @@ func _update_bomb_input() -> void:
 			var t := _nearest_enemy()
 			target = t.global_position if t else target
 	else:
-		want_bomb = Input.is_action_just_pressed("bomb")
+		want_bomb = Input.is_action_just_pressed("bomb") or replay_bomb
 		if want_bomb:
-			target = get_global_mouse_position()
+			target = _r106_replay_bomb_target if replay_bomb else get_global_mouse_position()
 			if target.distance_to(global_position) > 130.0:
 				target = global_position + (target - global_position).normalized() * 130.0
+	_r106_replay_bomb = false
 	if want_bomb and bombs > 0 and not dead:
 		bombs -= 1
 		bombs_changed.emit(bombs, bomb_cap)
 		var bomb := BombScript.new()
 		bomb.setup(global_position, target, 46.0 + 8.0 * bomb_level, 6.0 + 2.0 * bomb_level)
 		Game.main.entities.add_child(bomb)
+	elif replay_bomb:
+		Game.r106_note_buffer_blocked()
 
 
 func _update_skill_input() -> void:
 	if control_locked:
 		return
-	if Input.is_action_just_pressed("skill"):
+	var replay_skill := _r106_replay_skill
+	var replay_swap := _r106_replay_swap
+	if Input.is_action_just_pressed("skill") or replay_skill:
+		if replay_skill and skill_cd > 0.0:
+			Game.r106_note_buffer_blocked()
 		activate_skill()
-	if Input.is_action_just_pressed("swap"):
+	if Input.is_action_just_pressed("swap") or replay_swap:
+		if replay_swap and _swap_t > 0.0:
+			Game.r106_note_buffer_blocked()
 		swap_weapon()
+	_r106_replay_skill = false
+	_r106_replay_swap = false
 
 
 # ---------------- F2 主动遗物（Sprint 10 §十一）----------------
@@ -986,10 +1328,14 @@ func apply_slow(mult: float, dur: float) -> void:
 func _update_relic_input() -> void:
 	if control_locked or relic_suppress_t > 0.0:
 		return
+	var replay_id := _r106_replay_relic_id
 	for id in Data.ACTIVE_RELICS:
 		var ka: String = String(Data.ACTIVE_RELICS[id]["key_action"])
-		if Input.is_action_just_pressed(ka):
-			_activate_relic(id)
+		if Input.is_action_just_pressed(ka) or String(id) == replay_id:
+			var evidence := _activate_relic(id)
+			if String(id) == replay_id and bool(evidence.get("blocked", false)):
+				Game.r106_note_buffer_blocked()
+	_r106_replay_relic_id = ""
 
 
 ## 激活遗物：冷却检查 → 按效果分派 → 置冷却；返回证据 dict（探针/调试用）
@@ -2326,20 +2672,26 @@ func _autopilot_move(delta: float) -> Vector2:
 # ---------------- 受击/增益 ----------------
 
 ## 敌人接触伤害入口（带反伤判定）
-func take_damage_from(dmg: int, from_node: Node) -> void:
+func take_damage_from(dmg: int, from_node: Node, attack_id := "") -> void:
 	# 环绕护盾（主动遗物）：环盾期间豁免接触伤害（敌弹已在半径内被摧毁）
 	if relic_shield_t > 0.0:
 		return
+	# 手动完美盾反优先于自动；特殊红招不进入自动分支。
+	if _r106_try_contact_parry(attack_id, from_node):
+		return
+	if _r106_can_auto_guard_contact(attack_id, from_node):
+		_settle_auto_contact(dmg, from_node, attack_id)
+		return
 	if thorns and not dead and is_instance_valid(from_node) and from_node.has_method("take_damage"):
 		from_node.take_damage(1.0, Vector2.ZERO, false)
-	take_damage(dmg, from_node.global_position if is_instance_valid(from_node) else global_position)
+	take_damage(dmg, from_node.global_position if is_instance_valid(from_node) else global_position, null, attack_id)
 
 
 func grant_invuln(sec: float) -> void:
 	_invuln_t = maxf(_invuln_t, sec)
 
 
-func take_damage(dmg: int, from_pos: Vector2, _from_node: Node = null) -> void:
+func take_damage(dmg: int, from_pos: Vector2, _from_node: Node = null, _attack_id := "") -> void:
 	if dead or _invuln_t > 0.0 or control_locked:
 		return
 	if _immortal:
@@ -2371,6 +2723,7 @@ func take_damage(dmg: int, from_pos: Vector2, _from_node: Node = null) -> void:
 	_knock = (global_position - from_pos).normalized() * 130.0
 	hp_changed.emit(hp, max_hp)
 	damaged.emit(dmg)
+	_dispatch_punish_state(_attack_id, _from_node)
 	Game.shake(0.35)
 	Game.sfx("hit", 0.7, -2.0)
 	sprite.modulate = Color(1.0, 0.4, 0.4)
@@ -2389,7 +2742,34 @@ func take_damage(dmg: int, from_pos: Vector2, _from_node: Node = null) -> void:
 		_die()
 
 
+func _record_punish_state(token: String) -> void:
+	if token != "":
+		punish_state_counts[token] = int(punish_state_counts.get(token, 0)) + 1
+
+
+func _dispatch_punish_state(attack_id: String, from_node: Node) -> void:
+	if dead or hp <= 0 or attack_id == "" or not Data.ATTACKS.has(attack_id):
+		return
+	var row: Dictionary = Data.ATTACKS[attack_id]
+	var token := String(row.get("punish_state", ""))
+	_record_punish_state(token)
+	match token:
+		"break":
+			_break_control_frames_left = BREAK_CONTROL_FRAMES
+		"recovery", "desync":
+			if is_instance_valid(from_node) and from_node.has_method("apply_punish_state"):
+				from_node.apply_punish_state(attack_id, token)
+		"stagger":
+			pass
+
+
+func can_break() -> bool:
+	return _break_control_frames_left > 0
+
+
 func _die() -> void:
+	_borrow_attack_id = ""
+	_clear_life_borrow()
 	if autopilot:
 		print("[SMOKE-P] _die called")
 	dead = true
@@ -2442,9 +2822,25 @@ func _tick_buffs(delta: float) -> void:
 	for id in expired:
 		_buffs.erase(id)
 
+	# R112 s408：年龄倍率在重算后单点叠加；youth 为中性，middle/old 逐拍复位后相乘。
+	match life_borrow_stage:
+		"youth":
+			speed_mult *= 1.0
+			rate_buff_mult *= 1.0
+			damage_mult *= 1.0
+		"middle":
+			speed_mult *= 0.85
+			rate_buff_mult *= 0.85
+			damage_mult *= 0.90
+		"old":
+			speed_mult *= 0.70
+			rate_buff_mult *= 0.75
+			damage_mult *= 0.80
+
 
 func _tick_timers(delta: float) -> void:
 	_invuln_t = maxf(0.0, _invuln_t - delta)
+	_break_control_frames_left = maxi(0, _break_control_frames_left - 1)
 	_reload_t = maxf(0.0, _reload_t - delta)
 	_swap_t = maxf(0.0, _swap_t - delta)
 	skill_cd = maxf(0.0, skill_cd - delta)
@@ -2452,7 +2848,13 @@ func _tick_timers(delta: float) -> void:
 	# R99a §H-2：重击＝按下期间累计、松手当帧结算（本簇＝玩家侧唯一新增计时簇・⛔ 另起第二把秒表）。
 	# 非近战持握时新键不产生任何效果；无输入态（冒烟⇄自动）下 is_action_pressed 恒假⇒既有节奏逐字不变。
 	var on_melee := WeaponsClass.is_melee_kind(String(cur_def().get("kind", "")))
-	if on_melee and Input.is_action_pressed("melee_heavy"):
+	var heavy_press := Input.is_action_pressed("melee_heavy") or _r106_replay_heavy_press
+	if on_melee and _r106_replay_heavy_press and _r106_replay_heavy_released:
+		## 冻结内按下并松开：只补短按，不代攒 0.30s；仍过原三闸。
+		_heavy_hold_t = 0.0
+		_r106_replay_shoot = true
+		_r106_replay_aim = _aim
+	elif on_melee and heavy_press:
 		_heavy_hold_t += delta
 	elif _heavy_hold_t > 0.0:
 		var charged := _heavy_hold_t >= 0.30
@@ -2460,6 +2862,8 @@ func _tick_timers(delta: float) -> void:
 		if charged and _fire_cd <= 0.0 and _reload_t <= 0.0 and _swap_t <= 0.0:
 			_swing(true)
 			_fire_cd = _interval()
+	_r106_replay_heavy_press = false
+	_r106_replay_heavy_released = false
 	if _invuln_t > 0.0:
 		sprite.visible = fmod(_invuln_t, 0.2) > 0.1
 	else:

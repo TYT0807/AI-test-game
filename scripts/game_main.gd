@@ -23,6 +23,10 @@ const PrismWardenScript := preload("res://scripts/boss.gd")
 const Boss2Script := preload("res://scripts/boss2.gd")
 const Boss3Script := preload("res://scripts/boss3.gd")
 const AllyScript := preload("res://scripts/ally.gd")
+const AttackTellScript := preload("res://scripts/attack_tell.gd")
+const FacelessScript := preload("res://scripts/faceless.gd")
+const AnswerDirectorScript := preload("res://scripts/answer_director.gd")
+const MerchantLedgerScript := preload("res://scripts/merchant_ledger.gd")
 
 var _ally: Node2D = null  # kindred 印记的协战水晶（每局重生成）
 const PCamHost := preload("res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd")
@@ -55,6 +59,7 @@ const META_WEAPON_POOL_BASELINE := [
 const ARENA_W := 44
 const ARENA_H := 28
 const TILE := 16
+const CAMPAIGN_FLOORS := 12
 const WALL_COORD := Vector2i(3, 2)
 const VOID_COORD := Vector2i(3, 0)
 const HAZARD_COORD := Vector2i(2, 1)
@@ -71,6 +76,21 @@ const FLOOR_TINTS := [
 var player: CharacterBody2D
 var turret: Node2D
 var entities: Node2D
+var telegraphs: Node2D
+var _attack_tells: Dictionary = {}
+var _r106_tell_checked := 0
+var _r106_tell_failed := 0
+var _r106_guard_checked := 0
+var _r106_guard_failed := 0
+var _r106_boss_checked := 0
+var _r106_boss_failed := 0
+# s512 T7：M2 痕阶／M1 掌讳／M4 香 三条探针的计数位（口径同 _r106_*：checked 入口复位、failed 只累加）
+var _tr_checked := 0
+var _tr_failed := 0
+var _tb_checked := 0
+var _tb_failed := 0
+var _ic_checked := 0
+var _ic_failed := 0
 var hud: CanvasLayer
 var upgrade_panel: CanvasLayer
 var shrine_panel: CanvasLayer
@@ -114,6 +134,18 @@ var abyss_hp_mult := 1.0
 var abyss_speed_mult := 1.0
 var abyss_dmg_mult := 1.0
 var abyss_tier := 0
+var campaign_complete := false
+var _smoke_controller_mode := ""
+var _smoke_controller_phase := ""
+var _smoke_controller_floor := 0
+var _smoke_controller_frames := 0
+var _smoke_controller_gates := 0
+var _smoke_controller_parries := 0
+var _smoke_controller_wait := 0
+var _smoke_controller_last_floor := -1
+var _smoke_controller_last_room := Vector2i(999, 999)
+var _smoke_controller_done := false
+var attack_echo_history: Array[Dictionary] = []
 var diamond_mult := 1.0
 var resonance := 0
 var _resonance_step := 5
@@ -124,6 +156,8 @@ var _theme_t := 0.0
 # 🔴 它不是状态：近战结算是同步的一次函数调用，标志只在那次调用的栈内为真，函数返回前必被清掉。
 #    ⛔ 持久化、⛔ 存进存档、⛔ 跨帧留活——V-B7 的边界态专门抓「紧接下一发普通子弹又按 armor 减伤」。
 var _melee_pierce_armor := false
+var _life_borrow_spawned := false
+var _life_borrow_ghost: Node = null
 var _room_spawned := 0
 var _spawn_cd := 0.0
 var _doors: Array = []
@@ -156,12 +190,16 @@ func _ready() -> void:
 	Game.main = self
 	Game.reset()
 	Upgrades.reset()
-	_smoke = OS.get_environment("SMOKE") != ""
+	_smoke = OS.get_environment("SMOKE") != "" or OS.get_environment("SMOKE_CAMPAIGN") != "" \
+		or OS.get_environment("SMOKE_SIGNATURE") != "" or OS.get_environment("SMOKE_ENDING") != ""
 	Engine.time_scale = 2.0 if _smoke else 1.0
 
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
 	add_child(entities)
+	telegraphs = Node2D.new()
+	telegraphs.name = "AttackTelegraphs"
+	add_child(telegraphs)
 
 	player = PlayerScript.new()
 	player.position = Vector2(ARENA_W, ARENA_H) * TILE * 0.5
@@ -225,10 +263,19 @@ func _ready() -> void:
 		Game.daily_mode = true
 	if _smoke and OS.get_environment("SMOKE_CALAMITY") != "":
 		_calamity_forced = true
+	if OS.get_environment("SMOKE_SIGNATURE") != "":
+		_smoke_controller_mode = "signature"
+	elif OS.get_environment("SMOKE_ENDING") != "":
+		_smoke_controller_mode = "ending"
+	elif OS.get_environment("SMOKE_CAMPAIGN") != "":
+		_smoke_controller_mode = "campaign"
+	if _smoke_controller_mode != "":
+		Game.run_mode = "campaign"
 	start_run()
 
 	if _smoke:
-		player.autopilot = true
+		player.autopilot = _smoke_controller_mode != "signature" and _smoke_controller_mode != "ending"
+		player.control_locked = _smoke_controller_mode in ["signature", "ending"]
 		player._immortal = OS.get_environment("SMOKE_DEATH") == ""
 		if OS.get_environment("SMOKE_SAVE") != "":
 			_test_save_roundtrip()
@@ -282,6 +329,8 @@ func _ready() -> void:
 			_test_start_buffer()
 		if OS.get_environment("SMOKE_S32_SHRINE") != "":
 			_smoke_s32_shrine_probe()
+		if OS.get_environment("SMOKE_W8_FRAMES") != "":
+			_smoke_w8_frames_probe()
 		if OS.get_environment("SMOKE_SHRINE_CAL") != "":
 			_smoke_shrine_cal_probe()
 		if OS.get_environment("SMOKE_MELEE") != "":
@@ -298,6 +347,36 @@ func _ready() -> void:
 				Dev.err("parry", "SMOKE_PARRY 与 SMOKE_SWEEP 同进程双跑（异步段交错）⇒ 整条探针未跑")
 			else:
 				call_deferred("_smoke_parry_probe")
+		if OS.get_environment("SMOKE_R106_TELL") != "":
+			call_deferred("_smoke_r106_tell_probe")
+		if OS.get_environment("SMOKE_R106_GUARD") != "":
+			call_deferred("_smoke_r106_guard_probe")
+		if OS.get_environment("SMOKE_R106_BOSS") != "":
+			call_deferred("_smoke_r106_boss_probe")
+		if OS.get_environment("SMOKE_V12") != "" and OS.get_environment("SMOKE_TRACE_RANK") == "":
+			# s514 D-7：SMOKE_V12 只是 V-12 像素腿的开关，本体长在痕阶探针里；单开＝整段静默零跑，
+			# 造错态要响（口径同上面 SMOKE_PARRY×SMOKE_SWEEP），⛔ 让 run.sh 拿 rc=0 蒙过去
+			Dev.err("trace", "SMOKE_V12 未伴 SMOKE_TRACE_RANK ⇒ V-12 像素腿整条未跑")
+		if OS.get_environment("SMOKE_TRACE_RANK") != "" or OS.get_environment("SMOKE_TABOO") != "" \
+				or OS.get_environment("SMOKE_INCENSE") != "":
+			# s512 T7：三条探针同步跑、会清空敌人层并改玩家状态位，与既有异步探针同进程双跑必互相污染
+			# ⇒ 造错态要响（口径同 SMOKE_PARRY×SMOKE_SWEEP），⛔ 静默跳过让 run.sh 拿 rc=0 蒙过去
+			var t7_clash := ""
+			for t7_env in ["SMOKE_MELEE", "SMOKE_SWEEP", "SMOKE_PARRY",
+					"SMOKE_R106_TELL", "SMOKE_R106_GUARD", "SMOKE_R106_BOSS"]:
+				if OS.get_environment(t7_env) != "":
+					t7_clash = t7_env
+			if t7_clash != "":
+				Dev.err("trace", "痕阶探针与 %s 同进程双跑 ⇒ 整条探针未跑" % t7_clash)
+			else:
+				if OS.get_environment("SMOKE_TRACE_RANK") != "":
+					call_deferred("_smoke_trace_rank_probe")
+				if OS.get_environment("SMOKE_TABOO") != "":
+					call_deferred("_smoke_taboo_probe")
+				if OS.get_environment("SMOKE_INCENSE") != "":
+					call_deferred("_smoke_incense_probe")
+	if _smoke_controller_mode != "":
+		_smoke_controller_start()
 
 
 func _process(delta: float) -> void:
@@ -327,7 +406,9 @@ func _process(delta: float) -> void:
 					player.global_position.round(), camera.get_screen_center_position().round()])
 		if _smoke_frame % 900 == 0:
 			for e in get_tree().get_nodes_in_group("enemies"):
-				print("[SMOKE-E] %s hp=%.0f pos=%s" % [e.variant, e.hp, e.global_position.round()])
+				var enemy_variant: String = String(e.get("variant")) if e.get("variant") != null else "boss"
+				var enemy_hp: float = float(e.get("hp")) if e.get("hp") != null else 0.0
+				print("[SMOKE-E] %s hp=%.0f pos=%s" % [enemy_variant, enemy_hp, e.global_position.round()])
 		# 击杀停滞探针：连续 8 秒没击杀且有敌人时， dump 敌情
 		if Game.kills == _stall_last_kills:
 			_stall_t += delta
@@ -339,8 +420,11 @@ func _process(delta: float) -> void:
 			print("[SMOKE-STALL] player=%s room=%s state=%s" % [
 				player.global_position.round(), dungeon.current, room_state])
 			for e in get_tree().get_nodes_in_group("enemies"):
+				var enemy_variant: String = String(e.get("variant")) if e.get("variant") != null else "boss"
+				var enemy_hp: float = float(e.get("hp")) if e.get("hp") != null else 0.0
+				var enemy_dead: bool = bool(e.get("dead")) if e.get("dead") != null else false
 				print("[SMOKE-STALL]   %s hp=%.1f pos=%s dead=%s" % [
-					e.variant, e.hp, e.global_position.round(), e.dead])
+					enemy_variant, enemy_hp, e.global_position.round(), enemy_dead])
 		if OS.get_environment("SMOKE_SHOTS") != "" and not _shot_frames.is_empty():
 			if _smoke_frame >= int(_shot_frames[0]):
 				_shot_frames.pop_front()
@@ -350,6 +434,7 @@ func _process(delta: float) -> void:
 				print("[SMOKE] shot saved at frame ", _smoke_frame)
 		_smoke_shop_tick()
 		_smoke_secret_tick()
+		_smoke_campaign_controller(delta)
 		# BUG-001 断言：清场后坐标长时间几乎不动（纯 print，不产生 ERROR 行）
 		if room_state == "cleared" and is_instance_valid(player):
 			_smoke_stall_t += delta
@@ -359,6 +444,230 @@ func _process(delta: float) -> void:
 						dungeon.current, player.global_position.round()])
 				_smoke_stall_pos = player.global_position
 				_smoke_stall_t = 0.0
+
+
+func _smoke_controller_start() -> void:
+	if not _smoke or _smoke_controller_mode == "":
+		return
+	_smoke_controller_done = false
+	if _smoke_controller_mode == "signature":
+		_smoke_controller_floor = 4
+		_smoke_controller_phase = "spawn"
+		_smoke_controller_jump(4, "signature")
+		print("[SMOKE-SIGNATURE] start floor=4")
+	elif _smoke_controller_mode == "ending":
+		_smoke_controller_phase = "run"
+		_smoke_controller_jump(12, "answer")
+		print("[SMOKE-ENDING] start floor=12")
+	else:
+		_smoke_controller_phase = "run"
+		print("[SMOKE-CAMPAIGN] start mode=campaign floors=12")
+
+
+func _smoke_campaign_controller(_delta: float) -> void:
+	if not _smoke or _smoke_controller_mode == "" or _smoke_controller_done:
+		return
+	if dungeon == null or not is_instance_valid(player):
+		return
+	if Game.floor_num != _smoke_controller_last_floor or dungeon.current != _smoke_controller_last_room:
+		_smoke_controller_last_floor = Game.floor_num
+		_smoke_controller_last_room = dungeon.current
+		_smoke_controller_frames = 0
+		_smoke_controller_gates = 0
+		_smoke_controller_parries = 0
+	_smoke_controller_frames += 1
+	if _smoke_controller_wait > 0:
+		_smoke_controller_wait -= 1
+		return
+	match _smoke_controller_mode:
+		"signature":
+			_smoke_signature_controller()
+		"ending":
+			_smoke_controller_ending()
+		"campaign":
+			_smoke_controller_campaign()
+
+
+func _smoke_signature_controller() -> void:
+	if _smoke_controller_phase == "spawn":
+		if _smoke_controller_frames == 1:
+			_spawn_batch("signature")
+			var signature_id := String(dungeon.room(dungeon.current).get("signature_id", ""))
+			print("[SMOKE-SIGNATURE] floor=%d id=%s budget=%d" % [
+				_smoke_controller_floor, signature_id, _room_budget])
+			_smoke_controller_phase = "clear"
+	elif _smoke_controller_phase == "clear" and _smoke_controller_frames >= 6:
+		_smoke_force_clear_current_room()
+		_smoke_controller_phase = "wait"
+	elif _smoke_controller_phase == "wait" and _smoke_controller_wait <= 0:
+		if _smoke_controller_floor < 11:
+			_smoke_controller_floor += 1
+			_smoke_controller_phase = "spawn"
+			_smoke_controller_jump(_smoke_controller_floor, "signature")
+		else:
+			_smoke_controller_finish("SIGNATURE", "count=8")
+
+
+func _smoke_controller_ending() -> void:
+	if String(dungeon.room(dungeon.current).get("kind", "")) != "answer":
+		_smoke_controller_jump(12, "answer")
+		return
+	_smoke_controller_answer()
+
+
+func _smoke_controller_campaign() -> void:
+	if campaign_complete:
+		_smoke_controller_finish("CAMPAIGN", "floors=12")
+		return
+	var kind := String(dungeon.room(dungeon.current).get("kind", ""))
+	if Game.floor_num == 7 and kind == "boss":
+		_smoke_controller_faceless()
+		return
+	if Game.floor_num == 12 and kind == "answer":
+		_smoke_controller_answer()
+		return
+	if room_state == "combat" and _smoke_controller_frames >= 30:
+		_smoke_force_clear_current_room()
+		print("[SMOKE-CAMPAIGN] forced_clear floor=%d room=%s" % [Game.floor_num, dungeon.current])
+		return
+	if room_state == "cleared":
+		var stairs := get_tree().get_first_node_in_group("stairs_target")
+		if stairs != null:
+			player.global_position = stairs.global_position
+			return
+		var door_pos := autopilot_door_target()
+		if door_pos != Vector2.ZERO:
+			player.global_position = door_pos
+			if auto_door_dir != Vector2i.ZERO:
+				use_door(auto_door_dir)
+
+
+func _smoke_controller_faceless() -> void:
+	var faceless := _smoke_find_faceless()
+	if faceless == null:
+		return
+	match String(faceless.state):
+		"INTRO":
+			faceless.frames = 1
+			faceless._physics_process(1.0 / 60.0)
+		"WINDUP", "ACTIVE":
+			if _smoke_controller_parries < 3:
+				faceless.apply_parry_punish("parry_strike")
+				_smoke_controller_parries += 1
+				if faceless.arms == 0:
+					faceless.hp = minf(faceless.hp, faceless.max_hp * 0.5)
+				faceless.recovery = 1
+				print("[SMOKE-CAMPAIGN] faceless_parry=%d arms=%d" % [
+					_smoke_controller_parries, faceless.arms])
+		"RECOVERY":
+			faceless.recovery = 1
+			faceless._physics_process(1.0 / 60.0)
+		"SHELL":
+			faceless.frames = 1
+			faceless._physics_process(1.0 / 60.0)
+
+
+func _smoke_controller_answer() -> void:
+	var director := _smoke_find_answer_director()
+	if director == null:
+		return
+	match String(director.state):
+		"PAGE":
+			director._on_page_entered(player)
+		"ECHO":
+			director.beat = director.ECHO_BEATS - 1
+			director.echo_clock = director.ECHO_BEAT_FRAMES - 1
+			director._physics_process(1.0 / 60.0)
+		"WINDUP":
+			director.windup = 1
+			director._physics_process(1.0 / 60.0)
+			if director.state == "ACTIVE":
+				director.apply_parry_punish("parry_strike")
+				_smoke_controller_gates += 1
+				print("[SMOKE-%s] gate=%d rules=%d" % [
+					_smoke_controller_mode.to_upper(), _smoke_controller_gates, director.rules])
+		"ACTIVE":
+			director.apply_parry_punish("parry_strike")
+			_smoke_controller_gates += 1
+		"PUNISH", "RECOVERY":
+			director.recovery = 1
+			director._physics_process(1.0 / 60.0)
+		"CHOICE":
+			director.choose(0)
+			if director.state == "PARASITIZED":
+				if _smoke_controller_mode == "ending":
+					_smoke_controller_finish("ENDING", "choice=accept")
+				else:
+					_smoke_controller_finish("CAMPAIGN", "floors=12")
+		"PARASITIZED":
+			if _smoke_controller_mode == "ending":
+				_smoke_controller_finish("ENDING", "choice=accept")
+			else:
+				_smoke_controller_finish("CAMPAIGN", "floors=12")
+
+
+func _smoke_controller_jump(floor_num: int, kind_name: String) -> void:
+	Game.floor_num = floor_num
+	Game.max_floor = maxi(Game.max_floor, floor_num)
+	_clear_calamity_effects()
+	_calamity = ""
+	_apply_floor_theme()
+	var frng := _floor_rng(floor_num)
+	dungeon = DungeonClass.generate_campaign(floor_num, frng, 7 + floor_num)
+	var coord := _smoke_room_coord(kind_name)
+	if coord == Vector2i(999, 999):
+		_smoke_controller_finish(_smoke_controller_mode.to_upper(), "missing_room=" + kind_name)
+		return
+	update_floor_sign()
+	_enter_room(coord, Vector2i.ZERO)
+	_smoke_controller_frames = 0
+
+
+func _smoke_room_coord(kind_name: String) -> Vector2i:
+	for coord in dungeon.rooms:
+		if String(dungeon.rooms[coord].get("kind", "")) == kind_name:
+			return coord
+	return Vector2i(999, 999)
+
+
+func _smoke_find_faceless() -> Node:
+	for child in entities.get_children():
+		if child is FacelessScript:
+			return child
+	return null
+
+
+func _smoke_find_answer_director() -> Node:
+	for child in entities.get_children():
+		if child is AnswerDirectorScript:
+			return child
+	return null
+
+
+func _smoke_force_clear_current_room() -> void:
+	if not _smoke or dungeon == null:
+		return
+	exorcise_life_borrow_on_clear()
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+			enemy.remove_from_group("enemies")
+			enemy.set_process(false)
+			enemy.set_physics_process(false)
+			enemy.visible = false
+	_clear_attack_tells()
+	_telegraphs = 0
+	_smoke_controller_wait = 600 if String(dungeon.room(dungeon.current).get("kind", "")) == "boss" else 75
+	if room_state == "combat":
+		_room_cleared()
+
+
+func _smoke_controller_finish(label: String, detail: String) -> void:
+	if _smoke_controller_done:
+		return
+	_smoke_controller_done = true
+	Game.playing = false
+	_game_over = true
+	print("[SMOKE-%s] DONE %s" % [label, detail])
 
 
 ## [S41-R99-H] 消费点：hitstop_t > 0 时冻结 entities 子树的行为步，相机/HUD/房间 tick 照走＝「渲染 UI 不停」。
@@ -375,6 +684,892 @@ func _tick_hitstop() -> void:
 		if entities.process_mode != Node.PROCESS_MODE_INHERIT:
 			entities.process_mode = Node.PROCESS_MODE_INHERIT
 
+
+## R106 AttackTell 接线：容器与 entities 平级；推进只接受攻击者 windup 的一拍。
+func _attack_token(attacker: Node2D, attack_id: String) -> String:
+	if not is_instance_valid(attacker) or attack_id == "":
+		return ""
+	return "%s:%d" % [attack_id, attacker.get_instance_id()]
+
+
+func _begin_attack_tell(attacker: Node2D, attack_id: String, direction: Vector2, path := PackedVector2Array(), row_override: Dictionary = {}, preview_frames: int = 0) -> String:
+	if telegraphs == null or not is_instance_valid(attacker):
+		return ""
+	if row_override.is_empty() and (not Data.ATTACKS.has(attack_id) or not Data.ATTACKS[attack_id] is Dictionary):
+		return ""
+	var row = row_override if not row_override.is_empty() else Data.ATTACKS[attack_id]
+	if not row is Dictionary or String(row.get("shape", "none")) == "none":
+		return ""
+	var token := _attack_token(attacker, attack_id)
+	if token == "" or _attack_tells.has(token):
+		return ""
+	var tell = AttackTellScript.new()
+	if not tell.begin(token, attack_id, attacker.global_position, direction, path, row_override, preview_frames):
+		tell.free()
+		return ""
+	telegraphs.add_child(tell)
+	_attack_tells[token] = tell
+	if attacker.is_in_group("enemies"):
+		attack_echo_history.append({
+			"id": attack_id, "range": float(row.get("range", 0.0)),
+			"arc": float(row.get("arc", 0.0)), "width": float(row.get("width", 2.0)),
+			"edge_tint": row.get("edge_tint", Color.WHITE),
+			"edge_alpha": float(row.get("edge_alpha", 1.0)),
+			"direction": direction, "path": path, "origin": attacker.global_position,
+		})
+		if attack_echo_history.size() > 3:
+			attack_echo_history.pop_front()
+	return token
+
+
+func record_player_attack_echo(snapshot: Dictionary) -> void:
+	var direction_value = snapshot.get("direction", Vector2.ZERO)
+	if not direction_value is Vector2:
+		return
+	var direction: Vector2 = direction_value
+	if direction.length_squared() <= 0.0001:
+		return
+	var path_value = snapshot.get("path", PackedVector2Array())
+	var echo_path: PackedVector2Array = path_value if path_value is PackedVector2Array else PackedVector2Array()
+	var origin_value = snapshot.get("origin", Vector2.ZERO)
+	var echo_origin: Vector2 = origin_value if origin_value is Vector2 else Vector2.ZERO
+	var tint_value = snapshot.get("edge_tint", Color.WHITE)
+	var tint: Color = tint_value if tint_value is Color else Color.WHITE
+	attack_echo_history.append({
+		"id": String(snapshot.get("id", "player_attack")),
+		"range": clampf(float(snapshot.get("range", 1.0)), 1.0, 240.0),
+		"arc": clampf(float(snapshot.get("arc", 1.0)), 1.0, 360.0),
+		"width": clampf(float(snapshot.get("width", 2.0)), 1.0, 8.0),
+		"edge_tint": tint,
+		"edge_alpha": clampf(float(snapshot.get("edge_alpha", 1.0)), 0.0, 1.0),
+		"direction": direction,
+		"path": echo_path,
+		"origin": echo_origin,
+	})
+	if attack_echo_history.size() > 3:
+		attack_echo_history.pop_front()
+
+
+func _advance_attack_tell_from_windup(token: String, steps: int) -> int:
+	## 调用契约：攻击者先把自己的 windup 递减 steps 拍，再调用本函数；hitstop 时两步都不发生。
+	if steps != 1:
+		return 0
+	var tell = _attack_tells.get(token, null)
+	if tell == null:
+		return 0
+	return tell._advance(token, 1)
+
+
+func _advance_attack_tell_active(token: String, steps: int) -> int:
+	if steps != 1:
+		return 0
+	var tell = _attack_tells.get(token, null)
+	if tell == null:
+		return 0
+	return tell.advance_active(1)
+
+
+func _lock_attack_tell_direction(token: String, direction: Vector2) -> void:
+	var tell = _attack_tells.get(token, null)
+	if tell != null:
+		tell.lock_direction(direction)
+
+
+func _end_attack_tell(token: String) -> bool:
+	var tell = _attack_tells.get(token, null)
+	if tell == null or not tell.end(token):
+		return false
+	_attack_tells.erase(token)
+	if is_instance_valid(tell) and telegraphs != null and tell.get_parent() == telegraphs:
+		telegraphs.remove_child(tell)
+		tell.free()
+	return true
+
+
+func _clear_attack_tells() -> void:
+	for token in _attack_tells.keys():
+		_end_attack_tell(token)
+	_attack_tells.clear()
+
+
+## SMOKE_R106_TELL 骨架：模拟攻击者先减 windup，再推进 tell；不接真实命中或生产攻击者。
+func _r106_tick_fake_attacker_windup(windup_left: int, token: String) -> int:
+	assert(is_equal_approx(Game.FIXED_DT, 1.0 / 60.0), "R106 tell 必须共用 Game.FIXED_DT")
+	var remaining := maxi(0, windup_left - 1)
+	_advance_attack_tell_from_windup(token, 1)
+	return remaining
+
+
+func _r106_tell_assert(condition: bool, label: String) -> void:
+	_r106_tell_checked += 1
+	if condition:
+		print("[SMOKE-R106-TELL] OK %s" % label)
+	else:
+		_r106_tell_failed += 1
+		Dev.err("r106-tell", label)
+
+
+func _smoke_r106_tell_probe() -> void:
+	_r106_tell_checked = 0
+	_r106_tell_failed = 0
+	var rng_seed := Game.rng.seed
+	var rng_state := Game.rng.state
+	_r106_tell_assert(telegraphs != null and telegraphs.get_parent() == entities.get_parent() \
+			and not entities.is_ancestor_of(telegraphs) and not telegraphs.is_ancestor_of(entities), \
+			"telegraphs 与 entities 平级")
+	var source := FileAccess.get_file_as_string("res://scripts/attack_tell.gd")
+	var code := Validate._strip_comments(source)
+	_r106_tell_assert(not code.contains("func _process(") and not code.contains("func _physics_process("), \
+			"AttackTell 无自有 process 回调")
+	_r106_tell_assert(not code.contains("delta") and not code.contains("create_timer") \
+			and not code.contains("Engine.time_scale") and not code.contains("Game.rng"), \
+			"AttackTell 无第二时钟与 rng")
+	var fake_attacker := Node2D.new()
+	entities.add_child(fake_attacker)
+	_r106_tell_assert(_attack_token(fake_attacker, "dash") == "dash:%d" % fake_attacker.get_instance_id(), \
+			"attack token = id + 发起实例 id")
+	var cases := ["dash", "sweep", "blast", "overhead", "echo"]
+	for attack_id in cases:
+		var row: Dictionary = Data.ATTACKS[attack_id]
+		var path := PackedVector2Array()
+		if attack_id == "echo":
+			path = PackedVector2Array([fake_attacker.global_position + Vector2(-80, 20), \
+					fake_attacker.global_position + Vector2(0, -20), fake_attacker.global_position + Vector2(90, 10)])
+		var token := _begin_attack_tell(fake_attacker, attack_id, Vector2.RIGHT, path)
+		var tell = _attack_tells.get(token, null)
+		_r106_tell_assert(tell != null and tell.visible and tell.shape == String(row["shape"]), \
+				"%s begin 五形状可见" % attack_id)
+		_r106_tell_assert(tell != null and tell.advanced_frames == 0 and tell.phase == "windup" \
+				and tell.windup_frames == int(row["tell_frames"]), "%s 初始 windup" % attack_id)
+		var initial_frames := int(row["tell_frames"])
+		var left := initial_frames
+		var synchronized := true
+		for step in range(1, initial_frames + 1):
+			left = _r106_tick_fake_attacker_windup(left, token)
+			if tell.advanced_frames != step:
+				synchronized = false
+			if step < initial_frames and tell.phase != "windup":
+				synchronized = false
+			if step == initial_frames and tell.phase != "active":
+				synchronized = false
+		_r106_tell_assert(synchronized and left == 0 and tell.advanced_frames == initial_frames \
+				and tell.phase == "active", "%s windup 与 tell 同拍递减" % attack_id)
+		var before_wrong: int = tell.advanced_frames
+		var wrong := _advance_attack_tell_from_windup(token + ":wrong", 1)
+		_r106_tell_assert(wrong == 0 and tell.advanced_frames == before_wrong, "%s 错 token 不推进" % attack_id)
+		var extra := _advance_attack_tell_from_windup(token, 1)
+		_r106_tell_assert(extra == 0 and tell.advanced_frames == initial_frames, "%s active 不借 windup 推进" % attack_id)
+		_r106_tell_assert(tell.active_frames == int(row["active_frames"]) \
+				and tell.recovery_frames == int(row["recovery_frames"]) \
+				and is_equal_approx(float(initial_frames) * Game.FIXED_DT, float(initial_frames) / 60.0), \
+				"%s active/recovery 元数据与 FIXED_DT" % attack_id)
+		_r106_tell_assert(not _end_attack_tell(token + ":wrong") and _end_attack_tell(token) \
+				and not _attack_tells.has(token), "%s end 清理" % attack_id)
+	var before_invalid := _attack_tells.size()
+	var invalid := _begin_attack_tell(fake_attacker, "__missing__", Vector2.RIGHT)
+	_r106_tell_assert(invalid == "" and _attack_tells.size() == before_invalid, "未知 attack id 拒绝")
+	var first := _begin_attack_tell(fake_attacker, "dash", Vector2.RIGHT)
+	var second := _begin_attack_tell(fake_attacker, "sweep", Vector2.RIGHT)
+	var made_two := first != "" and second != "" and _attack_tells.size() == 2
+	_clear_attack_tells()
+	_r106_tell_assert(made_two and _attack_tells.is_empty() and telegraphs.get_child_count() == 0, "clear 清独立容器")
+	fake_attacker.free()
+	_r106_tell_assert(Game.rng.seed == rng_seed and Game.rng.state == rng_state, "零 Game.rng 消费")
+	var declared := 42
+	print("[SMOKE-R106-TELL] done checked=%d declared=%d failed=%d shapes=5 phase=windup/active/recovery-metadata rng=unchanged" % [
+		_r106_tell_checked, declared, _r106_tell_failed])
+
+## R106 探针源码切片：避免探针自身的禁止词字面量污染被测函数判定。
+func _r106_source_segment(source: String, head: String, next_head: String) -> String:
+	var start := source.find(head)
+	var end := source.find(next_head, start + head.length())
+	return source.substr(start, end - start) if start >= 0 and end > start else ""
+
+
+func _r106_guard_assert(condition: bool, label: String) -> void:
+	_r106_guard_checked += 1
+	if condition:
+		print("[SMOKE-R106-GUARD] OK %s" % label)
+	else:
+		_r106_guard_failed += 1
+		Dev.err("r106-guard", label)
+
+
+## SMOKE_R106_GUARD 骨架：静态结构 + 注册表策略；运行时效果归 #108 隔离趟。
+func _smoke_r106_guard_probe() -> void:
+	_r106_guard_checked = 0
+	_r106_guard_failed = 0
+	var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+	var bullet_source := FileAccess.get_file_as_string("res://scripts/bullet.gd")
+	var main_source := FileAccess.get_file_as_string("res://scripts/game_main.gd")
+	var scan := _r106_source_segment(player_source, "func _update_shield_scan(", "func _settle_parry(")
+	var auto_bullet := _r106_source_segment(player_source, "func _settle_auto_guard(", "func _update_shield_scan(")
+	var auto_contact := _r106_source_segment(player_source, "func _settle_auto_contact(", "func _settle_auto_guard(")
+	var settle_block := _r106_source_segment(player_source, "func _settle_block(", "func _shield_spark(")
+	var settle_parry := _r106_source_segment(player_source, "func _settle_parry(", "func _settle_block(")
+	var setup := _r106_source_segment(bullet_source, "func setup(", "func is_sweepable(")
+	var hit := _r106_source_segment(bullet_source, "func _handle_hit(", "func _nearest_enemy(")
+	_r106_guard_assert(String(Data.ATTACKS["contact"]["guard_policy"]) == "auto", "contact 自动策略")
+	_r106_guard_assert(String(Data.ATTACKS["dash"]["guard_policy"]) == "none" \
+			and String(Data.ATTACKS["blast"]["guard_policy"]) == "none", "红招不自动防")
+	_r106_guard_assert(String(Data.ATTACKS["parry_strike"]["guard_policy"]) == "parry", "白招只手动")
+	_r106_guard_assert(scan.count("if not b.is_sweepable():") == 1, "敌弹普通判据单源")
+	_r106_guard_assert(not scan.contains("Game.rng") and not scan.contains("create_timer"), "敌弹防御零 rng 与独立计时器")
+	_r106_guard_assert(scan.find("_settle_parry(b, k_in_raise)") < scan.find("_settle_auto_guard(b)"), "手动完美先于自动")
+	_r106_guard_assert(auto_bullet.contains("_settle_block(b)") and not auto_bullet.contains("parry_count"), "敌弹自动复用 BLOCK 且零 parry")
+	_r106_guard_assert(settle_block.contains("var after := int(float(raw) * BLOCK_MULT)") \
+			and settle_block.contains("if after > 0:"), "BLOCK_MULT 与 0 点守卫不变")
+	_r106_guard_assert(auto_contact.contains("var after := int(float(raw) * BLOCK_MULT)") \
+			and auto_contact.contains("if after > 0:") and not auto_contact.contains("parry_count"), "接触自动零返还且 0 点不受伤")
+	_r106_guard_assert(not settle_parry.contains("auto_guard_count"), "手动盾反不写自动计数")
+	_r106_guard_assert(player_source.contains("static var auto_guard_count := 0"), "auto_guard_count 独立只读账")
+	_r106_guard_assert(player_source.contains("func take_damage_from(dmg: int, from_node: Node, attack_id := \"\")") \
+			and player_source.contains("_attack_id := \"\") -> void:"), "两个受伤入口可选 attack id")
+	_r106_guard_assert(bullet_source.contains("var attack_id := \"\"") and hit.contains("null, attack_id"), "Bullet 传递 attack id")
+	_r106_guard_assert(not setup.contains("attack_id") and setup.contains("cluster_v := 0) -> void:"), "Bullet.setup 17 参位未加")
+	_r106_guard_assert(main_source.contains("hurt_player: bool, attack_id := \"\") -> void:") \
+			and main_source.contains("tint := Color(0.8, 0.45, 1.0), attack_id := \"\") -> void:"), "explode/spawn 可选 attack id")
+	_r106_guard_assert(player_source.contains("const BLOCK_MULT := 0.5"), "BLOCK_MULT 占位值不变")
+	var declared := 16
+	print("[SMOKE-R106-GUARD] done checked=%d declared=%d failed=%d manual_first=True special_auto=False runtime=UNEXECUTED" % [
+		_r106_guard_checked, declared, _r106_guard_failed])
+
+
+func _r106_boss_assert(condition: bool, label: String) -> void:
+	_r106_boss_checked += 1
+	if condition:
+		print("[SMOKE-R106-BOSS] OK %s" % label)
+	else:
+		_r106_boss_failed += 1
+		Dev.err("r106-boss", label)
+
+
+## SMOKE_R106_BOSS 骨架：首片只登记后续 C 切片阶段机入口，不冒充三阶段运行证据。
+func _smoke_r106_boss_probe() -> void:
+	_r106_boss_checked = 0
+	_r106_boss_failed = 0
+	var source := FileAccess.get_file_as_string("res://scripts/boss.gd")
+	_r106_boss_assert(source.contains("INTRO") and source.contains("ACTIVE") and source.contains("PHASE_2") \
+			and source.contains("PHASE_3") and source.contains("DYING"), "既有五阶段枚举")
+	_r106_boss_assert(source.contains("func _enter_phase(") and source.contains("func _pulse_theme("), "阶段/主题脉冲入口在场")
+	_r106_boss_assert(source.contains("func apply_stun("), "通用 stun 空实现入口保留")
+	_r106_boss_assert(Data.CODEX_BOSS_NAMES.has("prism_warden") and Data.CODEX_BOSS_NAMES.has("pyrothalassian") \
+			and Data.CODEX_BOSS_NAMES.has("third_boss"), "三主题 Boss id 保持")
+	_r106_boss_assert(Data.ATTACKS.has("dash") and Data.ATTACKS.has("blast") and Data.ATTACKS.has("parry_strike"), "首片攻击合同可供 C 切片复用")
+	var declared := 5
+	print("[SMOKE-R106-BOSS] done checked=%d declared=%d failed=%d phase_runtime=UNEXECUTED pending=C-slice" % [
+		_r106_boss_checked, declared, _r106_boss_failed])
+
+
+## SMOKE_TRACE_RANK／SMOKE_TABOO／SMOKE_INCENSE（s512 T7）：三条探针全部同步无 await。
+## s514 D-7 破例：痕阶探针里挂 SMOKE_V12 才跑的 V-12 像素腿有 await 段（跨 216 帧）。现网 46 套 canon
+## 命令不带 SMOKE_V12 ⇒ 整段跳过 ⇒ 三条探针对现网的同步语义与 declared=58 逐字不变。
+## ⛔ print 门控字典原文（验收面要求 `ok=false` 计数恒 0）：读数一律经 _tr_shot／_tb_shot 压成一行。
+## 判定只读 TraceRank／讳表／香位（口径 V-06）：探针是调用方，⛔ 在第二处重算阶。
+
+func _tr_assert(condition: bool, label: String) -> void:
+	_tr_checked += 1
+	if condition:
+		print("[SMOKE-TRACE_RANK] OK %s" % label)
+	else:
+		_tr_failed += 1
+		Dev.err("trace-rank", label)
+
+
+func _tb_assert(condition: bool, label: String) -> void:
+	_tb_checked += 1
+	if condition:
+		print("[SMOKE-TABOO] OK %s" % label)
+	else:
+		_tb_failed += 1
+		Dev.err("taboo", label)
+
+
+func _ic_assert(condition: bool, label: String) -> void:
+	_ic_checked += 1
+	if condition:
+		print("[SMOKE-INCENSE] OK %s" % label)
+	else:
+		_ic_failed += 1
+		Dev.err("incense", label)
+
+
+## 门控结果读数：ok|feel|amount（⛔ 原样打印字典——ok=false 子串会污染验收计数）
+func _tr_shot(res: Dictionary) -> String:
+	return "%s|%s|%s" % [str(bool(res.get("ok", false))), String(res.get("feel", "")), str(float(res.get("amount", 0.0)))]
+
+
+## 点名结果读数：hit|feel（本件返回键＝"hit"，⛔"ok"）
+func _tb_shot(res: Dictionary) -> String:
+	return "%s|%s" % [str(bool(res.get("hit", false))), String(res.get("feel", ""))]
+
+
+## 伤害数字容器计数（s512 D-2）：只数 spawn_damage_number 落的那批 Label——game_main 直接子节点里
+## z_index==60 的 Label（全仓唯一置位点＝spawn_damage_number 内的 `l.z_index = 60`；game_main 内该函数
+## 独占 `Label.new()`），⛔ 全仓 Label 扫。⛔ 钉行号（本件插 18 行就会把指针带腐）。
+## text_filter != "" 时再按文本等值收窄（(a) 腿的「0」计数用它）。
+func _tr_dmgnum_count(text_filter := "") -> int:
+	var n := 0
+	for c in get_children():
+		if c is Label and (c as Label).z_index == 60 \
+				and (text_filter == "" or String((c as Label).text) == text_filter):
+			n += 1
+	return n
+
+
+## V-12 当前帧贴图（s514 D-7）：AnimatedSprite2D 本身不暴露 get_frame_texture，取贴图要走 sprite_frames。
+## 无帧表／动画名不存在返回 null，由调用方判红。
+func _v12_frame_tex(spr: AnimatedSprite2D) -> Texture2D:
+	var sf := spr.sprite_frames
+	if sf == null or not sf.has_animation(spr.animation):
+		return null
+	var idx: int = clampi(spr.frame, 0, sf.get_frame_count(spr.animation) - 1)
+	return sf.get_frame_texture(spr.animation, idx)
+
+
+## V-12 拍摄几何（s514 D-7）：靶 sprite 的显示区换算到画框像素（ZOOM=3.0 已在 viewport 的 canvas 变换里）。
+## AnimatedSprite2D 继承 Node2D 而非 Sprite2D，CanvasItem.get_rect() 对它返回空矩形，故几何自算：
+##   当前帧贴图尺寸 × centered/offset/scale ＋ global_transform ＋ viewport canvas 变换。
+## 取不到（节点失效／无 sprite／无帧）返回 Rect2(-1,-1,0,0) 让 V-12③ 判红，⛔ 静默兜成可用值。
+func _v12_screen_rect(node: Node2D) -> Rect2:
+	if node == null or not is_instance_valid(node):
+		return Rect2(-1, -1, 0, 0)
+	var spr := node.get("sprite") as AnimatedSprite2D
+	if spr == null:
+		return Rect2(-1, -1, 0, 0)
+	var tex := _v12_frame_tex(spr)
+	if tex == null:
+		return Rect2(-1, -1, 0, 0)
+	var sz := Vector2(tex.get_size())
+	var origin := -sz * 0.5 if bool(spr.centered) else Vector2.ZERO
+	origin += spr.offset
+	var xform := get_viewport().get_canvas_transform() * spr.global_transform
+	var c0: Vector2 = xform * origin
+	var c1: Vector2 = xform * (origin + sz)
+	return Rect2(c0, c1 - c0)
+
+
+## V-12 靶位指纹（s514 D-7）：每次拍照／打击前落一串"外观恒等"证据——当前帧贴图、缩放、染色、朝向、
+## 动画帧、坐标、画框 rect，供离线侧证明乙／甲／丁三态之间除了阶没有第二个自变量。
+func _v12_pose(node: Node2D) -> String:
+	if node == null or not is_instance_valid(node):
+		return "靶=INVALID"
+	var spr := node.get("sprite") as AnimatedSprite2D
+	if spr == null:
+		return "靶=NO_SPRITE"
+	var tex := _v12_frame_tex(spr)
+	return "variant=%s 帧图=%s 帧图尺=%s centered=%s scale=%s mod=%s rot=%.1f 动画=%s/帧=%d/prog=%.4f/playing=%s pos=%s rect=%s" % [
+		String(node.get("variant")), str(tex), str(tex.get_size()) if tex != null else "null",
+		str(spr.centered), spr.scale, spr.modulate, spr.rotation, String(spr.animation), spr.frame,
+		spr.frame_progress, str(spr.is_playing()), node.global_position, str(_v12_screen_rect(node))]
+
+
+## A1 真值表（实稿 §1.4 六手段×四阶）／A2 id 空间／A3 显式键基线／A4 源码级单源与管线在场
+func _smoke_trace_rank_probe() -> void:
+	_tr_checked = 0
+	_tr_failed = 0
+	var rng0 := Game.rng.state
+	# ── A1｜真值表（读数经 _tr_shot，⛔ 原样 print）──────────────────────
+	_tr_assert(_tr_shot(TraceRank.gate("讳", "faceless", 7.0, "faceless")) == "true|full|7.0", "A1 讳×甲 满伤拦不住")
+	_tr_assert(_tr_shot(TraceRank.gate("俗", "goblin", 4.0, "enemy")) == "true|full|4.0", "A1 俗×丁 满伤")
+	_tr_assert(_tr_shot(TraceRank.gate("俗", "ogre", 9.0, "enemy")) == "true|cap|1.0", "A1 俗×丙 封顶 1")
+	_tr_assert(_tr_shot(TraceRank.gate("俗", "boss", 9.0, "enemy")) == "false|dissipate|0.0", "A1 俗×乙 恒0 散成烟")
+	_tr_assert(_tr_shot(TraceRank.gate("俗", "faceless", 9.0, "faceless")) == "false|silent|0.0", "A1 俗×甲 恒0 无回应")
+	_tr_assert(_tr_shot(TraceRank.gate("术", "goblin", 4.0, "enemy")) == "true|full|4.0", "A1 术×丁 满伤")
+	_tr_assert(_tr_shot(TraceRank.gate("术", "ogre", 4.0, "enemy")) == "true|full|4.0", "A1 术×丙 满伤")
+	_tr_assert(_tr_shot(TraceRank.gate("术", "boss", 9.0, "enemy")) == "true|dissipate|4.0", "A1 术×乙 减半 9→4")
+	_tr_assert(_tr_shot(TraceRank.gate("术", "dragon", 1.0, "enemy")) == "false|dissipate|0.0", "A1 术×乙 减半归 0 视同恒0")
+	_tr_assert(_tr_shot(TraceRank.gate("术", "faceless", 9.0, "faceless")) == "false|silent|0.0", "A1 术×甲 恒0 无回应")
+	_tr_assert(_tr_shot(TraceRank.gate("器", "goblin", 6.0, "enemy")) == "true|full|6.0", "A1 器×丁 满伤")
+	_tr_assert(_tr_shot(TraceRank.gate("器", "boss", 6.0, "enemy")) == "true|full|6.0", "A1 器×乙 满伤")
+	_tr_assert(_tr_shot(TraceRank.gate("器", "faceless", 6.0, "faceless")) == "true|cap|1.0", "A1 器×甲 只留浅浅一道")
+	# ── A2｜器族四阶永不归零（V-05）＋甲 只让 讳 与 器 过（V-01 正面）──────
+	var voids := 0
+	for probe in [["goblin", "enemy"], ["ogre", "enemy"], ["boss", "enemy"], ["faceless", "faceless"]]:
+		if not bool(TraceRank.gate(TraceRank.DEFAULT_FAMILY, String(probe[0]), 3.0, String(probe[1])).get("ok", false)):
+			voids += 1
+	_tr_assert(voids == 0, "A2 器 四阶零归零")
+	var armed := 0
+	for fam in ["俗", "术", "器"]:
+		if bool(TraceRank.gate(fam, "faceless", 9.0, "faceless").get("ok", false)):
+			armed += 1
+	_tr_assert(armed == 1, "A2 甲 只让 讳 与 器 过（器为 cap 非归零）")
+	# ── A3｜id 空间分离（§2.1）：同名跨空间不同阶，神官压过空间 ──────────
+	_tr_assert(TraceRank.rank_of("prism_warden", "enemy") == TraceRank.DEFAULT_RANK \
+			and TraceRank.rank_of("prism_warden", "codex") == String(TraceRank.RANKS_CODEX["prism_warden"]), "A3 图鉴 id 只在 codex 空间升阶")
+	_tr_assert(TraceRank.rank_of("boss", "codex") == TraceRank.DEFAULT_RANK, "A3 ENEMIES 的 boss 不落进 codex 表")
+	_tr_assert(TraceRank.rank_of("faceless", "codex") == TraceRank.FACELESS_RANK, "A3 神官阶压过 id 空间")
+	# ── A4｜族／极性／表键数（冻结件回读，⛔ 本件重算）────────────────────
+	_tr_assert(TraceRank.family_of("zhushan") == "俗" and TraceRank.family_of("wd_cinnifuse") == "俗" \
+			and TraceRank.family_of("ml_cleaver") == TraceRank.DEFAULT_FAMILY, "A4 两枚入俗其余归器")
+	_tr_assert(TraceRank.polarity_of("skeleton") == "阴" \
+			and TraceRank.polarity_of("goblin") == TraceRank.DEFAULT_POLARITY, "A4 极性表与默认阳")
+	_tr_assert(TraceRank.FAMILY.size() == 2 and TraceRank.RANKS_ENEMY.size() == 7 \
+			and TraceRank.RANKS_CODEX.size() == 3 and TraceRank.POLARITY.size() == 9, "A4 四张表键数 2/7/3/9")
+	# ── D3｜显式键基线（同批红线：⛔ 改 SHRINE_OFFERS／CODEX_BOSS_NAMES 条目数）──
+	var boss_ai := 0
+	for k in Data.ENEMIES.keys():
+		var row = Data.ENEMIES[k]
+		if row is Dictionary and String(row.get("ai", "")) == "boss":
+			boss_ai += 1
+	_tr_assert(boss_ai == 4, "D3 ENEMIES ai==boss 恰 4 键")
+	_tr_assert(Data.CODEX_BOSS_NAMES.size() == 3, "D3 CODEX_BOSS_NAMES 恰 3 键")
+	_tr_assert(not Data.ENEMIES.has("faceless"), "D3 神官不入 ENEMIES（独立第三路）")
+	_tr_assert(Data.SHRINE_OFFERS.size() == 10, "D3 SHRINE_OFFERS 未动（香⛔入池）")
+	_tr_assert(Data.CAMPAIGN_SIGNATURES.size() == 8, "D3 签名表恰 8 键")
+	var sig_ids := ""
+	for k in Data.CAMPAIGN_SIGNATURES.keys():
+		sig_ids += String(Data.CAMPAIGN_SIGNATURES[k].get("id", "?")) + ","
+	_tr_assert(sig_ids == "jie_shou,xiang_hui,dou_zhai,tun_sheng,hui_jin,jing_tong,fu_dai,man_lei,", "D3 签名 id 序列逐字")
+	_tr_assert(Data.ENEMIES.has("beholder") and Data.ENEMIES.has("dragon"), "D3 beholder／dragon 仍在")
+	_tr_assert(not Data.FLAVOR.values().has(TraceRank.RULE_SENTENCE), "D3 规则句未入 FLAVOR")
+	_tr_assert(TraceRank.RULE_SENTENCE.begins_with("手里的东西灵不灵") \
+			and TraceRank.RULE_SENTENCE.ends_with("才什么都拦不住。"), "D3 规则句首尾锚（⛔ 钉长度）")
+	# ── V-06｜源码级单源闸：阶的表只许 trace_rank.gd 一家声明 ─────────────
+	var scanned := 0
+	var _V06_NEEDLE: Array[String] = ["const RANKS_" + "ENEMY", "const RANKS_" + "CODEX", "const FACELESS_" + "RANK"]
+	for path in ["res://scripts/game_main.gd", "res://scripts/slug.gd", "res://scripts/boss.gd",
+			"res://scripts/faceless.gd", "res://scripts/toxic_cloud.gd", "res://scripts/hud.gd",
+			"res://scripts/pickup.gd", "res://scripts/player.gd"]:
+		var src := FileAccess.get_file_as_string(path)
+		scanned += 1
+		# needle 拆开拼：本探针就落在 game_main.gd 里，逐字表名会咬到自己（口径同 _og_start_run_body 的自指注释）
+		_tr_assert(not src.contains(_V06_NEEDLE[0]) and not src.contains(_V06_NEEDLE[1]) \
+				and not src.contains(_V06_NEEDLE[2]), "V-06 %s 无第二张阶表" % path)
+	_tr_assert(scanned == 8, "V-06 单源闸真扫满 8 份源（⛔ 空跑）")
+	# ── V-01／V-22／V-23｜gate 真吃进伤害管线：五个入口逐一在场（剥注释段，同 _ml_src_segment）──
+	var slug_head := _ml_src_segment("res://scripts/slug.gd", "func take_damage(")
+	var slug_dot := _ml_src_segment("res://scripts/slug.gd", "func _physics_process(")
+	var boss_head := _ml_src_segment("res://scripts/boss.gd", "func take_damage(")
+	var face_head := _ml_src_segment("res://scripts/faceless.gd", "func take_damage(")
+	var cloud_leg := _ml_src_segment("res://scripts/toxic_cloud.gd", "func _tick_friendly(")
+	_tr_assert(slug_head.count("Game.main.trace_gate(self, amount)") == 1 \
+			and slug_head.count("return") >= 2, "V-01 slug 直伤腿过 gate 且恒0整条跳过")
+	_tr_assert(slug_dot.contains("Game.main.trace_dot(self, _poison_dps * 0.5)"), "V-22 slug 中毒腿走术族")
+	_tr_assert(boss_head.contains("Game.main.trace_gate(self, amount)"), "V-01 boss 直伤腿过 gate")
+	_tr_assert(face_head.contains("Game.main.trace_gate(self, amount)"), "V-01 faceless 直伤腿过 gate")
+	_tr_assert(cloud_leg.count("Game.main.trace_dot(a, dot_dmg)") == 1 \
+			and cloud_leg.contains("continue"), "V-23 毒云腿过 gate 且恒0跳整拍")
+	_tr_assert(not FileAccess.get_file_as_string("res://scripts/player.gd").contains("trace_gate") \
+			and not FileAccess.get_file_as_string("res://scripts/bullet.gd").contains("trace_gate"), "V-01 主角与子弹侧未接（§D 只封「我打别人」）")
+	# ── V-01 行为腿（主理人 s512 回件 T7c）：真打三发，⛔ 只验「源码里 gate 在场」────────
+	# 口径＝实稿 §1.4：恒0＝整条命中事件跳过（无掉血／无数字／无减速），而 0.0×丁 仍是「一次真命中」，
+	# 落一枚字面「0」＝game_state.gd 的 damage_number() 无零值守卫（直转 spawn_damage_number）＋ str(int(0.0))=="0"。
+	var pl = player
+	_tr_assert(pl != null and is_instance_valid(pl) and Game.playing, "V-01 行为腿前置：player 在场且 Game.playing")
+	_tr_assert(_weapon_family() == "俗", "V-01 行为腿前置：在场武器族＝俗（朱砂笔未换）")
+	_ml_clear()
+	var insight0 := int(pl.insight)
+	# (a) 丁 阶吃 0.0 ⇒ 事件照产（一枚「0」数字），hp 一位不动
+	var e0 = _ml_place("goblin", 90.0, 0.0)
+	var hp0 := float(e0.hp)
+	var te0 := trace_events
+	var zero0 := _tr_dmgnum_count("0")
+	e0.take_damage(0.0, Vector2.RIGHT, false)
+	var zero1 := _tr_dmgnum_count("0")
+	_tr_assert(zero1 == zero0 + 1 and float(e0.hp) == hp0, "V-01(a) 丁×俗 0.0 ⇒ hp 恒等但仍落一枚「0」数字")
+	_tr_assert(trace_events == te0 + 1 and trace_last_feel == "full" \
+			and trace_last_target == "goblin", "V-01(a) 0 值命中＝真命中事件（feel=full）")
+	# (b) 乙 阶吃 9.0 ⇒ 恒0 整条跳过：无掉血、无数字节点，只留一次 gate 调用
+	_ml_clear()
+	var e1 = _ml_place("boss", 90.0, 0.0)
+	var hp1 := float(e1.hp)
+	var te1 := trace_events
+	var lab1 := _tr_dmgnum_count()
+	e1.take_damage(9.0, Vector2.RIGHT, false)
+	var lab2 := _tr_dmgnum_count()
+	# e1 会被下一腿的 _ml_clear() 立即 free()（该函数体内是 `e.free()` 不是 queue_free），故两值当场钉死
+	var delta_b := hp1 - float(e1.hp)
+	_tr_assert(float(e1.hp) == hp1 and not bool(e1.dead), "V-01(b) 乙×俗 9.0 ⇒ hp 恒等且未死")
+	_tr_assert(trace_events == te1 + 1 and trace_last_feel == "dissipate" \
+			and trace_last_target == "boss", "V-01(b) 恒0 仍计一次 gate 调用（feel=dissipate）")
+	_tr_assert(lab2 == lab1, "V-01(b) 恒0 ⇒ 伤害数字容器零增量")
+	# (d)｜s514 D-8 承重腿（替换 s512 D-1 的错误代理）：同一个物理节点、同 id、同 amount 9.0、同武器族、同帧，唯一自变量＝space。
+	# 上一版拿 goblin vs boss 冒充「同 id 只换阶」＝同时换了 id 与节点类，自变量不唯一，故整条作废、不新增第三条腿。
+	# space 由节点派生（_trace_space_of：带 codex_id 属性且非空 ⇒ codex，否则 enemy），全仓只有 boss.gd 声明 codex_id，
+	# 所以同一 PrismWarden 实例切 codex_id 空→"boss" 即得 enemy⇒乙／codex⇒丁（RANKS_CODEX 无 "boss" 键 ⇒ DEFAULT_RANK 丁）；
+	# ⛔ 动 trace_rank.gd、⛔ 给生产管线加 rank override。节点不入 entities 树 ⇒ _ready 不跑（不建碰撞体／不进 enemies 组／不播 boss_intro）。
+	# 两发之间只复位 hp；容器不删，改以「每一发前的即时读数」作基线，故残留 Label 无法污染增量。
+	# 丁侧「Label 增量>0」在本节点结构性不可观（boss.gd 全文 damage_number 命中 0 枚）⇒ 该子腿按 UNEXECUTED 回件，⛔ 冒充成判据。
+	_ml_clear()
+	var wd := PrismWarden.new()
+	wd.variant = "boss"
+	wd.st = PrismWarden.St.ACTIVE
+	wd.hp = 1.0e9
+	wd.max_hp = 1.0e9
+	var wd_te := trace_events
+	wd.codex_id = ""
+	var wd_lab_a := _tr_dmgnum_count()
+	var wd_hp_e0 := float(wd.hp)
+	wd.take_damage(9.0, Vector2.RIGHT, false)
+	var wd_lab_b := _tr_dmgnum_count()
+	var wd_hp_e1 := float(wd.hp)
+	var feel_we := trace_last_feel
+	var tgt_we := trace_last_target
+	wd.hp = 1.0e9
+	var wd_hp_c0 := float(wd.hp)
+	wd.codex_id = "boss"
+	wd.take_damage(9.0, Vector2.RIGHT, false)
+	var wd_lab_c := _tr_dmgnum_count()
+	var wd_hp_c1 := float(wd.hp)
+	var feel_wc := trace_last_feel
+	var tgt_wc := trace_last_target
+	var delta_we := wd_hp_e0 - wd_hp_e1
+	var delta_wc := wd_hp_c0 - wd_hp_c1
+	var wd_te_end := trace_events
+	wd.free()
+	print("[SMOKE-TRACE_RANK] RAW-D1 同一节点双 space class=PrismWarden id 两发=%s/%s variant=boss fam=%s amount=9.0 dir=RIGHT hp池=1e9 ‖ space=enemy(codex_id=空) hp %.1f->%.1f delta=%.1f dmgnum %d->%d(+%d) feel=%s ‖ space=codex(codex_id=boss) hp %.1f->%.1f delta=%.1f dmgnum %d->%d(+%d) feel=%s ‖ gate 计数 %d->%d ‖ 对照(b)腿 Slug×boss delta=%.1f" % [
+		tgt_we, tgt_wc, _weapon_family(), wd_hp_e0, wd_hp_e1, delta_we, wd_lab_a, wd_lab_b, wd_lab_b - wd_lab_a, feel_we, wd_hp_c0, wd_hp_c1, delta_wc, wd_lab_b, wd_lab_c, wd_lab_c - wd_lab_b, feel_wc, wd_te, wd_te_end, delta_b])
+	_tr_assert(delta_we == 0.0 and delta_wc == 9.0 and wd_lab_b == wd_lab_a and tgt_we == "boss" and tgt_wc == "boss" \
+			and feel_we == "dissipate" and feel_wc == "full" and wd_te_end == wd_te + 2 and _weapon_family() == "俗", \
+			"V-01(d) 同 id 双 space：enemy⇒乙 恒0（delta=0.0 且容器 +0）、codex⇒丁 满伤（delta=9.0）；丁侧 Label 增量>0 UNEXECUTED＝boss 受击路径无数字发射点")
+	# (c) 乙 阶罩友方毒云连两拍 ⇒ 术族 floor(0.5/2)=0 视同恒0：hp 恒等、减速一并吞掉
+	_ml_clear()
+	var e2 = _ml_place("boss", 60.0, 0.0)
+	var hp2 := float(e2.hp)
+	var te2 := trace_events
+	var cloud := ToxicCloudScript.new()
+	entities.add_child(cloud)
+	cloud.setup_friendly(52.0, 9.9, 0.5, 0.5, Color(0.45, 0.9, 0.95, 0.5), true)
+	cloud.global_position = e2.global_position
+	cloud._tick_friendly()
+	cloud._tick_friendly()
+	_tr_assert(float(e2.hp) == hp2, "V-01(c) 毒云两拍 ⇒ 乙阶 hp 恒等（0.5 减半 floor 归 0）")
+	_tr_assert(trace_events == te2 + 2 and trace_last_feel == "dissipate", "V-01(c) 两拍各计一次术族 gate")
+	_tr_assert(absf(float(e2._slow_mult) - 1.0) < 0.0001 and float(e2._slow_t) == 0.0, "V-01(c) 恒0 跳整拍 ⇒ 减速一并吞掉")
+	_tr_assert(int(pl.insight) == insight0, "V-01 行为腿⛔ 顺手刷见地（四发无 ok&&!full 组合）")
+	if is_instance_valid(cloud):
+		cloud.free()
+	_ml_clear()
+	_tr_assert(int(Game.rng.state) == int(rng0), "V-13 痕阶判据全程零 Game.rng 消费")
+	# ══ s514 D-7｜V-12 像素腿（env 闸门：现网 46 套 canon 命令不设 SMOKE_V12 ⇒ v12_extra=0 ⇒ declared 恒 58）══
+	# 官方命令＝R2 四条 + `--fixed-fps 60 --delta-smoothing disable`，窗口 300 帧，SMOKE_SEED=777，
+	# SMOKE_SHOTS=70,84,99,118,133,152,161,186,210 ⇒ 块内帧号与该清单逐一对应（V-12② 钉住命中帧）。
+	# 靶＝同一个物理 Slug：_ml_place("boss") 进 entities 后只改写 variant（_trace_id_of 的非 codex 分支读它）
+	#   boss⇒乙／faceless⇒甲／goblin⇒丁。贴图在 _ready 里 `sprite.sprite_frames = _frames_for(variant)` 取定，
+	#   setup 之后改 variant 不换皮 ⇒ 三态外观恒等（每发前 _v12_pose 落证据串），唯一自变量＝阶。
+	# 三发等量：amount=9.0／武器族=俗／dir=RIGHT／crit=false；_ml_place 置 _face=RIGHT ⇒ from_dir·_face=+1 不入 armor 支路。
+	# 静态化＝set_physics_process(false)（⛔ AI 走位／弹幕／召唤）＋ sprite.pause()（⛔ 走路动画自己会动）
+	#   ＋ _spawn_cd 顶死 ＋ 玩家锁住 ＋ _trauma=0（相机零抖） ＋ hud.visible=false（R2 条件①）。
+	# 判据三条＝拍摄条件／钉帧与阶读数／rect 非退化且跨帧不动。像素 diff 由离线件现算，⛔ 在此断言 diff 值。
+	var v12_extra := 0
+	if OS.get_environment("SMOKE_V12") != "":
+		v12_extra = 3
+		var v12_spawn := _spawn_cd
+		var v12_vp := get_viewport().get_visible_rect().size
+		_spawn_cd = 1.0e9
+		_trauma = 0.0
+		pl.autopilot = false
+		pl.control_locked = true
+		pl.velocity = Vector2.ZERO
+		hud.visible = false
+		while _smoke_frame < 30:
+			await get_tree().process_frame
+		_ml_clear()
+		var v12_t = _ml_place("boss", 60.0, 0.0)
+		v12_t.set_physics_process(false)
+		v12_t.sprite.pause()
+		var v12_insight_pre := int(pl.insight)
+		var v12_events_pre := trace_events
+		print("[SMOKE-V12] CAL frame=%d seed=%d fps=pinned60 delta_smoothing=disable window=300 viewport=%s zoom=%.1f hud=%s ‖ 靶 %s ‖ cam=%s offset=%s trauma=%.3f autopilot=%s locked=%s spawn_cd=%.0f ‖ shot表=70,84,99,118,133,152,161,186,210" % [
+			_smoke_frame, int(Game.rng.seed), v12_vp, ZOOM, str(hud.visible), _v12_pose(v12_t),
+			camera.global_position, camera.offset, _trauma, str(pl.autopilot), str(pl.control_locked), _spawn_cd])
+		_tr_assert(not hud.visible and is_instance_valid(v12_t) and not bool(v12_t.sprite.is_playing()) \
+				and bool(pl.control_locked) and not bool(pl.autopilot) \
+				and _spawn_cd > 1.0e8 and _trauma == 0.0 and not bool(v12_t.is_physics_processing()), \
+				"V-12① 拍摄条件：hud 层已隐藏／靶在场且走路动画与 AI 双双冻死／玩家锁住／刷怪顶死／相机零抖")
+		while _smoke_frame < 46:
+			await get_tree().process_frame
+		var v12_rect_a := _v12_screen_rect(v12_t)
+		var v12_anim_a := "%d/%.4f" % [v12_t.sprite.frame, v12_t.sprite.frame_progress]
+		while _smoke_frame < 52:
+			await get_tree().process_frame
+		var v12_rect_b := _v12_screen_rect(v12_t)
+		var v12_anim_b := "%d/%.4f" % [v12_t.sprite.frame, v12_t.sprite.frame_progress]
+		var v12_pad := Vector2(6, 6)
+		var v12_crop := Rect2(v12_rect_a.position - v12_pad, v12_rect_a.size + v12_pad * 2.0)
+		var v12_lab := hud.get("_trace_label") as Label
+		var v12_lab_rect := Rect2(-1, -1, 0, 0)
+		if v12_lab != null:
+			v12_lab_rect = v12_lab.get_global_rect()
+		print("[SMOKE-V12] RECT frame=%d rect首测=%s 复测(6帧后)=%s 相等=%s ‖ 动画帧首/末=%s/%s 不动=%s ‖ 裁片=%d,%d,%d,%d 装得进画框=%s ‖ trace_label rect=%s 文本=%s ‖ viewport=%s" % [
+			_smoke_frame, str(v12_rect_a), str(v12_rect_b), str(v12_rect_a == v12_rect_b),
+			v12_anim_a, v12_anim_b, str(v12_anim_a == v12_anim_b),
+			int(v12_crop.position.x), int(v12_crop.position.y), int(v12_crop.size.x), int(v12_crop.size.y),
+			str(v12_crop.position.x >= 0.0 and v12_crop.position.y >= 0.0 and v12_crop.end.x <= float(v12_vp.x) and v12_crop.end.y <= float(v12_vp.y)),
+			str(v12_lab_rect), "" if v12_lab == null else String(v12_lab.text), v12_vp])
+		_tr_assert(v12_rect_a.size.x >= 8.0 and v12_rect_a.size.y >= 8.0 and v12_rect_a == v12_rect_b \
+				and v12_anim_a == v12_anim_b \
+				and v12_crop.position.x >= 0.0 and v12_crop.position.y >= 0.0 \
+				and v12_crop.end.x <= float(v12_vp.x) and v12_crop.end.y <= float(v12_vp.y) \
+				and v12_lab != null, \
+				"V-12③ 目标 rect 非退化（≥8px）、跨 6 帧逐位不动且动画帧/进度不动、加 6px 余量后整块仍在画框内 ⇒ 靶没漂出视野、相机没跑")
+		var v12_frames := []
+		var v12_feels := []
+		var v12_tgts := []
+		var v12_deltas := []
+		var v12_labelplus := []
+		var v12_ids := ["boss", "faceless", "goblin"]
+		var v12_hit_frames := [96, 130, 158]
+		for v12_i in 3:
+			v12_t.variant = String(v12_ids[v12_i])
+			while _smoke_frame < int(v12_hit_frames[v12_i]):
+				await get_tree().process_frame
+			var v12_hp0 := float(v12_t.hp)
+			var v12_cnt0 := _tr_dmgnum_count()
+			var v12_f0 := _smoke_frame
+			v12_t.take_damage(9.0, Vector2.RIGHT, false)
+			v12_frames.append(v12_f0)
+			v12_feels.append(trace_last_feel)
+			v12_tgts.append(trace_last_target)
+			v12_deltas.append(v12_hp0 - float(v12_t.hp))
+			v12_labelplus.append(_tr_dmgnum_count() - v12_cnt0)
+			print("[SMOKE-V12] HIT#%d id=%s frame=%d feel=%s target=%s hp %.1f->%.1f delta=%.1f 伤害数字+%d ‖ %s" % [
+				v12_i + 1, v12_ids[v12_i], v12_f0, trace_last_feel, trace_last_target,
+				v12_hp0, float(v12_t.hp), v12_deltas[v12_i], v12_labelplus[v12_i], _v12_pose(v12_t)])
+		_tr_assert(int(v12_frames[0]) == 96 and int(v12_frames[1]) == 130 and int(v12_frames[2]) == 158 \
+				and v12_feels == ["dissipate", "silent", "full"] \
+				and v12_tgts == ["boss", "faceless", "goblin"] \
+				and v12_deltas == [0.0, 0.0, 9.0] and v12_labelplus == [0, 0, 1] \
+				and trace_events == v12_events_pre + 3 and int(pl.insight) == v12_insight_pre, \
+				"V-12② 三发钉在 96/130/158 帧（同节点同图同坐标）且读数＝乙 dissipate·delta0·+0字／甲 silent·delta0·+0字／丁 full·delta9·+1字")
+		var v12_lab_shot := []
+		var v12_lab_ids := ["boss", "faceless"]
+		var v12_lab_frames := [182, 206]
+		while _smoke_frame < 170:
+			await get_tree().process_frame
+		hud.visible = true
+		for v12_j in 2:
+			while _smoke_frame < int(v12_lab_frames[v12_j]) - 8:
+				await get_tree().process_frame
+			v12_t.variant = String(v12_lab_ids[v12_j])
+			while _smoke_frame < int(v12_lab_frames[v12_j]):
+				await get_tree().process_frame
+			var v12_lf0 := _smoke_frame
+			v12_t.take_damage(9.0, Vector2.RIGHT, false)
+			var v12_ltxt := "" if v12_lab == null else String(v12_lab.text)
+			var v12_lpos: Vector2 = Vector2.ZERO if v12_lab == null else v12_lab.position
+			var v12_lmod := 1.0 if v12_lab == null else float(v12_lab.modulate.a)
+			var v12_lrect := Rect2(-1, -1, 0, 0) if v12_lab == null else v12_lab.get_global_rect()
+			v12_lab_shot.append("%d|%s|%s" % [v12_lf0, trace_last_feel, v12_ltxt])
+			print("[SMOKE-V12] HUDLEG#%d id=%s frame=%d feel=%s label_text=%s label_pos=%s label_alpha=%.3f label_rect=%s ‖ %s" % [
+				v12_j + 1, v12_lab_ids[v12_j], v12_lf0, trace_last_feel, v12_ltxt, v12_lpos, v12_lmod,
+				str(v12_lrect), _v12_pose(v12_t)])
+		while _smoke_frame < 216:
+			await get_tree().process_frame
+		var v12_rect_c := _v12_screen_rect(v12_t)
+		_ml_clear()
+		_spawn_cd = v12_spawn
+		pl.autopilot = true
+		pl.control_locked = false
+		print("[SMOKE-V12] RESTORE frame=%d hud=%s autopilot=%s locked=%s spawn_cd=%.1f ‖ 钉帧读数=%s ‖ feel=%s ‖ deltas=%s ‖ 伤害数字增量=%s ‖ rect首/6帧后/216帧=%s/%s/%s 全程不动=%s" % [
+			_smoke_frame, str(hud.visible), str(pl.autopilot), str(pl.control_locked), _spawn_cd,
+			str(v12_frames), str(v12_feels), str(v12_deltas), str(v12_labelplus),
+			str(v12_rect_a), str(v12_rect_b), str(v12_rect_c), str(v12_rect_a == v12_rect_c)])
+	# 站点 51 处，V-06 那条在 8 元素 for 里 ⇒ 实跑 58 遍；V-12 像素腿只在 SMOKE_V12 下再叠 3 遍（硬上界 61）
+	var declared := 58 + v12_extra
+	print("[SMOKE-TRACE_RANK] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d flavor_size=%d" % [
+		_tr_checked, declared, _tr_failed, int(Game.rng.seed), int(Game.rng.state), Data.FLAVOR.size()])
+
+
+## SMOKE_TABOO｜M1 掌讳：点名分档＋⛔致死＋一局一名＋忆途（零 rng）
+func _smoke_taboo_probe() -> void:
+	_tb_checked = 0
+	_tb_failed = 0
+	var pl = player
+	if pl == null or not is_instance_valid(pl) or not Game.playing:
+		Dev.err("taboo", "SMOKE_TABOO 前置不成立：player=%s playing=%s ⇒ 整条探针未跑" % [
+			str(pl != null), str(Game.playing)])
+		return
+	var rng0 := Game.rng.state
+	var fx0 := Game.fx_rng.state
+	var spawn_save := _spawn_cd
+	var taboo_save := taboo_ids.duplicate()
+	var floor_save := _taboo_memory_floor
+	var record_len: int = pl.record.size()
+	trace_events = 0
+	trace_last_feel = ""
+	_spawn_cd = 1.0e9
+	# ── B1｜未掌讳不可点名（V-07：先知道，再喊）────────────────────────
+	taboo_ids.clear()
+	_ml_clear()
+	var e0 = _ml_place("skeleton", 60.0, 0.0)
+	_tb_assert(_tb_shot(trace_name("")) == "false|unknown", "B1 未掌讳的最近目标点不着")
+	_tb_assert(_tb_shot(trace_name("skeleton")) == "false|unknown", "B1 指名未掌讳者同样不响应")
+	_tb_assert(taboo_ids.is_empty() and pl.record.size() == record_len, "B1 空点不吃香不入册")
+	# ── B2｜丁 阶：定身 24 拍；键＝id ⇒ 同名全体响应（⛔ 实例计数）─────────
+	taboo_ids.append("skeleton")
+	_tb_assert(_tb_shot(trace_name("skeleton")) == "true|full", "B2 丁 阶点名＝定身")
+	_tb_assert(taboo_ids.is_empty(), "B2 一局同名只许点 1 次（键＝id）")
+	_tb_assert(absf(float(e0._stun_t) - _trace_beat_seconds(TABOO_STUN_BEATS)) < 0.0001 \
+			and absf(float(e0._stun_t) - 4.8) < 0.001, "B2 定身＝24 拍＝4.8 秒")
+	_ml_clear()
+	var b1 = _ml_place("skeleton", 40.0, 0.0)
+	var b2 = _ml_place("skeleton", 120.0, 90.0)
+	taboo_ids.append("skeleton")
+	trace_name("skeleton")
+	_tb_assert(float(b1._stun_t) > 0.0 and float(b2._stun_t) > 0.0 \
+			and absf(float(b1._stun_t) - float(b2._stun_t)) < 0.0001, "B2 同名全体响应（出视野也吃）")
+	# ── B3｜⛔ 点名致死（V-08）────────────────────────────────────────
+	_ml_clear()
+	var e3 = _ml_place("skeleton", 60.0, 0.0)
+	e3.hp = 1.0
+	taboo_ids.append("skeleton")
+	trace_name("skeleton")
+	_tb_assert(float(e3.hp) == 1.0 and not bool(e3.dead), "B3 点名⛔致死（V-08）")
+	# ── B4｜乙 阶：降一阶位，⛔ 定身 ───────────────────────────────────
+	_ml_clear()
+	var e4 = _ml_place("skeleton", 60.0, 0.0)
+	taboo_ids.append("dragon")
+	_tb_assert(_tb_shot(trace_name("dragon")) == "true|dissipate", "B4 乙 阶点名＝dissipate")
+	_tb_assert(float(e4._stun_t) == 0.0, "B4 乙 阶⛔任何定身")
+	_tb_assert(_is_taboo_nameable("dragon") and _trace_space_for_id("dragon") == "enemy", "B4 dragon 走 ENEMIES 具名层")
+	# ── B5｜甲 阶：只中断，⛔ 任何被控制表现；不写痕阶表现位 ──────────────
+	var feel_before := trace_last_feel
+	taboo_ids.append("faceless")
+	_tb_assert(_tb_shot(trace_name("faceless")) == "true|silent", "B5 甲 阶点名＝silent")
+	_tb_assert(float(e4._stun_t) == 0.0 and trace_last_feel == feel_before, "B5 甲 阶不吃控制、不串痕阶读数")
+	_tb_assert(_trace_space_for_id("faceless") == "faceless", "B5 神官＝独立第三路")
+	# ── B6｜点名即入册、按 id 去重 ─────────────────────────────────────
+	_tb_assert(pl.record.has("dragon") and pl.record.has("faceless") \
+			and pl.record.size() == record_len + 3, "B6 点过名即入册按 id 去重")
+	# ── B7｜忆（§2.2-③）：图鉴已有同族⇒进层免费掌讳一条，⛔ rng ──────────
+	_ml_clear()
+	taboo_ids.clear()
+	_taboo_memory_floor = -1
+	var codex_n: int = Game.codex.get("bosses", []).size()
+	var before := taboo_ids.size()
+	_grant_memory_taboo()
+	var after1 := taboo_ids.size()
+	_tb_assert(after1 == before + (1 if codex_n > 0 else 0), "B7 忆一次只补一条（实测图鉴 boss=%d）" % codex_n)
+	_grant_memory_taboo()
+	_tb_assert(taboo_ids.size() == after1, "B7 同层不重复补（层号闸门）")
+	Game.floor_num += 1
+	_grant_memory_taboo()
+	Game.floor_num -= 1
+	_tb_assert(taboo_ids.size() - before <= codex_n and taboo_ids.size() >= after1, "B7 换层再补也不超图鉴持有数")
+	var uniq := {}
+	for x in taboo_ids:
+		uniq[x] = true
+	_tb_assert(uniq.size() == taboo_ids.size(), "B7 补入按 id 去重（⛔ 同 id 两条）")
+	var stray := 0
+	for x in taboo_ids:
+		if not _is_taboo_nameable(String(x)):
+			stray += 1
+	_tb_assert(stray == 0, "B7 忆只补可名对象（⛔ 丁阶杂兵）")
+	# ── B8｜中断当前动作：无预告时返回 0 且不崩 ──────────────────────────
+	_tb_assert(_interrupt_attack_tells("skeleton") == 0, "B8 无进行中预告时中断数＝0")
+	_tb_assert(absf(_trace_beat_seconds(TABOO_STUN_BEATS) - 4.8) < 0.001, "B8 拍换算只经 _trace_beat_seconds 一处")
+	# ── B9｜零 rng（红线：⛔ 用随机数选点名目标）＋还原 ───────────────────
+	_tb_assert(int(Game.rng.state) == int(rng0) and int(Game.fx_rng.state) == int(fx0), "B9 点名全程零 rng 消费")
+	_ml_clear()
+	taboo_ids.clear()
+	for keep in taboo_save:
+		taboo_ids.append(String(keep))
+	_taboo_memory_floor = floor_save
+	_spawn_cd = spawn_save
+	trace_events = 0
+	trace_last_feel = ""
+	trace_last_target = ""
+	var declared := 23
+	print("[SMOKE-TABOO] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d stun_beats=%d codex_bosses=%d record_now=%d" % [
+		_tb_checked, declared, _tb_failed, int(Game.rng.seed), int(Game.rng.state), TABOO_STUN_BEATS, codex_n, pl.record.size()])
+
+
+## SMOKE_INCENSE｜M4 香：烧＝掌讳（含白烧）／撒＝阴性减速；⛔ 掉血、⛔ rng、⛔ 写存档结构
+func _smoke_incense_probe() -> void:
+	_ic_checked = 0
+	_ic_failed = 0
+	var pl = player
+	if pl == null or not is_instance_valid(pl) or not Game.playing:
+		Dev.err("incense", "SMOKE_INCENSE 前置不成立：player=%s playing=%s ⇒ 整条探针未跑" % [
+			str(pl != null), str(Game.playing)])
+		return
+	var rng0 := Game.rng.state
+	var fx0 := Game.fx_rng.state
+	var spawn_save := _spawn_cd
+	var inc_save := int(pl.incense)
+	var taboo_save := taboo_ids.duplicate()
+	var floor_save := _taboo_memory_floor
+	var record_len: int = pl.record.size()
+	var meta0 := str(Game.meta)
+	trace_events = 0
+	trace_last_feel = ""
+	_spawn_cd = 1.0e9
+	# ── C1｜规格常数（实稿 §3.1／§3.2／§2.3）───────────────────────────
+	_ic_assert(INCENSE_SCATTER_RADIUS == 56.0 and absf(INCENSE_SCATTER_SLOW - 0.7) < 0.0001 \
+			and INCENSE_SCATTER_BEATS == 60, "C1 撒＝56／×0.7／60 拍")
+	_ic_assert(TABOO_STUN_BEATS == 24, "C1 定身＝24 拍")
+	_ic_assert(absf(_trace_beat_seconds(60) - 12.0) < 0.001 and absf(_trace_beat_seconds(24) - 4.8) < 0.001, "C1 拍→秒折算")
+	_ic_assert(int(pl.incense) == 0 and int(pl.incense_cap) == 3, "C1 起始香 0／上限 3（§3.1）")
+	# ── C2｜空手不响：⛔ 扣成负数、⛔ 入表 ─────────────────────────────
+	_ml_clear()
+	taboo_ids.clear()
+	pl.incense = 0
+	_ic_assert(not use_incense("burn") and int(pl.incense) == 0 and taboo_ids.is_empty(), "C2 无香时烧＝整条不响")
+	_ic_assert(not use_incense("scatter") and int(pl.incense) == 0, "C2 无香时撒＝整条不响")
+	# ── C3｜白烧（V-09）：最近对象不在讳表⇒代价照扣、不入表、零命中事件 ──────
+	var d1 = _ml_place("skeleton", 40.0, 0.0)
+	pl.incense = 1
+	_ic_assert(use_incense("burn") and int(pl.incense) == 0, "C3 白烧照扣一炷（代价是真代价）")
+	_ic_assert(taboo_ids.is_empty(), "C3 白烧不入讳表")
+	_ic_assert(float(d1.hp) >= 1.0e8 and int(trace_events) == 0, "C3 烧香⛔ 产生命中事件（§3.2 只掌讳）")
+	# ── C4｜成功掌讳：神官＝独立第三路；已掌讳再烧＝白烧 ──────────────────
+	_ml_clear()
+	var f := FacelessScript.new()
+	entities.add_child(f)
+	f.global_position = pl.global_position + Vector2(70.0, 0.0)
+	_ic_assert(_trace_id_of(f) == "faceless" and _trace_space_of(f) == "faceless", "C4 神官 id／空间自成一类")
+	pl.incense = 1
+	_ic_assert(use_incense("burn") and taboo_ids.size() == 1 and String(taboo_ids[0]) == "faceless", "C4 烧＝对最近可名对象掌讳")
+	pl.incense = 1
+	_ic_assert(use_incense("burn") and taboo_ids.size() == 1, "C4 已掌讳者再烧＝白烧不重复入库")
+	# ── C5｜最近目标排序键＝距离升序，⛔ rng、⛔ 视野外 ──────────────────
+	_ml_clear()
+	var near = _ml_place("skeleton", 30.0, 0.0)
+	_ml_place("skeleton", 120.0, 90.0)
+	_ic_assert(_nearest_trace_target(pl.global_position) == near, "C5 最近＝距离升序（非树序）")
+	var blind = _ml_place("skeleton", INCENSE_SIGHT_RADIUS + 60.0, 0.0)
+	_ic_assert(_nearest_trace_target(pl.global_position) == near, "C5 视野半径闸门生效")
+	_ic_assert(_nearest_trace_target(blind.global_position) == blind, "C5 纯几何无粘滞")
+	# ── C6｜撒：只吃极性、⛔ 掉血、⛔ 产生命中事件 ──────────────────────
+	_ml_clear()
+	var yin = _ml_place("skeleton", 40.0, 0.0)
+	var yang = _ml_place("goblin", 40.0, 90.0)
+	var out = _ml_place("skeleton", 90.0, 200.0)
+	var hy := float(yin.hp)
+	var hg := float(yang.hp)
+	pl.incense = 1
+	_ic_assert(use_incense("scatter") and int(pl.incense) == 0, "C6 撒香扣一炷")
+	_ic_assert(absf(float(yin._slow_mult) - INCENSE_SCATTER_SLOW) < 0.0001, "C6 阴性×0.7")
+	_ic_assert(absf(float(yin._slow_t) - _trace_beat_seconds(INCENSE_SCATTER_BEATS)) < 0.0001, "C6 减速 60 拍＝12 秒")
+	_ic_assert(absf(float(yang._slow_mult) - 1.0) < 0.0001 and float(yang._slow_t) == 0.0, "C6 阳性不吃撒香")
+	_ic_assert(absf(float(out._slow_mult) - 1.0) < 0.0001, "C6 半径 56 外不吃撒香")
+	_ic_assert(float(yin.hp) == hy and float(yang.hp) == hg and int(trace_events) == 0, "C6 撒⛔ 掉血⛔ 不产生命中事件")
+	_ic_assert(TraceRank.polarity_of("prism_warden") == TraceRank.DEFAULT_POLARITY, "C6 图鉴三主极性走默认阳（实测）")
+	var f2 := FacelessScript.new()
+	entities.add_child(f2)
+	f2.global_position = pl.global_position + Vector2(20.0, 0.0)
+	_ic_assert(not f2.has_method("apply_slow"), "C6 神官没有 apply_slow 入口")
+	pl.incense = 1
+	_ic_assert(use_incense("scatter"), "C6 撒香遇神官不崩（守卫生效）")
+	# ── C7｜香⛔ 写存档结构／讳册（红线：⛔ 新存档字段）───────────────────
+	_ic_assert(str(Game.meta) == meta0 and pl.record.size() == record_len, "C7 香⛔ 写存档结构／讳册（只动内存香位）")
+	# ── C8｜零 rng（红线：⛔ 用随机数选香目标）＋还原 ──────────────────────
+	_ic_assert(int(Game.rng.state) == int(rng0) and int(Game.fx_rng.state) == int(fx0), "C8 香全程零 Game.rng/fx_rng 消费")
+	_ml_clear()
+	pl.incense = inc_save
+	taboo_ids.clear()
+	for keep in taboo_save:
+		taboo_ids.append(String(keep))
+	_taboo_memory_floor = floor_save
+	_spawn_cd = spawn_save
+	trace_events = 0
+	trace_last_feel = ""
+	trace_last_target = ""
+	var declared := 26
+	print("[SMOKE-INCENSE] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d sight=%.0f scatter=%.0f trace_events=%d" % [
+		_ic_checked, declared, _ic_failed, int(Game.rng.seed), int(Game.rng.state), INCENSE_SIGHT_RADIUS, INCENSE_SCATTER_RADIUS, trace_events])
 
 # ---------------- 地牢流转 ----------------
 
@@ -410,12 +1605,26 @@ func start_run() -> void:
 	Game.reset()
 	Upgrades.reset()
 	_run_settled = false
+	campaign_complete = false
+	attack_echo_history.clear()
+	_clear_attack_tells()
+	_clear_k3_borrow_fx()
+	_clear_life_borrow_state()
+	_life_borrow_spawned = false
+	if is_instance_valid(player):
+		player._borrow_attack_id = ""
 	_boost_ticked = false
 	_oath_counters = {}   # Sprint 16 A/B：誓约计数与抉择链按局归零
 	_echo_choices = []
 	_echo_costs = {}
+	taboo_ids.clear()
+	trace_events = 0
+	trace_last_feel = ""
+	trace_last_target = ""
+	_taboo_memory_floor = -1
 	Game._flavor_pending.clear()   # Sprint 22 附限定②：开局清聚合缓冲——极端帧边界不把陈旧 pending 带进新局
 	Game.floor_num = 1
+	_grant_memory_taboo()
 	# D 每日挑战（Sprint 12 §6.2）：daily 模式在 rng 首抽前覆盖 seed（E1 零漂移——
 	# 同日期派生同 seed，整局可复现；run_seed 随之等于 daily_seed，指纹自然一致）
 	if Game.daily_mode:
@@ -435,20 +1644,24 @@ func start_run() -> void:
 	Game.run_seed = Game.rng.seed
 	Game.reset_fx_rng()
 	var frng := _floor_rng(1)
-	dungeon = DungeonClass.generate(1, frng, 7 + frng.randi_range(0, 2))
+	var room_count := 7 + frng.randi_range(0, 2)
+	if Game.run_mode == "campaign":
+		dungeon = DungeonClass.generate_campaign(1, frng, room_count)
+	else:
+		dungeon = DungeonClass.generate(1, frng, room_count)
 	_smoke_fingerprint(1)
 	_roll_modifier()
 	# Sprint 21 C：深渊难度档——按所选 tier 确定性乘定（零 rng / 零顺序变化）
 	abyss_hp_mult = 1.0
 	abyss_speed_mult = 1.0
 	abyss_dmg_mult = 1.0
-	if abyss_tier > 0 and Data.ABYSS_TIERS.has(abyss_tier):
+	if Game.run_mode == "abyss" and abyss_tier > 0 and Data.ABYSS_TIERS.has(abyss_tier):
 		var at: Dictionary = Data.ABYSS_TIERS[abyss_tier]
 		abyss_hp_mult = float(at["hp"])
 		abyss_speed_mult = float(at["speed"])
 		abyss_dmg_mult = float(at["dmg"])
 	if is_instance_valid(hud):
-		hud.set_abyss_tier(abyss_tier)
+		hud.set_abyss_tier(abyss_tier if Game.run_mode == "abyss" else 0)
 	# E 灾祸层（Sprint 12 §6.3）：在 modifier 之后滚（scarce_ore 的 diamond_mult
 	# 不会被 challenge factor 的重置抹掉）
 	_roll_calamity()
@@ -1832,7 +3045,7 @@ func _s32_baseline_ids(floor_n: int, cal: String, coord: Vector2i) -> Array:
 		var o: Dictionary = Data.SHRINE_OFFERS[id]
 		if Game.floor_num < int(o.get("min_floor", 3)):
 			continue
-		if String(id) == "purify" and _calamity == "":
+		if String(id) == "purify" and not _purify_allowed(_calamity):
 			continue
 		pool.append(String(id))
 	var out: Array = []
@@ -1862,7 +3075,7 @@ func _s32_pref_pool_ids(floor_n: int, cal: String) -> Array:
 		var o: Dictionary = Data.SHRINE_OFFERS[id]
 		if Game.floor_num < int(o.get("min_floor", 3)):
 			continue
-		if String(id) == "purify" and _calamity == "":
+		if String(id) == "purify" and not _purify_allowed(_calamity):
 			continue
 		if pref.has(String(id)):
 			out.append(String(id))
@@ -2096,6 +3309,104 @@ func _smoke_s32_shrine_probe() -> void:
 	Dev.check(_s32_checked == _S32_DECLARED, "s32_shrine",
 		"自校验失败: s32 checked(%d) != declared(%d)" % [_s32_checked, _S32_DECLARED])
 	print("[SMOKE-S32-SHRINE] done checked=%d declared=%d" % [_s32_checked, _S32_DECLARED])
+
+
+## ---------------- Sprint 42 J2：W8 页表消费侧只读探针（SMOKE_W8_FRAMES） ----------------
+## 目标＝实施单 §2 J2：接线前把「`Assets.w8_frames("youth")` 今天到底产出什么」变成机读物证，六项逐条打印。
+## 🔴 三条硬约束（实施单 §2 J2）：⛔ 对 SpriteFrames 做任何写操作、⛔ 把帧贴到任何节点、⛔ 让探针影响 rng。
+##   ⇒ 本探针只调 get_* 回读；不 _roll／不 _advance／不碰 player.sprite。
+## ⚠ 取 `Assets` 走场景内 autoload 全局名（本探针挂在 `_ready`，编译期晚于 autoload 注册）；
+##   `-s` SceneTree 驱动那条路径本探针未覆盖。
+## ⚠ 第 5 项 `w_frames("youth")` 命中的是 `_cache["w_youth"]`＝player 手上同一个对象（assets.gd:255-256），
+##   所以这里⛔ 任何写调用，否则是在改生产帧表。
+const _W8F_DECLARED := 7
+var _w8f_checked := 0
+var _w8f_failed := 0
+
+
+func _w8f_assert(ok: bool, nn: String, measured, expect) -> void:
+	_w8f_checked += 1
+	if not ok:
+		_w8f_failed += 1
+	Dev.check(ok, "w8_frames", "%s | measured=%s expect=%s" % [nn, str(measured), str(expect)])
+	print("[SMOKE-W8F] #%02d %s measured=%s expect=%s" % [_w8f_checked, nn, str(measured), str(expect)])
+
+
+## 首帧贴图的资源路径：帧是 assets.gd:at() 造的 AtlasTexture，路径在 .atlas 上。
+func _w8f_tex_path(f: SpriteFrames, anim: String) -> String:
+	if f.get_frame_count(anim) <= 0:
+		return "NO-FRAME"
+	var t: Texture2D = f.get_frame_texture(anim, 0)
+	if t == null:
+		return "NULL"
+	if t is AtlasTexture:
+		return String((t.atlas as Resource).resource_path)
+	return String(t.resource_path)
+
+
+func _smoke_w8_frames_probe() -> void:
+	_w8f_checked = 0
+	_w8f_failed = 0
+	var rng_in := "%d/%d" % [int(Game.rng.seed), int(Game.rng.state)]
+	var f8: SpriteFrames = Assets.w8_frames("youth")
+	var names8: Array = f8.get_animation_names()
+	names8.sort()
+	# 第 1 项：anim 名清单（排序后逐字）
+	_w8f_assert(names8.size() == 6, "1-anim-names", str(names8), "6 个动画名（沿用现网名，assets.gd:282-289）")
+	# 第 2 项：每个 anim 的帧数 / loop / speed（逐字打印，齐全且无空 anim）
+	var per: Array = []
+	var total8 := 0
+	var empty8 := 0
+	for a in names8:
+		var c := f8.get_frame_count(a)
+		total8 += c
+		if c <= 0:
+			empty8 += 1
+		per.append("%s:frames=%d,loop=%s,speed=%s" % [a, c, str(f8.get_animation_loop(a)), str(f8.get_animation_speed(a))])
+	_w8f_assert(per.size() == 6 and empty8 == 0, "2-per-anim", " | ".join(per), "6 条齐全且每 anim frames>0")
+	# 第 3 项：总帧数（🔴 期望 22；不等 ⇒ 报红停手，归主理人裁）
+	_w8f_assert(total8 == 22, "3-total-frames", total8, 22)
+	# 第 4 项：该 SpriteFrames 的 texture 路径（🔴 期望 W8.png；不等 ⇒ 报红停手）
+	var paths8: Array = []
+	for a in names8:
+		paths8.append(_w8f_tex_path(f8, a))
+	var uniq8: Array = []
+	for p8 in paths8:
+		if not uniq8.has(p8):
+			uniq8.append(p8)
+	uniq8.sort()
+	_w8f_assert(uniq8.size() == 1 and String(uniq8[0]) == "res://resources/texture/W8.png",
+		"4-texture-path", " | ".join(paths8), "六 anim 同源 res://resources/texture/W8.png")
+	# 第 5 项：同样五项跑 w_frames("youth") ⇒ F2 实证（两条线现在用的是不同的图）
+	var fw: SpriteFrames = Assets.w_frames("youth")
+	var namesw: Array = fw.get_animation_names()
+	namesw.sort()
+	var totalw := 0
+	var perw: Array = []
+	for a in namesw:
+		var cw := fw.get_frame_count(a)
+		totalw += cw
+		perw.append("%s:frames=%d,loop=%s,speed=%s" % [a, cw, str(fw.get_animation_loop(a)), str(fw.get_animation_speed(a))])
+	var texw := _w8f_tex_path(fw, String(namesw[0]))
+	_w8f_assert(texw == "res://resources/texture/shardbearer.png" and texw != String(uniq8[0]),
+		"5-old-line-frames", "names=%s total=%d per=%s tex=%s" % [
+			str(namesw), totalw, " | ".join(perw), texw],
+		"tex=res://resources/texture/shardbearer.png 且与 W8 页不同源")
+	# 第 6 项：middle/old 的 texture 路径（F2 fallback 实证；裁甲＝老化档停用 ⇒ 回落是正确行为，本行登记⛔ 待修）
+	var texm := _w8f_tex_path(Assets.w8_frames("middle"), "idle")
+	var texo := _w8f_tex_path(Assets.w8_frames("old"), "idle")
+	_w8f_assert(texm == "res://resources/texture/shardbearer_middle.png"
+		and texo == "res://resources/texture/shardbearer_old.png",
+		"6-stage-fallback", "middle=%s old=%s" % [texm, texo],
+		"回落旧矿工页（assets.gd:277-278），两档均⛔ 取到 W8.png")
+	# 第 7 项：本探针零 rng 消耗自证（单里⛔「影响 rng」但没给机检位，此处补一条登记）
+	var rng_out := "%d/%d" % [int(Game.rng.seed), int(Game.rng.state)]
+	_w8f_assert(rng_in == rng_out, "7-rng-untouched", "in=%s out=%s" % [rng_in, rng_out], "seed/state 逐字不变")
+
+	Dev.check(_w8f_checked == _W8F_DECLARED, "w8_frames",
+		"自校验失败: w8f checked(%d) != declared(%d)" % [_w8f_checked, _W8F_DECLARED])
+	print("[SMOKE-W8F] done checked=%d declared=%d failed=%d rng=%s wiring=NONE" % [
+		_w8f_checked, _W8F_DECLARED, _w8f_failed, rng_out])
 
 
 ## ---------------- Sprint 33：灾祸压低 dn 并集 + 赎回结算探针（SMOKE_SHRINE_CAL） ----------------
@@ -2694,21 +4005,25 @@ func _meta_apply_test() -> void:
 			continue
 		# ── 段 A：弹幕形态（projectile / throw / wand）——旧断言逐字保留
 		n_a += 1
-		if not d.has("homing") and not d.has("arc") and not d.has("cluster"):
+		if not d.has("homing") and not d.has("arc") and not d.has("cluster") and not d.has("phase_boom"):
 			continue
 		n_a_bits += 1
 		var hm := bool(d.get("homing", false))
 		var ac := int(d.get("arc", 0))
 		var cl := int(d.get("cluster", 0))
-		Dev.check(hm or ac > 0 or cl > 0, "meta",
+		var pb: Variant = d.get("phase_boom", null)
+		var phase_boom := false
+		if pb is Dictionary:
+			phase_boom = int(pb.get("n", 0)) > 0 and float(pb.get("radius", 0.0)) > 0.0 and float(pb.get("mult", 0.0)) > 0.0
+		Dev.check(hm or ac > 0 or cl > 0 or phase_boom, "meta",
 			"武器 %s 声明了行为位却全为零（行为位＝哑位）" % String(wid))
 		var b := BulletScript.new()
 		b.setup(Vector2.ZERO, Vector2.RIGHT, 100.0, 1.0, true, Color.WHITE, 1.0, 0, 0.0, 1.4, 0, 0.0,
 			false, false, hm, ac, cl)
 		var ok := b.homing == hm and b.arc == ac and b.cluster == cl
 		Dev.check(ok, "meta", "武器 %s 的行为标志未传到子弹" % String(wid))
-		print("[SMOKE-META-EXTRA] apply weapon %s homing=%s arc=%d cluster=%d" % [
-			String(wid), str(b.homing), b.arc, b.cluster])
+		print("[SMOKE-META-EXTRA] apply weapon %s homing=%s arc=%d cluster=%d phase_boom=%s" % [
+			String(wid), str(b.homing), b.arc, b.cluster, str(phase_boom)])
 		b.free()
 	Dev.check(n_a + n_b + n_none == Weapons.DEFS.size(), "meta",
 		"kind 分派覆盖面漏了：段A=%d 段B=%d 未分派=%d 合计 %d ≠ DEFS %d" % [
@@ -2929,11 +4244,18 @@ func _tick_room(delta: float) -> void:
 			if _spawn_cd <= 0.0:
 				_spawn_batch(kind)
 				_spawn_cd = clampf(1.1 - Game.floor_num * 0.06, 0.3, 1.1)
-		elif _telegraphs == 0 and get_tree().get_nodes_in_group("enemies").is_empty():
-			_room_cleared()
+		elif _telegraphs == 0:
+			exorcise_life_borrow_on_clear()
+			if get_tree().get_nodes_in_group("enemies").is_empty():
+				_room_cleared()
 
 
 func _spawn_batch(kind: String) -> void:
+	if kind == "signature" and _room_spawned == 0:
+		var signature_id := String(dungeon.room(dungeon.current).get("signature_id", Data.signature_for_floor(Game.floor_num)))
+		if signature_id != "jie_shou":
+			_telegraph_slug(signature_id, _arena_center() + Vector2(0, -72), 0.9)
+			return
 	var batch := 1 + (1 if Game.floor_num >= 2 else 0)
 	for i in batch:
 		if _room_spawned >= _room_budget:
@@ -3110,6 +4432,9 @@ func _pick_spawn_pos() -> Vector2:
 func _room_cleared() -> void:
 	room_state = "cleared"
 	var kind: String = dungeon.room(dungeon.current).get("kind", "combat")
+	if kind == "signature":
+		_clear_signature_fire_pools()
+		merchant_ledger_observe(String(dungeon.room(dungeon.current).get("signature_id", "")), "signature_room", "cleared")
 	dungeon.rooms[dungeon.current]["cleared"] = true
 	Game.wave += 1
 	Game.add_score(30 + Game.floor_num * 10)
@@ -3136,12 +4461,16 @@ func _room_cleared() -> void:
 			# Sprint 21 C：真·终boss层（第三 Boss 层）通关 → 解锁深渊档 + 记录最高 tier
 			if _is_third_floor(Game.floor_num):
 				Game.meta["abyss_unlocked"] = true
-				if abyss_tier > 0:
+				if Game.run_mode == "abyss" and abyss_tier > 0:
 					Game.meta["abyss_best_tier"] = maxi(int(Game.meta.get("abyss_best_tier", 0)), abyss_tier)
-			drop_pickup(_arena_center() + Vector2(0, 30), "stairs")
+			if not (Game.run_mode == "campaign" and Game.floor_num >= CAMPAIGN_FLOORS):
+				drop_pickup(_arena_center() + Vector2(0, 30), "stairs")
 			drop_pickup(_arena_center() + Vector2(-34, -10), "weapon", 1, _boss_weapon_drop())
 			drop_pickup(_arena_center() + Vector2(34, -10), "relic", 1, Relics.roll(1)[0]["id"])
-			hud.banner("%s 已被击溃！楼梯出现了" % Data.enemy(Data.boss_for_floor(Game.floor_num)).get("name", "Boss"))
+			if Game.run_mode == "campaign" and Game.floor_num >= CAMPAIGN_FLOORS:
+				hud.banner("它被击溃，但页还没有合上。")
+			else:
+				hud.banner("%s 已被击溃！楼梯出现了" % Data.enemy(Data.boss_for_floor(Game.floor_num)).get("name", "Boss"))
 			Game.sfx("secret")
 		"challenge":
 			# 掉血：普通掉落 + 保底 +30 分；无伤：额外遗物 + 大宝箱
@@ -3219,6 +4548,7 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 	# _telegraphs 只增不减会跨房间累积 → 房间永远清不了场 → 自动驾驶反复进出同一房间（BUG-001 真因）
 	_telegraphs = 0
 	_spawn_cd = 0.4
+	_clear_attack_tells()
 	_doors = []
 
 	# 清场： entities 里除玩家/浮游炮外全是临时实体
@@ -3228,6 +4558,12 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 
 	_build_arena(coord)
 	_spawn_decor()
+	if not bool(info.get("cleared", false)) and _theme_rule == "vein" and not _life_borrow_spawned:
+		if Game.run_mode == "abyss" and kind == "combat":
+			_spawn_life_borrow()
+		elif Game.run_mode == "campaign" and kind == "signature" \
+				and Data.signature_for_floor(Game.floor_num) == "jie_shou":
+			_spawn_life_borrow()
 
 	match kind:
 		"start", "treasure", "shop", "secret", "super_secret", "shrine":
@@ -3241,6 +4577,37 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 			elif info["cleared"]:
 				# 宝箱/商店一次性：领取后标记已清，防止重进无限刷
 				info["skip_loot"] = true
+		"answer":
+			if info["cleared"]:
+				room_state = "cleared"
+				for d in _doors:
+					d.set_locked(false)
+			else:
+				room_state = "answer"
+				_room_budget = 0
+				_room_spawned = 1
+				var answer := AnswerDirectorScript.new()
+				answer.position = _arena_center() + Vector2(0, -24)
+				entities.add_child(answer)
+				hud.banner("答案在等你翻开。")
+				Game.sfx("secret")
+		"signature":
+			if info["cleared"]:
+				room_state = "cleared"
+				for d in _doors:
+					d.set_locked(false)
+			else:
+				room_state = "combat"
+				var signature_id := String(info.get("signature_id", Data.signature_for_floor(Game.floor_num)))
+				merchant_ledger_observe(signature_id, "signature_room", "entered")
+				if signature_id == "jie_shou":
+					_room_budget = 3
+				else:
+					_room_budget = 1
+					if signature_id == "hui_jin":
+						_spawn_signature_fire_pool()
+					hud.banner("遗痕回响 —— %s" % Data.enemy(signature_id).get("name", signature_id))
+					Game.sfx("secret")
 		"combat", "elite", "boss", "challenge", "cursed":
 			if info["cleared"]:
 				# 清过的房间不重刷（以撒规则）
@@ -3272,6 +4639,15 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 					boss2.setup(Game.floor_num)
 					if _smoke:
 						print("[SMOKE-BOSS2] sovereign floor boss replaced: floor=%d" % Game.floor_num)
+				elif Game.run_mode == "campaign" and Game.floor_num == 7:
+					_room_budget = 1
+					_room_spawned = 1
+					var faceless := FacelessScript.new()
+					faceless.position = _arena_center() - Vector2(0, 120)
+					entities.add_child(faceless)
+					faceless.retreat_finished.connect(_on_faceless_retreat)
+					if _smoke:
+						print("[SMOKE-FACELESS] floor=7 half-crippled boss spawned")
 				elif _is_warden_floor(Game.floor_num):
 					# 首领层（每 8 主题周期收尾）：棱镜守望者取代常规 Boss，
 					# 常规 SQUADS 抽取暂停（增援由 Boss 状态机独立控制，避免双重召唤）
@@ -3298,7 +4674,7 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 					Game.sfx("secret")
 				_roll_squad()
 
-	if modifier == "swarm" and room_state == "combat":
+	if modifier == "swarm" and room_state == "combat" and kind != "signature":
 		_room_budget += 2
 
 	match kind:
@@ -3366,7 +4742,8 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 		"boss":
 			if revisit:
 				# 已打过但没踩楼梯就出门：重进补回楼梯，否则整层卡死
-				drop_pickup(_arena_center() + Vector2(0, 30), "stairs")
+				if not (Game.run_mode == "campaign" and Game.floor_num >= CAMPAIGN_FLOORS):
+					drop_pickup(_arena_center() + Vector2(0, 30), "stairs")
 			hud.banner("Boss 房 —— 巨岩虫之王！")
 		"start":
 			hud.banner("第 %d 层" % Game.floor_num)
@@ -3455,6 +4832,16 @@ func reveal_secret(dir: Vector2i) -> void:
 func next_floor() -> void:
 	if _transitioning or _game_over:
 		return
+	_clear_k3_borrow_fx()
+	_clear_life_borrow_state()
+	if is_instance_valid(player):
+		player._borrow_attack_id = ""
+	if Game.run_mode == "campaign" and Game.floor_num >= CAMPAIGN_FLOORS:
+		if not bool(dungeon.rooms[dungeon.current].get("answer_resolved", false)):
+			hud.banner("页未合上，深渊门没有回应。")
+			return
+		complete_campaign()
+		return
 	var nf := Game.floor_num + 1
 	_fade_to(func() -> void:
 		Game.floor_num = nf
@@ -3465,15 +4852,81 @@ func next_floor() -> void:
 		if nf >= 3:
 			_milestone("floor3")
 		var frng := _floor_rng(nf)
-		dungeon = DungeonClass.generate(nf, frng, 7 + nf)
+		if Game.run_mode == "campaign":
+			dungeon = DungeonClass.generate_campaign(nf, frng, 7 + nf)
+		else:
+			dungeon = DungeonClass.generate(nf, frng, 7 + nf)
 		_smoke_fingerprint(nf)
 		_enter_room(dungeon.current, Vector2i.ZERO)
 		_roll_calamity()
 		update_floor_sign()   # Sprint 16 C：层签刷新（本路径 roll 在进房后——roll 完成后补刷，零 rng 顺序改动 §4.2）
 		drop_pickup(_arena_center() + Vector2(0, 40), "heal")
+		_grant_memory_taboo()
 		if _smoke:
 			print("[SMOKE] === entered floor ", nf, " ===")
 		Game.sfx("powerup", 0.9))
+
+
+func merchant_ledger_observe(signature_id: String, event_name: String, result_name: String) -> void:
+	MerchantLedgerScript.record(Game.run_seed, Game.floor_num, signature_id, event_name, result_name)
+
+
+func _on_faceless_retreat() -> void:
+	if dungeon == null or dungeon.room(dungeon.current).get("kind", "") != "boss":
+		return
+	dungeon.rooms[dungeon.current]["cleared"] = true
+	dungeon.rooms[dungeon.current]["faceless_retreated"] = true
+	merchant_ledger_observe("faceless", "boss_room", "retreated")
+	room_state = "cleared"
+	for d in _doors:
+		d.set_locked(false)
+	var stairs := PickupScript.new()
+	stairs.kind = "stairs"
+	stairs.position = _arena_center() + Vector2(0, 30)
+	entities.add_child(stairs)
+	hud.banner("门开了，它没死。")
+	Game.sfx("secret")
+	hud.refresh_minimap(dungeon)
+
+
+func _on_answer_choice(choice_name: String) -> bool:
+	if dungeon == null or dungeon.room(dungeon.current).get("kind", "") != "answer":
+		return false
+	if bool(dungeon.rooms[dungeon.current].get("answer_resolved", false)):
+		return true
+	var ending_text := AnswerDirectorScript.ending_text(choice_name)
+	if ending_text == "" or not complete_campaign(ending_text):
+		return false
+	dungeon.rooms[dungeon.current]["answer_resolved"] = true
+	dungeon.rooms[dungeon.current]["answer_choice"] = choice_name
+	dungeon.rooms[dungeon.current]["cleared"] = true
+	merchant_ledger_observe("answer", "finale", choice_name)
+	room_state = "cleared"
+	for d in _doors:
+		d.set_locked(false)
+	hud.refresh_minimap(dungeon)
+	return true
+
+
+func complete_campaign(ending_text := "") -> bool:
+	if Game.run_mode != "campaign" or campaign_complete:
+		return Game.run_mode == "campaign"
+	var had_unlock := bool(Game.meta.get("abyss_unlocked", false))
+	Game.meta["abyss_unlocked"] = true
+	if not Game.save_meta():
+		Game.meta["abyss_unlocked"] = had_unlock
+		return false
+	campaign_complete = true
+	var settle_text := _settle_meta()
+	Game.playing = false
+	_game_over = true
+	if is_instance_valid(hud):
+		if ending_text != "":
+			hud.game_over(settle_text, ending_text)
+		else:
+			hud.banner("主线完结 · 深渊已解锁")
+			hud.game_over(settle_text)
+	return true
 
 
 func _fade_to(action: Callable) -> void:
@@ -3935,9 +5388,224 @@ func on_slug_killed(slug) -> void:
 			add_shake(0.8)
 
 
+# ---------------- M2 痕阶／M1 掌讳／M4 香 接线（s512 T4—T6.5） ----------------
+## ⛔ 阶的判定只许在 trace_rank.gd 一处（口径 V-06）：本块只转调 TraceRank，不再算第二遍阶。
+
+const INCENSE_SIGHT_RADIUS := 240.0
+const INCENSE_SCATTER_RADIUS := 56.0
+const INCENSE_SCATTER_SLOW := 0.7
+const INCENSE_SCATTER_BEATS := 60
+const TABOO_STUN_BEATS := 24
+
+var taboo_ids: Array[String] = []
+var trace_events := 0
+var trace_last_feel := ""
+var trace_last_target := ""
+var _taboo_memory_floor := -1
+
+
+## 拍＝answer_director.gd:8 的既有节拍单位（ECHO_BEAT_FRAMES=12 帧），⛔ 另立新时间单位
+func _trace_beat_seconds(beats: int) -> float:
+	return float(beats * AnswerDirector.ECHO_BEAT_FRAMES) * Game.FIXED_DT
+
+
+func _trace_id_of(target: Node) -> String:
+	if target.get_script() == FacelessScript:
+		return "faceless"
+	# 普通 Slug 无 codex_id 属性：get 返回 null，String(null) 非法——同 :4604 的既有守卫写法
+	if not ("codex_id" in target):
+		return String(target.get("variant"))
+	var codex_name := String(target.get("codex_id"))
+	return codex_name if codex_name != "" else String(target.get("variant"))
+
+
+func _trace_space_of(target: Node) -> String:
+	if target.get_script() == FacelessScript:
+		return "faceless"
+	if not ("codex_id" in target):
+		return "enemy"
+	return "codex" if String(target.get("codex_id")) != "" else "enemy"
+
+
+## 讳表＝实稿 §2.1 的三处 id 空间并列（具名层 Boss／图鉴专用 id／神官），⛔ 合成一张表
+func _is_taboo_nameable(id: String) -> bool:
+	if id == "faceless":
+		return true
+	if id == "":
+		return false
+	var row = Data.ENEMIES.get(id, {})
+	if row is Dictionary and String(row.get("ai", "")) == "boss":
+		return true
+	return Data.CODEX_BOSS_NAMES.has(id)
+
+
+func _trace_space_for_id(id: String) -> String:
+	if id == "faceless":
+		return "faceless"
+	var row = Data.ENEMIES.get(id, {})
+	if row is Dictionary and String(row.get("ai", "")) == "boss":
+		return "enemy"
+	return "codex" if Data.CODEX_BOSS_NAMES.has(id) else "enemy"
+
+
+## P5「最近目标」排序键＝〔distance_squared_to 升序，同距按 str(get_path()) 字典序〕；⛔ rng 参与
+func _nearest_trace_target(from_pos: Vector2) -> Node2D:
+	var best: Node2D = null
+	var best_d2 := INF
+	var best_path := ""
+	for a in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(a) or a.dead or not (a is Node2D):
+			continue
+		var d2: float = from_pos.distance_squared_to(a.global_position)
+		if d2 > INCENSE_SIGHT_RADIUS * INCENSE_SIGHT_RADIUS:
+			continue
+		var path_str := str(a.get_path())
+		if best == null or d2 < best_d2 or (d2 == best_d2 and path_str < best_path):
+			best = a
+			best_d2 = d2
+			best_path = path_str
+	return best
+
+
+## T6.5 唯一漏斗：直伤吃武器族，持续伤害固定吃「术」族（主理人 §D 裁 (a)）
+func _trace_gate_fam(fam: String, target_id: String, amount: float, space: String) -> Dictionary:
+	var res := TraceRank.gate(fam, target_id, amount, space)
+	trace_events += 1
+	trace_last_feel = String(res.get("feel", ""))
+	trace_last_target = target_id
+	_record_insight(res)
+	return res
+
+
+## 实稿 §1.7 见地＝「以低族命中高阶」：gate 自己给出的 feel 不是 full，⛔ 另立第二套门槛
+func _record_insight(res: Dictionary) -> void:
+	if not bool(res.get("ok", false)) or String(res.get("feel", "")) == "full":
+		return
+	if is_instance_valid(player):
+		player.insight += 1
+
+
+func _weapon_family() -> String:
+	if not is_instance_valid(player) or player.weapon_slots.is_empty():
+		return TraceRank.DEFAULT_FAMILY
+	return TraceRank.family_of(String(player.weapon_slots[0]))
+
+
+func trace_gate(target: Node, amount: float) -> Dictionary:
+	return _trace_gate_fam(_weapon_family(), _trace_id_of(target), amount, _trace_space_of(target))
+
+
+func trace_dot(target: Node, amount: float) -> Dictionary:
+	return _trace_gate_fam("术", _trace_id_of(target), amount, _trace_space_of(target))
+
+
+## T4 香·烧（实稿 §3.2）：对视野内最近的一个对象掌讳；不在讳表内＝白烧，代价照扣（V-09 边界态）
+func _burn_incense() -> void:
+	var target := _nearest_trace_target(player.global_position)
+	var id := _trace_id_of(target) if target != null else ""
+	if id == "" or not _is_taboo_nameable(id) or taboo_ids.has(id):
+		Game.sfx("reload", 0.85, -4.0)
+		return
+	taboo_ids.append(id)
+	hud.banner("你知道了它叫什么")
+	Game.sfx("secret", 1.0, 0.0)
+
+
+## T4 香·撒（实稿 §3.2）：半径 56 内「阴」性敌人 ×0.7、60 拍；⛔ 任何掉血／伤害数字
+func _scatter_incense() -> void:
+	var slowed := 0
+	for a in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(a) or a.dead or not (a is Node2D):
+			continue
+		if not a.has_method("apply_slow"):
+			continue
+		if player.global_position.distance_to(a.global_position) > INCENSE_SCATTER_RADIUS:
+			continue
+		if TraceRank.polarity_of(_trace_id_of(a)) != "阴":
+			continue
+		a.apply_slow(INCENSE_SCATTER_SLOW, _trace_beat_seconds(INCENSE_SCATTER_BEATS))
+		slowed += 1
+	Game.sfx("boom", 1.7, -10.0)
+	if slowed > 0:
+		hud.banner("香灰散开")
+
+
+## T4 指令入口：香先扣再判有没有用（V-09「代价必须是真代价」）；⛔ 随机选目标（红线）
+func use_incense(mode := "burn") -> bool:
+	if not is_instance_valid(player) or player.incense <= 0:
+		return false
+	player.incense -= 1
+	if mode == "scatter":
+		_scatter_incense()
+	else:
+		_burn_incense()
+	return true
+
+
+## 实稿 §2.2-③「忆」：图鉴里已记的同族，进层时免费掌讳一条；⛔ rng、⛔ 新存档结构
+func _grant_memory_taboo() -> void:
+	if _taboo_memory_floor == Game.floor_num:
+		return
+	_taboo_memory_floor = Game.floor_num
+	for entry in Game.codex.get("bosses", []):
+		var id := String(entry)
+		if _is_taboo_nameable(id) and not taboo_ids.has(id):
+			taboo_ids.append(id)
+			return
+
+
+## 「中断当前动作」＝撤掉该目标已铺的攻击预兆（首批只到这里，真状态机打断留刀二，见回执申报）
+func _interrupt_attack_tells(target_id: String) -> int:
+	var ended := 0
+	for a in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(a) or a.dead or _trace_id_of(a) != target_id:
+			continue
+		var suffix := ":%d" % a.get_instance_id()
+		for token in _attack_tells.keys():
+			if String(token).ends_with(suffix):
+				if _end_attack_tell(String(token)):
+					ended += 1
+	return ended
+
+
+## T5 点名（实稿 §2.3 分档）：⛔ 永不致死（V-08）——本函数全通路无一行写 hp；⛔ 用实例计数（V-07）
+func trace_name(target_id := "") -> Dictionary:
+	if not is_instance_valid(player):
+		return {"hit": false, "feel": "no_player"}
+	var id := target_id
+	var space := "enemy"
+	if id == "":
+		var nearest := _nearest_trace_target(player.global_position)
+		if nearest == null:
+			return {"hit": false, "feel": "no_target"}
+		id = _trace_id_of(nearest)
+		space = _trace_space_of(nearest)
+	else:
+		space = _trace_space_for_id(id)
+	if id == "" or not taboo_ids.has(id):
+		return {"hit": false, "feel": "unknown"}
+	taboo_ids.erase(id)
+	if not player.record.has(id):
+		player.record.append(id)
+	_interrupt_attack_tells(id)
+	var rank := TraceRank.rank_of(id, space)
+	if rank == TraceRank.FACELESS_RANK:
+		return {"hit": true, "feel": "silent"}
+	if rank == String(TraceRank.RANKS_ENEMY["boss"]):
+		return {"hit": true, "feel": "dissipate"}
+	var stunned := 0
+	for a in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(a) or a.dead or _trace_id_of(a) != id:
+			continue
+		if a.has_method("apply_stun"):
+			a.apply_stun(_trace_beat_seconds(TABOO_STUN_BEATS))
+			stunned += 1
+	return {"hit": true, "feel": "full" if stunned > 0 else "cap"}
+
+
 # ---------------- 战斗结算 ----------------
 
-func explode(pos: Vector2, radius: float, dmg: float, hurt_player: bool) -> void:
+func explode(pos: Vector2, radius: float, dmg: float, hurt_player: bool, attack_id := "") -> void:
 	var ex := ExplosionScript.new()
 	ex.position = pos
 	ex.scale = Vector2.ONE * (radius / 20.0)
@@ -3959,7 +5627,7 @@ func explode(pos: Vector2, radius: float, dmg: float, hurt_player: bool) -> void
 	if hurt_player and is_instance_valid(player) and not player.dead:
 		var pd: float = player.global_position.distance_to(pos)
 		if pd < radius + 8.0:
-			player.take_damage(2, pos)
+			player.take_damage(2, pos, null, attack_id)
 			player.apply_blast_push((player.global_position - pos).normalized() * 210.0 * (1.0 - pd / (radius + 8.0)))
 
 
@@ -3973,9 +5641,22 @@ func spawn_player_bullet(pos: Vector2, dir: Vector2, speed: float, dmg: float, p
 
 
 func spawn_enemy_bullet(pos: Vector2, dir: Vector2, speed := 95.0, dmg := 1.0,
-		tint := Color(0.8, 0.45, 1.0)) -> void:
+		tint := Color(0.8, 0.45, 1.0), attack_id := "") -> void:
+	_spawn_enemy_bullet_impl(pos, dir, speed, dmg, tint, attack_id, null)
+
+
+func spawn_enemy_bullet_from(pos: Vector2, dir: Vector2, speed := 95.0, dmg := 1.0,
+		tint := Color(0.8, 0.45, 1.0), attack_id := "", source_node: Node = null) -> void:
+	_spawn_enemy_bullet_impl(pos, dir, speed, dmg, tint, attack_id, source_node)
+
+
+func _spawn_enemy_bullet_impl(pos: Vector2, dir: Vector2, speed: float, dmg: float,
+		tint: Color, attack_id: String, source_node: Node) -> void:
 	var b := BulletScript.new()
 	b.setup(pos, dir, speed, dmg, false, tint, 0.85, 0)
+	b.attack_id = attack_id
+	if source_node != null:
+		b.set_meta("source_node", source_node)
 	entities.add_child(b)
 
 
@@ -3983,6 +5664,163 @@ func spawn_toxic_cloud(pos: Vector2) -> void:
 	var c := ToxicCloudScript.new()
 	c.position = pos
 	entities.add_child(c)
+
+
+func _clear_k3_borrow_fx() -> void:
+	if telegraphs == null or not is_instance_valid(telegraphs):
+		return
+	for child in telegraphs.get_children():
+		if child.is_in_group("k3_borrow_fx") and child.get_parent() == telegraphs:
+			telegraphs.remove_child(child)
+			child.free()
+
+
+func _k3_borrow_line(points: PackedVector2Array, tint: Color, width: float) -> Line2D:
+	var line := Line2D.new()
+	line.points = points
+	line.width = width
+	line.default_color = tint
+	line.antialiased = false
+	line.begin_cap_mode = Line2D.LINE_CAP_NONE
+	line.end_cap_mode = Line2D.LINE_CAP_NONE
+	return line
+
+
+func _new_k3_borrow_fx(fx_kind: String, attack_id: String, row: Dictionary,
+		center: Vector2, arc_deg: float, duration_frames: int) -> Node2D:
+	if telegraphs == null or not is_instance_valid(telegraphs):
+		return null
+	var root := Node2D.new()
+	root.name = "K3Borrow" + fx_kind.capitalize()
+	root.position = center
+	root.z_index = 45
+	root.add_to_group("k3_borrow_fx")
+	root.set_meta("fx_kind", fx_kind)
+	root.set_meta("attack_id", attack_id)
+	root.set_meta("tint", row["tint"])
+	root.set_meta("pose", row["pose"])
+	root.set_meta("reach", float(row["reach"]))
+	root.set_meta("arc_deg", arc_deg)
+	root.set_meta("source_arc_deg", float(row["arc_deg"]))
+	root.set_meta("duration_frames", duration_frames)
+	telegraphs.add_child(root)
+	var tw := root.create_tween()
+	tw.tween_interval(float(duration_frames) * Game.FIXED_DT)
+	tw.tween_property(root, "modulate:a", 0.0, 2.0 * Game.FIXED_DT)
+	tw.tween_callback(root.queue_free)
+	return root
+
+
+func spawn_borrow_trace(attack_id: String, from_pos: Vector2, to_pos: Vector2) -> Node2D:
+	if not Data.K3_BORROW_MELEE.has(attack_id):
+		return null
+	var row: Dictionary = Data.K3_BORROW_MELEE[attack_id]
+	var tint: Color = row["tint"]
+	var root := _new_k3_borrow_fx("trace", attack_id, row, to_pos, float(row["arc_deg"]), 8)
+	if root == null:
+		return null
+	var delta := to_pos - from_pos
+	if delta.length_squared() < 1.0:
+		delta = Vector2.RIGHT
+	var direction := delta.normalized()
+	var tangent := Vector2(-direction.y, direction.x)
+	var travel := minf(delta.length(), 42.0)
+	for i in range(3):
+		var offset := float(i - 1) * 7.0
+		var start := -direction * travel + tangent * offset + direction * float(i) * 3.0
+		var length := 12.0 + float(i) * 4.0
+		root.add_child(_k3_borrow_line(PackedVector2Array([start, start + direction * length]),
+			tint, 2.0 if i == 1 else 1.0))
+	return root
+
+
+func spawn_borrow_slash(attack_id: String, center: Vector2, direction: Vector2,
+		effective_arc_deg: float) -> Node2D:
+	if not Data.K3_BORROW_MELEE.has(attack_id):
+		return null
+	var row: Dictionary = Data.K3_BORROW_MELEE[attack_id]
+	var reach := float(row["reach"])
+	var arc_deg := effective_arc_deg if effective_arc_deg > 0.0 else float(row["arc_deg"])
+	var tint: Color = row["tint"]
+	var root := _new_k3_borrow_fx("slash", attack_id, row, center, arc_deg, 10)
+	if root == null:
+		return null
+	var base_angle := direction.angle() if direction.length_squared() > 0.0 else 0.0
+	var half := deg_to_rad(arc_deg) * 0.5
+	var points := PackedVector2Array()
+	for i in range(25):
+		var angle := base_angle - half + 2.0 * half * float(i) / 24.0
+		var radius := reach * (1.0 - 0.08 * float(i % 3))
+		points.append(Vector2.from_angle(angle) * radius)
+	root.add_child(_k3_borrow_line(points, tint, 3.0))
+	var radial_factors := [0.62, 0.78, 0.70]
+	var angle_factors := [-0.55, 0.0, 0.55]
+	for i in range(3):
+		var radial := Vector2.from_angle(base_angle + half * float(angle_factors[i]))
+		var tangent := Vector2(-radial.y, radial.x)
+		var p := radial * reach * float(radial_factors[i])
+		var scrap: PackedVector2Array
+		if i == 0:
+			scrap = PackedVector2Array([p - tangent * 4.0, p + tangent * 4.0])
+		elif i == 1:
+			scrap = PackedVector2Array([p - radial * 3.0, p + tangent * 2.0, p + radial * 3.0])
+		else:
+			scrap = PackedVector2Array([p - tangent * 5.0, p - tangent * 2.0, p + tangent * 5.0])
+		root.add_child(_k3_borrow_line(scrap, tint.lightened(0.12), 1.0))
+	return root
+
+
+func _spawn_signature_fire_pool() -> void:
+	var cloud := ToxicCloudScript.new()
+	cloud.position = _arena_center() + Vector2(-96, 36)
+	cloud.radius = 52.0
+	cloud.life = 999.0
+	cloud.tick = 0.8
+	cloud.puff_tint = Color(1.0, 0.42, 0.12, 0.55)
+	cloud.fixed_step = true
+	cloud.set_meta("signature_fire_pool", true)
+	entities.add_child(cloud)
+
+
+func _clear_signature_fire_pools() -> void:
+	for child in entities.get_children():
+		if is_instance_valid(child) and child.get_meta("signature_fire_pool", false):
+			child.queue_free()
+
+
+func _spawn_life_borrow() -> void:
+	if _life_borrow_spawned:
+		return
+	_life_borrow_spawned = true
+	var ghost := SlugScript.new()
+	ghost.position = _arena_center() + Vector2(0.0, -48.0)
+	entities.add_child(ghost)
+	ghost.setup("jie_shou", 0, Game.floor_num, "")
+	if is_instance_valid(player):
+		ghost.life_borrow_started.connect(player._on_life_borrow_started)
+		ghost.life_borrow_shortened.connect(player._on_life_borrow_shortened)
+		ghost.life_borrow_ended.connect(player._on_life_borrow_ended)
+	_life_borrow_ghost = ghost
+
+
+func exorcise_life_borrow_on_clear() -> bool:
+	if not is_instance_valid(_life_borrow_ghost):
+		return false
+	if String(_life_borrow_ghost.get("life_borrow_state")) not in ["POSSESSED", "RELEASE"]:
+		return false
+	var ash_pos: Vector2 = _life_borrow_ghost.global_position
+	_life_borrow_ghost.cleanup_life_borrow()
+	_life_borrow_ghost = null
+	spawn_muzzle_spark(ash_pos, false)
+	return true
+
+
+func _clear_life_borrow_state() -> void:
+	if is_instance_valid(player):
+		player._clear_life_borrow()
+	if is_instance_valid(_life_borrow_ghost):
+		_life_borrow_ghost.cleanup_life_borrow()
+	_life_borrow_ghost = null
 
 
 func spawn_muzzle_spark(pos: Vector2, flip: bool) -> void:
@@ -4138,13 +5976,17 @@ func _shrine_entry(id: String) -> Dictionary:
 	return e
 
 
+func _purify_allowed(calamity: String) -> bool:
+	return calamity != ""
+
+
 func _shrine_offers_for(coord: Vector2i) -> Array:
 	var pool: Array = []
 	for id in Data.SHRINE_OFFERS:
 		var o: Dictionary = Data.SHRINE_OFFERS[id]
 		if Game.floor_num < int(o.get("min_floor", 3)):
 			continue
-		if String(id) == "purify" and _calamity == "":
+		if String(id) == "purify" and not _purify_allowed(_calamity):
 			continue   # 无灾祸层不出现净化（§4.6）；起点房时序不对称（B4）当前无害的前提：shrine 恒非 Vector2i.ZERO（validate 启动期断言）
 		pool.append(_shrine_entry(String(id)))
 	if pool.size() < 3:
@@ -4209,7 +6051,7 @@ func _scl_offers_unwidened(coord: Vector2i) -> Array:
 		var o: Dictionary = Data.SHRINE_OFFERS[id]
 		if Game.floor_num < int(o.get("min_floor", 3)):
 			continue
-		if String(id) == "purify" and _calamity == "":
+		if String(id) == "purify" and not _purify_allowed(_calamity):
 			continue
 		pool.append(_shrine_entry(String(id)))
 	if pool.size() < 3:
@@ -4490,7 +6332,7 @@ func _apply_codex_boons() -> void:
 				player.attach_suffix(_codex_boon_suffix())
 	# S29：发现度改写深渊起点——档数 1:1 折射为开局环盾，仅深渊局生效。
 	# 零 rng：codex_boons() 只读派生、tier 为菜单预置，落点在 run_seed 之前。
-	if abyss_tier > 0:
+	if Game.run_mode == "abyss" and abyss_tier > 0:
 		player.shield_charges += boons.size()
 	if _smoke:
 		print("[SMOKE-CODEX-BOON] applied: %s" % str(boons.keys()))
@@ -4595,6 +6437,8 @@ func _on_player_died() -> void:
 	if _game_over:
 		return
 	_game_over = true
+	_clear_k3_borrow_fx()
+	_clear_life_borrow_state()
 	Game.playing = false
 	Game.sfx("player_die")
 	add_shake(0.9)

@@ -4,6 +4,50 @@ extends CharacterBody2D
 ## ai: chase 追击 / erratic 飘忽 / spitter 风筝 / turret 定点 / bomber 自爆 /
 ##     leap 蓄力突进 / summon 召唤 / boss 冲锋+弹幕+召唤
 
+## R112 s407 借寿鬼：固定拍状态机；白弧复用 parry_strike，零新增随机。
+const CONTRACT := 36
+const POSSESSED := 360
+const RELEASE := 18
+const STAGGER := 48
+const SHORTEN := 60
+const MAX_SHORTEN := 3
+
+signal life_borrow_started(source, frames)
+signal life_borrow_shortened(source, frames, count)
+signal life_borrow_ended(source)
+
+var life_borrow_state := "DORMANT"
+var life_borrow_frames_left := 0
+var life_borrow_shorten_count := 0
+var life_borrow_locked_dir := Vector2.ZERO
+var _life_borrow_tell_token := ""
+
+var signature_mode := ""
+var signature_attack_id := "parry_strike"
+var signature_break_id := "break_point"
+var _signature_cycle := 0
+var _signature_age_frames := 0
+var _signature_echo_ready := false
+var _signature_echo_active := false
+var _signature_echo_dir := Vector2.ZERO
+var _signature_echo_amount := 0.0
+var _signature_echo_crit := false
+var _signature_repair_left := 0
+var _signature_repair_done := 0
+var _signature_mirror_broken := false
+var _signature_bag_broken := false
+var _signature_vines_left := 0
+var _signature_phase := "idle"
+var _signature_windup_left := 0
+var _signature_recovery_left := 0
+var _signature_cd := 30
+var _signature_effect_left := 0
+var _signature_current_attack := ""
+var _signature_locked_dir := Vector2.RIGHT
+var _signature_hit_done := false
+var _signature_tell_token := ""
+
+
 var variant := "rusher"
 var hp := 3.0
 var max_hp := 3.0
@@ -24,10 +68,23 @@ var _hit_cd := 0.0
 var _shoot_cd := 2.0
 var _summon_cd := 6.0
 var _primed := false
-var _prime_t := 0.0
+var _prime_t := 0
 var _dash_cd := 4.5
 var _dash_t := 0.0
 var _dash_dir := Vector2.ZERO
+## R106 WP3a：特殊攻击只走固定拍；旧 _dash_cd/_dash_t 保留作兼容投影。
+var _r106_attack_phase := "idle"
+var _r106_attack_token := ""
+var _r106_windup_left := 0
+var _r106_active_left := 0
+var _r106_recovery_left := 0
+var _r106_locked_dir := Vector2.ZERO
+var _r106_hit_targets := {}
+var _r106_prev_position := Vector2.ZERO
+var _r106_dash_moved := false
+var _r106_blast_token := ""
+var _r106_ai_checked := 0
+var _r106_ai_failed := 0
 var _slow_mult := 1.0
 var _slow_t := 0.0
 var _stun_t := 0.0     # S40-c／C1：眩晕剩余（秒，FIXED_DT 递减）。⛔ 进存档、⛔ 进 E1 指纹串
@@ -40,6 +97,7 @@ var _poison_dps := 0.0
 var _poison_acc := 0.0
 var sprite: AnimatedSprite2D
 var _shadow: Sprite2D
+var _life_borrow_overlay: Sprite2D
 
 
 func _ready() -> void:
@@ -64,6 +122,9 @@ func _ready() -> void:
 	sprite.sprite_frames = _frames_for(variant)
 	sprite.play("walk")
 	add_child(sprite)
+	_ensure_life_borrow_overlay()
+	if OS.get_environment("SMOKE_R106_AI") != "":
+		call_deferred("_smoke_r106_ai_probe")
 
 
 func _frames_for(id: String) -> SpriteFrames:
@@ -73,13 +134,82 @@ func _frames_for(id: String) -> SpriteFrames:
 	return Assets.monster_frames(String(c.get("tex", "goblin")))
 
 
+func _ensure_life_borrow_overlay() -> void:
+	if variant != "jie_shou" or sprite == null:
+		return
+	if is_instance_valid(_life_borrow_overlay):
+		return
+	_life_borrow_overlay = Sprite2D.new()
+	_life_borrow_overlay.texture = Assets.T_JIE_SHOU_OVERLAY
+	_life_borrow_overlay.z_index = 1
+	sprite.add_child(_life_borrow_overlay)
+
+
 func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 	if not Data.ENEMIES.has(id):
 		Dev.err("slug", "未知敌人：%s（已回退地精）" % id)
 		id = "goblin"
 	variant = id
+	if id == "jie_shou":
+		_cfg = Data.ENEMIES[id].duplicate()
+		max_hp = 4.0
+		hp = 4.0
+		speed = 36.0
+		dmg = 0
+		xp_value = 0
+		score_value = 0
+		scale = Vector2.ONE
+		affix = ""
+		shield_hits = 0
+		life_borrow_state = "DORMANT"
+		life_borrow_frames_left = 0
+		life_borrow_shorten_count = 0
+		life_borrow_locked_dir = Vector2.ZERO
+		if is_inside_tree() and sprite:
+			sprite.sprite_frames = _frames_for(id)
+			sprite.play("walk")
+			_ensure_life_borrow_overlay()
+		return
 	affix = affix_id
 	_cfg = Data.ENEMIES[id].duplicate()
+	if bool(_cfg.get("signature", false)):
+		max_hp = float(_cfg["hp"])
+		hp = max_hp
+		speed = float(_cfg["speed"])
+		dmg = int(_cfg["dmg"])
+		xp_value = int(_cfg["xp"])
+		score_value = int(_cfg["score"])
+		scale = Vector2.ONE * float(_cfg["scale"])
+		affix = ""
+		shield_hits = 0
+		signature_mode = String(_cfg.get("mode", ""))
+		signature_attack_id = String(_cfg.get("attack", "parry_strike"))
+		signature_break_id = String(_cfg.get("break_attack", "break_point"))
+		_signature_cycle = 0
+		_signature_age_frames = 0
+		_signature_echo_ready = false
+		_signature_echo_active = false
+		_signature_echo_dir = Vector2.ZERO
+		_signature_echo_amount = 0.0
+		_signature_echo_crit = false
+		_signature_repair_left = 0
+		_signature_repair_done = 0
+		_signature_mirror_broken = false
+		_signature_bag_broken = false
+		_signature_vines_left = int(_cfg.get("vine_count", 0))
+		_signature_phase = "idle"
+		_signature_windup_left = 0
+		_signature_recovery_left = 0
+		_signature_cd = 30
+		_signature_effect_left = 0
+		_signature_current_attack = ""
+		_signature_hit_done = false
+		_signature_tell_token = ""
+		if is_inside_tree() and sprite:
+			sprite.sprite_frames = _frames_for(id)
+			sprite.play("walk")
+			sprite.self_modulate = Color(_cfg.get("tint", Color.WHITE))
+		return
 	# 叠加 AI 手感参数覆盖（见 Data.AI_OVERRIDES）；缺省值仍由各 AI 函数自己兜
 	var ov: Dictionary = Data.AI_OVERRIDES.get(id, {})
 	for k in ov:
@@ -163,6 +293,10 @@ func _physics_process(delta: float) -> void:
 			or global_position.y > Game.main.ARENA_H * 16.0 - 20.0:
 		global_position = Game.main.clamp_to_arena(global_position)
 
+	_r106_prev_position = global_position
+	if variant == "jie_shou":
+		_tick_life_borrow(player, dist, dir)
+		return
 	_hit_cd = maxf(0.0, _hit_cd - delta)
 	_phase = fmod(_phase + delta, TAU)
 	_bob += delta
@@ -185,11 +319,14 @@ func _physics_process(delta: float) -> void:
 		sprite.self_modulate = sprite.self_modulate.lerp(Color(0.6, 1.3, 0.6), 0.5)
 		if _poison_acc >= 0.5:
 			_poison_acc = 0.0
-			hp -= _poison_dps * 0.5
-			Game.damage_number(global_position, _poison_dps * 0.5, false)
-			if hp <= 0.0:
-				_die()
-				return
+			# M2 痕阶·持续伤害腿（术族）：恒 0 跳＝这一跳根本不产生事件，但 :327 的收尾清理照走
+			var burn: Dictionary = Game.main.trace_dot(self, _poison_dps * 0.5)
+			if bool(burn["ok"]):
+				hp -= float(burn["amount"])
+				Game.damage_number(global_position, float(burn["amount"]), false)
+				if hp <= 0.0:
+					_die()
+					return
 		if _poison_t <= 0.0:
 			_poison_dps = 0.0
 			sprite.self_modulate = Color.WHITE if affix == "" else Data.AFFIXES[affix]["tint"]
@@ -219,6 +356,8 @@ func _physics_process(delta: float) -> void:
 			_ai_erratic(dist, dir, delta)
 		"echo":
 			_ai_echo(dist, dir, delta)
+		"signature":
+			_ai_signature(dist, dir, delta)
 		_:
 			_ai_chase(dist, dir, delta)
 
@@ -241,17 +380,172 @@ func _physics_process(delta: float) -> void:
 
 	_knock = _knock.move_toward(Vector2.ZERO, 400.0 * delta)
 	move_and_slide()
+	_r106_collect_dash_hit(_r106_prev_position, player)
 	sprite.flip_h = dir.x < 0.0
 	# 呼吸/浮动：静态贴图也能看出「活着」
 	sprite.position.y = sin(_bob * 6.0 + _phase) * 1.2 - 1.0
 	_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
 
-	if _hit_cd <= 0.0 and dmg > 0 and dist < 14.0 and not player.dead:
-		player.take_damage_from(dmg, self)
+	if not _primed and _r106_attack_phase == "idle" \
+			and _hit_cd <= 0.0 and dmg > 0 and dist < 14.0 and not player.dead:
+		player.take_damage_from(dmg, self, "contact")
 		_hit_cd = 0.7
 		if _cfg.get("drain", false):
 			hp = minf(hp + 1.0, max_hp)
 			Game.damage_number(global_position, 1, false)
+
+
+## R112 s407：借寿鬼独立状态机。所有状态推进只走固定拍，不消费 rng/timer/raw delta。
+func _tick_life_borrow(player: Node2D, dist: float, dir: Vector2) -> void:
+	_bob += Game.FIXED_DT
+	_phase = fmod(_phase + Game.FIXED_DT, TAU)
+	_knock = _knock.move_toward(Vector2.ZERO, 400.0 * Game.FIXED_DT)
+	match life_borrow_state:
+		"DORMANT":
+			_life_borrow_move(dir)
+			if _life_borrow_has_other_living_enemy():
+				life_borrow_state = "TRACE"
+		"TRACE":
+			_life_borrow_move(dir)
+			if dist <= float(_cfg.get("contract_range", 42.0)) and _life_borrow_has_other_living_enemy():
+				life_borrow_state = "CONTRACT"
+				life_borrow_frames_left = CONTRACT
+				life_borrow_locked_dir = Vector2.ZERO
+				_life_borrow_tell_token = Game.main._begin_attack_tell(self, "parry_strike", dir)
+				velocity = Vector2.ZERO
+		"CONTRACT":
+			_tick_life_borrow_contract(player, dir)
+		"STAGGER":
+			velocity = Vector2.ZERO
+			life_borrow_frames_left -= 1
+			if life_borrow_frames_left <= 0:
+				_enter_life_borrow_possessed()
+		"POSSESSED":
+			life_borrow_frames_left -= 1
+			if life_borrow_frames_left <= 0:
+				life_borrow_state = "RELEASE"
+				life_borrow_frames_left = RELEASE
+		"RELEASE":
+			life_borrow_frames_left -= 1
+			if life_borrow_frames_left <= 0:
+				life_borrow_state = "DISSIPATE"
+				life_borrow_ended.emit(self)
+				queue_free()
+				return
+		_:
+			velocity = Vector2.ZERO
+	move_and_slide()
+	if sprite:
+		sprite.flip_h = dir.x < 0.0
+		sprite.position.y = sin(_bob * 6.0 + _phase) * 1.2 - 1.0
+	if _shadow:
+		_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+
+
+func _tick_life_borrow_contract(player: Node2D, dir: Vector2) -> void:
+	velocity = Vector2.ZERO
+	life_borrow_frames_left -= 1
+	Game.main._advance_attack_tell_from_windup(_life_borrow_tell_token, 1)
+	var tell = Game.main._attack_tells.get(_life_borrow_tell_token, null)
+	if tell != null:
+		tell._origin = global_position
+		tell._direction = dir.normalized()
+		tell.queue_redraw()
+	if life_borrow_frames_left > 0:
+		return
+	life_borrow_locked_dir = dir.normalized()
+	if life_borrow_locked_dir == Vector2.ZERO:
+		life_borrow_locked_dir = _face
+	Game.main._lock_attack_tell_direction(_life_borrow_tell_token, life_borrow_locked_dir)
+	_end_life_borrow_tell()
+	player.take_damage_from(0, self, "parry_strike")
+	if life_borrow_state == "CONTRACT":
+		_enter_life_borrow_possessed()
+
+
+func _enter_life_borrow_possessed() -> void:
+	if life_borrow_state in ["POSSESSED", "RELEASE", "CLEANUP", "DISSIPATE"]:
+		return
+	_end_life_borrow_tell()
+	remove_from_group("enemies")
+	collision_layer = 0
+	collision_mask = 0
+	visible = false
+	velocity = Vector2.ZERO
+	life_borrow_locked_dir = Vector2.ZERO
+	life_borrow_frames_left = maxi(1, POSSESSED - life_borrow_shorten_count * SHORTEN)
+	life_borrow_state = "POSSESSED"
+	life_borrow_started.emit(self, life_borrow_frames_left)
+
+
+func _life_borrow_move(dir: Vector2) -> void:
+	velocity = dir * speed + _knock
+
+
+func _life_borrow_has_other_living_enemy() -> bool:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or enemy == self or enemy.is_queued_for_deletion():
+			continue
+		var dead_value = enemy.get("dead")
+		if dead_value != null and dead_value == true:
+			continue
+		return true
+	return false
+
+
+func apply_parry_punish(attack_id: String) -> void:
+	if bool(_cfg.get("signature", false)):
+		if attack_id != signature_attack_id:
+			return
+		if signature_mode == "mirror":
+			_break_signature_mirror()
+		_end_signature_tell()
+		_signature_phase = "recovery"
+		_signature_recovery_left = 48
+		_signature_effect_left = 48
+		_signature_cd = 48
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
+	if variant != "jie_shou" or life_borrow_state != "CONTRACT" or attack_id != "parry_strike":
+		return
+	_end_life_borrow_tell()
+	life_borrow_shorten_count = mini(MAX_SHORTEN, life_borrow_shorten_count + 1)
+	life_borrow_state = "STAGGER"
+	life_borrow_frames_left = STAGGER
+	velocity = Vector2.ZERO
+	life_borrow_shortened.emit(self, maxi(1, POSSESSED - life_borrow_shorten_count * SHORTEN), life_borrow_shorten_count)
+
+
+func shorten_life_borrow() -> bool:
+	if life_borrow_state not in ["STAGGER", "POSSESSED"] or life_borrow_shorten_count >= MAX_SHORTEN:
+		return false
+	life_borrow_shorten_count += 1
+	var frames := maxi(1, POSSESSED - life_borrow_shorten_count * SHORTEN)
+	if life_borrow_state == "POSSESSED":
+		frames = maxi(1, life_borrow_frames_left - SHORTEN)
+		life_borrow_frames_left = frames
+	life_borrow_shortened.emit(self, frames, life_borrow_shorten_count)
+	return true
+
+
+func _end_life_borrow_tell() -> void:
+	if _life_borrow_tell_token != "":
+		Game.main._end_attack_tell(_life_borrow_tell_token)
+		_life_borrow_tell_token = ""
+
+
+func cleanup_life_borrow() -> void:
+	_end_life_borrow_tell()
+	life_borrow_state = "CLEANUP"
+	life_borrow_frames_left = 0
+	dead = true
+	life_borrow_ended.emit(self)
+	remove_from_group("enemies")
+	collision_layer = 0
+	collision_mask = 0
+	visible = false
+	queue_free()
 
 
 func _move_with(dir: Vector2, mult: float) -> void:
@@ -358,40 +652,354 @@ func _ai_turret(dist: float, dir: Vector2, delta: float) -> void:
 		Game.sfx("shoot", 0.55, -12.0)
 
 
-func _ai_bomber(dist: float, dir: Vector2, delta: float) -> void:
+func _ai_bomber(dist: float, dir: Vector2, _delta: float) -> void:
 	if _primed:
-		_prime_t -= delta
+		_prime_t = maxi(0, _prime_t - 1)
 		velocity = Vector2.ZERO
-		sprite.modulate = Color(1, 1, 1) if fmod(_prime_t, 0.12) > 0.06 else Color(2.0, 1.2, 0.6)
-		if _prime_t <= 0.0:
+		sprite.modulate = Color(1, 1, 1) if _prime_t % 8 > 4 else Color(2.0, 1.2, 0.6)
+		Game.main._advance_attack_tell_from_windup(_r106_blast_token, 1)
+		if _prime_t <= 0:
+			Game.main._end_attack_tell(_r106_blast_token)
+			_r106_blast_token = ""
+			_primed = false
 			dead = true
-			Game.main.explode(global_position, 52.0, 3.0, true)
+			## s384 为 explode 增加可选 attack id；本调用是跨刀契约，旧四参调用不变。
+			Game.main.explode(global_position, 52.0, 3.0, true, "blast")
 			queue_free()
 		return
 	_move_with(dir, 1.0)
 	if dist < float(_cfg.get("ai_range", 40.0)):
 		_primed = true
-		_prime_t = 0.55
+		var row: Dictionary = Data.ATTACKS["blast"]
+		_prime_t = int(row["tell_frames"])
+		_r106_blast_token = Game.main._begin_attack_tell(self, "blast", dir)
 		Game.sfx("pickup", 1.6, -8.0)
 
 
-func _ai_leap(dist: float, dir: Vector2, delta: float) -> void:
-	_dash_cd -= delta
-	if _dash_t > 0.0:
-		_dash_t -= delta
-		velocity = _dash_dir * float(_cfg.get("ai_dash", 260.0)) + _knock
-		if _dash_t <= 0.0:
-			_dash_cd = float(_cfg.get("ai_cd", 3.4))
-	elif _dash_cd <= 0.0 and dist < float(_cfg.get("ai_range", 220.0)):
-		sprite.modulate = Color(1.8, 1.3, 1.3)
+func _ai_leap(dist: float, dir: Vector2, _delta: float) -> void:
+	_tick_r106_dash(dist, dir, false)
+
+
+## R106 WP3a：dash 共用状态机。方向只在 windup 最后一拍锁定；recovery 不被普通输入改写。
+func _tick_r106_dash(dist: float, dir: Vector2, boss_variant: bool) -> void:
+	if _r106_attack_phase == "idle":
+		_dash_cd = maxf(0.0, _dash_cd - Game.FIXED_DT)
+		var in_range := boss_variant or dist < float(_cfg.get("ai_range", 220.0))
+		if _dash_cd <= 0.0 and in_range:
+			var row: Dictionary = Data.ATTACKS["dash"]
+			_r106_attack_phase = "windup"
+			_r106_windup_left = int(row["tell_frames"])
+			_r106_active_left = int(row["active_frames"])
+			_r106_recovery_left = int(row["recovery_frames"])
+			_r106_locked_dir = Vector2.ZERO
+			_r106_hit_targets.clear()
+			_r106_attack_token = Game.main._begin_attack_tell(self, "dash", dir)
+			velocity = Vector2.ZERO
+			sprite.modulate = Color(2.0, 1.4, 1.4) if boss_variant else Color(1.8, 1.3, 1.3)
+			Game.sfx("reload", 0.8, -6.0)
+		else:
+			_move_with(dir, 1.0)
+		return
+	if _r106_attack_phase == "windup":
 		velocity = Vector2.ZERO
-		if _dash_cd < -0.45:
-			_dash_dir = dir
-			_dash_t = float(_cfg.get("ai_dash_time", 0.28))
+		_r106_windup_left -= 1
+		Game.main._advance_attack_tell_from_windup(_r106_attack_token, 1)
+		var tell = Game.main._attack_tells.get(_r106_attack_token, null)
+		if tell != null:
+			tell._origin = global_position
+			tell._direction = dir.normalized()
+			tell.queue_redraw()
+		if _r106_windup_left <= 0:
+			_r106_locked_dir = dir.normalized()
+			if _r106_locked_dir == Vector2.ZERO:
+				_r106_locked_dir = _face
+			_dash_dir = _r106_locked_dir
+			_dash_t = float(_r106_active_left) * Game.FIXED_DT
+			_r106_attack_phase = "active"
+			Game.main._end_attack_tell(_r106_attack_token)
+			_r106_attack_token = ""
 			sprite.modulate = Color.WHITE
-			Game.sfx("reload", 0.9, -8.0)
-	else:
-		_move_with(dir, 1.0)
+		return
+	if _r106_attack_phase == "active":
+		_r106_dash_moved = true
+		_r106_active_left = maxi(0, _r106_active_left - 1)
+		_dash_t = float(_r106_active_left) * Game.FIXED_DT
+		velocity = _dash_dir * float(_cfg.get("ai_dash", 250.0)) + _knock
+		if _r106_active_left <= 0:
+			_r106_attack_phase = "recovery"
+			_dash_t = 0.0
+			velocity = Vector2.ZERO
+		return
+	if _r106_attack_phase == "recovery":
+		velocity = Vector2.ZERO
+		_r106_recovery_left = maxi(0, _r106_recovery_left - 1)
+		if _r106_recovery_left <= 0:
+			_r106_attack_phase = "idle"
+			_dash_cd = float(_cfg.get("ai_cd", 3.4))
+
+
+## 上一位置到当前位置的胶囊命中；不新建 Area2D、不改碰撞层、不抽 rng。
+func _r106_collect_dash_hit(from_pos: Vector2, player: Node2D) -> void:
+	if not _r106_dash_moved:
+		return
+	_r106_dash_moved = false
+	if player == null or not is_instance_valid(player) or player.dead:
+		return
+	var row: Dictionary = Data.ATTACKS["dash"]
+	var target_id := player.get_instance_id()
+	if bool(row.get("once_per_target", true)) and _r106_hit_targets.has(target_id):
+		return
+	var capsule_radius := float(row["width"]) * 0.5 + 7.0
+	var closest := Geometry2D.get_closest_point_to_segment(player.global_position, from_pos, global_position)
+	if closest.distance_squared_to(player.global_position) > capsule_radius * capsule_radius:
+		return
+	_r106_hit_targets[target_id] = true
+	_hit_cd = 0.7
+	## s384 为 take_damage_from 增加可选 attack id；本调用是跨刀契约。
+	player.take_damage_from(dmg, self, "dash")
+
+
+func _ai_signature(dist: float, dir: Vector2, _delta: float) -> void:
+	_signature_age_frames += 1
+	_signature_cd -= 1
+	if _signature_effect_left > 0:
+		_signature_effect_left -= 1
+	if signature_mode == "burden" and not _signature_bag_broken \
+			and dist <= float(_cfg.get("burden_range", 120.0)):
+		Game.main.player.apply_slow(float(_cfg.get("burden_slow", 0.85)), 0.1)
+	if signature_mode == "mirror" and not _signature_mirror_broken:
+		if is_on_wall():
+			_break_signature_mirror()
+		elif _signature_age_frames <= int(_cfg.get("mirror_entry_frames", 48)):
+			var horizontal: float = Game.main.player.velocity.x
+			if absf(horizontal) < 0.01:
+				horizontal = dir.x
+			if absf(horizontal) < 0.01:
+				horizontal = 1.0
+			velocity = Vector2(signf(horizontal), 0.0) * speed + _knock
+			queue_redraw()
+			return
+	if signature_mode == "smith" and _tick_signature_smith():
+		return
+	if sprite:
+		var tint := Color(_cfg.get("tint", Color.WHITE))
+		sprite.self_modulate = tint.lightened(0.35) if _signature_effect_left > 0 else tint
+	queue_redraw()
+	match _signature_phase:
+		"windup":
+			velocity = Vector2.ZERO
+			_signature_windup_left -= 1
+			Game.main._advance_attack_tell_from_windup(_signature_tell_token, 1)
+			if _signature_windup_left <= 0:
+				_resolve_signature_attack(dist)
+		"recovery":
+			velocity = Vector2.ZERO
+			_signature_recovery_left -= 1
+			if _signature_recovery_left <= 0:
+				_signature_phase = "idle"
+		_:
+			var keep := 82.0
+			if dist > keep:
+				_move_with(dir, 1.0)
+			elif dist < 52.0:
+				_move_with(-dir, 0.6)
+			elif signature_mode == "mirror" and not _signature_mirror_broken:
+				velocity = Vector2(dir.y, -dir.x) * speed * 0.7 + _knock
+			elif signature_mode in ["smith", "vine"]:
+				velocity = _knock
+			else:
+				velocity = _knock
+			if dist <= 130.0 and _signature_cd <= 0:
+				_begin_signature_attack(dir)
+
+
+func _begin_signature_attack(dir: Vector2) -> void:
+	_signature_cycle += 1
+	_signature_current_attack = signature_attack_id
+	if signature_mode in ["debt", "smith", "burden", "vine"] and _signature_cycle % 2 == 0:
+		_signature_current_attack = signature_break_id
+	_signature_phase = "windup"
+	_signature_hit_done = false
+	var row: Dictionary = Data.ATTACKS[_signature_current_attack]
+	var row_override: Dictionary = {}
+	if signature_mode == "debt" and _signature_echo_ready:
+		_signature_echo_active = true
+		row_override = row.duplicate(true)
+		row_override["edge_tint"] = Color(0.8, 0.45, 1.0)
+		row_override["echo_copy"] = true
+	if signature_mode == "hush":
+		var audio_dist := 0.0
+		if is_instance_valid(Game.main.player):
+			audio_dist = Game.main.player.global_position.distance_to(global_position)
+		if _signature_audio_allowed(audio_dist):
+			Game.sfx("melee_sw", 1.15, -10.0)
+	if signature_mode == "ash" and _signature_current_attack == signature_attack_id:
+		Game.sfx("melee_sw", 1.3, -10.0)
+		if _signature_age_frames >= int(_cfg.get("veil_after", 48)) and _signature_effect_left <= 0:
+			row_override = row.duplicate(true)
+			row_override["edge_alpha"] = float(_cfg.get("veil_edge_alpha", 0.15))
+	_signature_windup_left = int(row["tell_frames"])
+	_signature_recovery_left = 48
+	_signature_cd = 96
+	var locked := dir.normalized()
+	if signature_mode == "debt" and _signature_echo_active:
+		locked = _signature_echo_dir.normalized()
+	if locked == Vector2.ZERO:
+		locked = _face
+	_signature_locked_dir = locked
+	_signature_tell_token = Game.main._begin_attack_tell(self, _signature_current_attack, locked,
+		PackedVector2Array(), row_override)
+	Game.main._lock_attack_tell_direction(_signature_tell_token, locked)
+
+
+func _resolve_signature_attack(dist: float) -> void:
+	var attack_id := _signature_current_attack
+	var row: Dictionary = Data.ATTACKS[attack_id]
+	var attack_damage := int(row["damage"])
+	if signature_mode == "debt" and _signature_echo_active:
+		attack_damage = mini(int(_cfg.get("echo_max_dmg", 3.0)), maxi(1, int(round(_signature_echo_amount))))
+		_signature_echo_ready = false
+		_signature_echo_active = false
+	_end_signature_tell()
+	var reach := float(row.get("range", 0.0))
+	if attack_id == "break_point":
+		reach = float(row.get("radius", 24.0)) + 8.0
+	var player: Node2D = Game.main.player
+	var in_white_arc := true
+	if attack_id == "parry_strike" and is_instance_valid(player):
+		var to_player := player.global_position - global_position
+		in_white_arc = absf(angle_difference(_signature_locked_dir.angle(), to_player.angle())) <= deg_to_rad(float(row.get("arc", 120.0)) * 0.5)
+	if not _signature_hit_done and is_instance_valid(player) and dist <= reach and in_white_arc:
+		_signature_hit_done = true
+		player.take_damage_from(attack_damage, self, attack_id)
+		if signature_mode == "smith" and attack_id == "break_point" and player.can_break():
+			_signature_repair_left = 0
+			_signature_effect_left = int(_cfg.get("core_frames", 48))
+		if signature_mode == "burden" and attack_id == "break_point" and player.can_break():
+			_signature_bag_broken = true
+			_signature_effect_left = int(_cfg.get("core_frames", 48))
+		if signature_mode == "vine" and attack_id == "break_point" and player.can_break():
+			_signature_vines_left = maxi(0, _signature_vines_left - 1)
+			if _signature_vines_left == 0:
+				_signature_effect_left = int(_cfg.get("core_frames", 48))
+		if signature_mode == "hush" and _signature_phase == "windup" and _signature_audio_allowed(dist):
+			Game.sfx("melee_hit", 1.0, -8.0)
+		if _signature_phase != "windup":
+			return
+	_signature_phase = "recovery"
+	_signature_recovery_left = 48
+	_signature_cd = 72
+	velocity = Vector2.ZERO
+
+
+func _break_signature_mirror() -> void:
+	if signature_mode != "mirror" or _signature_mirror_broken:
+		return
+	_signature_mirror_broken = true
+	hp = minf(hp, float(_cfg.get("mirror_focus_hp", 6.0)))
+	_signature_effect_left = int(_cfg.get("core_frames", 48))
+	velocity = Vector2.ZERO
+	queue_redraw()
+
+
+func _signature_fire_pool() -> Node2D:
+	if Game.main == null or not is_instance_valid(Game.main):
+		return null
+	for child in Game.main.entities.get_children():
+		if is_instance_valid(child) and child.get_meta("signature_fire_pool", false):
+			return child
+	return null
+
+
+func _tick_signature_smith() -> bool:
+	if _signature_effect_left > 0:
+		return false
+	var pool := _signature_fire_pool()
+	if pool == null:
+		return false
+	if _signature_repair_left > 0:
+		_signature_repair_left -= 1
+		velocity = Vector2.ZERO
+		queue_redraw()
+		if _signature_repair_left <= 0:
+			_signature_repair_done += 1
+			var healed := minf(float(_cfg.get("repair_heal", 3.0)), maxf(0.0, max_hp - hp))
+			hp += healed
+			if healed > 0.0:
+				Game.damage_number(global_position, healed, false)
+		return true
+	if _signature_repair_done == 0:
+		var to_pool := pool.global_position - global_position
+		if to_pool.length() <= float(_cfg.get("repair_range", 56.0)):
+			_signature_repair_left = int(_cfg.get("repair_frames", 42))
+			velocity = Vector2.ZERO
+			return true
+		_move_with(to_pool.normalized(), 0.8)
+		return true
+	return false
+
+
+func _signature_audio_allowed(dist: float) -> bool:
+	if signature_mode != "hush":
+		return true
+	return dist > float(_cfg.get("hush_range", 120.0))
+
+
+func _end_signature_tell() -> void:
+	if _signature_tell_token != "":
+		Game.main._end_attack_tell(_signature_tell_token)
+		_signature_tell_token = ""
+
+
+func _draw() -> void:
+	if signature_mode == "":
+		return
+	if signature_mode == "ash" and _signature_age_frames >= int(_cfg.get("veil_after", 48)) \
+			and _signature_effect_left <= 0:
+		for i in 6:
+			var angle := float(i) * TAU / 6.0 + float(_signature_age_frames % 12) * 0.03
+			var ash_pos := Vector2.from_angle(angle) * 18.0 + Vector2(0, -4)
+			draw_circle(ash_pos, 1.2 + float(i % 2) * 0.6, Color(0.75, 0.7, 0.6, 0.55))
+	if signature_mode == "burden":
+		if _signature_bag_broken:
+			draw_line(Vector2(-10, -28), Vector2(10, -16), Color(0.78, 0.95, 0.62), 2.0)
+			draw_line(Vector2(10, -28), Vector2(-10, -16), Color(0.78, 0.95, 0.62), 2.0)
+		else:
+			draw_rect(Rect2(Vector2(-8, -30), Vector2(16, 14)), Color(0.78, 0.95, 0.62), false, 2.0)
+	if signature_mode == "vine":
+		for i in _signature_vines_left:
+			draw_line(Vector2(-10 + i * 10, -30), Vector2(-6 + i * 10, -14), Color(0.55, 1.05, 0.55), 2.0)
+	if signature_mode == "mirror":
+		if not _signature_mirror_broken:
+			draw_line(Vector2(-10, -22), Vector2(10, -22), Color(0.72, 0.9, 1.25), 2.0)
+			draw_line(Vector2(0, -32), Vector2(0, -12), Color(0.72, 0.9, 1.25), 2.0)
+		else:
+			for i in 3:
+				draw_line(Vector2(-10 + i * 8, -28 + i * 5), Vector2(-6 + i * 8, -20 + i * 5), Color(0.72, 0.9, 1.25), 1.5)
+	if signature_mode == "smith":
+		if _signature_repair_left > 0:
+			var progress := 1.0 - float(_signature_repair_left) / float(_cfg.get("repair_frames", 42))
+			draw_arc(Vector2(0, -22), 10.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 16, Color(1.0, 0.55, 0.2), 2.0)
+		if _signature_effect_left > 0:
+			draw_circle(Vector2(0, -22), 4.0, Color(1.0, 0.85, 0.25))
+	var mark := Color(0.95, 0.8, 0.95)
+	match signature_mode:
+		"ash":
+			draw_arc(Vector2(0, -22), 6.0, 0.0, TAU, 12, mark, 1.5)
+		"debt":
+			draw_polyline(PackedVector2Array([Vector2(0, -28), Vector2(6, -22), Vector2(0, -16), Vector2(-6, -22), Vector2(0, -28)]), mark, 1.5)
+		"hush":
+			draw_arc(Vector2(0, -22), 6.0, 0.4, PI - 0.4, 8, mark, 1.5)
+		"smith":
+			draw_line(Vector2(-6, -28), Vector2(6, -16), mark, 1.5)
+			draw_line(Vector2(6, -28), Vector2(-6, -16), mark, 1.5)
+		"mirror":
+			draw_line(Vector2(-7, -22), Vector2(7, -22), mark, 1.5)
+			draw_line(Vector2(0, -29), Vector2(0, -15), mark, 1.5)
+		"burden":
+			draw_rect(Rect2(Vector2(-6, -28), Vector2(12, 12)), mark, false, 1.5)
+		"vine":
+			draw_polyline(PackedVector2Array([Vector2(0, -29), Vector2(6, -22), Vector2(0, -15), Vector2(-6, -22), Vector2(0, -29)]), mark, 1.5)
 
 
 func _ai_summon(dist: float, dir: Vector2, delta: float) -> void:
@@ -411,23 +1019,8 @@ func _ai_summon(dist: float, dir: Vector2, delta: float) -> void:
 
 
 func _ai_boss(dist: float, dir: Vector2, delta: float) -> void:
-	_dash_cd -= delta
-	if _dash_t > 0.0:
-		_dash_t -= delta
-		velocity = _dash_dir * float(_cfg.get("ai_dash", 250.0)) + _knock
-		if _dash_t <= 0.0:
-			_dash_cd = float(_cfg.get("ai_cd", 3.8))
-	elif _dash_cd <= 0.0:
-		sprite.modulate = Color(2.0, 1.4, 1.4)
-		velocity = Vector2.ZERO
-		if _dash_cd < -0.45:
-			_dash_dir = dir
-			_dash_t = float(_cfg.get("ai_dash_time", 0.42))
-			sprite.modulate = Color.WHITE
-			Game.sfx("reload", 0.8, -6.0)
-	else:
-		_move_with(dir, 1.0)
-	# 弹幕
+	_tick_r106_dash(dist, dir, true)
+	# 弹幕（普通压力可与特殊攻击并存；既有随机流保持原样）
 	_shoot_cd -= delta
 	if _shoot_cd <= 0.0:
 		_shoot_cd = 3.2
@@ -457,6 +1050,13 @@ func _boss_volley(dir: Vector2) -> void:
 func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0) -> void:
 	if dead:
 		return
+	# M2 痕阶：不过 gate 视同「不产生命中事件」（实稿 §1.4）——无掉血／无数字／无受击闪／无音效
+	var gated: Dictionary = Game.main.trace_gate(self, amount)
+	if not bool(gated["ok"]):
+		return
+	amount = float(gated["amount"])
+	if variant == "jie_shou" and life_borrow_state in ["POSSESSED", "RELEASE", "CLEANUP"]:
+		return
 	if shield_hits > 0:
 		shield_hits -= 1
 		Game.sfx("hit", 1.4, -6.0)
@@ -465,7 +1065,18 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 			if is_instance_valid(sprite) and not dead:
 				sprite.modulate = Color.WHITE)
 		return
+	if signature_mode == "debt" and not _signature_echo_ready:
+		_signature_echo_dir = from_dir.normalized()
+		_signature_echo_amount = amount
+		_signature_echo_crit = crit
+		_signature_echo_ready = true
 	var final := amount
+	if signature_mode == "vine" and _signature_vines_left > 0:
+		final *= float(_cfg.get("vine_damage_mult", 0.3))
+	if signature_mode == "mirror" and not _signature_mirror_broken:
+		final *= float(_cfg.get("mirror_damage_mult", 0.5))
+	if bool(_cfg.get("signature", false)) and _signature_effect_left > 0:
+		final *= 1.5
 	# 正面甲：子弹逆着朝向打来
 	var armor := float(_cfg.get("armor", 0.0))
 	# S38 T-N N9：spear 的「刺击无视护甲」走 `Game.main._melee_pierce_armor` 这个**本帧旁路标志**
@@ -504,7 +1115,83 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 		_die()
 
 
+## SMOKE_R106_AI 骨架：只读注册表与纯几何反例，不生成生产实体、不运行 Godot。
+func _r106_ai_assert(condition: bool, label: String) -> void:
+	_r106_ai_checked += 1
+	if condition:
+		print("[SMOKE-R106-AI] OK %s" % label)
+	else:
+		_r106_ai_failed += 1
+		Dev.err("r106-ai", label)
+
+
+func _smoke_r106_ai_probe() -> void:
+	_r106_ai_checked = 0
+	_r106_ai_failed = 0
+	var dash_row: Dictionary = Data.ATTACKS["dash"]
+	var blast_row: Dictionary = Data.ATTACKS["blast"]
+	_r106_ai_assert(String(dash_row["shape"]) == "line" and bool(dash_row["once_per_target"]), "dash 注册表单次锁")
+	_r106_ai_assert(int(dash_row["active_frames"]) > 0 and int(dash_row["recovery_frames"]) > 0, "dash 生效与收招拍数为正")
+	_r106_ai_assert(String(blast_row["shape"]) == "broken_ring" and String(blast_row["guard_policy"]) == "none", "blast 断环且不自动防")
+	_r106_ai_assert(_r106_segment_hits_for_probe(Vector2(50, 0), Vector2.ZERO, Vector2(100, 0), 7.0), "线段中心命中")
+	_r106_ai_assert(not _r106_segment_hits_for_probe(Vector2(50, 20), Vector2.ZERO, Vector2(100, 0), 7.0), "线段外侧不命中")
+	_r106_ai_assert(_r106_segment_hits_for_probe(Vector2(100, 0), Vector2.ZERO, Vector2(100, 0), 7.0), "零长段端点命中")
+	_r106_ai_assert(not _r106_segment_hits_for_probe(Vector2(50, 8), Vector2.ZERO, Vector2(100, 0), 7.0), "胶囊边界外侧不命中")
+	var source := FileAccess.get_file_as_string("res://scripts/slug.gd")
+	var production_source := source.substr(0, source.find("## SMOKE_R106_AI"))
+	_r106_ai_assert(not production_source.contains("Area2D.new()"), "零新 Area2D")
+	var dash_slice := _r106_source_slice(source, "func _tick_r106_dash(", "func _r106_collect_dash_hit(")
+	_r106_ai_assert(not dash_slice.contains("Game.rng") and not dash_slice.contains("create_timer") \
+			and not re_search_raw_delta(dash_slice), "dash 零 rng/raw delta/timer")
+	_r106_ai_assert(dash_slice.find("_r106_windup_left -= 1") < dash_slice.find("_r106_locked_dir = dir.normalized()"), \
+			"windup 末锁方向")
+	_r106_ai_assert(dash_slice.contains("_r106_recovery_left = maxi(0, _r106_recovery_left - 1)") \
+			and not dash_slice.contains("Input."), "recovery 不被普通输入取消")
+	_r106_ai_assert(source.contains("if _primed:") and source.contains("_r106_blast_token = \"\"") \
+			and source.contains("Game.main.explode(global_position, 52.0, 3.0, true, \"blast\")"), "bomber 死亡取消并带 blast id")
+	var declared := 12
+	print("[SMOKE-R106-AI] done checked=%d declared=%d failed=%d geometry=segment-capsule once_per_target=yes runtime=UNEXECUTED" % [
+		_r106_ai_checked, declared, _r106_ai_failed])
+
+
+func _r106_segment_hits_for_probe(point: Vector2, from_pos: Vector2, to_pos: Vector2, radius: float) -> bool:
+	var closest := Geometry2D.get_closest_point_to_segment(point, from_pos, to_pos)
+	return closest.distance_squared_to(point) <= radius * radius
+
+
+func _r106_source_slice(source: String, head: String, next_head: String) -> String:
+	var start := source.find(head)
+	var end := source.find(next_head, start + head.length())
+	return source.substr(start, end - start) if start >= 0 and end > start else ""
+
+
+func re_search_raw_delta(value: String) -> bool:
+	## GDScript 无正则字面量；骨架用词法形识别 raw delta 的减法/乘法运算。
+	return value.contains("-= delta") or value.contains("+= delta") or value.contains("* delta")
 func _die() -> void:
+	_end_signature_tell()
+	if variant == "jie_shou":
+		_end_life_borrow_tell()
+		life_borrow_state = "DISSIPATE"
+		life_borrow_frames_left = 0
+		dead = true
+		remove_from_group("enemies")
+		collision_layer = 0
+		collision_mask = 0
+		life_borrow_ended.emit(self)
+		sprite.play("die")
+		sprite.self_modulate = Color(0.6, 0.55, 0.55)
+		Game.safe_delay(0.35, self, false, queue_free)
+		return
+	## 起手期间死亡必须取消 bomber 爆炸；Dash 死亡同时撤提示。
+	if _primed:
+		_primed = false
+		_prime_t = 0
+		Game.main._end_attack_tell(_r106_blast_token)
+		_r106_blast_token = ""
+	if _r106_attack_token != "":
+		Game.main._end_attack_tell(_r106_attack_token)
+		_r106_attack_token = ""
 	dead = true
 	collision_layer = 0
 	collision_mask = 0

@@ -1,0 +1,99 @@
+# R114 s464 s463 独立复核锁
+
+> 本件钉死 s463 六件交付并在内存复现真实 s463 checker；s463 无初始红证，本轮不伪造 red_initial。
+
+## 当前门
+
+- 结论：GREEN
+- 钉值：s463 6/6；s462 6/6；s461 6/6；s460 6/6；s459 6/6；s458 6/6；s457 2/2。
+- 索引复算：14 站／13 候选／4 携带／5 回归／10 负臂；闭包 0/3/17；作者票 39/39 未选。
+- 保护面：files=482 agents=True import=135 uid=39（排除 s455—s464 十报告）；旧九报告排除把 s464 计入得 483。
+- s463 终证：12/12 CHECK OK；s463 无初始红证，不伪造 red_initial。
+
+## s463 六件钉值
+
+| 文件 | SHA-256 | 字节 | 结论 |
+|---|---|---|---|
+| `production/sprint-42/r114_s463_s462_independent_review_lock.md` | `2d82fd2decd826489207fd4fccc1074e28eb824044d029ef0b7d33fb2cd2872c` | 6381 | PIN-OK |
+| `_tools/spr42_r114/s463_s462_independent_review_lock_candidate.py` | `2d72f9202a8b37e451952bc3e4f1de33094c4b106126e6e71a0e00e40787e251` | 27555 | PIN-OK |
+| `_tools/spr42_r114/s463_check_s462_independent_review_lock_static.py` | `2d2bf889ea6ac6a87b40d7bbe3efdbe7eeb4697d53604ae83e6e3c5d1d8b31d8` | 21627 | PIN-OK |
+| `_tools/spr42_r114/s463_s462_independent_review_lock_car.py` | `9042c033f8d562c1cd328f89d980001c75c2fb6aac0c1861402d88bb1d5c936e` | 21155 | PIN-OK |
+| `_tools/spr42_r114/s463_approval_20261130.txt` | `ae7753c9e6af18b917c6f6448c700aab005da3c6657432e73cf1bc64c46b3084` | 977 | PIN-OK |
+| `_tools/spr42_r114/s463_s462_independent_review_lock1.txt` | `05c1cfc531afeb03644337783f9843d998581b422e79114af70ae8faac20c2f7` | 3258 | PIN-OK |
+
+## s462 六件钉值
+
+| 文件 | SHA-256 | 字节 | 结论 |
+|---|---|---|---|
+| `production/sprint-42/r114_s462_s461_independent_review_lock.md` | `05ec201df1741879eb8a42fb956004673e3ea11ade621afb86e2fd64702a816b` | 5385 | PIN-OK |
+| `_tools/spr42_r114/s462_s461_independent_review_lock_candidate.py` | `0368f087bcfbc7b794f4c3e9180e2e14ff2fb94b5933a9a7fa014e63eee659f5` | 26251 | PIN-OK |
+| `_tools/spr42_r114/s462_check_s461_independent_review_lock_static.py` | `2acace7533bd622d6de054ae7fadf83f7dc8ae898a454dd314a0251fe63f4a16` | 20318 | PIN-OK |
+| `_tools/spr42_r114/s462_s461_independent_review_lock_car.py` | `f7cb9722cd2b39e4937156edb78a5ee8e3c8be8ac7fd37841b430d002ce39409` | 20878 | PIN-OK |
+| `_tools/spr42_r114/s462_approval_20261130.txt` | `53cf8d02ccb8c604c2864918562ec0eff878435444c24dbc6f0cedd18a543539` | 968 | PIN-OK |
+| `_tools/spr42_r114/s462_s461_independent_review_lock1.txt` | `c4b06fb100ab31e20713f104baa8188d4c1422157a745efa4cd0ee300cfdd488` | 3214 | PIN-OK |
+
+## s461 六件钉值
+
+| 文件 | SHA-256 | 字节 | 结论 |
+|---|---|---|---|
+| `production/sprint-42/r114_s461_s460_independent_review_lock.md` | `1f6669d5f19051c9c6d9e002838b53424788502faf030caa5bbc1e302512eaf1` | 4829 | PIN-OK |
+| `_tools/spr42_r114/s461_s460_independent_review_lock_candidate.py` | `781db34412ffb07b46039a81db2f9bc81c9a845e6e1e4ce8a5644f88216e624d` | 26380 | PIN-OK |
+| `_tools/spr42_r114/s461_check_s460_independent_review_lock_static.py` | `97f7707099cb2d4d3a718629935b2755759f6c3290d9d86bc870e02fe1aef5f4` | 19384 | PIN-OK |
+| `_tools/spr42_r114/s461_s460_independent_review_lock_car.py` | `4344afc12763991099c65949123e2736fb1db4575701dfb8e86c7d40dc992ccf` | 20750 | PIN-OK |
+| `_tools/spr42_r114/s461_approval_20261130.txt` | `cb04fd747b8abbad6f3e6746981d1d708374b0824b8e4c2361b9595719386229` | 957 | PIN-OK |
+| `_tools/spr42_r114/s461_s460_independent_review_lock1.txt` | `b92328267da72369490e42cf8429f10790d39666d9694378ab5dc5eaa7e7ab0e` | 3236 | PIN-OK |
+
+## s460 六件钉值
+
+| 文件 | SHA-256 | 字节 | 结论 |
+|---|---|---|---|
+| `production/sprint-42/r114_s460_s443_s459_static_chain_seal.md` | `f8f88226962ac636108da33a1c6d2c4c7a2357a4a54e25a0457804ea9d8d2aab` | 3535 | PIN-OK |
+| `_tools/spr42_r114/s460_s443_s459_static_chain_seal_candidate.py` | `d4c7f395a053d5dfa7b0874fc1ea9a76cae9f1b3057bfbd57586153a07a46203` | 26203 | PIN-OK |
+| `_tools/spr42_r114/s460_check_s443_s459_static_chain_seal_static.py` | `08f9a095e0c9632563f6bfd009501eb3216aef30a76e02957517f8bd28972967` | 19464 | PIN-OK |
+| `_tools/spr42_r114/s460_s443_s459_static_chain_seal_car.py` | `2c1d7e8edd7fe1bba53f818e838064366ed0b13940013b534f28015e69d7ad27` | 22373 | PIN-OK |
+| `_tools/spr42_r114/s460_approval_20261130.txt` | `bdb4a74f974b92da0f5418bb03196142f222cf7960cd9e200cd6de778b25ec02` | 1002 | PIN-OK |
+| `_tools/spr42_r114/s460_s443_s459_static_chain_seal1.txt` | `5abef9c31509d2009a3f780250b2927f73e76d2687e8d71bffe209b58eb7b833` | 3482 | PIN-OK |
+
+## s459 六件钉值
+
+| 文件 | SHA-256 | 字节 | 结论 |
+|---|---|---|---|
+| `production/sprint-42/r114_s459_s458_review_lock.md` | `f7c2cf1eec497dab4b583b24a23f371f26e331a6576b94c21bc1d8123dec717e` | 3072 | PIN-OK |
+| `_tools/spr42_r114/s459_s458_review_lock_candidate.py` | `140d89f35d41e95844b9e4d3a00cde10d3891051fc50cf1aa1b3d85033a447d5` | 23583 | PIN-OK |
+| `_tools/spr42_r114/s459_check_s458_review_lock_static.py` | `fac1cae9b944026f973f22981fde134967aa8b1e80d458fb1ce23c474a338dbd` | 17403 | PIN-OK |
+| `_tools/spr42_r114/s459_s458_review_lock_car.py` | `8a3386aaaa63bf3bb9ac23e880ff3772e7b539b05f3c4d1d96ce03b26f50b1fa` | 20288 | PIN-OK |
+| `_tools/spr42_r114/s459_approval_20261130.txt` | `e67f71dea5f78875c9d02143b1982bcc1ada9cd6a3cc1eca0e99b39cbc726909` | 950 | PIN-OK |
+| `_tools/spr42_r114/s459_s458_review_lock1.txt` | `a0cc6ba7fd71e9aa7aa92612c6c4b3fa0b56e382a3ae87c6f1fde059d71cacc6` | 3029 | PIN-OK |
+
+## s458 六件钉值
+
+| 文件 | SHA-256 | 字节 | 结论 |
+|---|---|---|---|
+| `production/sprint-42/r114_s458_pre_author_handoff.md` | `26e9fcd55544f17d0f49cd143845d8d39e4e3f85e560d58cc5c6b85cfa3bfc50` | 11005 | PIN-OK |
+| `_tools/spr42_r114/s458_pre_author_handoff_candidate.py` | `5fd22aa476b9406087e397ef3e461ec65b2a6c9c2d63fe96396b9465aa743711` | 22286 | PIN-OK |
+| `_tools/spr42_r114/s458_check_pre_author_handoff_static.py` | `271f3307b91c691f3d367cf3027c02ed3bce769feaa8f67254c3fa099d50f422` | 17045 | PIN-OK |
+| `_tools/spr42_r114/s458_pre_author_handoff_car.py` | `baf38ab3e9531a6df868536e1bb23e1da09af7a2955358b62cd8a29b89ee2e05` | 18652 | PIN-OK |
+| `_tools/spr42_r114/s458_approval_20261130.txt` | `7536d12c53e8144e30fd61880225ffce235e6af700adba77eb17d7bff0fe31a0` | 1037 | PIN-OK |
+| `_tools/spr42_r114/s458_pre_author_handoff1.txt` | `c794eeb47a928bcf6c6b88fddd09275e1eeedbc4b3ce5eb8fbdc12b0e4dabee7` | 2659 | PIN-OK |
+
+## s457 双钉值
+
+| 文件 | SHA-256 | 字节 |
+|---|---|---|
+| `production/sprint-42/r114_s443_s456_closeout.md` | `64f1d0350dba55fa4c30628439fc412a0ea1e36e65612c2fed847807c27ad461` | 6337 |
+| `_tools/spr42_r114/s457_s443_s456_closeout1.txt` | `1bfa773da7290f49a3675922f62cf1b7d7c4c5368c13a3c42934b34fc978dec0` | 3216 |
+
+## 复现顺序
+
+1. 真实 s463 checker：内存追加 s464 排除并对旧排除面做 s464 占位。
+2. 写入 s464 唯一报告。
+3. s464 静态 checker。
+
+## 边界
+
+- 未改 s463 及更早任何报告、证书、工具、矩阵、契约或作者票。
+- 未在磁盘修改旧 checker 排除集合；只允许内存包装。
+- 未复制、导入、注册、切片或接入 13 件候选；未代作者选择或推断意图。
+- 未改 scripts/scene/resources/project.godot/README/冻结表/AGENTS。
+- 未运行 Godot、未起链、未联网、未 commit/push、未刷新冻结表。
+- 冻结表 MD5：`80cee5cba0f64a3bd92fa687dafef463`。

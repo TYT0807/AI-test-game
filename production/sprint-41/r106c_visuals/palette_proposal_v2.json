@@ -1,0 +1,58 @@
+{
+ "status": "PROPOSAL_NOT_APPROVED",
+ "engine_ready": false,
+ "baseline_palette": ["INK", "GREY", "BROWN", "STONE", "BONE", "RUST", "RUST_DIM", "LIT", "CYAN", "COPPER"],
+ "method": "Pillow median-cut proposal on 256x170 downsamples; nearest baseline color by RGB Euclidean distance; no palette table changes",
+ "items": [
+  {
+   "file": "liudao_warden_sprite_sheet_v1.png",
+   "dominant": [["#06101B", "INK"], ["#252F36", "GREY"], ["#5D6B6E", "STONE"], ["#94AEB3", "CYAN"]],
+   "recommendation": "Baseline palette can carry porcelain/cyan structure; keep CYAN as the single rule-line accent."
+  },
+  {
+   "file": "liudao_warden_phase_arenas_v1.png",
+   "dominant": [["#222833", "GREY"], ["#627087", "CYAN"], ["#131924", "INK"], ["#7A8CA1", "CYAN"], ["#405471", "STONE"]],
+   "recommendation": "Use INK/GREY/STONE for architecture and CYAN for rule geometry; avoid a second blue accent."
+  },
+  {
+   "file": "liudao_pyro_sprite_sheet_v1.png",
+   "dominant": [["#121212", "INK"], ["#512D20", "BROWN"], ["#291F1B", "INK"]],
+   "recommendation": "Baseline INK/BROWN/RUST_DIM/RUST/LIT is a close fit for shell, seams and furnace core."
+  },
+  {
+   "file": "liudao_pyro_phase_arenas_v1.png",
+   "dominant": [["#39231C", "GREY"], ["#473029", "BROWN"], ["#2A1D1A", "INK"], ["#683220", "BROWN"], ["#4F2517", "BROWN"]],
+   "recommendation": "Use INK/GREY/BROWN for basalt and RUST/LIT only for active lava; preserve readable dark safe lanes."
+  },
+  {
+   "file": "liudao_abyss_sprite_sheet_v1.png",
+   "dominant": [["#010B2A", "INK"], ["#222438", "GREY"]],
+   "recommendation": "Baseline INK/GREY preserves value structure; violet eyes and teal echo trails need either restrained role-based accents or an approved extension."
+  },
+  {
+   "file": "liudao_abyss_phase_arenas_v1.png",
+   "dominant": [["#1B1E27", "INK"], ["#41465D", "BROWN"], ["#232934", "GREY"], ["#4D556C", "STONE"], ["#353D4C", "BROWN"]],
+   "recommendation": "Architecture maps to INK/GREY/BROWN/STONE; reserve any violet extension for rift seams and CYAN for old paths."
+  },
+  {
+   "file": "liudao_attack_tell_production_board_v1.png",
+   "dominant": [["#071623", "INK"], ["#141A28", "INK"], ["#622C35", "BROWN"]],
+   "recommendation": "Keep warning red as a semantic UI accent outside the ten-color monster table or approve one dedicated red token; do not quantize warning geometry into monster colors."
+  },
+  {
+   "file": "liudao_enemy_special_attack_board_v1.png",
+   "dominant": [["#0E151E", "INK"], ["#341A1E", "INK"], ["#603C39", "BROWN"]],
+   "recommendation": "Creature bodies map to INK/GREY/BROWN/STONE; attack tells retain semantic red separately."
+  },
+  {
+   "file": "liudao_player_combat_states_v1.png",
+   "dominant": [["#131B28", "INK"], ["#2B303F", "GREY"], ["#1A2231", "GREY"], ["#0C0E14", "INK"]],
+   "recommendation": "Cloak/armor map to BONE/GREY/INK; manual shield cyan and heavy-strike ember remain role accents."
+  }
+ ],
+ "author_decisions_pending": [
+  "Whether semantic red/violet/ember UI accents are exempt from the monster ten-color table or require dedicated tokens.",
+  "Whether Abyss Lord receives one violet extension or stays within INK/GREY/STONE/CYAN.",
+  "Final atlas family classification and programmatic grid pipeline approval."
+ ]
+}

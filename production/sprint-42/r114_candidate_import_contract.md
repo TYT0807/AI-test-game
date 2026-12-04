@@ -1,0 +1,41 @@
+# R114 13 件候选导入契约
+
+> 本文件只做静态导入契约，不授权生产接入；13 项仍为 `PENDING_AUTHOR_SELECTION`。
+
+## 状态口径
+
+- 就绪：介质参数合格且已有同类生产事件槽；槽位就绪，注册映射未实施。
+- 阻断：缺生产加载器、调用点、伴随文件或字段映射，不能仅靠复制文件接入。
+- 待裁：事件语义或是否新增槽位需主理人裁定。
+
+## 总览
+
+- 矩阵回指：13/13
+- 候选专属生产调用：0/13
+- 候选包 UID/import sidecar：0/13
+- 结论分布：就绪 5 / 阻断 7 / 待裁 1
+
+## 逐项契约
+
+| # | 矩阵回指／源文件 | 建议路径 | 介质参数 | UID／路径 | 加载键／调用点盘证 | 同类默认盘证 | 导入副作用 | 结论 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | production/sprint-42/r114_receive_matrix.json:6<br>`audio/boss-start.wav`<br>SHA `86e1e9ce0556` | `resources/audio/boss-start.wav` | 44100Hz mono 16-bit 0.900s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；同类键 `boss_intro`→`sfx_secret.wav`（scripts/assets.gd:28；scripts/assets.gd:17）；调用 scripts/boss.gd:139 | `resources/audio/sfx_secret.wav`；Game.sfx 未注册即静默（scripts/game_state.gd:868） | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **就绪**：同类 Boss 入场槽存在 |
+| 2 | production/sprint-42/r114_receive_matrix.json:19<br>`audio/coin.wav`<br>SHA `e9842c631616` | `resources/audio/coin.wav` | 44100Hz mono 16-bit 0.220s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；同类键 `pickup`→`sfx_pickup.wav`（scripts/assets.gd:24；scripts/assets.gd:17）；调用 scripts/pickup.gd:115 | `resources/audio/sfx_pickup.wav`；Game.sfx 未注册即静默（scripts/game_state.gd:868） | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **就绪**：同类拾取槽存在 |
+| 3 | production/sprint-42/r114_receive_matrix.json:32<br>`audio/door.wav`<br>SHA `b9ca8af4b527` | `resources/audio/door.wav` | 44100Hz mono 16-bit 0.500s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；use_door 函数 Game.sfx=0（scripts/game_main.gd:4051）；SFX 表（scripts/assets.gd:17）；Game.sfx（scripts/game_state.gd:868） | 无同类音频默认 | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **待裁**：过门是否新增音效槽需主理人裁 |
+| 4 | production/sprint-42/r114_receive_matrix.json:45<br>`audio/footstep.wav`<br>SHA `173324f1b2cc` | `resources/audio/footstep.wav` | 44100Hz mono 16-bit 0.160s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；既有 sfx_footstep.wav.import UID（resources/audio/sfx_footstep.wav.import:5）；SFX 表无 footstep 键（scripts/assets.gd:17）；Game.sfx（scripts/game_state.gd:868） | `resources/audio/sfx_footstep.wav` 仅文件存在，未登记播放键 | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **阻断**：既有脚步声已导入但无 Assets.SFX 键/调用 |
+| 5 | production/sprint-42/r114_receive_matrix.json:58<br>`audio/heavy-hit.wav`<br>SHA `4ac3078cd0cf` | `resources/audio/heavy-hit.wav` | 44100Hz mono 16-bit 0.320s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；同类键 `melee_heavy`→`sfx_hit.wav`（scripts/assets.gd:37；scripts/assets.gd:17）；调用 scripts/player.gd:884 | `resources/audio/sfx_hit.wav`；Game.sfx 未注册即静默（scripts/game_state.gd:868） | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **就绪**：同类重击槽存在 |
+| 6 | production/sprint-42/r114_receive_matrix.json:71<br>`audio/light-hit.wav`<br>SHA `75a4c2e4f562` | `resources/audio/light-hit.wav` | 44100Hz mono 16-bit 0.180s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；同类键 `hit`→`sfx_hit.wav`（scripts/assets.gd:21；scripts/assets.gd:17）；调用 scripts/slug.gd:1084 | `resources/audio/sfx_hit.wav`；Game.sfx 未注册即静默（scripts/game_state.gd:868） | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **就绪**：同类受击槽存在 |
+| 7 | production/sprint-42/r114_receive_matrix.json:94<br>`audio/perfect-parry.wav`<br>SHA `42e94faef6da` | `resources/audio/perfect-parry.wav` | 44100Hz mono 16-bit 0.280s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；格挡函数 Game.sfx=0（scripts/player.gd:1127）；格挡调用 scripts/player.gd:1141；火花 setup scripts/game_main.gd:4867 | 无同类音频默认；视觉回退 spark | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **阻断**：完美格挡路径只有火花、无音效槽 |
+| 8 | production/sprint-42/r114_receive_matrix.json:119<br>`audio/upgrade.wav`<br>SHA `1b915d825c7d` | `resources/audio/upgrade.wav` | 44100Hz mono 16-bit 0.650s | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；同类键 `powerup`→`sfx_powerup.wav`（scripts/assets.gd:25；scripts/assets.gd:17）；调用 scripts/game_main.gd:4953 | `resources/audio/sfx_powerup.wav`；Game.sfx 未注册即静默（scripts/game_state.gd:868） | Godot 生成 `.wav.import`；默认压缩/重采样需导入后复听；Assets.SFX 注册/重定向未实施；携带 audio/manifest.json + audio/report.json | **就绪**：同类升级槽存在 |
+| 9 | production/sprint-42/r114_receive_matrix.json:319<br>`timeline/recipes.json`<br>SHA `4d1eca114c6d` | `tools/attack_timeline/approved/recipes.json` | schema v1; 3 recipes; ids=k3-borrow,white-perfect-parry,heavy-cleave | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 工具读取 recipes（tools/attack_timeline/timeline_validator.py:93）；生产 ATTACKS/Tell 不消费 recipe（scripts/data.gd:123；scripts/attack_tell.gd:43）；recipe IDs 不在 ATTACKS=3/3 | 工具示例 `recipes.example.json`（tools/attack_timeline/timeline_validator.py:11） | JSON 无 Godot `.import`；tools 路径非 res:// 运行资源；verify 依赖 timelines.txt（tools/attack_timeline/timeline_validator.py:99） | **阻断**：工具 verify 还需 timelines.txt，且生产 ID/字段映射未定义 |
+| 10 | production/sprint-42/r114_receive_matrix.json:331<br>`timeline/report.json`<br>SHA `6dc7bbf14dd2` | `tools/attack_timeline/approved/report.json` | verdict GREEN; recipes=3; issues=0 | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 工具读取 report（tools/attack_timeline/timeline_validator.py:95）；生产候选命中=0 | 工具派生 report（tools/attack_timeline/timeline_validator.py:84） | JSON 无 Godot `.import`；tools 路径非 res:// 运行资源；verify 依赖 timelines.txt（tools/attack_timeline/timeline_validator.py:99） | **阻断**：工具 verify 还需 timelines.txt，且生产 ID/字段映射未定义 |
+| 11 | production/sprint-42/r114_receive_matrix.json:380<br>`vfx/coin-collect.png`<br>SHA `e74622677851` | `resources/vfx/coin-collect.png` | 1408x1160 RGBA sheet; 75 frames 176x116 @33ms | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；工具才加载 `.tres`（tools/vfx_lab/vfx_lab.gd:182；tools/vfx_pipeline/godot_spriteframes_converter.gd:6） | 拾取事件仅逻辑/音效，无同类生产 VFX 默认（scripts/pickup.gd:110） | Godot 生成 `.png.import`，默认只导入整图；需 JSON/AtlasTexture/SpriteFrames 切图、寿命/缩放/z序/回退契约；携带 production/sprint-42/r114_showcase/vfx/PIXELFX_LICENSE.txt:1 + production/sprint-42/r114_showcase/vfx/PIXELFX_NOTICE.md:1；切片 JSON 来源 tools/vfx_lab/assets/effects/ui/coin-collect/hard/coin-collect.json:2（候选包无 JSON） | **阻断**：候选是整张精灵表，生产无切片/SpriteFrames 加载器与调用点 |
+| 12 | production/sprint-42/r114_receive_matrix.json:406<br>`vfx/crit-hit.png`<br>SHA `74bb2fe695ea` | `resources/vfx/crit-hit.png` | 1080x816 RGBA sheet; 28 frames 216x136 @33ms | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；工具才加载 `.tres`（tools/vfx_lab/vfx_lab.gd:182；tools/vfx_pipeline/godot_spriteframes_converter.gd:6） | 生产回退 `spark`（scripts/game_main.gd:4865；scripts/assets.gd:298） | Godot 生成 `.png.import`，默认只导入整图；需 JSON/AtlasTexture/SpriteFrames 切图、寿命/缩放/z序/回退契约；携带 production/sprint-42/r114_showcase/vfx/PIXELFX_LICENSE.txt:1 + production/sprint-42/r114_showcase/vfx/PIXELFX_NOTICE.md:1；切片 JSON 来源 tools/vfx_lab/assets/effects/impacts/crit-hit/hard/crit-hit.json:2（候选包无 JSON） | **阻断**：候选是整张精灵表，生产无切片/SpriteFrames 加载器与调用点 |
+| 13 | production/sprint-42/r114_receive_matrix.json:419<br>`vfx/heavy-cleave.png`<br>SHA `3dc02bb9aefc` | `resources/vfx/heavy-cleave.png` | 1248x1160 RGBA sheet; 58 frames 208x116 @33ms | PATH_ONLY；候选包 .uid/.import=0；目标缺席 | 候选生产命中=0；工具才加载 `.tres`（tools/vfx_lab/vfx_lab.gd:182；tools/vfx_pipeline/godot_spriteframes_converter.gd:6） | K3 生产回退 `Line2D`（scripts/game_main.gd:4717；scripts/game_main.gd:4776） | Godot 生成 `.png.import`，默认只导入整图；需 JSON/AtlasTexture/SpriteFrames 切图、寿命/缩放/z序/回退契约；携带 production/sprint-42/r114_showcase/vfx/PIXELFX_LICENSE.txt:1 + production/sprint-42/r114_showcase/vfx/PIXELFX_NOTICE.md:1；切片 JSON 来源 tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.json:2（候选包无 JSON） | **阻断**：候选是整张精灵表，生产无切片/SpriteFrames 加载器与调用点 |
+
+## 共同边界
+
+- 13 个建议生产落点均不存在；候选包均无 `.uid`／`.import`，生产代码使用 `res://` 路径。
+- 候选专属文件名／路径在 `scripts`、`scene`、`resources` 的精确边界扫描为 0/13。
+- VFX 工具副本的 UID 只绑定 `res://assets/...`，不可移植到建议生产路径（project.godot:20；tools/vfx_lab/assets/audio/coin.wav.import:10；tools/vfx_lab/assets/effects/melee/heavy-cleave/hard/heavy-cleave.png.import:13）。
+- 未复制候选、未改生产代码或资源、未代作者选包、未刷冻结表、未 commit/push、未起链、未运行 Godot 写盘。

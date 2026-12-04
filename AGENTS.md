@@ -50,6 +50,8 @@
   每个选项写风险等级与可否回滚、⛔ 代答），问完立刻继续跑未阻塞项，不等回话。
   ⇒ 「主理人的稿出来后先给我过目」＝**异步供阅**（作者想看时看），⛔ 解释成施工前置闸门；
   唯一仍须逐次授权的只有 **push**（§10）。
+- **主理人默认仲裁（作者 2026-11-26）**：除方向级变更、数值口径、放行/发布、冻结重定、美术硬指标五类保留域外，编程侧不得把可自主决定的问题堆积给作者；先交主理人，主理人无法裁且确属保留域才异步问作者。
+- 🔴 **不空等主理人（作者 2026-11-29）**：需要主理人裁定、复核或派号时，直接派 `六道卷游戏 · 主理人` 或发送消息询问，⛔ 停在原会话空等；已派发任务可后台跑，但同时继续未阻塞工作。
 
 ## 2. 一分钟启动 + 当前基线
 
@@ -195,6 +197,8 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
 - ⛔ 让交付件自证自己的哈希，也⛔ 把文档文件名当代码靶面：闭合形须由车外件或他件承载，件面只能登『前』时次与指针；按题族 glob 取文档面的刀须显式排除呈请/裁定/实施单命名族（S41 R99 坐实：SPR41_*R98* 命中新呈请件自身名＝第三类假红）。
 - **DECLARED-25**：[S41-W1] 系只读观测行（kind／stance_t／anim_len／interval／parry，%.3f），承载「架式窗口随重击分档」验收形；白名单口径一须含 
 - **DECLARED-26**：- 边界：overload／空仓早退零音效（调用点排在守卫→_start_reload→裸 return 三元组之后，静态可钉）；核心 rng 零新增。出处＝SPR41_主理人裁定_R103_R99后五件待裁总裁_W1白名单第二步现形必致空转_parry槽与过载早退保持_s246欠账在主理人侧_三崩旧刀降级见证.md §C 与 SPR41_编程侧呈请_R102_s351补V-C4结构形已绿_丙案通道反向不成立_两支desc名不副实_裁定件R101未落盘.md §C（当趟现读）。
+- **DECLARED-25 更正格（R105）**：[S41-W1] 系只读观测行（kind／stance_t／anim_len／interval／parry，%.3f），承载「架式窗口随重击分档」验收形；白名单口径一须含 `S41` 支方入口径二，`AST_WEAK` 故意不含它作反证。出处＝R103 §B-1。 指认 AGENTS.md:196 为截断前形（86字／缺46字；含围栏核对134／缺48）；旧行保留，本格补全。正典＝R103 §B-1。
+- **版本化车刀生成器落点（R106 主理人核验 §C-1）**：凡新增或改写 `sNNN_*` 车刀，必须同轮落 `_tools/sprNN/_build/_build_sNNN_<stem>.py` 与 standalone 自源证件；生成器⛔与车刀同名同目录混装，⛔手写后补伪生成记录。
 
 ## 8. Git / 推送 / 冻结纪律
 
@@ -217,6 +221,20 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
   此后推送一律带 `GIT_TERMINAL_PROMPT=0`，**⛔ 弹登录窗⛔ 要求作者登录⛔ 设备码流⛔ 拿 `credential.helper=manager` 打 github**；凭据缺失或令牌失效时 push 必 rc≠0 出声，正文按「远端读不通」形登记⛔ 折成「已闭合」（见 §7 :192）；
   ⛔ 令牌字面入仓内**任何**文件（AGENTS／台账／呈请件／交付件／证件／`.git/config`／remote URL），含掩码前后缀与长度，回执与证件只报 rc 与 sha；
   轮换令牌＝只重写上述仓外文件那一行＋`git credential approve` 一趟，验法＝`git credential fill` 现读密码散列与给定令牌互等（只报布尔，⛔ 打印），⛔ 因此动任何盘面目。
+- 🔴 **凭据面复核（主理人 2026-12-04，作者当场把令牌重发给本会话并令「直接保存、⛔ 加密、⛔ 自己搞个鬼东西」）**：
+  作者 12-04 更正串已在唯一落点 `C:/Users/TangUser/.config/git/aitestgame-credentials` **第 1 行**（`https://x-access-token:***@github.com`）；
+  验法照上述 11-24 条走，本轮实测 `git credential fill` 选中第 1 行、口令与给定串互等 **=True**（只报布尔，⛔ 回显）。
+  ⚠ 同一文件 **第 5 行**（`https://TYT0807:***@github.com`）是**更早一代的令牌**，与 12-04 串、与作者手滑误发的那串都互等=False ⇒ 已失效但仍在同 host 下，是认证歧路隐患。删该行⛔ 我自作主张，待作者一句话。
+  ⚠ 本轮我自己的偏差：一时另建了 `D:/Create/Game/_tools/gh_token.txt` 第二落点，属 11-24 条「⛔ 另起一套」的反面，**已删**；此后凭据只认上面那一个文件，⛔ 复制、⛔ 改名、⛔ 转码、⛔ 进仓（含掩码前后缀与长度）。
+
+## 8.1 推送口径变更（作者 2026-12-04 傍晚直令）
+
+- 作者原话：**「这个仓库就是方便你自己回溯的，写的 readme 那些也是给你的队友们一起看的啊！更新推送是给你们用的，不是我的，我把这个当作工具给你用！」**
+- ⇒ 生效口径：**commit／push 是主理人与编程侧的日常自有动作，⛔ 再拿它去向作者逐次点头**（作废 §8:208「每次都要作者单独点头／主理人永不 push」与 §12 授权线里「main 逐次授权」的**请示面**；旧行留原形，⛔ 回填覆盖）。
+- ⇒ 文档的读者是**队友 agent**，不是作者：写稿要能被回溯（谁在什么时候按什么证据定了什么），⛔ 写成需要作者代读代记的形式，⛔ 让重要裁定只存在于会话里。
+- 仍⛔ 不动的三条硬面：⛔ force push／⛔ 改写已推送历史／⛔ 把门禁未绿的提交按「绿」报。每次 push 写清**推了什么、几个 commit、哪条门禁什么色**，⛔ 只报一句「已推送」。
+- 🔴 本轮坐实的敞口：**整个 S42 从未 commit**（`git log -1` = `9e301ef`，S41 R103；盘上 61 条未提交＝18 个 `.gd` 改动 ＋ 约 4600 行 ＋ 未跟踪的新脚本／纹理／`tools/`）。
+  这就是「强调好几次保存」一直没成的原因——只存在会话与工作区里，一次事故全没。⇒ 即刻起按批落 commit，⛔ 攒到收官。
 
 ## 9. 素材与版权
 
@@ -224,8 +242,17 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
 - ⛔ 不用具体剧情、章节顺序、对白、章名（作者本人尚未定稿）；可用人物、世界设定、道具体系与母题。
 - ⛔ `D:\大纲\库\05_代价与污染\` 等目录含**他人原作全文**，不得引用其专名、独特比喻、原文。
 - 像素美术走**程序化生成**（`_tools/spr25_art_gen.py` 范式：纯 stdlib 写 PNG、10 色索引含透明、硬边无抗锯齿、
-  网格图集、自校 IHDR）；**过程帧必须是程序化的**，ComfyUI 只用于静态概念图且需作者点头
-  （作者 2026-11-17 已就「人物／怪物静态图」点头开 Comfy 线，过程帧仍走程序化，不放宽）。
+  网格图集、自校 IHDR）；**过程帧必须是程序化的**。Qoder/ImageGen 为概念与关键帧主线；本地 ComfyUI 仅做已批准概念的衍生 sprite/材质；
+  中转站已停用（2026-11-26，图片生成接口返回 401），⛔ 自动重试；既有仓外凭据不再使用。
+- 🔴 **美术线整体作废（作者 2026-12-04 傍晚：「美术直接废掉」「我对于美术一点都不喜欢」）**——队友必读，⛔ 复议：
+  ⛔ 生成或索取角色图／精灵图集／预览图／拼合目视图（ImageGen、Gemini、Comfy、CC0 下载、2.5D 烘焙全算）；
+  ⛔ 向 `六道卷游戏 · 帧表工坊` 下任何单；⛔ 扩展或复用美术闸门（V9 剪形／V10 分区沸腾／V11 元件在场／V14／V17／V20）；
+  ⛔ 拿 `_tools/` 里既存的 W8 图或 `J*_r<row>f<frame>.txt` 参数表当「角色长什么样」的权威依据。
+  正本＝`production/STOP_ORDER_2026-12-04_美术线作废.md`（含作者原话、事故两条根因、已删清单）。三条根因升成规矩：
+  ①**作者否过的东西必须先落账再动**——「提灯」全仓 grep 只命中 1 处，且在我自己的派单约束里，删除令哪儿都没记，所以我必然把它翻出来；
+  ②**参数表⛔ 当正本**——txt 是对图有损的转录，「逐字复现」复现的是死形，作者早已给过含移动与正面的预览图；
+  ③**⛔ 拿闸门分当美术质量分**——连通块==1／外伸比那类尺子在结构上奖励糊成一团，机器人天然比「斗笠＋垂绸」得分高，尺子本身在往错方向优化。
+  美术话题若重启：先停下来问作者，⛔ 自行开工。
 
 ### 9.0 六道卷小说工作区 = `D:\大纲`（作者 2026-11-17 钉死：设定只在这里找）
 
@@ -341,6 +368,32 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
 - **遇到难题鼓励上网查成熟游戏的公开设计经验**（只狼的格挡／架势、重生细胞的手感、元气骑士的近战消弹幕等），
   查到的结论**带来源**落在实稿里，⛔ 落进正文当自己想的。**借鉴只取机制与体验层**：⛔ 抄美术素材、⛔ 抄 IP 专名、
   ⛔ 抄原文文本（§9 版权纪律；「死亡笔记」那类他作专名的老教训同此）。
+- **高速攻防／无面时间线（作者 2026-11-27）**：视觉拍与反应闸分离——一组可演五六次交击，玩家只对少数红避／白反／黄破作反应；普通拍持盾自动消化。K3《借一刀》是唯一吸收释放形：白色反应闸完美盾反后，下一次挥击借用对方攻击参数与姿势，一次即清，⛔ 血筹／资源条／新 action／持久状态。无面神官在游戏时间线是阶段小 Boss，被先贤打至半残、残壳活到苏瑾时代；主角强体现在清场与拆规则，⛔ 给 Boss 加血加伤。游戏可取世界观并创新反哺小说；黑魂只取使命感、前人故事与悲壮传承。真源见 `production/sprint-41/SPR41_设计实稿_R106_Boss演出阶段攻击与小怪交互_含实施单草案.md §14`。
+- **地点特色小怪／内容完全体（作者 2026-11-27）**：每个主题只设一个签名遭遇，按“地点—触发—单条规则—提前解—戏眼解—退出—清场保底—叙事”八格设计；⛔ 再把 29 种怪塞进 4 套池循环。首个样板为借寿鬼：4 血、36 拍白弧、附身前可杀，普通格挡无效／完美盾反可断，附身 360 拍三档老化且不可击中，清场／超时／死亡／换层同拍复原，不新增资源、action、存档或 rng。完全体先做 12 层可通关三幕：1—3 教学、4—11 八主题签名遭遇、中段无面半残、12 层“答案”寄生终幕；结局后才开现有深渊无限循环。真源见同件 §15。
+- **K3 落地不变量（2026-11-28）**：`_borrow_attack_id` 只存实例级白招 id；自动硬格／普通盾反／红招不武装，过载早退不消费，首次有效挥击（含空挥）消费，死亡／新局／换层清空。吸收与释放必须由 `player.gd` 事件钩子调 `game_main.gd` 的零 rng 视觉；半角等号用 `1e-6` epsilon 吸收浮点差。R111 收官 85/85，冻结仍 29/6。
+- **借寿鬼挣脱时序（主理人 2026-11-28）**：首次完美盾反建 360 拍预算并减 60 计 1；STAGGER 第 48 拍仍活才带余拍进 POSSESSED。K3 以“借用非空且过既有闸的首次 `_swing()`”为挣脱，命中／空挥均计；盾反与 K3 共享 3 次，第 4 次不减不计，探针锁 `300→240→180→180`。CONTRACT 末拍显式零伤接触并复用 `parry_strike`。
+- **借寿鬼收官不变量（2026-11-28）**：生成器在 `game_main.gd` 固定点预绑三信号，玩家 `_connect_life_borrow_source()` 必须幂等；首次完美盾反减 60 计 1，STAGGER 不老化，K3 命中／空挥均计且共享 3 次上限。中年／老年图集与鬼覆盖层必须有 `.import` 侧档；换层只清鬼与玩家，不清“本局已出现”。s411 综合探针 21/21、s412 十刀 34/34、s413 全套 112/112；冻结计划 28/7 与盘上 27/8 的 `assets.gd` 差异未自刷，归 R112-FREEZE-01 待裁。
+- **主线模式骨架（R113 s414，2026-11-28）**：`Game.run_mode` 只为内存态选择器，⛔ 进 `to_dict/from_dict`；旧回归默认 `abyss`，主线按钮显式 `campaign`。campaign 第 12 层封顶，`complete_campaign()` 幂等解锁既有 `abyss_unlocked` 并结算；abyss 保留 13+ 无限流。深渊倍率／环盾／HUD／best_tier 均须 `run_mode == "abyss"` 守卫，E1 三 seed 逐字不变。
+- **主线签名房骨架（R113 s415—s416，2026-11-28）**：campaign 第 4—11 层各恰好一间 `signature`，旧深渊仍逐字走 `Dungeon.generate`；签名 id 只存房间内存字段，⛔ 进 `FLOOR_POOLS/SQUADS/存档`。第 4 层借寿鬼固定出现并保留 3 只普通敌供 TRACE；5—11 层预算 1，swarm 不加兵。七只签名怪以绝对 6/8/9/10 HP 出生，复用 `parry_strike/break_point/K3`，零新 action／资源／`Game.rng`；死亡撤提示，换层由总清场撤提示。s415 静态 28/28、探针 12/12、正式车 63/63，E1 `ALL_MATCH`／`distinct=3`；冻结表未自刷。
+- **香灰童遮线（R113 s417，2026-11-28）**：48 拍后只把白弧边线 alpha 压到 0.15，扇形填充／白色形状标记与既有 `melee_sw` 刀声保留；完美盾反 48 拍内恢复边线并撤灰粒，6 HP 提前击杀不变。AttackTell 非整圆扇形的 sweep 必须用弧度 `half_arc * 2.0`，旧 `_arc * 2.0` 会绕 38 圈并触发 triangulation RED。s417 静态 20/20、探针 7/7、正式车 65/65，E1 `ALL_MATCH`／`distinct=3`。
+- **斗债鬼复演（R113 s418，2026-11-28）**：`take_damage` 只记录第一击的方向／伤害／暴击；下一次签名攻击用紫色 `edge_tint` 复演该方向，伤害按原值钳制 1—3，命中／空挥／完美盾反都在解析时消费一次。复演后恢复读当前方向；白招仍为 `parry_strike`，完美盾反后的 K3《借一刀》旧链不变。s418 静态 16/16、探针 8/8、正式车 69/69，E1 `ALL_MATCH`／`distinct=3`。
+- **吞声鬼静音（R113 s419，2026-11-28）**：`_signature_audio_allowed(dist)` 是唯一声音闸；hush 在 `dist <= 120` 时吞掉自己的起手 `melee_sw` 与命中 `melee_hit`，120.001 外恢复，其他签名怪恒允许。白弧 shape 与 6 HP 提前击杀不变，⛔ 静音玩家受击声或全局音效。s419 静态 13/13、探针 7/7、正式车 72/72，E1 `ALL_MATCH`／`distinct=3`。
+- **灰烬匠修壳（R113 s420，2026-11-28）**：hui_jin 签名房固定生成橙色火池，靠近 56px 后修壳 42 拍、最多回 3 HP；`break_point` 命中且玩家进入 break 时中断修壳并露核 48 拍，核心期承伤 1.5 倍。10 HP 提前击杀不变；清房 `_clear_signature_fire_pools()` 撤池，换层随 entities 清场。s420 静态 16/16、探针 9/9、正式车 77/77，E1 `ALL_MATCH`／`distinct=3`。
+- **镜童碎镜（R113 s421，2026-11-28）**：前 48 拍只按玩家横向速度横移；镜面承伤 0.5 倍，白反或 `is_on_wall()` 碎镜后真身 HP 钳到 6、露核 48 拍并停止横移。碎镜后恢复正常承伤；`Game.main.player.velocity.x` 必须显式转 `float`，否则 Variant 推断编译红。s421 静态 14/14、探针 8/8、正式车 80/80，E1 `ALL_MATCH`／`distinct=3`。
+- **负袋鬼与蔓傀（R113 s422，2026-11-28）**：burden 在 120px 内每拍刷新既有 `apply_slow(0.85,0.1)`，黄点+玩家 break 破袋后撤减速并露核 48 拍；vine 两段藤期间承伤 0.3，两次黄点+break 逐段断藤，归零才露核。两者保持 9/8 HP 提前击杀与零 `Game.rng`；旧反向刀必须按完整 smith 分支切片，不能在新增同名 `can_break/core_frames` 后误替换。s422 静态 13/13、探针 10/10、正式车 84/84，E1 `ALL_MATCH`／`distinct=3`；七只签名怪队列闭项。
+- **无面神官·半残（R113 s423，2026-11-29）**：campaign 第 7 层固定 Boss 房，三次白反卸规则臂；`take_damage` 把 HP 钳在 1，三臂归零且 HP≤20 才进 54 拍 SHELL，随后发 `retreat_finished` 清房、开门并直接生成楼梯。撤退是唯一正常出口，⛔ 普通死亡／掉落／计分／`drop_pickup()`／新增 `Game.rng`。分支插入必须保持 `elif` 与函数体各自完整一级缩进；trip3 因少一级解析红并全字节回滚，trip4 静态 13/13、探针 8/8、正式车 88/88，E1 `ALL_MATCH`／`distinct=3`。
+- **答案寄生终幕／无面实接修复（R113 s424，2026-11-29）**：campaign 第 12 层以零 rng 把最远合适房改为唯一 `answer` 并取代普通 Boss；offering page 触发 Node2D 导演，5×12 拍复演后接 36 拍白弧，三闸失败或 2.5s watchdog 都继续推进。`attack_echo_history` 只留最近三条内存快照，`row_override` 必须深拷贝完整 `parry_strike` 行且只改几何，非法值回退普通白扇。导演无 hp／`take_damage`／enemies 组／掉落／计分／rng，K3 不可杀；完美盾反在 `WINDUP` 或真实 `ACTIVE` 接触路由剥一条规则。两选择都寄生，仅“答案有了读者。”／“读者成了答案。”文本不同；`complete_campaign` 先写既有 `abyss_unlocked` 且 `save_meta()` 成功后才锁完成与 game over，未解答案禁止 `next_floor` 越层并撤普通 Boss 楼梯。无面旧回调只收 `WINDUP` 的真路由缺陷已修为兼容 `ACTIVE`。安全车 clean 必须同时识别 `SCRIPT_ERROR` 与带空格的 `SCRIPT ERROR`；trip3／6 红均全字节回滚，trip9 静态 32/32、终幕探针 21/21、正式车 102/102，E1 `ALL_MATCH`／`distinct=3`。
+- **商人账簿（R113 s425，2026-11-29）**：独立 `user://merchant_ledger.cfg`，schema1、FIFO24，事实只含 `run_seed/floor/signature_id/event/result` 五键；顶层坏档／错 schema 返回空，坏行丢弃，额外键重构成五键。签名房进入／清场、买卖成功／余额拒绝、无面撤退、答案选择均在既成事实后旁路记录，返回值不参与掉落／解锁／门禁／rng／meta。`SMOKE` 环境下 `record()` 直接 false，旧 s424 探针也覆盖 `merchant_ledger_observe` 为 no-op，回归不得污染用户账。trip3 静态 26/26、探针 15/15、正式车 102/102；测试账污染热修后 trip6 静态 28/28、探针 16/16、正式车 100/100，E1 `ALL_MATCH`／`distinct=3`。
+- **主线烟测／延迟安全（R113 s426，2026-11-29）**：`SMOKE_CAMPAIGN/SIGNATURE/ENDING` 均默认关闭且隐含 `_smoke`；signature/ending 关闭 autopilot 并锁控制，campaign 保留 autopilot 但由控制器处理无面三白反、答案三闸、30 拍清场 watchdog 与楼梯／BFS 过门。强制清场只移群、停处理、隐藏并延迟换房，普通房 75 帧、Boss 600 帧，避免出怪火花／召唤／死亡 lambda 捕获已释放节点；SMOKE dump 不得假设敌人都有 `variant/hp/dead`。`Game.safe_delay` 改为 `WeakRef + 普通 Callable`，owner 失效时在调用 cb 前跳过，根除 lambda capture Runtime Error。三 env 不移动正常路径 roll／生成顺序，不新增 `Game.rng/fx_rng`。trip3—11 的红均全字节回滚；trip13 静态 29/29、三场景 DONE、正式车 111/111，E1 `ALL_MATCH`／`distinct=3`。
+- **主线反向刀（R113 s427，2026-11-29）**：九枚指定变异逐枚改坏→短场景实跑→必须翻红→字节还原，终局 `S427-R113 DONE trip=16 checks=23 failed=0 final_production_writes=0 godot_started=9`。覆盖模式注入、签名层数、无面白反／半血 SHELL、答案选择／三闸、签名状态机推进、SMOKE 隐含开关与账簿禁写。探针不得只信硬编码 DONE：签名房必须实数到 8，答案闸必须实数 `rules=0` 三次；无面半血直接改真实 SHELL 条件，答案双闸用 replace-all。trip4／7／10／13 的红均暴露探针打偏、Python `dict.has` 误用或失败也前进的假绿，修正后九刀全红；用户账零残留，冻结表未刷。
+- **R113 零写入收官（s428，2026-11-29）**：`S428-R113 DONE stage=final_closeout trip=4 checks=111 failed=0 production_writes=0 godot_started=26`。三场景再次 `SIGNATURE count=8`／`ENDING choice=accept`／`CAMPAIGN floors=12`，s427 九刀锚点、s426／s425／s424／s423／s414 与全部签名怪、R112、K3、MELEE94、PARRY83、SAVE3200 全绿；E1 三 seed `ALL_MATCH`／`distinct=3`。收官车 `TARGETS=[]`，只收证据，冻结表保持 `80cee5cba0f64a3bd92fa687dafef463` 未刷；用户账零残留，未 commit/push。
+- **R112-FREEZE-01 裁定（作者 2026-11-29）**：R112 的 `28/7` 计划与 `27/8` 盘面差异按历史追认，当代冻结表暂不刷；R113 后实测表 35 行 `22 OK / 13 FAILED`，`faceless.gd`／`answer_director.gd`／`merchant_ledger.gd` 三支未入表，均保留为证据，⛔ 借本裁定重登或改分母。
+- **#108 无链窗红因（作者 2026-11-29）**：当代 gates rc=0 但 `spr38_g_apply.log` 出现 `wd_cinnifuse` 行为位全零 `[ERR]`；主理人裁定 `phase_boom` 只声明未消费＝真缺陷，旧 K1 探针只打印不置红＝假绿。`wt_s41a_base/player=037f261d` 已过期，缺当代 pd/qgate，churn `red=1`；不得用 R113 窄套件 111/111 销账。另立 s433 纠正相爆接线、同代快照与 `[ERR]` 置红。
+- **未来版本 meta 拒存（R113 s429，2026-11-29）**：`_meta_future_version` 读档复位、遇高版本置真；`save_meta()` 在路径与备份前拒存，旧档字节不变、新档零写、备份/降写零进入。trip3 因安全车漏真正 apply 与探针 autoload 名解析红，修工具后 trip5 `119/119`、27 Godot、`production_writes=1`，E1 `ALL_MATCH`／`distinct=3`；终值 `game_state=9c17a9c813aa413f0d8e44b086a2a8ca`。
+- **白弧锁向（R113 s430，2026-11-29）**：slug/faceless/answer_director 三处白弧必须同车按“距离＋起手锁向半角”判定；slug/faceless 存锁向，`break_point` 保持原半径全向。新探针 10/10 验证背后不伤／正面伤／黄点不变；旧 s418 复演探针改到锁定方向正面。trip3／5 暴露安全车漏真正 apply、探针退出 Nil，trip7 暴露旧探针站位冲突；修复后 trip9 `128/128`、28 Godot、`production_writes=3`，E1 `ALL_MATCH`／`distinct=3`。终值 `slug=c9ef0b7e`／`faceless=65bd58e2`／`answer_director=8948d5ea`。
+- **玩家攻击回声（R113 s431，2026-11-29）**：`record_player_attack_echo` 只收内存快照并 cap3；`_fire` 记中心轨迹／散布角，`_swing` 记真实 reach／arc，采集点排在 gameplay rng 与命中循环之前，零新 action／资源／存档。探针以同 seed 采集开/关对照证明 rng 不变。trip3／5／7 分别暴露 Variant 推断、旧 player 哈希基线、顶层 `Player` 引用迫使 autoload 前编译；修显式类型、基线换代与运行时实例访问后 trip9 `131/131`、29 Godot、`production_writes=2`，E1 `ALL_MATCH`／`distinct=3`。终值 `game_main=a56573bd9e8160151e35511409987b08`／`player=3f1380bbfe228f79c3077aa373d71aa8`。
+- **答案闸固定拍（R113 s432，2026-11-29）**：watchdog 从真实 ticks 改为 150 个固定物理拍，`_physics_process` 在 `WINDUP/ACTIVE` 累加，`>=150` 只推进一页并 return；`_begin_gate` 每闸归零，暂停／卡顿不消耗预算。旧 s424 静态闸与探针同步改固定拍语义。trip3／5／7 分别暴露动态 int 推断、旧闸未换代、`>150` 差一拍与旧探针写已删字段；修复后 trip9 `134/134`、30 Godot、`production_writes=1`，E1 `ALL_MATCH`／`distinct=3`。终值 `answer_director=f63cd9892e9c40d44b4627b7d20816f9`。
+- **相爆／减速 corrective（R113 s433，2026-11-29）**：`wd_cinnifuse.phase_boom` 按本弹匣已耗发数第 3 发调用既有 `explode(42×0.6,hurt_player=false)`；`ml_frostbite.slow_on_hit` 在近战命中环调用 `apply_slow`。K1 承认有效 `phase_boom`，gates 的 `[ERR]` 与退出码一并置红。apply trip5 `143/143`、31 Godot、`production_writes=3`，E1 `ALL_MATCH`／`distinct=3`；改前完整树 `wt_s433_base` 同条件 gates rc=1、改后 rc=0、churn `red=0`，三 seed 指纹去行尾逐字相同。终值 `player=ca6d7e9b6326d06ecbbabdc2ad5be1fe`／`game_main=4b71a6a3a18a6f38b20b6fed2d1b193a`／`gates=14fc836b5a298317ad2b035b0572843f`。
 - **武器不做火药枪**（作者看图实测后裁定）：起始武器＝**一支朱砂笔**，`rifle/shotgun/railgun/launcher` 这一支
   **id 一并换**（不是只换显示名——「名字是朱砂笔、id 还叫 rifle」是两层皮）。优先中式冷兵器／玄幻法器／符纸；
   数值字段照实稿（⛔ 编程侧自己改数值）。⇒ 牵动 `META_WEAPON_POOL_BASELINE` 与冻结清单的**那一次冻结基线重登**
@@ -350,4 +403,7 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
 - **GitHub 当仓库（分支＋主体＋备份都放远端）**，作者给的授权线：**备份／主题分支可自主 push**；
   `main`、发版、打 tag **逐次授权**。⛔ force push、⛔ 改写已推送历史、⛔ 把没绿门禁的提交推上去。
   每次 push 前把「推了什么、几个 commit、门禁哪条绿」写在报告里，⛔ 只报一句「已推送」。
+  - 🔴 **逐次授权那一半已被 §8.1 作废（作者 2026-12-04）**：本仓是**我们**的回溯工具，push⛔ 再请示作者；
+    保留的只有「⛔ force／⛔ 改写已推送历史／⛔ 把没绿的按绿报／报告要写实测量」。
 
+- **R114 表现层收官／#108 销账（s434—s441，2026-11-29）**：s434 独立 VFX Lab 加载三组 SpriteFrames（58/28/75 帧），播放／暂停／逐帧／循环／暖冷灰背景／PNG 导出；s435 批量与来源闸验 PNG/JSON/GIF/TRES 全哈希，GIF 按重复帧合并后逐像素＋量化时长对照，6/6 反证；s436 八音效 WAV 与峰值／削波／DC／点击／尾音审计 4/4，rfxgen/earshot 缺失明确 UNEXECUTED、builtin=EXECUTED；s437 三配方 tell/contact/recovery/SFX 校验 3/3；s438 三场景运行 17/17，hitstop 期间时钟与 VFX 帧均冻结，单听／单看互斥；s439 收官包 34 文件，20 门禁当前 rc=0／基线 rc=1，E1 三 seed 全等、churn red=0。s440 #108 隔离 14/14、独立验证券 55/55、值守独立 PASS，主理人批准销账；s441 只做本登记。scripts/resources/冻表零改动，冻表保持 `80cee5cba0f64a3bd92fa687dafef463`，未 commit/push、未起链。

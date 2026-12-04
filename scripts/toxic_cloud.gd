@@ -77,9 +77,13 @@ func _tick_friendly() -> void:
 			continue
 		if a.global_position.distance_to(global_position) > radius:
 			continue
+		# M2 痕阶·毒云腿（术族）：跳不过 gate 就整拍无事件——减速一并吞掉（甲阶＝世界不回应）
+		var burn: Dictionary = Game.main.trace_dot(a, dot_dmg)
+		if not bool(burn["ok"]):
+			continue
 		a.apply_slow(slow_mult, tick + 0.2)
-		a.hp -= dot_dmg
-		Game.damage_number(a.global_position, dot_dmg, false)
+		a.hp -= float(burn["amount"])
+		Game.damage_number(a.global_position, float(burn["amount"]), false)
 		if a.hp <= 0.0:
 			a._die()
 	# F2/A 反应词缀：毒云每跳是 ON_POISON_TICK 触发点（词缀云自身不再触发，防连锁）

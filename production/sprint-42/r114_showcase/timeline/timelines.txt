@@ -1,0 +1,17 @@
+ATTACK TIMELINES · liudao-attack-timeline-v1
+
+k3-borrow  sfx=heavy-hit  vfx=borrow-slash
+  tell     0..17  ##################
+  contact  18  ------------------^ sfx@18 hitstop=6 shake=4
+  recovery 19..42  ------------------------
+
+white-perfect-parry  sfx=perfect-parry  vfx=parry-spark
+  tell     0..11  ############
+  contact  12  ------------^ sfx@12 hitstop=8 shake=3
+  recovery 13..30  ------------------
+
+heavy-cleave  sfx=heavy-hit  vfx=heavy-cleave
+  tell     0..21  ######################
+  contact  22  ----------------------^ sfx@22 hitstop=10 shake=6
+  recovery 23..52  ------------------------------
+

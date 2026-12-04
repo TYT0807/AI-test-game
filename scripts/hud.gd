@@ -50,6 +50,10 @@ var _hint_label: Label
 var _suffix_label: Label   # F2/A 反应词缀行（附着后显示）
 var _tag_sig := ""   # 流派计数签名：apply 调用点分散，_process 里变化检测统一刷新
 var _status_panel: PanelContainer
+var _incense_label: Label
+var _trace_label: Label
+var _trace_tw: Tween
+var _p_trace_sig := -1
 var _status_boxes: Array[HBoxContainer] = []
 var _status_labels: Array[Label] = []
 var _modifier_label: Label
@@ -208,6 +212,7 @@ func _ready() -> void:
 	_build_dungeon_ui(root)
 	_build_status_ui(root)
 	_build_meta_ui(root)
+	_build_trace_ui(root)
 
 	# ---- 覆盖层：结算 / 暂停 ----
 	var go := _overlay(root, "你倒下了", Color(0.9, 0.25, 0.2))
@@ -427,6 +432,69 @@ func _build_status_ui(root: Control) -> void:
 		hb.add_child(box)
 		_status_boxes.append(box)
 		_status_labels.append(lbl)
+
+
+## 左上第四块（s512 T6）：香／册／见地计数 ＋ 痕阶四态表现。计数只读，⛔ 在此判定任何阶／族。
+## V-12：乙的「散开」与甲的「无回应」必须像素可辨——甲侧＝静置灰字无数字，乙侧＝青字淡出＋上飘。
+func _build_trace_ui(root: Control) -> void:
+	_incense_label = Label.new()
+	_incense_label.position = Vector2(12, 152)
+	_incense_label.add_theme_font_size_override("font_size", _fs(12))
+	_incense_label.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.08))
+	_incense_label.add_theme_constant_override("outline_size", 4)
+	_incense_label.text = "香 0/3  册 0  见地 0"
+	root.add_child(_incense_label)
+	_trace_label = Label.new()
+	_trace_label.position = Vector2(12, 172)
+	_trace_label.add_theme_font_size_override("font_size", _fs(16))
+	_trace_label.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.08))
+	_trace_label.add_theme_constant_override("outline_size", 5)
+	_trace_label.text = ""
+	root.add_child(_trace_label)
+
+
+func _trace_display_name(id: String) -> String:
+	if Data.CODEX_BOSS_NAMES.has(id):
+		return String(Data.CODEX_BOSS_NAMES[id])
+	var row = Data.ENEMIES.get(id, {})
+	return String(row.get("name", id)) if row is Dictionary else id
+
+
+func _refresh_trace() -> void:
+	if _incense_label == null or Game.main == null or not is_instance_valid(Game.main):
+		return
+	var p = Game.main.player
+	if p == null or not is_instance_valid(p):
+		return
+	_incense_label.text = "香 %d/%d  册 %d  见地 %d" % [p.incense, p.incense_cap, p.record.size(), p.insight]
+	if Game.main.trace_events == _p_trace_sig:
+		return
+	_p_trace_sig = Game.main.trace_events
+	if _trace_tw != null and _trace_tw.is_valid():
+		_trace_tw.kill()
+	_trace_tw = null
+	_trace_label.position = Vector2(12, 172)
+	_trace_label.modulate = Color(1, 1, 1)
+	var who := _trace_display_name(String(Game.main.trace_last_target))
+	match String(Game.main.trace_last_feel):
+		"dissipate":
+			_trace_label.text = "%s 散成烟" % who
+			_trace_label.modulate = Color(0.45, 0.9, 0.95)
+			_trace_tw = _trace_label.create_tween()
+			_trace_tw.tween_property(_trace_label, "modulate:a", 0.15, 0.9)
+			_trace_tw.parallel().tween_property(_trace_label, "position:y", 164.0, 0.9)
+		"silent":
+			# 甲阶＝世界根本没有回应：一枚静置灰占位，⛔ 数字、⛔ 动效（实稿 §1.6）
+			_trace_label.text = "无回应"
+			_trace_label.modulate = Color(0.42, 0.42, 0.46)
+		"cap":
+			_trace_label.text = "%s 只僵了一下" % who
+			_trace_label.modulate = Color(0.95, 0.8, 0.4)
+		"full":
+			_trace_label.text = "%s 应了" % who
+			_trace_label.modulate = Color(0.98, 0.96, 0.9)
+		_:
+			_trace_label.text = ""
 
 
 ## 左上第三块：挑战因子 + 残响共鸣（Sprint 4）
@@ -703,6 +771,7 @@ func _process(_delta: float) -> void:
 		_skill_bar.value = 1.0 - p.skill_cd / total if p.skill_cd > 0.0 else 1.0
 		_skill_label.text = "空格·过载！" if p.skill_active() else ("空格·过载" if p.skill_cd <= 0.0 else "过载冷却")
 		_refresh_status(p)
+		_refresh_trace()   # s512 T6：痕阶表现轮询（同 _tag_sig 的既有变化检测套路，不开新信号）
 	# 流派进度变化检测：选卡/预置/meta 发放/读档都会改 tag_counts，逐一挂接容易漏
 	var sig := str(Upgrades.tag_counts) + str(Upgrades.sets_active)
 	if sig != _tag_sig:
@@ -820,11 +889,13 @@ func _refresh_counters() -> void:
 	_score_label.text = "得分 %d" % Game.score
 
 
-func game_over(extra: String = "") -> void:
+func game_over(extra: String = "", ending: String = "") -> void:
 	_game_over = true
 	_boss_box.visible = false
 	_stats_label.text = "存活 %s   ·   击杀 %d   ·   第 %d 层\n最终得分 %d\n本局复盘 · 最深 %d 层 · 残响 %d" % [
 		Game.fmt_time(), Game.kills, Game.floor_num, Game.score, Game.max_floor, int(Game.run_diamonds_earned)]
+	if ending != "":
+		_stats_label.text = ending + "\n\n" + _stats_label.text
 	# 结算文案由 game_main 提供（串本身冻结不动），这里只取两个数用于 5 行排版
 	var pay := 0
 	var balance := Game.meta_crystals()

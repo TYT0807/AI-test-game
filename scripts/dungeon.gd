@@ -147,6 +147,52 @@ static func generate(floor_num: int, rng: RandomNumberGenerator, count: int) -> 
 	return d
 
 
+## 主线签名房：先走旧生成器，再零随机改一间普通房；深渊仍逐字走 generate。
+static func generate_campaign(floor_num: int, rng: RandomNumberGenerator, count: int) -> Dungeon:
+	var d := generate(floor_num, rng, count)
+	if floor_num == 12:
+		var answer_candidates: Array[Vector2i] = []
+		for c in d.rooms:
+			if String(d.rooms[c].get("kind", "")) in ["boss", "elite", "combat", "challenge", "cursed"]:
+				answer_candidates.append(c)
+		if answer_candidates.is_empty():
+			for c in d.rooms:
+				if c != Vector2i.ZERO and String(d.rooms[c].get("kind", "")) not in ["shop", "answer"]:
+					answer_candidates.append(c)
+		if not answer_candidates.is_empty():
+			var answer_dist := _bfs_dist(d, Vector2i.ZERO)
+			answer_candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+				if int(answer_dist.get(a, 0)) == int(answer_dist.get(b, 0)):
+					return a.x * 1000 + a.y < b.x * 1000 + b.y
+				return int(answer_dist.get(a, 0)) > int(answer_dist.get(b, 0)))
+			var answer_room: Vector2i = answer_candidates[0]
+			d.rooms[answer_room]["kind"] = "answer"
+			d.rooms[answer_room]["answer_room"] = true
+		return d
+	var signature_id := Data.signature_for_floor(floor_num)
+	if signature_id == "":
+		return d
+	var candidates: Array[Vector2i] = []
+	for c in d.rooms:
+		if String(d.rooms[c].get("kind", "")) in ["combat", "elite"]:
+			candidates.append(c)
+	if candidates.is_empty():
+		for c in d.rooms:
+			if c != Vector2i.ZERO and String(d.rooms[c].get("kind", "")) != "boss":
+				candidates.append(c)
+	if candidates.is_empty():
+		return d
+	var dist := _bfs_dist(d, Vector2i.ZERO)
+	candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if int(dist.get(a, 0)) == int(dist.get(b, 0)):
+			return a.x * 1000 + a.y < b.x * 1000 + b.y
+		return int(dist.get(a, 0)) > int(dist.get(b, 0)))
+	var chosen: Vector2i = candidates[0]
+	d.rooms[chosen]["kind"] = "signature"
+	d.rooms[chosen]["signature_id"] = signature_id
+	return d
+
+
 ## 找秘密房格子：空的、至少 2 个相邻房间、不贴 Boss
 static func _find_secret_cell(d: Dungeon) -> Vector2i:
 	for c in d.rooms.keys():

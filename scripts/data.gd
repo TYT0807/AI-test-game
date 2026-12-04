@@ -84,7 +84,230 @@ const ENEMIES := {
 		"hp": 380.0, "speed": 28.0, "dmg": 5, "xp": 28, "score": 1800, "scale": 2.3},
 	"echo": {"name": "回响", "tex": "shadow", "ai": "echo",
 		"hp": 8.0, "speed": 90.0, "dmg": 1, "xp": 6, "score": 80, "scale": 1.0},
+	"jie_shou": {"name": "借寿鬼", "tex": "wraith", "ai": "chase", "float": true, "hp": 4.0, "speed": 36.0, "dmg": 0, "xp": 0, "score": 0, "scale": 1.0, "contract_range": 42.0, "desc": "借寿索命，断契可逃"},
+	"xiang_hui": {"name": "香灰童", "tex": "skeleton", "ai": "signature", "signature": true,
+		"mode": "ash", "hp": 6.0, "speed": 52.0, "dmg": 1, "xp": 4, "score": 70, "scale": 0.9,
+		"attack": "parry_strike", "break_attack": "break_point", "tint": Color(0.9, 0.82, 0.68),
+		"veil_after": 48, "veil_edge_alpha": 0.15, "desc": "香灰遮线，白弧仍留形与声"},
+	"dou_zhai": {"name": "斗债鬼", "tex": "imp", "ai": "signature", "signature": true,
+		"mode": "debt", "hp": 6.0, "speed": 60.0, "dmg": 1, "xp": 4, "score": 70, "scale": 0.95,
+		"attack": "parry_strike", "break_attack": "break_point", "tint": Color(1.2, 0.72, 0.55),
+		"echo_max_dmg": 3.0, "desc": "先借一击，再把同一招还回来"},
+	"tun_sheng": {"name": "吞声鬼", "tex": "wraith", "ai": "signature", "signature": true, "float": true,
+		"mode": "hush", "hp": 6.0, "speed": 46.0, "dmg": 1, "xp": 4, "score": 70, "scale": 1.0,
+		"attack": "parry_strike", "break_attack": "break_point", "tint": Color(0.62, 0.66, 0.9),
+		"hush_range": 120.0, "desc": "近处吞声，白弧只留轮廓"},
+	"hui_jin": {"name": "灰烬匠", "tex": "knight", "ai": "signature", "signature": true,
+		"mode": "smith", "hp": 10.0, "speed": 30.0, "dmg": 1, "xp": 5, "score": 90, "scale": 1.1,
+		"attack": "parry_strike", "break_attack": "break_point", "tint": Color(1.25, 0.78, 0.42),
+		"repair_frames": 42, "repair_range": 56.0, "repair_heal": 3.0, "core_frames": 48,
+		"desc": "火边修壳，黄点破后露核"},
+	"jing_tong": {"name": "镜童", "tex": "shadow", "ai": "signature", "signature": true, "float": true,
+		"mode": "mirror", "hp": 8.0, "speed": 58.0, "dmg": 1, "xp": 5, "score": 90, "scale": 0.9,
+		"attack": "parry_strike", "break_attack": "break_point", "tint": Color(0.72, 0.9, 1.25),
+		"mirror_entry_frames": 48, "mirror_focus_hp": 6.0, "mirror_damage_mult": 0.5,
+		"desc": "横走如镜，碎镜后才见真身"},
+	"fu_dai": {"name": "负袋鬼", "tex": "zombie", "ai": "signature", "signature": true,
+		"mode": "burden", "hp": 9.0, "speed": 34.0, "dmg": 1, "xp": 5, "score": 90, "scale": 1.15,
+		"attack": "parry_strike", "break_attack": "break_point", "tint": Color(0.78, 0.95, 0.62),
+		"burden_range": 120.0, "burden_slow": 0.85, "desc": "近身负重，黄点只在袋口"},
+	"man_lei": {"name": "蔓傀", "tex": "plant", "ai": "signature", "signature": true,
+		"mode": "vine", "hp": 8.0, "speed": 24.0, "dmg": 1, "xp": 5, "score": 90, "scale": 1.1,
+		"attack": "parry_strike", "break_attack": "break_point", "tint": Color(0.55, 1.05, 0.55),
+		"vine_count": 2, "vine_damage_mult": 0.3, "desc": "藤蔓替身，逐节斩断才见核心"},
 }
+## R106 WP1a 攻击注册表：§2.2 十二类最小闭集；只声明数据，现有 AI/命中不消费。
+## 特殊攻击 guard_policy != auto：fully-visible tell_frames 必须 >= 21；方向锁定由后续攻击者负责。
+const RING_INNER_RATIO := 0.78
+
+const ATTACKS := {
+	"contact": {
+		"id": "contact", "class": "contact", "shape": "none", "guard_policy": "auto",
+		"tell_frames": 1, "active_frames": 1, "recovery_frames": 1, "range": 14,
+		"width": 14, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"direct": {
+		"id": "direct", "class": "direct", "shape": "line", "guard_policy": "auto",
+		"tell_frames": 12, "active_frames": 1, "recovery_frames": 1, "range": 320,
+		"width": 2, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"fan": {
+		"id": "fan", "class": "fan", "shape": "fan", "guard_policy": "auto",
+		"tell_frames": 18, "active_frames": 1, "recovery_frames": 1, "range": 300,
+		"width": 2, "arc": 60, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"ring": {
+		"id": "ring", "class": "ring", "shape": "none", "guard_policy": "auto",
+		"tell_frames": 24, "active_frames": 1, "recovery_frames": 1, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"dash": {
+		"id": "dash", "class": "dash", "shape": "line", "guard_policy": "none",
+		"tell_frames": 27, "active_frames": 18, "recovery_frames": 36, "range": 280,
+		"width": 14, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 8, "once_per_target": true, "punish_state": "recovery",
+	},
+	"sweep": {
+		"id": "sweep", "class": "sweep", "shape": "fan", "guard_policy": "none",
+		"tell_frames": 30, "active_frames": 12, "recovery_frames": 42, "range": 120,
+		"width": 2, "arc": 120, "radius": 0, "damage": 2,
+		"knockback": 12, "once_per_target": true, "punish_state": "recovery",
+	},
+	"parry_strike": {
+		"id": "parry_strike", "class": "parry_strike", "shape": "fan", "guard_policy": "parry",
+		"tell_frames": 36, "active_frames": 6, "recovery_frames": 48, "range": 90,
+		"width": 2, "arc": 120, "radius": 0, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "stagger",
+	},
+	"blast": {
+		"id": "blast", "class": "blast", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 33, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 52, "damage": 2,
+		"knockback": 12, "once_per_target": true, "punish_state": "recovery",
+	},
+	"field": {
+		"id": "field", "class": "field", "shape": "fan", "guard_policy": "none",
+		"tell_frames": 42, "active_frames": 90, "recovery_frames": 12, "range": 96,
+		"width": 2, "arc": 360, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+	},
+	"echo": {
+		"id": "echo", "class": "echo", "shape": "old_path", "guard_policy": "none",
+		"tell_frames": 48, "active_frames": 18, "recovery_frames": 36, "range": 260,
+		"width": 14, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": true, "punish_state": "desync",
+	},
+	"overhead": {
+		"id": "overhead", "class": "overhead", "shape": "impact", "guard_policy": "none",
+		"tell_frames": 42, "active_frames": 6, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 48, "damage": 2,
+		"knockback": 12, "once_per_target": true, "punish_state": "recovery",
+	},
+	"break_point": {
+		"id": "break_point", "class": "break_point", "shape": "impact", "guard_policy": "none",
+		"tell_frames": 42, "active_frames": 1, "recovery_frames": 1, "range": 0,
+		"width": 2, "arc": 0, "radius": 24, "damage": 1,
+		"knockback": 0, "once_per_target": true, "punish_state": "break",
+	},
+	"w1_bolt": {
+		"id": "w1_bolt", "class": "direct", "shape": "line", "guard_policy": "auto",
+		"tell_frames": 12, "active_frames": 1, "recovery_frames": 1, "range": 320,
+		"width": 2, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"w1_measure": {
+		"id": "w1_measure", "class": "dash", "shape": "line", "guard_policy": "none",
+		"tell_frames": 48, "active_frames": 18, "recovery_frames": 42, "range": 260,
+		"width": 28, "arc": 0, "radius": 0, "damage": 2,
+		"knockback": 12, "once_per_target": true, "punish_state": "recovery",
+	},
+	"w1_rule_pulse": {
+		"id": "w1_rule_pulse", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 112, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 90,
+	},
+	"w2_fan": {
+		"id": "w2_fan", "class": "fan", "shape": "fan", "guard_policy": "auto",
+		"tell_frames": 18, "active_frames": 1, "recovery_frames": 1, "range": 300,
+		"width": 2, "arc": 60, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"w2_mirror_arc": {
+		"id": "w2_mirror_arc", "class": "parry_strike", "shape": "fan", "guard_policy": "parry",
+		"tell_frames": 36, "active_frames": 6, "recovery_frames": 48, "range": 90,
+		"width": 2, "arc": 120, "radius": 0, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "stagger",
+	},
+	"w2_rule_pulse_a": {
+		"id": "w2_rule_pulse_a", "class": "field", "shape": "fan", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 144,
+		"width": 2, "arc": 360, "radius": 0, "damage": 0,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+	},
+	"w2_rule_pulse_b": {
+		"id": "w2_rule_pulse_b", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 144, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 90,
+	},
+	"w3_ring": {
+		"id": "w3_ring", "class": "ring", "shape": "none", "guard_policy": "auto",
+		"tell_frames": 24, "active_frames": 1, "recovery_frames": 1, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"w3_verdict": {
+		"id": "w3_verdict", "class": "combo", "shape": "none", "guard_policy": "none",
+		"tell_frames": 48, "active_frames": 18, "recovery_frames": 24, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 3,
+		"knockback": 0, "once_per_target": true, "punish_state": "recovery",
+		"segments": [
+			{"id": "w3_verdict_red_line", "class": "dash", "shape": "line", "guard_policy": "none", "tell_frames": 48, "active_frames": 18, "recovery_frames": 24, "range": 176, "width": 28, "arc": 0, "radius": 0, "damage": 1, "knockback": 0, "once_per_target": true, "punish_state": "recovery"},
+			{"id": "w3_verdict_white_arc", "class": "parry_strike", "shape": "fan", "guard_policy": "parry", "tell_frames": 36, "active_frames": 6, "recovery_frames": 24, "range": 90, "width": 2, "arc": 120, "radius": 0, "damage": 2, "knockback": 0, "once_per_target": true, "punish_state": "stagger"},
+			{"id": "w3_verdict_red_ring", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none", "tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0, "width": 2, "arc": 0, "radius": 160, "damage": 0, "knockback": 0, "once_per_target": true, "punish_state": ""},
+		],
+	},
+	"w3_rule_pulse": {
+		"id": "w3_rule_pulse", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 160, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 90,
+		"rotation_speed_frames": 120,
+	},
+}
+
+
+## R111 K3《借一刀》：白色特殊攻击完美盾反后可借用的近战表现；不新增 action/资源。
+const K3_BORROW_MELEE := {
+	"parry_strike": {
+		"kind": "melee", "reach": 90, "arc_deg": 120, "dmg": 2.0,
+		"tint": Color(0.80, 0.45, 1.0), "pose": "warden_sweep",
+	},
+	"w2_mirror_arc": {
+		"kind": "melee", "reach": 90, "arc_deg": 120, "dmg": 2.0,
+		"tint": Color(0.66, 0.78, 1.0), "pose": "mirror_sweep",
+	},
+}
+
+
+## R106C C2：守望者三阶段固定语法；零随机消费，普通间隔为固定拍。
+const WARDEN_PHASE_GRAMMAR := {
+	"shift_frames": 54,
+	"declaration_preview_frames": 6,
+	"phase_thresholds": {"PHASE_2": 0.66, "PHASE_3": 0.33},
+	"phases": {
+		"ACTIVE": {
+			"sequence": ["w1_bolt", "w1_measure", "w1_rule_pulse"],
+			"ordinary_interval_frames": 144,
+			"declaration": "w1_measure",
+			"space_signature": "open_rule_lines",
+			"state_signature": "white_parry_exposure",
+		},
+		"PHASE_2": {
+			"sequence": ["w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b"],
+			"ordinary_interval_frames": 108,
+			"declaration": "w2_mirror_arc",
+			"space_signature": "four_rule_lines",
+			"state_signature": "white_parry_exposure",
+		},
+		"PHASE_3": {
+			"sequence": ["w3_ring", "w3_verdict", "w3_rule_pulse"],
+			"ordinary_interval_frames": 84,
+			"declaration": "w3_verdict",
+			"space_signature": "rotating_broken_ring",
+			"state_signature": "verdict_clear_exposure",
+		},
+	},
+}
+
 
 ## 每层刷怪池（权重）
 const FLOOR_POOLS := {
@@ -117,6 +340,19 @@ const FLOOR_THEMES := {
 	11: {"name": "藤蔓阻挡", "rule": "vines", "pool": 2, "elite": "beholder",
 		"boss": "dragon", "tint": Color(0.52, 0.85, 0.56), "mark": "■"},
 }
+
+## R113：有限主线签名房。签名怪不进入常规池/编队，也不新增随机流。
+const CAMPAIGN_SIGNATURES := {
+	4: {"id": "jie_shou", "name": "借寿鬼", "mode": "borrow"},
+	5: {"id": "xiang_hui", "name": "香灰童", "mode": "ash"},
+	6: {"id": "dou_zhai", "name": "斗债鬼", "mode": "debt"},
+	7: {"id": "tun_sheng", "name": "吞声鬼", "mode": "hush"},
+	8: {"id": "hui_jin", "name": "灰烬匠", "mode": "smith"},
+	9: {"id": "jing_tong", "name": "镜童", "mode": "mirror"},
+	10: {"id": "fu_dai", "name": "负袋鬼", "mode": "burden"},
+	11: {"id": "man_lei", "name": "蔓傀", "mode": "vine"},
+}
+
 const FLOOR_POOL_FALLBACK := {
 	"rusher": 3, "goblin": 3, "skeleton": 2, "zombie": 2, "orc": 3, "imp": 2,
 	"wraith": 2, "flameskull": 1, "faerie": 1, "vampire": 2, "plant": 1,
@@ -296,10 +532,12 @@ const MILESTONES := {
 const ROOM_META := {
 	"start": {"name": "起点", "color": Color(0.7, 0.7, 0.7), "bgm": 0, "mark": ""},
 	"combat": {"name": "战斗", "color": Color(0.85, 0.85, 0.85), "bgm": 0, "mark": ""},
+	"signature": {"name": "遗痕回响", "color": Color(0.95, 0.72, 0.95), "bgm": 1, "mark": "R"},
 	"elite": {"name": "精英", "color": Color(1.0, 0.6, 0.25), "bgm": 1, "mark": ""},
 	"treasure": {"name": "宝箱", "color": Color(1.0, 0.85, 0.35), "bgm": 0, "mark": "T"},
 	"shop": {"name": "商店", "color": Color(0.45, 1.0, 0.65), "bgm": 0, "mark": "S"},
 	"boss": {"name": "BOSS", "color": Color(1.0, 0.35, 0.35), "bgm": 2, "mark": "B"},
+	"answer": {"name": "答案", "color": Color(0.62, 0.42, 0.82), "bgm": 2, "mark": "答"},
 	"secret": {"name": "秘密", "color": Color(0.65, 0.55, 1.0), "bgm": 0, "mark": "?"},
 	"super_secret": {"name": "超级秘密", "color": Color(1.0, 0.78, 0.3), "bgm": 0, "mark": "*"},
 	"challenge": {"name": "无伤挑战", "color": Color(1.0, 0.5, 0.85), "bgm": 0, "mark": "!"},
@@ -390,6 +628,14 @@ const FLAVOR := {
 	"themes/ice": "冰面。地狱寒狱，刹车提前半秒。",
 	"themes/swamp": "毒沼。饿鬼腐沼，慢是慢了点，稳当。",
 	"themes/vines": "藤蔓。畜生缠缚，烧掉，或者绕路。",
+	"enemies/jie_shou": "借寿鬼。阳寿借得，断契要趁早。",
+	"enemies/xiang_hui": "香灰童。灰只遮线，不遮形；听声，看弧。",
+	"enemies/dou_zhai": "斗债鬼。它先学你，再还你；别把同一招喂两遍。",
+	"enemies/tun_sheng": "吞声鬼。近处没声，抬手的轮廓还在。",
+	"enemies/hui_jin": "灰烬匠。黄点亮起时敲壳，别等它修好。",
+	"enemies/jing_tong": "镜童。它横着走，镜碎后人只剩六滴血。",
+	"enemies/fu_dai": "负袋鬼。绕出袋口，从背后破黄点。",
+	"enemies/man_lei": "蔓傀。先断两节藤，再打核。",
 	# Sprint 18 阶段二 D 写入 / Sprint 19 阶段一续用：圣所熟客呼应 10 条（键 shrine/<offer_id>）。
 	# 同时供两路直查：shrine_panel 三卡灰字（恒显、不读发现状态），以及 Sprint 19 起
 	# `mark_codex("shrine", id)` 的首发现播报（mark_codex 拼键 kind + "/" + id 命中本表）。
@@ -557,6 +803,15 @@ func roll_enemy(floor_num: int, allow_affix := true) -> Array:
 		var keys: Array = AFFIXES.keys()
 		affix = keys[Game.rng.randi_range(0, keys.size() - 1)]
 	return [picked, affix]
+
+
+
+func signature_for_floor(floor_num: int) -> String:
+	return String(CAMPAIGN_SIGNATURES.get(floor_num, {}).get("id", ""))
+
+
+func signature_name_for_floor(floor_num: int) -> String:
+	return String(CAMPAIGN_SIGNATURES.get(floor_num, {}).get("name", ""))
 
 
 func room_name(kind: String) -> String:

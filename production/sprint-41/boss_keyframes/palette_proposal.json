@@ -1,0 +1,39 @@
+{
+ "status": "PROPOSAL_NOT_APPROVED",
+ "engine_ready": false,
+ "baseline_palette": ["INK", "GREY", "BROWN", "STONE", "BONE", "RUST", "RUST_DIM", "LIT", "CYAN", "COPPER"],
+ "method": "Pillow median-cut proposal on 384x256 downsamples; nearest baseline color by RGB Euclidean distance; no palette table changes",
+ "items": [
+  {
+   "file": "liudao_prism_warden_qoder_keyframes_v1.png",
+   "dominant": [
+    {"rgb": [18, 27, 44], "nearest": "INK"},
+    {"rgb": [153, 163, 167], "nearest": "CYAN"},
+    {"rgb": [59, 66, 78], "nearest": "BROWN"}
+   ],
+   "proposal": "Baseline ten colors can carry silhouette and cyan rule accents; porcelain midtones will compress toward CYAN/STONE. Keep baseline unless author approves a cool porcelain extension."
+  },
+  {
+   "file": "liudao_pyrothalassian_qoder_keyframes_v1.png",
+   "dominant": [
+    {"rgb": [15, 15, 17], "nearest": "INK"},
+    {"rgb": [96, 47, 27], "nearest": "BROWN"},
+    {"rgb": [181, 93, 34], "nearest": "RUST"}
+   ],
+   "proposal": "Baseline ten colors are a close fit: INK/BROWN/RUST_DIM/RUST/LIT can carry shell, lava seams and furnace core without extending the table."
+  },
+  {
+   "file": "liudao_abyss_lord_qoder_keyframes_v1.png",
+   "dominant": [
+    {"rgb": [7, 14, 27], "nearest": "INK"},
+    {"rgb": [27, 31, 65], "nearest": "GREY"},
+    {"rgb": [80, 85, 133], "nearest": "STONE"}
+   ],
+   "proposal": "Baseline ten colors preserve value structure but collapse violet/blue echo accents into INK/GREY/STONE. Keep baseline for compliance or request a restrained violet extension before production."
+  }
+ ],
+ "author_decisions_pending": [
+  "Boss atlas family classification: monster/enforcer vs character",
+  "Keep the fixed ten-color baseline or approve per-color extensions"
+ ]
+}

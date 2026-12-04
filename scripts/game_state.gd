@@ -20,6 +20,9 @@ signal meta_changed(diamonds: int, unlocked_count: int)
 const COMBO_WINDOW := 3.0
 ## 固定步长：Game.time 与 combo 窗口按帧推进，与真实 delta / Engine.time_scale 解耦
 const FIXED_DT := 1.0 / 60.0
+## R106 WP2b：深度 1 覆盖式输入缓冲，TTL 8 拍；主动遗物键从 Data.ACTIVE_RELICS 派生。
+const R106_BUFFER_TTL := 8
+const R106_BUFFER_ACTIONS := ["bomb", "skill", "swap", "shoot", "melee_heavy"]
 ## 升级池（读档时恢复已选升级与套装计数）
 const Upgrades := preload("res://scripts/upgrades.gd")
 ## 局外 meta 层（解锁树表 + 经济换算 + 规则函数）；autoload 里看不到全局类名，必须 preload
@@ -56,6 +59,18 @@ const HITSTOP_STEPS_HEAVY := 6
 const HITSTOP_STEPS_BOSS := 3
 const HITSTOP_STEPS_BOSS_HEAVY := 5
 var hitstop_t := 0.0
+## R106 WP2b：唯一槽位；新输入覆盖旧输入。计数只作探针审计，reset 清零。
+var _r106_input_buffer := {}
+var _r106_buffer_beat := 0
+static var buffer_injected := 0
+static var buffer_consumed := 0
+static var buffer_discarded_same_frame := 0
+static var buffer_blocked_by_gates := 0
+static var buffer_dropped_control_locked := 0
+static var buffer_expired := 0
+static var buffer_peak := 0
+var _r106_buffer_probe_checked := 0
+var _r106_buffer_probe_failed := 0
 ## 本局已播报的里程碑 id（每条只播一次）
 var milestones := {}
 ## 玩家设置：master/bgm/sfx 音量、shake 震动强度、compact_hud 精简 HUD、
@@ -72,6 +87,7 @@ var diamonds := 0  # 可消费的残响（同时也是经验来源）
 var floor_num := 1
 ## 本局到达过的最深层（结算用这个，不是死亡时的当前层）
 var max_floor := 1
+var run_mode := "abyss"
 ## 本局的地图种子（每层地图由它 + 层号派生，解锁内容不影响地图）
 var run_seed := 0
 ## 本局累计获得的残响（只增不减，结算按它折算结晶，不受局内消费影响）
@@ -88,6 +104,7 @@ var meta := {
 }
 ## meta 是否已在本次进程初始化过（SMOKE 隔离档只在首次读取前删一次）
 var _meta_inited := false
+var _meta_future_version := false
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _slow_tween: Tween
@@ -101,6 +118,8 @@ func _ready() -> void:
 	load_meta()
 	load_sigils()
 	load_codex()
+	if OS.get_environment("SMOKE_R106_BUFFER") != "":
+		call_deferred("_smoke_r106_buffer_probe")
 	if OS.get_environment("SMOKE_META_PERSIST") != "":
 		_sigil_persist_selftest.call_deferred()
 	for i in 8:
@@ -113,6 +132,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not playing:
 		return
+	## 先记冻结期按下沿，再 drain hitstop；TTL 只走整型拍。
+	_r106_tick_input_buffer()
 	time += FIXED_DT
 	if combo > 0:
 		combo_t -= FIXED_DT
@@ -124,12 +145,196 @@ func _process(_delta: float) -> void:
 		hitstop_t = maxf(0.0, hitstop_t - FIXED_DT)
 
 
+## R106 WP2b：采样只在 hitstop 有效域发生；未冻结拍由 player 原生 just_pressed 消费。
+func _r106_tick_input_buffer() -> void:
+	var beat := Engine.get_physics_frames()
+	if beat == _r106_buffer_beat:
+		return
+	_r106_buffer_beat = beat
+	if not _r106_input_buffer.is_empty():
+		var ttl_left := int(_r106_input_buffer.get("ttl_left", 0)) - 1
+		if ttl_left <= 0:
+			_r106_input_buffer = {}
+			buffer_expired += 1
+		else:
+			_r106_input_buffer["ttl_left"] = ttl_left
+	if main == null or not is_instance_valid(main):
+		return
+	var pl = main.player
+	if pl == null or not is_instance_valid(pl) or pl.autopilot:
+		return
+	var actions: Array = R106_BUFFER_ACTIONS.duplicate()
+	for id in Data.ACTIVE_RELICS:
+		var key_action := String(Data.ACTIVE_RELICS[id]["key_action"])
+		if not actions.has(key_action):
+			actions.append(key_action)
+	for action in actions:
+		var action_name := String(action)
+		if Input.is_action_just_pressed(action_name):
+			_r106_store_input(action_name, pl._aim, pl.get_global_mouse_position(), false)
+	if String(_r106_input_buffer.get("action", "")) == "melee_heavy" \
+			and not Input.is_action_pressed("melee_heavy"):
+		_r106_input_buffer["released_in_freeze"] = true
+
+
+func _r106_store_input(action: String, aim: Vector2, target: Vector2, released: bool, beat := -1) -> void:
+	var use_beat := _r106_buffer_beat if beat < 0 else beat
+	if not _r106_input_buffer.is_empty():
+		var old: Dictionary = _r106_input_buffer
+		if int(old.get("beat", -1)) == use_beat and String(old.get("action", "")) == action:
+			return
+	_r106_input_buffer = {
+		"action": action,
+		"aim_snapshot": aim,
+		"target_snapshot": target,
+		"released_in_freeze": released,
+		"ttl_left": R106_BUFFER_TTL,
+		"beat": use_beat,
+	}
+	buffer_injected += 1
+	buffer_peak = maxi(buffer_peak, 1)
+
+
+func _r106_valid_buffer_action(action: String) -> bool:
+	if R106_BUFFER_ACTIONS.has(action):
+		return true
+	for id in Data.ACTIVE_RELICS:
+		if String(Data.ACTIVE_RELICS[id]["key_action"]) == action:
+			return true
+	return false
+
+
+func _r106_is_relic_action(action: String) -> bool:
+	for id in Data.ACTIVE_RELICS:
+		if String(Data.ACTIVE_RELICS[id]["key_action"]) == action:
+			return true
+	return false
+
+
+## 探针合成注入口；生产采样只调用 _r106_store_input。
+func inject_r106_input(action: String, aim := Vector2.DOWN, target := Vector2.ZERO,
+		released := false, beat := -1) -> bool:
+	if not _r106_valid_buffer_action(action):
+		return false
+	_r106_store_input(action, aim, target, released, beat)
+	return true
+
+
+func peek_r106_input_action() -> String:
+	if _r106_input_buffer.is_empty():
+		return ""
+	return String(_r106_input_buffer.get("action", ""))
+
+
+func has_r106_buffer_entry() -> bool:
+	return not _r106_input_buffer.is_empty()
+
+
+## 同拍引擎沿存活即弃；control_locked 丢弃；relic_suppress 只保留遗物条目。
+func consume_r106_input(action: String, engine_edge: bool, control_locked: bool,
+		relic_suppressed: bool) -> Dictionary:
+	if _r106_input_buffer.is_empty():
+		return {}
+	var entry: Dictionary = _r106_input_buffer
+	if String(entry.get("action", "")) != action:
+		return {}
+	if control_locked:
+		_r106_input_buffer = {}
+		buffer_dropped_control_locked += 1
+		return {}
+	if engine_edge:
+		_r106_input_buffer = {}
+		buffer_discarded_same_frame += 1
+		return {}
+	if relic_suppressed and _r106_is_relic_action(action):
+		return {}
+	_r106_input_buffer = {}
+	buffer_consumed += 1
+	return entry.duplicate(true)
+
+
+func clear_r106_input_buffer() -> bool:
+	var had := not _r106_input_buffer.is_empty()
+	_r106_input_buffer = {}
+	return had
+
+
+func r106_note_buffer_blocked() -> void:
+	buffer_blocked_by_gates += 1
+
+
+func _reset_r106_input_state() -> void:
+	_r106_input_buffer = {}
+	_r106_buffer_beat = 0
+	buffer_injected = 0
+	buffer_consumed = 0
+	buffer_discarded_same_frame = 0
+	buffer_blocked_by_gates = 0
+	buffer_dropped_control_locked = 0
+	buffer_expired = 0
+	buffer_peak = 0
+
+
+## SMOKE_R106_BUFFER 骨架：合成边沿只验队列语义，不直接触发任何动作。
+func _r106_buffer_assert(condition: bool, label: String) -> void:
+	_r106_buffer_probe_checked += 1
+	if condition:
+		print("[SMOKE-R106-BUFFER] OK %s" % label)
+	else:
+		_r106_buffer_probe_failed += 1
+		Dev.err("r106-buffer", label)
+
+
+func _smoke_r106_buffer_probe() -> void:
+	_r106_buffer_probe_checked = 0
+	_r106_buffer_probe_failed = 0
+	_reset_r106_input_state()
+	_r106_buffer_assert(R106_BUFFER_TTL == 8, "TTL=8 拍")
+	inject_r106_input("bomb", Vector2.RIGHT, Vector2(10, 10), false, 1)
+	inject_r106_input("skill", Vector2.RIGHT, Vector2(20, 20), false, 1)
+	_r106_buffer_assert(peek_r106_input_action() == "skill", "深度 1 新键覆盖")
+	var injected := buffer_injected
+	inject_r106_input("skill", Vector2.RIGHT, Vector2(20, 20), false, 1)
+	_r106_buffer_assert(buffer_injected == injected, "同拍同动作去重")
+	_r106_buffer_assert(consume_r106_input("bomb", false, false, false).is_empty() \
+			and peek_r106_input_action() == "skill", "错动作不消费")
+	_r106_buffer_assert(consume_r106_input("skill", true, false, false).is_empty() \
+			and buffer_discarded_same_frame == 1, "同拍引擎沿存活即弃")
+	inject_r106_input("bomb", Vector2.RIGHT, Vector2.ZERO, false, 2)
+	_r106_buffer_assert(consume_r106_input("bomb", false, true, false).is_empty() \
+			and buffer_dropped_control_locked == 1, "control_locked 丢弃")
+	inject_r106_input("relic_dash", Vector2.RIGHT, Vector2.ZERO, false, 3)
+	_r106_buffer_assert(consume_r106_input("relic_dash", false, false, true).is_empty() \
+			and peek_r106_input_action() == "relic_dash", "relic_suppress 保留")
+	_r106_buffer_assert(not consume_r106_input("relic_dash", false, false, false).is_empty(), "抑制结束后补投")
+	inject_r106_input("shoot", Vector2.RIGHT, Vector2.ZERO, false, 4)
+	_r106_input_buffer["ttl_left"] = 1
+	_r106_tick_input_buffer()
+	_r106_buffer_assert(not has_r106_buffer_entry() and buffer_expired == 1, "TTL 到期丢弃")
+	inject_r106_input("swap", Vector2.RIGHT, Vector2.ZERO, false, 5)
+	_reset_r106_input_state()
+	_r106_buffer_assert(not has_r106_buffer_entry() and buffer_injected == 0 and buffer_consumed == 0, "reset 清缓冲与计数")
+	var source := FileAccess.get_file_as_string("res://scripts/game_state.gd")
+	var sample_start := source.find("func _r106_tick_input_buffer()")
+	var sample_end := source.find("func _r106_store_input(", sample_start)
+	var sample_source := source.substr(sample_start, sample_end - sample_start) if sample_start >= 0 and sample_end > sample_start else ""
+	_r106_buffer_assert(not sample_source.contains("Input.is_action_pressed(\"shoot\")"), "shoot 电平不入缓冲")
+	_r106_buffer_assert(R106_BUFFER_ACTIONS.has("bomb") and R106_BUFFER_ACTIONS.has("skill") \
+			and R106_BUFFER_ACTIONS.has("swap") and R106_BUFFER_ACTIONS.has("shoot") \
+			and R106_BUFFER_ACTIONS.has("melee_heavy") and source.contains("for id in Data.ACTIVE_RELICS:"), \
+			"五沿与四主动遗物键派生")
+	var declared := 12
+	print("[SMOKE-R106-BUFFER] done checked=%d declared=%d failed=%d depth=1 ttl=8 same_beat=dedupe runtime=UNEXECUTED" % [
+		_r106_buffer_probe_checked, declared, _r106_buffer_probe_failed])
+
 ## 由 (run_seed + 独立前缀) 派生表现层种子；与 _floor_rng() 同型但前缀不同，避免撞种子
 func reset_fx_rng() -> void:
 	fx_rng.seed = int(hash("spr8_fx:%d" % run_seed))
 
 
 func reset() -> void:
+	_reset_r106_input_state()
+	hitstop_t = 0.0
 	time = 0.0
 	kills = 0
 	score = 0
@@ -148,6 +353,7 @@ func reset() -> void:
 	run_diamonds_earned = 0
 	meta_spent = 0
 	_reso_pickups = 0
+	_reset_r106_input_state()
 	calamity_speed_mult = 1.0
 	calamity_floors.clear()
 	purified_run = false   # S28 批一：净化记账按局归零（跨局污染防线，C 组专抓）
@@ -719,9 +925,14 @@ func main_ok() -> bool:
 ## owner_node 失效时自动跳过（根治「previously freed instance」类报错）。
 ## process_always 放在 cb 之前：多行 lambda 作尾参时，后置逗号参数解析不可靠。
 func safe_delay(sec: float, owner_node: Node, process_always: bool, cb: Callable) -> void:
-	get_tree().create_timer(sec, process_always).timeout.connect(func() -> void:
-		if is_instance_valid(owner_node) and owner_node.is_inside_tree():
-			cb.call())
+	var owner_ref: WeakRef = weakref(owner_node)
+	get_tree().create_timer(sec, process_always).timeout.connect(_safe_delay_timeout.bind(owner_ref, cb))
+
+
+func _safe_delay_timeout(owner_ref: WeakRef, cb: Callable) -> void:
+	var owner: Object = owner_ref.get_ref()
+	if is_instance_valid(owner) and owner.is_inside_tree() and cb.is_valid():
+		cb.call()
 
 
 # ---------------- 局外 meta 层：存档 / 余额 / 解锁 ----------------
@@ -764,6 +975,7 @@ func load_meta() -> void:
 
 ## 真正读档的部分（不含探针）
 func _read_meta(path: String) -> void:
+	_meta_future_version = false
 	var cfg := ConfigFile.new()
 	var err := cfg.load(path)
 	if err != OK:
@@ -779,6 +991,7 @@ func _read_meta(path: String) -> void:
 	var ver := int(cfg.get_value("meta", "version", 0))
 	if ver > Meta.VERSION:
 		Dev.warn("meta", "存档版本 %d 高于当前 %d，保留原文件并使用默认值" % [ver, Meta.VERSION])
+		_meta_future_version = true
 		meta = _default_meta()
 		return
 	meta["version"] = Meta.VERSION
@@ -903,6 +1116,9 @@ func meta_corrupt_test(kind: String) -> bool:
 
 ## 写局外存档；旧文件先另存 .bak（ConfigFile.save 非原子的兜底）
 func save_meta() -> bool:
+	if _meta_future_version:
+		Dev.warn("meta", "存档版本高于当前，拒存以避免降写")
+		return false
 	var path := meta_path()
 	if FileAccess.file_exists(path):
 		var old := ConfigFile.new()

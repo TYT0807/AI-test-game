@@ -1,0 +1,44 @@
+{
+  "schema": "liudao-showcase-v1",
+  "scenes": [
+    {
+      "id": "k3-borrow",
+      "anticipation_frames": 18,
+      "contact_frame": 18,
+      "recovery_frames": 24,
+      "hitstop_steps": 6,
+      "shake": 4,
+      "sfx_frame": 18,
+      "sfx_id": "heavy-hit",
+      "vfx_id": "borrow-slash",
+      "vfx_effect": "melee/heavy-cleave",
+      "audio_file": "heavy-hit.wav"
+    },
+    {
+      "id": "white-perfect-parry",
+      "anticipation_frames": 12,
+      "contact_frame": 12,
+      "recovery_frames": 18,
+      "hitstop_steps": 8,
+      "shake": 3,
+      "sfx_frame": 12,
+      "sfx_id": "perfect-parry",
+      "vfx_id": "parry-spark",
+      "vfx_effect": "impacts/crit-hit",
+      "audio_file": "perfect-parry.wav"
+    },
+    {
+      "id": "coin-collect",
+      "anticipation_frames": 18,
+      "contact_frame": 18,
+      "recovery_frames": 30,
+      "hitstop_steps": 5,
+      "shake": 2,
+      "sfx_frame": 18,
+      "sfx_id": "coin",
+      "vfx_id": "coin-collect",
+      "vfx_effect": "ui/coin-collect",
+      "audio_file": "coin.wav"
+    }
+  ]
+}

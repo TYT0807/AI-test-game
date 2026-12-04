@@ -1,0 +1,177 @@
+{
+  "pipeline": "liudao-r114-showcase-v1",
+  "stations": [
+    "s434",
+    "s435",
+    "s436",
+    "s437",
+    "s438"
+  ],
+  "files": {
+    "audio/boss-start.wav": {
+      "sha256": "86e1e9ce05563287b4ab23552aa9460f68a2dde9d12b166a2bb56a9848c73821",
+      "bytes": 79424,
+      "source": "production/sprint-42/audio_audition/boss-start.wav"
+    },
+    "audio/coin.wav": {
+      "sha256": "e9842c631616a1aa273d8412a7456eba86e713d04aef82488b4be08f792ec1d6",
+      "bytes": 19448,
+      "source": "production/sprint-42/audio_audition/coin.wav"
+    },
+    "audio/door.wav": {
+      "sha256": "b9ca8af4b527800e38f08f4d6064925b0166dd116676b607ac38d718ed1a1108",
+      "bytes": 44144,
+      "source": "production/sprint-42/audio_audition/door.wav"
+    },
+    "audio/footstep.wav": {
+      "sha256": "173324f1b2ccfece62deabf78452e7b814e6fb2000b093c74ce25ec4a3116c7b",
+      "bytes": 14156,
+      "source": "production/sprint-42/audio_audition/footstep.wav"
+    },
+    "audio/heavy-hit.wav": {
+      "sha256": "4ac3078cd0cf27f4a8a1161131a87add1d5871002dd6171adeac84060d2ea35c",
+      "bytes": 28268,
+      "source": "production/sprint-42/audio_audition/heavy-hit.wav"
+    },
+    "audio/light-hit.wav": {
+      "sha256": "75a4c2e4f562524365b19bc76328661ae5693f8e0c14da7e81424e171de6db75",
+      "bytes": 15920,
+      "source": "production/sprint-42/audio_audition/light-hit.wav"
+    },
+    "audio/manifest.json": {
+      "sha256": "d8c8d5eac42e08dff012660c77dbe750d0d904e6192c707785afd170378a7bee",
+      "bytes": 3833,
+      "source": "production/sprint-42/audio_audition/manifest.json"
+    },
+    "audio/perfect-parry.wav": {
+      "sha256": "42e94faef6da7c880da9c51598b357a6c9502f33f10e3ef670861461d5134fb4",
+      "bytes": 24740,
+      "source": "production/sprint-42/audio_audition/perfect-parry.wav"
+    },
+    "audio/report.json": {
+      "sha256": "a38d59e98db490ae30ede87f435744161613ecceea6aa42b9faa1c56580b1c3b",
+      "bytes": 3803,
+      "source": "production/sprint-42/audio_audition/report.json"
+    },
+    "audio/upgrade.wav": {
+      "sha256": "1b915d825c7db8b623fcc041de414e989641b48a6c27434cc3fff22cfe6300d5",
+      "bytes": 57374,
+      "source": "production/sprint-42/audio_audition/upgrade.wav"
+    },
+    "evidence/s434.txt": {
+      "sha256": "1818fcfefe0e177cdf4ef403350768318f4b1d37e09da8e8ff413732c7326997",
+      "bytes": 8079,
+      "source": "_tools/spr42_r114/s434_vfx_lab9.txt"
+    },
+    "evidence/s435.txt": {
+      "sha256": "c970d74a5902b311aa83a687bde579524e4c545dddf63062e69cc76d46816dc4",
+      "bytes": 3567,
+      "source": "_tools/spr42_r114/s435_vfx_pipeline_gate9.txt"
+    },
+    "evidence/s436.txt": {
+      "sha256": "4f8f305769946962df31af85bf57e137374856c2f7dbd10b24907b4706ab0e03",
+      "bytes": 6770,
+      "source": "_tools/spr42_r114/s436_audio_audition3.txt"
+    },
+    "evidence/s437.txt": {
+      "sha256": "5e1991d394cd7e13b16fcc1fbde01d469c4617bf198c515ad54eaa36f382a2ad",
+      "bytes": 3525,
+      "source": "_tools/spr42_r114/s437_attack_timeline3.txt"
+    },
+    "evidence/s438.txt": {
+      "sha256": "30bb0238eb8f2ea6b195617782ebce13cfe4a25eb9bf78888e363028516b6911",
+      "bytes": 7451,
+      "source": "_tools/spr42_r114/s438_showcase9.txt"
+    },
+    "screenshots/s434_vfx_lab.png": {
+      "sha256": "19cd05d3b5e5a80feec60bfeab42a2dac8da9f562413d56c050bf96ce721fde0",
+      "bytes": 51190,
+      "source": "_tools/spr42_r114/runtime/s434_visual.png"
+    },
+    "showcase/coin-collect.gif": {
+      "sha256": "f006ac9627fca8121742dfb9ea491779872935d76563c4e1766fa16b192c9035",
+      "bytes": 193552,
+      "source": "production/sprint-42/showcase/coin-collect.gif"
+    },
+    "showcase/coin-collect.png": {
+      "sha256": "38cc6ded2103da89a365fb07943c69575bc8551245ab16bacf56cb6f645f8cbf",
+      "bytes": 47743,
+      "source": "production/sprint-42/showcase/coin-collect.png"
+    },
+    "showcase/k3-borrow.gif": {
+      "sha256": "32102a72d0efc5a90635f485fa69a1e66b61a6f1d63c2dc00b29c385c62ba300",
+      "bytes": 152846,
+      "source": "production/sprint-42/showcase/k3-borrow.gif"
+    },
+    "showcase/k3-borrow.png": {
+      "sha256": "12f87d618fcfa0cfe668a098f1512bf3547211524f27590f23051bd15c7ee14a",
+      "bytes": 49147,
+      "source": "production/sprint-42/showcase/k3-borrow.png"
+    },
+    "showcase/manifest.json": {
+      "sha256": "f79280a6315c3eece352f963b6e6ccff96ef2c06bd02b602badd7c7a0a84cf87",
+      "bytes": 1036,
+      "source": "production/sprint-42/showcase/manifest.json"
+    },
+    "showcase/white-perfect-parry.gif": {
+      "sha256": "dd952a5627439cff2e34b8f186633d591c88990d55f640a5512dfa9f0cb90709",
+      "bytes": 74442,
+      "source": "production/sprint-42/showcase/white-perfect-parry.gif"
+    },
+    "showcase/white-perfect-parry.png": {
+      "sha256": "e934baaff1290196f41b2886aded57de5d63455f788cea2db237bfa3504c6159",
+      "bytes": 46434,
+      "source": "production/sprint-42/showcase/white-perfect-parry.png"
+    },
+    "summary.txt": {
+      "sha256": "8e6716c4322c02668a5005da4b7775ec34ba63a0587e53eb1b9db95ee9e6e266",
+      "bytes": 417,
+      "source": "generated"
+    },
+    "timeline/recipes.json": {
+      "sha256": "4d1eca114c6d0782a55168e7f4fa393911cafb18d9f34635b2495fa3240e8d2d",
+      "bytes": 842,
+      "source": "production/sprint-42/timeline_previews/recipes.json"
+    },
+    "timeline/report.json": {
+      "sha256": "6dc7bbf14dd2969751ad4fe723f66d237e8d6c859f1d400680452964e6503ecd",
+      "bytes": 381,
+      "source": "production/sprint-42/timeline_previews/report.json"
+    },
+    "timeline/timelines.txt": {
+      "sha256": "1e1b013e5720f963d9046bcf4ecab2f7fc3a5eb1b1a4c345568159bcff4aaaa6",
+      "bytes": 615,
+      "source": "production/sprint-42/timeline_previews/timelines.txt"
+    },
+    "vfx/PIXELFX_LICENSE.txt": {
+      "sha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e",
+      "bytes": 1093,
+      "source": "production/sprint-42/vfx_previews/PIXELFX_LICENSE.txt"
+    },
+    "vfx/PIXELFX_NOTICE.md": {
+      "sha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b",
+      "bytes": 620,
+      "source": "production/sprint-42/vfx_previews/PIXELFX_NOTICE.md"
+    },
+    "vfx/coin-collect.png": {
+      "sha256": "e74622677851091c4fe30c3357e2469095a7c12fdeb284f57f2c091b1ed2d23e",
+      "bytes": 56514,
+      "source": "production/sprint-42/vfx_previews/effects/ui/coin-collect/hard/coin-collect.png"
+    },
+    "vfx/combined_preview.png": {
+      "sha256": "a666f1648af63531eb0e762a10cc214736f68fc35670eaa9b4bdd05d25ff1c5f",
+      "bytes": 69930,
+      "source": "production/sprint-42/vfx_previews/previews/combined_preview.png"
+    },
+    "vfx/crit-hit.png": {
+      "sha256": "74bb2fe695ea4ba779f52345b27af981e576fa77b0e9b2eb8ed6ba4e39ff505c",
+      "bytes": 16678,
+      "source": "production/sprint-42/vfx_previews/effects/impacts/crit-hit/hard/crit-hit.png"
+    },
+    "vfx/heavy-cleave.png": {
+      "sha256": "3dc02bb9aefc282a65bbe0a43d71b4dbaa592830ddc2310d125e78c6745a8047",
+      "bytes": 48248,
+      "source": "production/sprint-42/vfx_previews/effects/melee/heavy-cleave/hard/heavy-cleave.png"
+    }
+  }
+}

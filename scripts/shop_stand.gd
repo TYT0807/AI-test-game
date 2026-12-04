@@ -86,6 +86,8 @@ func _try_buy() -> void:
 		_icon.visible = false
 		_price_label.text = "已售出"
 		_price_label.modulate = Color(0.6, 0.6, 0.6)
+		Game.main.merchant_ledger_observe("", "trade", "bought:" + kind)
 	else:
 		Game.sfx("pickup", 0.7, -6.0)
 		Game.main.hud.flash_toast("残响不足！")
+		Game.main.merchant_ledger_observe("", "trade", "refused:" + kind)

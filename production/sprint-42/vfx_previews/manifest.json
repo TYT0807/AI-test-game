@@ -1,0 +1,53 @@
+{
+  "pipeline": "liudao-pixelfx-hard-palette-v1",
+  "source": {
+    "repo": "https://github.com/patch-gg/pixelfx",
+    "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+    "license": "MIT"
+  },
+  "seed": 12345,
+  "palette": "palette.json",
+  "alpha_threshold": 128,
+  "effects": [
+    {
+      "id": "melee/heavy-cleave",
+      "frames": 58,
+      "sheet": [
+        1248,
+        1160
+      ],
+      "png_md5": "4152ab38ebc5e63e32dc9ad574137dd6",
+      "json_md5": "a7888aca4a736ff563346860788f505f",
+      "gif_md5": "4055310635ff5fd0e34f2917acb40304",
+      "godot_frames": 58,
+      "tres_md5": "5fc00770c81309ebe38c3dc194c1d57d"
+    },
+    {
+      "id": "impacts/crit-hit",
+      "frames": 28,
+      "sheet": [
+        1080,
+        816
+      ],
+      "png_md5": "157783e3e86594f841c23562653010d1",
+      "json_md5": "04ceaa1d19d0a5b66e864862de5e39f3",
+      "gif_md5": "2d216d3e92ad33224a43c564dd62116b",
+      "godot_frames": 28,
+      "tres_md5": "4516a3dd0f03aca457d09acf55f9b03c"
+    },
+    {
+      "id": "ui/coin-collect",
+      "frames": 75,
+      "sheet": [
+        1408,
+        1160
+      ],
+      "png_md5": "2bee5225459ff1b0c05b1e88d4bb2e25",
+      "json_md5": "ce03ca57399808dba12a6b47cf91041b",
+      "gif_md5": "f4ecc349cae2b66eae6603d8c34a1afe",
+      "godot_frames": 75,
+      "tres_md5": "652528d67488e44c1071e8b31445ded5"
+    }
+  ],
+  "preview_md5": "39b88c9b393c8fd43d42f611c63a0152"
+}

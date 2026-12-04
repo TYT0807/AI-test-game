@@ -62,6 +62,12 @@ func _ready() -> void:
 			_expires = false
 			_sprite = Sprite2D.new()
 			_sprite.texture = Assets.g(Relics.by_id(payload)["icon"])
+		"incense":
+			# assets.gd 冻结无香图标，借爆炸图集的烟雾帧
+			_expires = false
+			_sprite = Sprite2D.new()
+			_sprite.texture = Assets.at(Assets.T_BOOM, Rect2(Assets.BOOM_FRAME * 4, 0, Assets.BOOM_FRAME, Assets.BOOM_FRAME))
+			_sprite.scale = Vector2(0.6, 0.6)
 		_:
 			_sprite = Sprite2D.new()
 			_sprite.texture = Assets.icon(TEX_KEY.get(kind, "diamond"))
@@ -158,6 +164,10 @@ func _apply(player: Node) -> void:
 			Game.main.drop_pickup(global_position + Vector2(10, 6), "diamond", 2)
 		"stairs":
 			Game.main.next_floor()
+		"incense":
+			if player.incense < player.incense_cap:
+				player.incense += 1
+			Game.sfx("powerup", 1.1, -2.0)
 
 
 func _random_weapon() -> String:

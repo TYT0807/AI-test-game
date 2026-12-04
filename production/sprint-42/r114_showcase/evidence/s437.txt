@@ -1,0 +1,44 @@
+TIMELINE-SELFTEST_OK recipes=3 mutations=3/3 contact,sfx,recovery
+GENERATOR-SELFTEST-OK files=5 recipes=3 mutations=3/3
+DRY_RESULT production/sprint-42/timeline_previews/recipes.json exists=False before_md5=missing after_md5=1738b71e5aed5e98a2f9f60768bdd924 bytes=842
+DRY_RESULT production/sprint-42/timeline_previews/report.json exists=False before_md5=missing after_md5=0d14b38ae7ebbc59159e2b5c607f1a20 bytes=381
+DRY_RESULT production/sprint-42/timeline_previews/timelines.txt exists=False before_md5=missing after_md5=1b3dd608ddb51c8578f39f537ab03bc5 bytes=615
+DRY_RESULT tools/attack_timeline/recipes.example.json exists=False before_md5=missing after_md5=1738b71e5aed5e98a2f9f60768bdd924 bytes=842
+DRY_RESULT tools/attack_timeline/timeline_validator.py exists=False before_md5=missing after_md5=b8a9d1bd0c1d1e169c9b3ff5eea848cf bytes=6667
+DRY-RUN-OK files=5 production_writes=0
+DRY_RESULT production/sprint-42/timeline_previews/recipes.json exists=False before_md5=missing after_md5=1738b71e5aed5e98a2f9f60768bdd924 bytes=842
+DRY_RESULT production/sprint-42/timeline_previews/report.json exists=False before_md5=missing after_md5=0d14b38ae7ebbc59159e2b5c607f1a20 bytes=381
+DRY_RESULT production/sprint-42/timeline_previews/timelines.txt exists=False before_md5=missing after_md5=1b3dd608ddb51c8578f39f537ab03bc5 bytes=615
+DRY_RESULT tools/attack_timeline/recipes.example.json exists=False before_md5=missing after_md5=1738b71e5aed5e98a2f9f60768bdd924 bytes=842
+DRY_RESULT tools/attack_timeline/timeline_validator.py exists=False before_md5=missing after_md5=b8a9d1bd0c1d1e169c9b3ff5eea848cf bytes=6667
+APPLY_OK production/sprint-42/timeline_previews/recipes.json
+APPLY_OK production/sprint-42/timeline_previews/report.json
+APPLY_OK production/sprint-42/timeline_previews/timelines.txt
+APPLY_OK tools/attack_timeline/recipes.example.json
+APPLY_OK tools/attack_timeline/timeline_validator.py
+APPLY-OK files=5 production_writes=0
+S437-TIMELINE-STATIC MATCH recipes=3 mutations=3/3 contact/sfx/recovery=green
+TIMELINE-SELFTEST_OK recipes=3 mutations=3/3 contact,sfx,recovery
+TIMELINE-VERIFY_OK recipes=3 contact/sfx/recovery=green
+GENERATOR-CHECK MATCH files=5 drift=0
+MODE=APPLY production_writes=0 tools=2 previews=3 freeze=UNCHANGED
+TIMEOUTS python=120 tasklist=10
+LOCK exclusive-create owner-token-only stale=preserved path=D:\Create\Game\test-1\_tools\spr42_r114\.s437_attack_timeline.lock
+ROLLBACK all-targets byte-snapshot independent-certificate logs-and-backups=retained
+CHECK chain-lock-absent OK chain lock absent
+CHECK godot-absent OK no Godot process
+CHECK freeze OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK r114-order OK D:\Create\Game\test-1\production\sprint-42\SPR42_实施单_R114_表现层吸收与音画同步_s434至s439.md
+CHECK target-scope OK tools=2 preview=3
+CHECK generator-selftest OK generator and timeline knives
+CHECK generator-dryrun OK five targets
+CHECK generator-apply OK two tools and three preview files
+CHECK static OK standalone static gate
+CHECK timeline-selftest OK contact/sfx/recovery knives
+CHECK timeline-verify OK three recipes and readable timeline
+CHECK production-unchanged OK changed=[]
+CHECK freeze-final OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK generator-final OK five targets exact
+CERTIFICATE=D:\Create\Game\test-1\_tools\spr42_r114\s437_attack_timeline3.txt
+RUN_DIR=D:\Create\Game\test-1\_tools\spr42_r114\runtime\20261129T100912Z_pid29120
+S437-R114 DONE stage=attack_timeline trip=3 checks=14 failed=0 production_writes=0 tool_writes=2 preview_writes=3 godot_started=0

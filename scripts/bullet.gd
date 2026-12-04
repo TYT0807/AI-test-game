@@ -18,6 +18,7 @@ var crit_boom := false     # 玩家是否持有「致命共振」→ 暴击时�
 var homing := false         # 蜂群导弹 mw_swarm：自动追踪最近敌人
 var arc := 0               # 电弧发射器 mw_arc：命中后连锁跳数
 var cluster := 0           # 集束榴弹 mw_cluster：爆炸时分裂的小弹数
+var attack_id := ""       # R106 攻击语义；不进入 setup 的 17 个行为参位
 var _life := 1.4
 var _prev_pos := Vector2.ZERO
 
@@ -150,7 +151,7 @@ func _handle_hit(body: Node) -> void:
 				Game.main.explode(global_position, 34.0 + 10.0 * explosive, dmg * 0.8, false)
 	else:
 		if body.is_in_group("player"):
-			body.take_damage(int(dmg), global_position - vel.normalized() * 4.0)
+			body.take_damage(int(dmg), global_position - vel.normalized() * 4.0, null, attack_id)
 	_impact()
 
 

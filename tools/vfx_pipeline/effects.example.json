@@ -1,0 +1,7 @@
+{
+  "effects": [
+    "melee/heavy-cleave",
+    "impacts/crit-hit",
+    "ui/coin-collect"
+  ]
+}

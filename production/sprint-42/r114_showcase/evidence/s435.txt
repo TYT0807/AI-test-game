@@ -1,0 +1,47 @@
+SELFTEST_OK quantization=hard palette=subset alpha=binary gif=pixels+duration mutations=6/6 palette,alpha,license,frames,gif_missing,gif_pixels
+GENERATOR-SELFTEST-OK files=2 mutations=6/6
+DRY_RESULT tools/vfx_pipeline/effects.example.json exists=True before_md5=c69bb8674bff215c65fdc58033150727 after_md5=c69bb8674bff215c65fdc58033150727 bytes=95
+DRY_RESULT tools/vfx_pipeline/pixelfx_pipeline.py exists=True before_md5=25a48e73882beb983809290ac353fb7d after_md5=3eb18e9b08dfcc7293e6e9daaae96f0c bytes=31367
+DRY-RUN-OK files=2 production_writes=0
+DRY_RESULT tools/vfx_pipeline/effects.example.json exists=True before_md5=c69bb8674bff215c65fdc58033150727 after_md5=c69bb8674bff215c65fdc58033150727 bytes=95
+DRY_RESULT tools/vfx_pipeline/pixelfx_pipeline.py exists=True before_md5=25a48e73882beb983809290ac353fb7d after_md5=3eb18e9b08dfcc7293e6e9daaae96f0c bytes=31367
+APPLY_OK tools/vfx_pipeline/effects.example.json
+APPLY_OK tools/vfx_pipeline/pixelfx_pipeline.py
+APPLY-OK files=2 production_writes=0
+S435-VFX-PIPELINE-STATIC MATCH batch=yes hashes=4 provenance=yes mutations=4/4
+SELFTEST_OK quantization=hard palette=subset alpha=binary gif=pixels+duration mutations=6/6 palette,alpha,license,frames,gif_missing,gif_pixels
+VERIFY_OK effects=3 palette=subset alpha=hard frames=sizes=hashes=provenance=gif-pixels-duration=match
+GENERATE_OK effects=3 seed=12345 commit=5294518ce7c72e48b6100a744596e0acf57f2826
+EFFECT melee/heavy-cleave frames=58 godot=58 sheet=1248x1160
+EFFECT impacts/crit-hit frames=28 godot=28 sheet=1080x816
+EFFECT ui/coin-collect frames=75 godot=75 sheet=1408x1160
+PREVIEW D:\Create\Game\test-1\_tools\spr42_r114\runtime\20261129T100015Z_pid15824\repro\previews\combined_preview.png
+REPRODUCE_OK effects=3 seed=12345 hashes=match preview=match
+VERIFY_OK effects=3 palette=subset alpha=hard frames=sizes=hashes=provenance=gif-pixels-duration=match
+GENERATOR-CHECK MATCH files=2 drift=0
+MODE=APPLY production_writes=0 tool_writes=2 freeze=UNCHANGED
+TIMEOUTS python=600 tasklist=10
+LOCK exclusive-create owner-token-only stale=preserved path=D:\Create\Game\test-1\_tools\spr42_r114\.s435_vfx_pipeline_gate.lock
+ROLLBACK all-targets byte-snapshot independent-certificate logs-and-backups=retained
+CHECK chain-lock-absent OK chain lock absent
+CHECK godot-absent OK no Godot process
+CHECK freeze OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK r114-order OK D:\Create\Game\test-1\production\sprint-42\SPR42_实施单_R114_表现层吸收与音画同步_s434至s439.md
+CHECK baseline-manifest OK D:\Create\Game\test-1\production\sprint-42\vfx_previews\manifest.json
+CHECK pixelfx-source OK 5294518ce7c72e48b6100a744596e0acf57f2826
+CHECK target-scope OK targets=2
+CHECK generator-selftest OK generator and four mutation arms
+CHECK generator-dryrun OK two tool targets
+CHECK generator-apply OK pipeline and batch example
+CHECK static OK standalone static gate
+CHECK pipeline-selftest OK palette/alpha/license/frames/GIF knives
+CHECK baseline-verify OK existing previews hardened
+CHECK reproduce OK PNG/JSON/GIF/TRES and preview exact
+CHECK repro-verify OK generated output semantic gate
+CHECK godot-absent-after OK no residual Godot process
+CHECK production-unchanged OK changed=[]
+CHECK freeze-final OK 80cee5cba0f64a3bd92fa687dafef463
+CHECK generator-final OK two tool targets exact
+CERTIFICATE=D:\Create\Game\test-1\_tools\spr42_r114\s435_vfx_pipeline_gate9.txt
+RUN_DIR=D:\Create\Game\test-1\_tools\spr42_r114\runtime\20261129T100015Z_pid15824
+S435-R114 DONE stage=vfx_pipeline_gate trip=9 checks=19 failed=0 production_writes=0 tool_writes=2 godot_started=2

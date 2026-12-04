@@ -1,0 +1,23 @@
+{
+  "pipeline": "liudao-attack-timeline-v1",
+  "recipes": 3,
+  "verdict": "GREEN",
+  "issues": [],
+  "results": [
+    {
+      "id": "k3-borrow",
+      "issues": [],
+      "total_frames": 42
+    },
+    {
+      "id": "white-perfect-parry",
+      "issues": [],
+      "total_frames": 30
+    },
+    {
+      "id": "heavy-cleave",
+      "issues": [],
+      "total_frames": 52
+    }
+  ]
+}

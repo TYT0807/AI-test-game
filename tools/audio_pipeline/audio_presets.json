@@ -1,0 +1,85 @@
+{
+  "sample_rate": 44100,
+  "sounds": [
+    {
+      "id": "light-hit",
+      "duration": 0.18,
+      "f0": 180.0,
+      "f1": 70.0,
+      "noise": 0.22,
+      "decay": 0.055,
+      "seed": 1001
+    },
+    {
+      "id": "heavy-hit",
+      "duration": 0.32,
+      "f0": 120.0,
+      "f1": 45.0,
+      "noise": 0.38,
+      "decay": 0.1,
+      "harmonic2": 0.35,
+      "seed": 1002
+    },
+    {
+      "id": "perfect-parry",
+      "duration": 0.28,
+      "f0": 880.0,
+      "f1": 1320.0,
+      "noise": 0.08,
+      "decay": 0.075,
+      "harmonic2": 0.5,
+      "harmonic3": 0.28,
+      "seed": 1003
+    },
+    {
+      "id": "coin",
+      "duration": 0.22,
+      "f0": 1046.5,
+      "f1": 1568.0,
+      "noise": 0.02,
+      "decay": 0.07,
+      "harmonic2": 0.18,
+      "seed": 1004
+    },
+    {
+      "id": "upgrade",
+      "duration": 0.65,
+      "f0": 523.25,
+      "arp": [[0.0, 523.25], [0.12, 659.25], [0.24, 783.99], [0.36, 1046.5]],
+      "noise": 0.03,
+      "decay": 0.22,
+      "harmonic2": 0.2,
+      "seed": 1005
+    },
+    {
+      "id": "door",
+      "duration": 0.5,
+      "f0": 90.0,
+      "f1": 55.0,
+      "noise": 0.16,
+      "decay": 0.18,
+      "harmonic2": 0.3,
+      "seed": 1006
+    },
+    {
+      "id": "footstep",
+      "duration": 0.16,
+      "f0": 80.0,
+      "f1": 40.0,
+      "noise": 0.42,
+      "decay": 0.045,
+      "seed": 1007
+    },
+    {
+      "id": "boss-start",
+      "duration": 0.9,
+      "f0": 55.0,
+      "f1": 110.0,
+      "noise": 0.2,
+      "decay": 0.32,
+      "harmonic2": 0.42,
+      "harmonic3": 0.16,
+      "seed": 1008
+    }
+  ]
+}

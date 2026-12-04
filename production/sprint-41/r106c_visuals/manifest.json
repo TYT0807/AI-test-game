@@ -1,0 +1,183 @@
+{
+ "status": "PRODUCTION_REFERENCE_ONLY",
+ "engine_ready": false,
+ "source_route": "Qoder/ImageGen",
+ "items": [
+  {
+   "file": "liudao_warden_phase_arenas_v1.png",
+   "purpose": "Prism Warden phase 1/2/3 arena production reference",
+   "bytes": 2769273,
+   "md5": "4d8b66d023e828e502401fb338d4343c",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original three-panel environment concept board for a faceless multi-armed prism guardian boss arena in a 2D dark fantasy roguelike. Exactly three equal wide panels, reading order showing phase 1, phase 2, phase 3. Panel 1: open circular pale-stone hall, floating cyan prism shards, broad safe lanes. Panel 2: the same hall divided by four glowing rule-lines into narrow corridors, guardian at center, mirrored arc motifs. Panel 3: the same hall becoming a rotating broken-ring arena, 90-degree gap, fragmented floor and suspended prism debris. Consistent architecture, camera angle, scale and palette across all panels. High-fidelity hand-painted production environment art, crisp hard edges, restrained ink blue and cyan, no characters in foreground, no text, no labels, no logos, no watermark. Original designs only."
+  },
+  {
+   "file": "liudao_warden_sprite_sheet_v1.png",
+   "purpose": "Prism Warden 7x8 animation frame production reference",
+   "bytes": 1888991,
+   "md5": "4777fb4eb8fba795bc2ce90248c22b0d",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production sprite animation sheet for a faceless symmetrical multi-armed Prism Warden boss. Exactly 7 rows by 8 columns, 56 equal cells, full body centered in every cell, identical character design, scale, facing and lighting throughout. Rows in order: idle, walk, windup, strike active, sweep, recovery, exposed core; 8 frames per row with smooth sequential poses. Pale porcelain armor, dark bronze joints, cyan prism shards, hard-edged 2D game sprite art, subtle pixel structure, solid very dark navy background, no labels, no text, no grid lines, no watermark, no logo. Keep silhouette and shard count consistent across all frames. This is an original character, not based on any existing game character."
+  },
+  {
+   "file": "liudao_attack_tell_production_board_v1.png",
+   "purpose": "Five attack telegraph shapes with three reveal stages",
+   "bytes": 2026322,
+   "md5": "a642e831f2ed51ecfe29f27d4257522c",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production visual-reference board for five attack telegraph shapes in a 2D dark fantasy game. Exactly five equal panels, one shape per panel: 1 straight red line with hard arrow tip, 2 red fan sector with diagonal hatching, 3 red broken ring with a clear 90-degree gap, 4 red ground impact circle with crosshair and falling ticks, 5 red old-path dotted route with footprint arrows. Each panel shows the same shape at three sequential reveal stages: faint outline, filled warning zone, final locked edge. Strong geometric readability, no particles covering the core shape, restrained cyan UI accents only outside the warning geometry, dark navy background, no text, no labels, no logos, no watermark. Original game UI art."
+  },
+  {
+   "file": "liudao_pyro_sprite_sheet_v1.png",
+   "purpose": "Pyrothalassian 7x8 animation frame production reference",
+   "bytes": 2370703,
+   "md5": "5e86019d0ed2f8ab574095d0e05751bb",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production sprite animation sheet for a massive faceless symmetrical multi-armed molten sovereign boss. Exactly 7 rows by 8 columns, 56 equal cells, full body centered in every cell, identical character design, scale, facing and lighting throughout. Rows in order: idle, walk, heat windup, charge active, overhead hammer, ground slam, overheated exposed core; 8 frames per row with smooth sequential poses. Black iron shell, glowing lava seams, heavy symmetrical horns, central furnace core, hard-edged 2D game sprite art, subtle pixel structure, solid near-black charcoal background, no labels, no text, no grid lines, no watermark, no logo. Keep silhouette and arm count consistent across all frames. Original character only."
+  },
+  {
+   "file": "liudao_abyss_sprite_sheet_v1.png",
+   "purpose": "Abyss Lord 7x8 animation frame production reference",
+   "bytes": 1809656,
+   "md5": "69a6492c8e1c4336e60b1cdbdf0fe9a1",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production sprite animation sheet for a tall faceless symmetrical multi-armed shadow sovereign boss. Exactly 7 rows by 8 columns, 56 equal cells, full body centered in every cell, identical character design, scale, facing and lighting throughout. Rows in order: idle, walk, echo windup, lateral dash, old-path sweep, recovery dissolve, desynchronized exposed core; 8 frames per row with smooth sequential poses. Layered ceremonial armor, floating void fragments, narrow violet light eyes, faint teal echo trails, hard-edged 2D game sprite art, subtle pixel structure, solid deep ink-blue background, no labels, no text, no grid lines, no watermark, no logo. Keep silhouette and fragment count consistent across all frames. Original character only."
+  },
+  {
+   "file": "liudao_pyro_phase_arenas_v1.png",
+   "purpose": "Pyrothalassian phase 1/2/3 arena production reference",
+   "bytes": 2805974,
+   "md5": "28312cc48d4eb7314e3ea084fa6b82ab",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original three-panel environment concept board for a massive molten sovereign boss arena in a 2D dark fantasy roguelike. Exactly three equal wide panels, reading order showing phase 1, phase 2, phase 3. Panel 1: broad basalt foundry arena with shallow ember channels and a central furnace, wide safe lanes. Panel 2: the same foundry with four corner fire pools and heavier industrial chains, symmetrical layout. Panel 3: the same foundry fractured into moving basalt platforms around a white-hot furnace core, lava channels forming a broken ring. Consistent architecture, camera angle, scale and palette across all panels. High-fidelity hand-painted production environment art, crisp hard edges, restrained charcoal and ember orange, no characters in foreground, no text, no labels, no logos, no watermark. Original designs only."
+  },
+  {
+   "file": "liudao_abyss_phase_arenas_v1.png",
+   "purpose": "Abyss Lord phase 1/2/3 arena production reference",
+   "bytes": 2881331,
+   "md5": "7fb9c0e6e9dd288361232ae9ee3bf676",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original three-panel environment concept board for a faceless shadow sovereign boss arena in a 2D dark fantasy roguelike. Exactly three equal wide panels, reading order showing phase 1, phase 2, phase 3. Panel 1: open ruined celestial archive with faint teal old-path motifs and broad safe lanes. Panel 2: the same archive with three mirrored anchor platforms and layered echo corridors. Panel 3: the same archive collapsing into a suspended void ring, repeated old paths and violet rift seams, central empty throne. Consistent architecture, camera angle, scale and palette across all panels. High-fidelity hand-painted production environment art, crisp hard edges, restrained ink blue and violet, no characters in foreground, no text, no labels, no logos, no watermark. Original designs only."
+  },
+  {
+   "file": "liudao_enemy_special_attack_board_v1.png",
+   "purpose": "Five enemy special-attack animation production references",
+   "bytes": 1841738,
+   "md5": "af27d56cb696a5478b7fd4955c23358b",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production animation reference board for five enemy special attacks in a 2D dark fantasy roguelike. Exactly 5 rows by 6 columns, 30 equal cells, one enemy attack animation per row, six sequential frames per row. Row 1: agile horned rusher dash with red straight-line tell. Row 2: round bomber priming a red broken-ring blast. Row 3: armored sweeper performing a wide red fan slash. Row 4: floating echo enemy leaving a dotted red old-path trail. Row 5: heavy overhead enemy slamming a red ground impact circle. Consistent hand-painted 2D game sprite style, crisp hard edges, dark navy background, strong silhouettes, no text, no labels, no grid lines, no watermark, no logo. Original creatures only."
+  },
+  {
+   "file": "liudao_player_combat_states_v1.png",
+   "purpose": "Six player combat state production references",
+   "bytes": 2413552,
+   "md5": "28182d172a9afb2e9fc8cf069d7be09c",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production visual-reference board for six player combat states in a 2D dark fantasy roguelike. Exactly 3 rows by 2 columns, six equal panels. Panel order: shield raise, perfect parry window, automatic block, dash, heavy melee strike, hitstop impact freeze. Same original hooded warrior with pale cloak, dark armor and a compact shield in every panel, consistent scale, camera angle and lighting. Clear readable poses, cyan shield rim for manual defense, muted steel-blue for automatic block, restrained ember accent for heavy strike, dark navy background, high-fidelity hand-painted 2D game art, crisp hard edges, no text, no labels, no watermark, no logo. Original character only."
+  },
+  {
+   "file": "liudao_warden_nine_attack_storyboard_v1.png",
+   "purpose": "Prism Warden nine-attack tell/active/recovery storyboard",
+   "bytes": 2595880,
+   "md5": "a77cac96c4a02754dcda90741f28b9ca",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original 3x3 production attack storyboard for a faceless symmetrical multi-armed Prism Warden boss in a 2D dark fantasy roguelike. Exactly nine equal panels. Each panel shows one complete attack as a cinematic three-beat composition: left side faint red tell geometry, center active strike, right side recovery or punish window. Panel order: straight bolt, long linear dash, broken rule-ring pulse, fan volley, white mirror arc, rule-line field followed by ring payload, eight-way ring, three-stage verdict sequence, rotating broken ring. Consistent character design, pale porcelain armor, dark bronze joints, cyan prism shards, dark navy arena background, high-fidelity hand-painted 2D game art, crisp hard edges, no text, no labels, no logos, no watermark. Original attacks and character only."
+  },
+  {
+   "file": "liudao_warden_shift_storyboard_v1.png",
+   "purpose": "Prism Warden 54-beat SHIFT and declaration storyboard",
+   "bytes": 2778274,
+   "md5": "c7cb875a024dc1d9fedc5bc45a12158f",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production storyboard of six equal panels showing a 54-beat phase-shift and declaration sequence for a faceless symmetrical multi-armed Prism Warden boss in a 2D dark fantasy roguelike. Panel 1 beats 0-12: boss plants feet, cyan core charges, old attack fragments dissolve. Panel 2 beats 12-30: four rule-lines rebuild the arena, low bass impact visual. Panel 3 beats 30-48: new phase geometry locks, shards reorder, safe lanes become obvious. Panel 4 beats 48-54: white special-attack tell preview appears without damage. Panel 5: full mechanical windup begins from the same preview progress, player can move and attack. Panel 6: declaration active with clear avoid/parry answer and exposed-core punish window on success. Consistent character, architecture, camera angle and palette, high-fidelity hand-painted 2D game art, crisp hard edges, dark navy and cyan, no text, no labels, no logos, no watermark. Original designs only."
+  },
+  {
+   "file": "liudao_combat_hud_production_v1.png",
+   "purpose": "Combat HUD production mockup with avoid/parry/break and phase states",
+   "bytes": 2592874,
+   "md5": "41eef95d513bc9218141f11c02fd4a8c",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production HUD mockup for a 2D dark fantasy action roguelike, widescreen 16:9 composition. Show a restrained combat interface over a dark ruined arena: bottom-left player health and resource bars, bottom-right compact action icons including a one-slot input buffer indicator and an automatic guard assist toggle, top-center multi-phase boss health bar with two threshold markers, near the boss a clear red avoid prompt, a white manual parry prompt, and a yellow break-point prompt. Include a short 12-beat control-window ring and a 60-beat exposed-core state ring as abstract UI elements without numbers or text. High-fidelity hand-painted game UI art, crisp hard edges, ink blue and cyan with semantic red/white/yellow accents, no words, no letters, no logos, no watermark. Original interface only."
+  },
+  {
+   "file": "liudao_punish_token_icons_v1.png",
+   "purpose": "Recovery/stagger/desync/break/exposed-core token icon sheet",
+   "bytes": 1414958,
+   "md5": "fc299ed901976dd53e291b8f5ffb37cb",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production icon sheet for five combat punish-state tokens in a 2D dark fantasy roguelike. Exactly five equal square panels in one row, no text. Icon 1 recovery: a closed circular arrow with a short tail. Icon 2 stagger: a fractured shield with an exposed diamond core. Icon 3 desync: two offset echo silhouettes with a broken vertical seam. Icon 4 break: a yellow square bracket around a cracked core. Icon 5 exposed core: a bright cyan diamond inside an open multi-arm ring. Consistent bold silhouette, hard-edged hand-painted game icon art, dark navy square backgrounds, subtle bevel, no letters, no labels, no logos, no watermark. Original symbols only."
+  },
+  {
+   "file": "liudao_warden_core_exposure_states_v1.png",
+   "purpose": "Prism Warden sealed/stagger/exposed/recovery core state close-ups",
+   "bytes": 2382240,
+   "md5": "b2ba2e09797faa492eabf61e3ad657ad",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production close-up board of six equal panels showing the core states of a faceless symmetrical multi-armed Prism Warden boss in a 2D dark fantasy roguelike. Panel order: sealed core, white-arc perfect parry impact, stagger entrance, exposed core early, exposed core late, recovery closure. Same original pale porcelain and dark bronze guardian with cyan prism shards in every panel, consistent camera angle and scale. The exposed core panels must show bright cyan diamond, stopped shard motion, open multi-arm ring and no contact attack. High-fidelity hand-painted 2D game art, crisp hard edges, dark navy background, no text, no labels, no logos, no watermark. Original character and effects only."
+  },
+  {
+   "file": "liudao_break_point_interaction_v1.png",
+   "purpose": "12-beat break window, direct plus explosion counts, third-break exposure storyboard",
+   "bytes": 3006726,
+   "md5": "e3c24e278b90ef21b1d72a8246eda545",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production interaction storyboard of six equal panels for a break-point combat sequence in a 2D dark fantasy roguelike. Panel 1: yellow break-point attack hits the player and opens a short 12-beat control window. Panel 2: player dashes out and lands a direct hit on the guardian core, first effective break. Panel 3: the same swing causes an explosion on the guardian, second effective break. Panel 4: guardian shows two cracked core segments and a clear break counter of two abstract marks. Panel 5: third effective break lands and the guardian enters exposed-core state. Panel 6: player attacks the exposed core while guardian contact and attacks are disabled. Same original hooded warrior and faceless multi-armed guardian throughout, high-fidelity hand-painted 2D game art, crisp hard edges, dark navy background with semantic yellow/cyan accents, no text, no labels, no logos, no watermark. Original designs only."
+  },
+  {
+   "file": "liudao_combat_vfx_production_v1.png",
+   "purpose": "Hitstop/parry/block/dash/break/exposure combat VFX production references",
+   "bytes": 2411682,
+   "md5": "e335816da6bf63a5e7bcebd6ae12a302",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production VFX reference board of six equal panels for a 2D dark fantasy action roguelike. Panel order: hitstop impact freeze with sharp white radial shards, manual perfect parry with cyan shield-ring sparks, automatic block with muted steel-blue impact fragments, dash motion with short directional afterimages, break-point shatter with yellow square-bracket cracks, exposed-core pulse with a bright cyan diamond and concentric hard-edged rings. Consistent original hooded warrior and faceless multi-armed guardian fragments, dark navy background, high-fidelity hand-painted 2D game VFX art, crisp hard edges, restrained semantic colors, no text, no labels, no logos, no watermark. Original effects only."
+  },
+  {
+   "file": "liudao_boss_portraits_triptych_v1.png",
+   "purpose": "Three-boss HUD portrait production reference",
+   "bytes": 2794537,
+   "md5": "0c4e25731ba19be7ef9146e813d59b1b",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production portrait triptych for three bosses in a 2D dark fantasy roguelike. Exactly three equal vertical panels, one original boss per panel, consistent close-up framing from chest upward, same camera height and dramatic lighting. Left: faceless symmetrical multi-armed prism guardian with pale porcelain armor, dark bronze joints and cyan shards. Center: massive faceless molten sovereign with black iron shell, lava seams and heavy horns. Right: tall faceless shadow sovereign with layered ceremonial armor, void fragments and violet eyes. Dark ruined fantasy backgrounds, high-fidelity hand-painted 2D game portrait art, crisp hard edges, strong silhouettes, no text, no labels, no logos, no watermark. Original characters only."
+  },
+  {
+   "file": "liudao_phase_floor_patterns_v1.png",
+   "purpose": "Three boss-phase top-down floor pattern production reference",
+   "bytes": 1859467,
+   "md5": "293b274671cc9923e72804abd4680355",
+   "width": 1536,
+   "height": 1024,
+   "prompt": "Create an original production texture-reference sheet of three equal square panels showing top-down floor patterns for three boss phases in a 2D dark fantasy roguelike. Panel 1: pale stone circular arena with subtle cyan rule-line inlays and broad safe lanes. Panel 2: the same stone arena divided into four corridors by thick cyan rule-lines, mirrored arc motifs. Panel 3: fractured dark stone arena with a rotating broken-ring inlay, clear 90-degree gap and floating debris shadows. Consistent top-down camera, scale and palette, high-fidelity hand-painted game environment art, crisp hard edges, no characters, no text, no labels, no logos, no watermark. Original patterns only."
+  }
+ ],
+ "contact_sheet": {
+  "file": "contact_sheet_v5.jpg",
+  "source": "programmatic Pillow contact sheet",
+  "bytes": 1535686,
+  "md5": "02a767b5e352f1233dbdad1a65b7f0ca",
+  "width": 2400,
+  "height": 1600,
+  "engine_ready": false
+ },
+ "notes": [
+  "Reference boards only; do not slice directly into engine atlases.",
+  "Final production atlases must follow the approved family/palette and programmatic grid pipeline.",
+  "No existing monster, shardbearer, wraithswarm, resources/audio, or frozen asset was modified."
+ ]
+}

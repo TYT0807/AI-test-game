@@ -1,0 +1,35 @@
+{
+  "pipeline": "liudao-showcase-v1",
+  "scenes": [
+    {
+      "id": "k3-borrow",
+      "contact_frame": 18,
+      "sfx_frame": 18,
+      "hitstop_steps": 6,
+      "gif": "k3-borrow.gif",
+      "gif_md5": "ee46600152d98c56fb19424a825a5471",
+      "audio": "heavy-hit.wav",
+      "audio_sha256": "4ac3078cd0cf27f4a8a1161131a87add1d5871002dd6171adeac84060d2ea35c"
+    },
+    {
+      "id": "white-perfect-parry",
+      "contact_frame": 12,
+      "sfx_frame": 12,
+      "hitstop_steps": 8,
+      "gif": "white-perfect-parry.gif",
+      "gif_md5": "e04c032ebbe2a63de09df12bc4437eef",
+      "audio": "perfect-parry.wav",
+      "audio_sha256": "42e94faef6da7c880da9c51598b357a6c9502f33f10e3ef670861461d5134fb4"
+    },
+    {
+      "id": "coin-collect",
+      "contact_frame": 18,
+      "sfx_frame": 18,
+      "hitstop_steps": 5,
+      "gif": "coin-collect.gif",
+      "gif_md5": "5a8d3775d19666375f534e7cd4138bda",
+      "audio": "coin.wav",
+      "audio_sha256": "e9842c631616a1aa273d8412a7456eba86e713d04aef82488b4be08f792ec1d6"
+    }
+  ]
+}

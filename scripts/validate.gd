@@ -2,9 +2,9 @@ extends Node
 ## 启动自检：把「数据写错、贴图缺失、房间类型没接」这类问题在开局就吼出来。
 ## 所有检查项都进 Dev 日志，F3 面板可回看。
 
-const KNOWN_AI := ["chase", "spitter", "bomber", "boss", "leap", "summon", "erratic", "turret", "echo"]
+const KNOWN_AI := ["chase", "spitter", "bomber", "boss", "leap", "summon", "erratic", "turret", "echo", "signature"]
 const KNOWN_ATLAS := ["slug", "enemy2"]
-const KNOWN_ROOM_KINDS := ["start", "combat", "elite", "treasure", "shop", "boss", "secret", "super_secret", "challenge", "cursed", "shrine"]
+const KNOWN_ROOM_KINDS := ["start", "combat", "elite", "treasure", "shop", "boss", "answer", "secret", "super_secret", "challenge", "cursed", "shrine"]
 ## HUD 状态图标 key：与 Upgrades 里 guard/chain/venom 对应
 const STATUS_ICON_KEYS := ["guard", "chain", "venom"]
 ## 面板有特殊映射的图标 key（upgrade_panel._icon_for 走专用贴图），不按 generated/图集校验
@@ -24,6 +24,50 @@ const RelicsScript := preload("res://scripts/relics.gd")
 ## 故意不与 Meta 共用一份常量 —— 两份独立来源才能交叉校验出坑 42 型漂移。
 const CONSUMER_STATS_KEYS := ["diamonds", "kills", "max_floor", "time", "score"]
 const CONSUMER_RETURN_KEYS := ["payout", "crystals"]
+## R106 WP1a：攻击 id / class / shape / guard_policy 的独立期望闭集。
+const ATTACK_IDS := ["contact", "direct", "fan", "ring", "dash", "sweep", "parry_strike", "blast", "field", "echo", "overhead", "break_point", "w1_bolt", "w1_measure", "w1_rule_pulse", "w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b", "w3_ring", "w3_verdict", "w3_rule_pulse"]
+const ATTACK_FIELDS := ["id", "class", "shape", "guard_policy", "tell_frames", "active_frames", "recovery_frames", "range", "width", "arc", "radius", "damage", "knockback", "once_per_target", "punish_state"]
+const ATTACK_OPTIONAL_FIELDS := ["segments", "gap_deg", "rotation_speed_frames"]
+const ATTACK_ZERO_DAMAGE_IDS := ["w2_rule_pulse_a", "w3_verdict_red_ring"]
+const ATTACK_GUARD_POLICIES := ["auto", "parry", "none"]
+const ATTACK_SHAPES := ["none", "line", "fan", "broken_ring", "impact", "old_path"]
+const ATTACK_CLASS_SHAPES := {
+	"contact": "none",
+	"direct": "line",
+	"fan": "fan",
+	"ring": "none",
+	"dash": "line",
+	"sweep": "fan",
+	"parry_strike": "fan",
+	"blast": "broken_ring",
+	"field": "fan",
+	"echo": "old_path",
+	"overhead": "impact",
+	"break_point": "impact",
+	"theme_ring": "broken_ring",
+	"combo": "none",
+}
+const ATTACK_CLASS_GUARDS := {
+	"contact": "auto",
+	"direct": "auto",
+	"fan": "auto",
+	"ring": "auto",
+	"dash": "none",
+	"sweep": "none",
+	"parry_strike": "parry",
+	"blast": "none",
+	"field": "none",
+	"echo": "none",
+	"overhead": "none",
+	"break_point": "none",
+	"theme_ring": "none",
+	"combo": "none",
+}
+
+## R111 K3：借用行只允许六字段；pose 为独立登记闭集。
+const K3_BORROW_FIELDS := ["kind", "reach", "arc_deg", "dmg", "tint", "pose"]
+const K3_BORROW_POSES := ["warden_sweep", "mirror_sweep"]
+
 
 var problems: Array = []
 
@@ -32,6 +76,8 @@ func run() -> Array:
 	problems.clear()
 	_check_enemies()
 	_check_enemy_refs()
+	_check_attacks()
+	_check_k3_borrows()
 	_check_pools()
 	_check_rooms()
 	_check_textures()
@@ -102,6 +148,184 @@ func _check_enemy_refs() -> void:
 			var ref: String = String(e.get(field, ""))
 			if ref != "" and not Data.ENEMIES.has(ref):
 				problems.append("敌人 %s 的 %s 引用了不存在的敌人：%s" % [id, field, ref])
+
+
+## R106 WP1a：注册表启动校验；纯函数版供 SMOKE_R106_TELL 做内存负向用例。
+func _check_attacks() -> void:
+	for problem in _attack_table_problems(Data.ATTACKS):
+		problems.append(problem)
+
+
+## R111 K3：借用表键集、六字段、类型与来源几何/伤害闭集。
+func _check_k3_borrows() -> void:
+	var expected: Array = []
+	for id in Data.ATTACKS:
+		if String(Data.ATTACKS[id].get("guard_policy", "")) == "parry":
+			expected.append(id)
+	var actual: Array = Data.K3_BORROW_MELEE.keys()
+	if actual.size() != expected.size():
+		problems.append("K3_BORROW_MELEE 键数与顶层白招不符：%d != %d" % [actual.size(), expected.size()])
+	for id in actual:
+		if not expected.has(id):
+			problems.append("K3_BORROW_MELEE 非顶层白招入表：%s" % id)
+	for id in expected:
+		if not Data.K3_BORROW_MELEE.has(id):
+			problems.append("K3_BORROW_MELEE 缺顶层白招：%s" % id)
+	if Data.K3_BORROW_MELEE.has("w3_verdict_white_arc"):
+		problems.append("K3_BORROW_MELEE 不得为组合白弧建第三行；应继续归一化 parry_strike")
+	for id in actual:
+		var row = Data.K3_BORROW_MELEE[id]
+		if not row is Dictionary:
+			problems.append("K3_BORROW_MELEE %s 不是 Dictionary" % id)
+			continue
+		if row.size() != K3_BORROW_FIELDS.size():
+			problems.append("K3_BORROW_MELEE %s 字段数不是六：%d" % [id, row.size()])
+		for field in K3_BORROW_FIELDS:
+			if not row.has(field):
+				problems.append("K3_BORROW_MELEE %s 缺字段：%s" % [id, field])
+		for field in row:
+			if not K3_BORROW_FIELDS.has(field):
+				problems.append("K3_BORROW_MELEE %s 未知字段：%s" % [id, field])
+		var kind := String(row.get("kind", ""))
+		if not WeaponsScript.KIND_MELEE.has(kind):
+			problems.append("K3_BORROW_MELEE %s kind 非近战闭集：%s" % [id, kind])
+		var reach_value = row.get("reach", null)
+		if not (typeof(reach_value) == TYPE_INT or typeof(reach_value) == TYPE_FLOAT) or float(reach_value) <= 0.0:
+			problems.append("K3_BORROW_MELEE %s reach 必须为正数" % id)
+		var arc_value = row.get("arc_deg", null)
+		if not (typeof(arc_value) == TYPE_INT or typeof(arc_value) == TYPE_FLOAT) or float(arc_value) <= 0.0 or float(arc_value) > 180.0:
+			problems.append("K3_BORROW_MELEE %s arc_deg 必须落在 (0,180]" % id)
+		var dmg_value = row.get("dmg", null)
+		if not (typeof(dmg_value) == TYPE_INT or typeof(dmg_value) == TYPE_FLOAT) or float(dmg_value) <= 0.0:
+			problems.append("K3_BORROW_MELEE %s dmg 必须为正数" % id)
+		if typeof(row.get("tint", null)) != TYPE_COLOR:
+			problems.append("K3_BORROW_MELEE %s tint 必须为 Color" % id)
+		var pose := String(row.get("pose", ""))
+		if not K3_BORROW_POSES.has(pose):
+			problems.append("K3_BORROW_MELEE %s pose 未登记：%s" % [id, pose])
+		if Data.ATTACKS.has(id):
+			var source: Dictionary = Data.ATTACKS[id]
+			if not is_equal_approx(float(row.get("reach", 0.0)), float(source.get("range", 0.0))):
+				problems.append("K3_BORROW_MELEE %s reach 与来源不一致" % id)
+			if not is_equal_approx(float(row.get("arc_deg", 0.0)), float(source.get("arc", 0.0))):
+				problems.append("K3_BORROW_MELEE %s arc_deg 与来源不一致" % id)
+			if not is_equal_approx(float(row.get("dmg", 0.0)), float(source.get("damage", 0.0))):
+				problems.append("K3_BORROW_MELEE %s dmg 与来源不一致" % id)
+
+
+## R106 WP1a：注册表启动校验；纯函数版供 SMOKE_R106_TELL 做内存负向用例。
+func _attack_row_problems(id: String, d: Dictionary, allow_optional: bool = true) -> Array:
+	var issues: Array = []
+	for field in ATTACK_FIELDS:
+		if not d.has(field):
+			issues.append("ATTACKS %s 缺字段：%s" % [id, field])
+	for field in d:
+		if not ATTACK_FIELDS.has(field) and not (allow_optional and ATTACK_OPTIONAL_FIELDS.has(field)):
+			issues.append("ATTACKS %s 未知字段：%s" % [id, field])
+	var attack_class := String(d.get("class", ""))
+	if not ATTACK_CLASS_SHAPES.has(attack_class):
+		issues.append("ATTACKS %s class 非法：%s" % [id, attack_class])
+	var shape := String(d.get("shape", ""))
+	if not ATTACK_SHAPES.has(shape):
+		issues.append("ATTACKS %s shape 非法：%s" % [id, shape])
+	elif ATTACK_CLASS_SHAPES.has(attack_class) and ATTACK_CLASS_SHAPES[attack_class] != shape:
+		issues.append("ATTACKS %s class/shape 不匹配：%s/%s" % [id, attack_class, shape])
+	var guard := String(d.get("guard_policy", ""))
+	if not ATTACK_GUARD_POLICIES.has(guard):
+		issues.append("ATTACKS %s guard_policy 非法：%s" % [id, guard])
+	elif ATTACK_CLASS_GUARDS.has(attack_class) and ATTACK_CLASS_GUARDS[attack_class] != guard:
+		issues.append("ATTACKS %s class/guard_policy 不匹配：%s/%s" % [id, attack_class, guard])
+	for frame_field in ["tell_frames", "active_frames", "recovery_frames"]:
+		var frames = d.get(frame_field, 0)
+		if typeof(frames) != TYPE_INT or int(frames) <= 0:
+			issues.append("ATTACKS %s %s 必须为正整数" % [id, frame_field])
+	if guard != "auto" and int(d.get("tell_frames", 0)) < 21:
+		issues.append("ATTACKS %s 特殊攻击 fully-visible 少于 21 拍" % id)
+	for geometry_field in ["range", "width", "arc", "radius"]:
+		var geometry = d.get(geometry_field, 0)
+		if not (typeof(geometry) == TYPE_INT or typeof(geometry) == TYPE_FLOAT) or float(geometry) < 0.0:
+			issues.append("ATTACKS %s %s 必须为非负数" % [id, geometry_field])
+	var damage_value = d.get("damage", null)
+	if not (typeof(damage_value) == TYPE_INT or typeof(damage_value) == TYPE_FLOAT):
+		issues.append("ATTACKS %s damage 必须为数值" % id)
+	else:
+		var damage := float(damage_value)
+		if damage < 0.0 or (damage == 0.0 and not ATTACK_ZERO_DAMAGE_IDS.has(id)):
+			issues.append("ATTACKS %s damage 非正或零伤未授权" % id)
+	var knockback = d.get("knockback", 0)
+	if not (typeof(knockback) == TYPE_INT or typeof(knockback) == TYPE_FLOAT) or float(knockback) < 0.0:
+		issues.append("ATTACKS %s knockback 必须为非负数" % id)
+	if typeof(d.get("once_per_target", null)) != TYPE_BOOL:
+		issues.append("ATTACKS %s once_per_target 必须为 bool" % id)
+	if typeof(d.get("punish_state", null)) != TYPE_STRING:
+		issues.append("ATTACKS %s punish_state 必须为 String" % id)
+	var range_value := float(d.get("range", 0))
+	var width_value := float(d.get("width", 0))
+	var arc_value := float(d.get("arc", 0))
+	var radius_value := float(d.get("radius", 0))
+	match shape:
+		"line", "old_path":
+			if range_value <= 0.0 or width_value <= 0.0 or arc_value != 0.0 or radius_value != 0.0:
+				issues.append("ATTACKS %s %s 形状字段不匹配" % [id, shape])
+		"fan":
+			if range_value <= 0.0 or width_value <= 0.0 or arc_value <= 0.0 or arc_value > 360.0 or radius_value != 0.0:
+				issues.append("ATTACKS %s fan 形状字段不匹配" % id)
+		"broken_ring", "impact":
+			if radius_value <= 0.0 or width_value <= 0.0 or range_value != 0.0 or arc_value != 0.0:
+				issues.append("ATTACKS %s %s 形状字段不匹配" % [id, shape])
+		"none":
+			if arc_value != 0.0 or radius_value != 0.0:
+				issues.append("ATTACKS %s none 形状字段不匹配" % id)
+	if d.has("gap_deg"):
+		var gap = d.get("gap_deg")
+		if shape != "broken_ring" or not (typeof(gap) == TYPE_INT or typeof(gap) == TYPE_FLOAT) or float(gap) <= 0.0 or float(gap) >= 360.0:
+			issues.append("ATTACKS %s gap_deg 非法" % id)
+	if d.has("rotation_speed_frames"):
+		var rotation = d.get("rotation_speed_frames")
+		if shape != "broken_ring" or typeof(rotation) != TYPE_INT or int(rotation) <= 0:
+			issues.append("ATTACKS %s rotation_speed_frames 非法" % id)
+	if d.has("segments"):
+		if attack_class != "combo":
+			issues.append("ATTACKS %s segments 非 combo" % id)
+		var segments = d.get("segments")
+		if not segments is Array or segments.size() != 3:
+			issues.append("ATTACKS %s combo 必须恰 3 段" % id)
+		else:
+			var damage_sum := 0.0
+			for segment in segments:
+				if not segment is Dictionary:
+					issues.append("ATTACKS %s combo 段不是 Dictionary" % id)
+					continue
+				var segment_id := String(segment.get("id", ""))
+				for problem in _attack_row_problems(segment_id, segment, false):
+					issues.append("ATTACKS %s 段 %s %s" % [id, segment_id, problem])
+				damage_sum += float(segment.get("damage", 0))
+			if not is_equal_approx(damage_sum, float(d.get("damage", 0))):
+				issues.append("ATTACKS %s combo 段伤害和不等于本体" % id)
+	return issues
+
+
+func _attack_table_problems(table: Dictionary) -> Array:
+	var issues: Array = []
+	if table.is_empty():
+		issues.append("ATTACKS 为空")
+		return issues
+	for expected_id in ATTACK_IDS:
+		if not table.has(expected_id):
+			issues.append("ATTACKS 缺 id：%s" % expected_id)
+	for id in table:
+		if not ATTACK_IDS.has(id):
+			issues.append("ATTACKS 未知 id：%s" % id)
+		if not table[id] is Dictionary:
+			issues.append("ATTACKS %s 不是 Dictionary" % id)
+			continue
+		var d: Dictionary = table[id]
+		if String(d.get("id", "")) != String(id):
+			issues.append("ATTACKS %s 的 id 与键不闭" % id)
+		for problem in _attack_row_problems(String(id), d, true):
+			issues.append(problem)
+	return issues
+
 
 
 func _check_pools() -> void:
