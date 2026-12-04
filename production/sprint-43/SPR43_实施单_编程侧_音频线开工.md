@@ -22,7 +22,7 @@
 
 | # | 前置 | 现读事实 |
 |---|---|---|
-| ⓪-1 | **冻结表窗口**：`assets.gd` 在 `SPR21-FROZEN.md5` 内（现值 `fd0d2f7b…`，表上该位⛔ 对上⇒本枚 20 OK／15 FAILED 的一员）。任何要动 `assets.gd`/`game_state.gd` 的车都必须在我这份单里点名，⛔ 顺手改 | `md5sum -c production/sprint-21/SPR21-FROZEN.md5` = 20 OK／15 FAILED（12-04 现读） |
+| ⓪-1 | **冻结表窗口**：`assets.gd` 在表内，**盘上现值 `282d18ee…`、表上记 `fd0d2f7b…`——两值不等**（本枚 12-04 夜现读）⇒ 该位就是 15 个 `FAILED` 之一。任何要动 `assets.gd`/`game_state.gd` 的车都必须在我这份单里点名，⛔ 顺手改 | `md5sum -c production/sprint-21/SPR21-FROZEN.md5` = 20 OK／15 FAILED；`md5sum scripts/assets.gd` 现读 |
 | ⓪-2 | **工具现况本枚已现场查完，⛔ 再当未知数**（见 §2-A 结论） | 12-04 现读：`which ffmpeg/ffprobe/sox` 全 **无**；`JianyingPro/Apps/` 整个目录不存在；Python **3.15.1 ＋ numpy 2.5.4** 可用 |
 | ⓪-3 | **⛔ 覆写现网音频字节**：`resources/audio/` 13 件在 P2 逐件替换获批前一律⛔ 动；新件先落 `_tools/spr43_audio/out/` | S42 §3 表给了逐件 md5，替换必须逐件对账 |
 
@@ -30,17 +30,24 @@
 
 ## 2. P1 工具与基线标定（把两把"未标定的尺"变成能用的尺）
 
-### A. LUFS 子项（G-A3 现为 `BLOCKED_TOOLING`）
+### A. LUFS 子项（G-A3 现为 `BLOCKED_TOOLING`）——**工具问题作者已裁死，⛔ 再当未知数**
 
-1. 现搜 ffmpeg：`where ffmpeg`、`ls` 常见安装位、`C:/Users/TangUser/AppData/Local/JianyingPro/**/ffmpeg.exe`（版本号会变，⛔ 抄旧路径）。**找到就把绝对路径与 `-version` 首行现读入台账**。
-2. 找不到 ⇒ 写纯 stdlib 的 `ebur128` 近似（K 加权滤波 ＋ 门控，ITU-R BS.1770 思路），⚠ 那是**新尺子**：必须先自测——对 S42 §3 那 3 首 BGM 跑，与当年 S26 实测的 ≈-20 LUFS-I 对齐（偏差 ⩽1 LU 才算可用），⛔ 未对齐就当闸。
-3. 报告口径：`ffmpeg=FOUND(<path>|MISSING)` ＋ `LUFS 实现=stdlib_v1` ＋ 三首实测值；⛔ 只报"已支持响度"。
+裁定四（`SPR43_主理人裁定四则_元件档位基调与工具.md`）：**先不装 ffmpeg，纯 numpy 推进**。
+⇒ 你直接走自研路线，⛔ 花时间去搜工具、⛔ 以缺工具为由停手：
+
+1. 写 `production/sprint-43/tools/spr43_loudness.py`：纯 **numpy**（本机实测 Python 3.15.1 ＋ numpy 2.5.4 可用）实现
+   **ITU-R BS.1770-4** 思路——K 加权两级滤波（高频 shelving ＋ RIAA 式高通）→ 方均值 → **门限法**（绝对 -70 LUFS ＋ 相对 -10 LU）积分得 `LUFS-I`。
+2. ⚠ 这是**新尺子**，先过对齐关再当闸：对 S26 那三首已知 ≈ **-20 LUFS-I** 的 BGM 跑，**偏差 ⩽1 LU 才算可用**；
+   同时报**同一把尺在 10 段 SFX 上的分布**（S42 §3 表里 RMS 全是精确 -18.00，LUFS 应聚成一簇；散开就是实现有错）。
+3. 交付时给：`ffmpeg=MISSING(已裁不装)` ＋ 三首实测值 ＋ 与 -20 的偏差 ＋ 十段分布 ＋ **实现里每一处近似说明**（⛔ 只报"已支持响度"）。
+4. 顺带把 **RMS／峰值 dBTP／整型时长** 三把旧尺一起收进同一支脚本，⛔ 散在 `_tools/` 各处（gitignored＝没写）。
 
 ### B. G-A9 频带边缘阈值标定（S42 §9-2 明确"挂给下批编程侧"）
 
 1. 尺子现成：`_tools/spr42_measure/sfx_band_edge.py`（Goertzel 10 频点，8–21.5 kHz，相对 8 kHz 归一）。
 2. **拿已知全带源跑基线**：用 `production/sprint-26/tools/spr26_bgm_synth.py` 产出的 **PCM wav**（⛔ 用转码后的 mp3 当基线）测 band_edge，得"我们自己直出的东西应该长什么样"。
-3. 再来一条**反向对照**：把同一 wav 先过一次有损编码再解回 wav（有 ffmpeg 时），测同一把尺 ⇒ 得到"确实被中转砍掉"的形状。两条基线的间距就是阈值的来源。
+3. 再来一条**反向对照**：把同一 wav 先过一次有损编码再解回 wav——⚠ **本批做不了**（裁定四：不装 ffmpeg ⇒ 机器上没有任何 MP3 编码器）。
+   ⇒ 该子项**挂账**，本批只做**无损侧**：全带基线 ＋ 项目内不同合成配方之间的分布当对照组。⛔ 因缺对照就把 G-A9 当"已标定"，如实写 `PARTIAL_NO_ENCODER`。
 4. 输出：阈值建议值＋两条基线数值表＋**对照组**（S42 §8-2 新规：相似性/带缘判据必须同趟给对照组分布）。⛔ 未经此标定就把 HEAD 那 6 条 14–19k 陡降**定罪**为"经有损中转"——S42 已写明那只是嫌疑。
 
 ### C. `sfx_reload` 的 L==R = 54.17% 异常（S42 §9-3）
