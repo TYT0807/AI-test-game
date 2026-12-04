@@ -210,6 +210,11 @@ python production/sprint-43/tools/spr43_maskcmp.py <logA> <logB>      # V-E ⑤ 
 python production/sprint-43/tools/spr43_driftstat.py <logA> <logB>    # 掩码后数值漂移量，按 label= 分组（§10）
 bash _tools/spr43_bell/step/sweep.sh 320 400 480 560                  # 同种子裸跑分帧扫描（§10.2）
 bash _tools/spr43_bell/step/fixedpair.sh <tag> 3200 [godot flags]     # 长车对跑，命令回显进日志首行（§10.4）
+bash _tools/spr43_bell/step/pfpair.sh <tag> 3300 --fixed-fps 60       # §11 逐帧探测车对：cmd＋probe＋wall＋idle_godot 入档
+bash _tools/spr43_bell/step/l2pair.sh <tag> 3200 --fixed-fps 60       # §11.6 存档车对：cmd＋墙钟秒＋tick＋rc＋四支 .gd 的 md5 入档
+python production/sprint-43/tools/spr43_perframe_cmp.py <logA> <logB> # §11.1 tick∶帧∕Σdelta∕60·gt 逐帧表比对
+python _tools/spr43_bell/step/pfdiff.py <tagA> <tagB> …               # §11.1／§11.4 逐列首差（缺列⛔ 当全等）
+python production/sprint-43/tools/spr43_l2state.py <logA> <logB>      # §11.6 L2 钉值／L3 连续分层
 "D:/SteamLibrary/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe" \
   --headless --path . -s res://_tools/spr43_audio/c6_probe.gd         # C6 玩家可控链路
 "D:/SteamLibrary/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe" \
@@ -325,7 +330,7 @@ md5sum <全路径> | cut -c1-12 ; grep -c "" <全路径>
 | `production/sprint-43/tools/spr43_loudness.py` | `4f5e2821e8b9` | 584 |
 | `production/sprint-43/tools/spr43_audio_gate.py` | `61496147922d` | 298 |
 | `production/sprint-43/tools/spr43_band_edge.py`（本轮改注释后重算） | `0f2278087a07` | 312 |
-| `production/sprint-43/tools/spr43_sfx_survey.py` | `a2409c1409a7` | 157 |
+| `production/sprint-43/tools/spr43_sfx_survey.py`（🔴 本轮加 C5 并入闸产物后重算，旧值 `a2409c1409a7`／157 行已失效） | `7f8bf4a28d59` | 229 |
 | `production/sprint-43/tools/spr43_k_law.py`（本轮新增） | `6016735861ce` | 94 |
 | `production/sprint-43/tools/spr43_verbatim_check.py`（本轮新增） | `edf7d9161876` | 52 |
 | `production/sprint-43/tools/spr43_maskcmp.py`（本轮新增，§10 比对器） | `b871b4c67679` | 81 |
@@ -333,17 +338,34 @@ md5sum <全路径> | cut -c1-12 ; grep -c "" <全路径>
 | `_tools/spr43_bell/step/sweep.sh`（分帧扫描 harness） | `dc8e4215fd3e` | — |
 | `_tools/spr43_bell/step/fixedpair.sh`（长车对 harness，命令回显进日志首行） | `fd684c6ced2b` | — |
 | `_tools/spr43_bell/step/dtstat_900.txt`（§10.3 dt 分布原始输出） | `debd1cfc09d8` | 12 |
-| `production/sprint-43/tools/spr43_perframe_cmp.py`（§11.1 逐帧表比对器） | `6d3c3cb8f342` | 87 |
-| `production/sprint-43/tools/spr43_l2state.py`（§11.4 L2/L3 分层比对器） | `c05034038977` | 104 |
-| `_tools/spr43_bell/t_perframe.gd`（§11 逐帧探测器，⛔ 生产件） | `a6118afc0cee` | 56 |
-| `_tools/spr43_bell/step/l2pair.sh`（§11.4 存档车台：墙钟＋tick，命令回显进日志首行） | `ac71aba3113e` | 36 |
-| `_tools/spr43_bell/step/pffix_1.log` / `pffix_2.log`（§11.2 探测车 3300 帧对） | `fb87d005ae19` / `f98b65e394d2` | 3469 / 3467 |
-| `_tools/spr43_bell/step/pfesig_1.log` / `pfesig_2.log`（§11.3 名册签名 900 帧对） | `f135a0346d02` / `a26c76b40e97` | 973 / 969 |
-| `_tools/spr43_bell/step/l2fix60_1.log` / `l2fix60_2.log`（§11.4 合规存档车对） | `6f0d5bffac1d` / `0d042b52734e` | 168 / 167 |
+| `production/sprint-43/tools/spr43_perframe_cmp.py`（§11.1 逐帧表比对器，🔴 本轮重算，旧值 `6d3c3cb8f342`／87） | `d1df4b542f5f` | 124 |
+| `_tools/spr43_bell/step/pfdiff.py`（§11.1／§11.4 逐列首差比较器，本枚新写；带 ABSENT 判别＝11.11-2） | `a99d3a229dbb` | 63 |
+| `production/sprint-43/tools/spr43_l2state.py`（§11.6 L2/L3 分层比对器，🔴 本轮重算，旧值 `c05034038977`） | `8b87801af1f5` | 104 |
+| `_tools/spr43_bell/t_perframe.gd`（§11.0 逐帧探测器，⛔ 生产件；🔴 本轮重算，pffix 车当时值 `a6118afc0cee`／56） | `d2727f2320b4` | 76 |
+| `_tools/spr43_bell/step/l2pair.sh`（§11.6 存档车台：墙钟＋tick＋rc＋树 md5＋`idle_godot` 全入档；🔴 本轮两次改，旧值 `ac71aba3113e`／36 → `174fa8368d9f`／41 → 现值） | `4e6d9e6e9a47` | 42 |
+| `_tools/spr43_bell/step/pfpair.sh`（§11.0／§11.1 探测车台：`# cmd:`＋`# probe=`＋`# wall_s=`＋`idle_godot`） | `c1abd37f4c51` | 43 |
+| `_tools/spr43_bell/step/pfbul_1.log` / `pfbul_2.log`（§11.4 主证对，全列探针 `d2727f2320b4`，3300 帧） | `ff823ff3f234` / `abbdb8949e38` | 3475 / 3474 |
+| `_tools/spr43_bell/step/pfrs_1.log` / `pfrs_2.log`（§11.4 次证对，探针 `2db04a4e5eb5`，⛔ `nb`∕`bpos` 列） | `f05cda0d0627` / `810da4ae231f` | 3472 / 3472 |
+| `_tools/spr43_bell/step/pfpd_1.log` / `pfpd_2.log`（§11.4 次证对，探针 `268271225aa7`，只多 `d` 列） | `88ba618fb09f` / `63b13d379501` | 3472 / 3474 |
+| `_tools/spr43_bell/step/pfp33_1.log` / `pfp33_2.log`（§11.1 3300 帧对；有 `# cmd:`⛔ `# probe=` ⇒ build 号不可回查） | `db9e30571220` / `a2d3c62dc10a` | 3474 / 3473 |
+| `_tools/spr43_bell/step/pfd30.log`／`pfd60.log`／`pfd120.log`／`pfdunfix.log`（§11.2 旗标扫描四车，`PF_TARGET=300`；⛔ `# probe=`） | `93be85999b4f` / `ad1a607fb0bf` / `e3a77b9262b6` / `d3972bd12ffc` | 365 / 350 / 349 / 358 |
+| `_tools/spr43_bell/step/pffix_1.log` / `pffix_2.log`（§11.3∕§11.7 探测车 3300 帧对，🔴 **⛔ `# cmd:` 入档＝降级参考值**，见 11.11-1 同批补的台子） | `fb87d005ae19` / `f98b65e394d2` | 3469 / 3467 |
+| `_tools/spr43_bell/step/pfesig_1.log` / `pfesig_2.log`（§11.9-2 名册签名 900 帧对，🔴 同样⛔ `# cmd:`） | `f135a0346d02` / `a26c76b40e97` | 973 / 969 |
+| `_tools/spr43_bell/step/l2fix60_1.log` / `l2fix60_2.log`（§11.6 合规存档车对，⛔ 探针） | `6f0d5bffac1d` / `0d042b52734e` | 168 / 167 |
 | `_tools/spr42_measure/sfx_band_edge.py`（上游唯一副本，`find . -name sfx_band_edge.py` 全树仅此一件） | `aed6c1cc7286` | 106 |
 | `_tools/spr43_audio/survey/survey.json` | `f4fc825b943e9c57958ab043cc34d50a` | — |
 | `_tools/spr43_audio/band_edge.json` | `9cb57784431dea6db576c483ae270ee3` | — |
 | `_tools/spr43_audio/k_law.json` | `7259474dc762` | 122 |
+| `_tools/spr43_audio/pcm/gate_result.json`（🔴 本轮起含 C5 全 13 件：`rows` 13、`covers` ∈ {`C1-C3+C5`,`C5`}、`verdict=GREEN`、`worst_ruler_dev 0.024 LU`、`worst_tp_dev 0.002 dB`） | `1c8c5db15800` | 243 |
+| `_tools/spr43_bell/t_ui_screen.gd`（悬铃 §7-D 项上屏串探针，⛔ 生产件） | `52c2c616d08c` | 129 |
+| `_tools/spr43_bell/step/ui_screen.log`（D 项 75 行原样输出，`SCRIPT ERROR`＝0） | `9528f50394df` | 75 |
+| `_tools/spr43_bell/t_constapi.gd`／`step/constapi.log`（API 探测草稿，坐实 `load().get("POOL")` 与 `get_script_constant_map`） | `c48a5dee89c9`／`66665b7ce927` | 20／18 |
+| `_tools/spr43_bell/treebk/md5_post.txt`（改后树四支备份钉值＝swap 的还原点） | `e88394b31999` | 4 |
+| `_tools/spr43_bell/step/l2{pre,post}_{1,2}.log`（§7-D 交完后的 L1＋L2 四车，空载独跑） | `b1437fc6dd18`／`ff1dba6f873e`／`c732c30a5e65`／`1bd703d774a4` | 120／122／126／127 |
+| `_tools/spr43_bell/step/l2final.txt`／`l2final_intra.txt`（四组 maskcmp＋l2state 汇总／同树逐字段） | `2edeefafaf63`／`db8e4137707c` | 31／72 |
+| `_tools/spr43_bell/step/l2{pre,post}_rc.log`（rc 补测车，各 `# rc=0`） | `6788a93719ed`／`ea533f4342cf` | 2／2 |
+| `_tools/spr43_bell/step/l2cross{,_v2,_v3}.txt`（provenance 过滤连错两次的**过程留证**，⛔ 当结论；最终数以 `l2final.txt` 为准） | `d0fead4b6775`／`63d7e3882f15`／`1cdea62fdc80` | 60／62／136 |
+| `production/sprint-43/SPR43_编程侧_正名回执_三条改名与UI三路径与L1L2两车.md`（§7 格式 A—F 回执正本） | `31626c7351de` | 232 |
 
 ⚠ 改注释会让 `spr43_band_edge.py` 的哈希变，上表是**本轮收官态**的哈希；若后续再动该件，须重取配对的行号。
 
@@ -514,3 +536,264 @@ bash _tools/spr43_bell/step/fixedpair.sh plain3200 3200
 - 报数到此为止：① 旧结论作废＋新三对全 DIVERGE；② 无帧数阈值、机制＝tick 数随墙钟；③ dt 分布见 §10.3。
 - ⛔ 改 `scripts/*.gd`、⛔ 改 `project.godot`、⛔ 把 `--fixed-fps` 写进任何门控跑法、⛔ 动 `resources/`。
 - 若主理人要"每档 ≥3 对"的样本量版，或要"计数器字段排除出掩码"的 V-E ⑤ 修订版，两条都在我这边排队。
+
+
+## 11. 定因实验（裁定 §3 派件，只报数、⛔ 动生产）
+
+裁定正本：`production/sprint-43/SPR43_主理人裁定_VE拆三层与D9数法钉死.md`（origin/main `559d777..e0c8932`）。
+三层口径按裁定 §1 执行：L1＝掩码形状＋四条逐字锚点；L2＝离散身份字段⛔ 掩码逐字比、差 1 即 FAIL；L3＝连续量只报量级、⛔ 设阈。
+本节所有数字**在写本节的同一批里从盘上重取**（`grep -ac`／`md5sum`／本枚比较器），⛔ 沿用上轮手感；两处取数工具自身出错记在 11.11。
+
+**代码行指针的取数基准**（本枚 `md5sum` 现读；§11 内所有 `文件:行号` 都在这些 md5 下逐行 `sed -n` 复核过，⛔ 覆盖 §10 的旧指针）：
+`game_main.gd 320dd672acb7` ∕ `game_state.gd 9c17a9c813aa` ∕ `upgrade_panel.gd 7768f40e2a60` ∕ `player.gd b23a177a9226` ∕ `boss.gd 0bab1e3367f2` ∕ `slug.gd d876220330a0` ∕ `weapons.gd c5ed76810627` ∕ `upgrades.gd 6360f9163af1` ∕ `relics.gd 213bc5f4da86` ∕ `dev_log.gd b8499a95324f`。
+
+### 11.0 负载标注与件清单（⛔ 把 as-run 件与现读件混成一列）
+
+**本枚全部车辆＝空载独跑**：一次一支 Godot 进程，两车串行，期间本会话只跑文本比较。⚠ 但"跑前 `ps -W | grep -ci godot` 测得 0"这句话**只打在终端，不落日志**——按 V-F「⛔ 未经现读的不写」，本轮之前的空载断言属**不可复核**；已把 `idle_godot=` 写进两台北手的日志头（11.11 末），此后新车的空载有磁盘凭据。
+
+| 件 | 车当时 md5（前 12） | 现读 md5／行数 | 说明 |
+|---|---|---|---|
+| `_tools/spr43_bell/t_perframe.gd`（探针） | `a6118afc0cee`(pffix) ∕ `268271225aa7`(pfpd) ∕ `2db04a4e5eb5`(pfrs) ∕ `d2727f2320b4`(pfbul) | `d2727f2320b4`／76 | 🔴 **四档探针列集⛔ 相同**：pffix 只印 `f pf phf ms gt kills en phfr`；pfpd 多一列 `d`；pfrs 多 `rs fs pl eb pr cr`；**只有 pfbul 有 `nb bpos`**。pfp33／pfd*／pfesig 三件⛔ 记 build 号 ⇒ 列集按日志行首实测 |
+| `production/sprint-43/tools/spr43_perframe_cmp.py` | 87 行版 | `d1df4b542f5f`／124 | 逐帧表比对器 |
+| `production/sprint-43/tools/spr43_l2state.py` | 104 行版 | `8b87801af1f5`／104 | L2 钉值／L3 分层 |
+| `_tools/spr43_bell/step/l2pair.sh` | `ac71aba3113e`／36 | `4e6d9e6e9a47`／42 | 存档车配对台（本轮两次改：rc∕md5 入档 174fa8368d9f∕41，再 `idle_godot=`） |
+| `_tools/spr43_bell/step/pfpair.sh` | — | `c1abd37f4c51`／43 | 探测车配对台：`# cmd:`＋`# probe=`＋`# wall_s=`＋`idle_godot=` 全入档 |
+| `_tools/spr43_bell/step/pfdiff.py` | — | `a99d3a229dbb`／63 | 本枚新写：逐列首差分岔，带 ABSENT 判别（11.11-2） |
+
+车辆对（`wc -l` 与 `md5sum` 本枚现读，全部 `SMOKE=1 SMOKE_SEED=12345 --fixed-fps 60`）：
+
+| 对 | 帧数 | md5_1／行数 | md5_2／行数 | `# cmd:` | `# probe=` | 判 |
+|---|---|---|---|---|---|---|
+| `pfbul_1/_2` | 3300 | `ff823ff3f234`／3475 | `abbdb8949e38`／3474 | ✅ | ✅ `d2727f2320b4`＝现读 | **本枚主证**（全列） |
+| `pfrs_1/_2` | 3300 | `f05cda0d0627`／3472 | `810da4ae231f`／3472 | ✅ | ✅ `2db04a4e5eb5` | 次证 |
+| `pfpd_1/_2` | 3300 | `88ba618fb09f`／3472 | `63b13d379501`／3474 | ✅ | ✅ `268271225aa7` | 次证 |
+| `pfp33_1/_2` | 3300 | `db9e30571220`／3474 | `a2d3c62dc10a`／3473 | ✅ | ❌ 缺 | 参考 |
+| `pfd30／pfd60／pfd120／pfdunfix` | 300 | `93be85999b4f`／365 ∕ `ad1a607fb0bf`／350 ∕ `e3a77b9262b6`／349 ∕ `d3972bd12ffc`／358 | — | ✅ | ❌ 缺 | 11.2 旗标扫描 |
+| `pfesig_1/_2` | 900 | `f135a0346d02`／973 | `a26c76b40e97`／969 | ❌ | ❌ | **降级＝参考值** |
+| `pffix_1/_2` | 3300 | `fb87d005ae19`／3469 | `f98b65e394d2`／3467 | ❌ | ❌ | **降级＝参考值** |
+| `l2fix60_1/_2` | 3200 | `6f0d5bffac1d`／168 | `0d042b52734e`／167 | ✅ | n／a（⛔ 探针） | 11.6 合规车对 |
+
+⚠ 探测器⛔ 中性件，两重量级证据：① 墙钟——同 3300 帧，`pfp33` 6.05／5.57 s、`pfrs` 6.60／6.19 s、**`pfbul` 11.06／10.87 s**（加了 `find_children("*","Bullet")` 逐帧扫描后翻倍）；② 分岔点随探针列集移动（11.5 末）。
+
+### 11.1 `--fixed-fps 60` 钉住了什么、没钉住什么（四对逐帧全等）
+
+命令（`# cmd:` 逐字在每份日志首行，`pfbul_1.log:1`）：
+
+```
+env PF_TARGET=3300 SMOKE=1 SMOKE_SEED=12345 "…/godot.windows.opt.tools.64.exe" --headless --path . -s res://_tools/spr43_bell/t_perframe.gd --quit-after 3300 --fixed-fps 60
+```
+
+读数（`python _tools/spr43_bell/step/pfdiff.py pfp33 pfpd pfrs pfbul`，逐列取首差行号）：
+
+| 列 | pfp33 | pfpd | pfrs | pfbul |
+|---|---|---|---|---|
+| `pf` | 全等 3300 | 全等 3300 | 全等 3300 | 全等 3300 |
+| `phf` | 全等 3300 | 全等 3300 | 全等 3300 | 全等 3300 |
+| `gt` | 全等 3300 | 全等 3300 | 全等 3300 | 全等 3300 |
+| `d` | ⛔ 该 build 无此列 | 全等 3300 | 全等 3300 | 全等 3300 |
+| `eb`（敌弹数） | 无此列 | 无此列 | 全等 3300 | 全等 3300 |
+
+⇒ **旗标把"帧号∕tick 号∕仿真时钟∕delta"四列逐帧钉成同一序列**（不是"比值恒等"那么弱——是两车 3300 行⛔ 有一行不等）。
+没钉住的是墙钟：`[PF-END]` 行 `ms` 两车不等——pfp33 `5844`∕`5295`、pfpd `5336`∕`5729`、pfrs `6390`∕`6004`、pfbul `10742`∕`10580`（逐字取自各日志 `# wall_s=` 行）。
+逐帧表比对器同批复跑（`python production/sprint-43/tools/spr43_perframe_cmp.py _tools/spr43_bell/step/pfbul_1.log _tools/spr43_bell/step/pfbul_2.log`）给两句关键原样输出：
+
+```
+A   phf-per-f delta set = [0] (0 => ticks locked 1:1 to probe frames)
+A   frames where 60*Game.time != process_frames: n=0 first=[]
+A   d(_process delta): distinct=1 min=0.033333 max=0.033333 sum=109.9989  vs 60*gt span=54.9833
+A   frames with d != 1/60: n=3300 (100.00%) first=[1, 2, 3]
+```
+
+⇒ **`Σdelta = 109.9989` 恰是 `60·Game.time` 跨度 `54.9833` 的两倍**（3300 帧 100% 的 `d ≠ 1/60`）——两套"秒"在同一个进程里差了整整 ×2，这是 11.2 那条 `d = 2/F` 的全程积分形式，⛔ 单帧读数。
+⇒ 按裁定 §3-1① 的判据：既然 tick 序列⛔ 分岔，**根因⛔ 在 tick 调度，得往游戏状态里找**——11.5 给出的入口正在这里。
+
+### 11.2 旗标本身⛔ 中性：`d = 2/F`、tick∕帧＝60∕F、同仿真时钟点位 kills 8∕5∕1∕0
+
+四车只差一个旗标（`pfd30``pfd60``pfd120``pfdunfix`，各 `PF_TARGET=300 --quit-after 300`，`# cmd:` 在档）：
+
+| 旗标 | `d`（f=1∕f=300） | `phf`@f=300 | tick∕帧 | `pf`@300 | `gt`@300 | `phfr` | **`kills`@300** | `ms`@300 |
+|---|---|---|---|---|---|---|---|---|
+| `--fixed-fps 30` | 0.066667 ＝ 2/30 | 600 | 2.0 | 299 | **4.9833** | 恒 0.0000 | **8** | 2794 |
+| `--fixed-fps 60` | 0.033333 ＝ 2/60 | 300 | 1.0 | 299 | **4.9833** | 恒 0.0000 | **5** | 2597 |
+| `--fixed-fps 120` | 0.016667 ＝ 2/120 | 150 | 0.5 | 299 | **4.9833** | 0∕0.5 交替 | **1** | 2575 |
+| ⛔ 旗标 | 0.013800 | 133 | 0.4433 | 299 | **4.9833** | 0.4797 | **0** | 4490 |
+
+现读命令（可复跑）：`grep -a "^\[PF\] " pfd30.log | sed -n '1p;300p'`。
+- **`d` 恒等于 `2/F`**，⛔ 等于 `1/F`——旗标名为"固定帧率"，交给 `_process` 的 delta 是它的两倍。
+- **`pf = f−1`、`gt = (f−1)/60` 四车逐字同** ⇒ 仿真时钟**只跟 `_process` 帧数**走（`scripts/game_state.gd:137` `time += FIXED_DT`，`:22` `const FIXED_DT := 1.0 / 60.0`），⛔ 吃 delta。
+- 于是在**同一个仿真时钟点位 `gt=4.9833`** 上，战斗进度是 `kills = 8 ∕ 5 ∕ 1 ∕ 0`——而物理 tick 计数正好是 `600 ∕ 300 ∕ 150 ∕ 133`。
+  ⇒ **战斗进度按 tick 走、报表按 `_process` 帧走**：tick∕仿真秒＝3600/F（120∕60∕30∕26.7），旗标每换一档，"同一秒"里打进的伤害就换一档。这是本枚量到的**最能解释"同种子不同车"的一条机制**。
+- 只报事实：`--fixed-fps` 把四对车的 tick 序列钉成同一列（11.1），却⛔ 把车与车之间的行为钉成同一列（11.5）——两件事⛔ 矛盾，因为分岔源⛔ 调度。
+
+### 11.3 裁定 §3-1② —— `t=52.8` 那条 `[SMOKE]` 前后 5 行的 tick 编号对照
+
+`pffix_{1,2}.log` 现读行号（该对⛔ 无 `# cmd:`，只作参考值）：
+
+| 行 | `pffix_1`（车 A） | 行 | `pffix_2`（车 B） |
+|---|---|---|---|
+| 3322 | `[PF] f=3162 pf=3161 phf=3162 ms=8608 gt=52.6833 kills=18 en=2` | 3320 | `… phf=3162 ms=9940 gt=52.6833 kills=19 en=1` |
+| 3326 | `[PF] f=3166 … phf=3166 gt=52.7500 kills=18 en=2` | 3324 | `… phf=3166 gt=52.7500 kills=19 en=1` |
+| **3327** | `[SMOKE] t=52.8 floor=1 room=(0,2) elite state=combat doors=1 kills=18 enemies=2` | **3325** | `[SMOKE] t=52.8 … kills=19 enemies=1` |
+| 3328 | `[SMOKE-CAM] player=(174.0, 62.0) camera=(174.0, 62.0)` | 3326 | `[SMOKE-CAM] player=(223.0, 196.0) camera=(223.0, 196.0)` |
+| 3329 | `[PF] f=3167 … phf=3167 gt=52.7667 kills=18 en=2` | 3327 | `… phf=3167 gt=52.7667 kills=19 en=1` |
+
+⇒ 两车该条 `[SMOKE]` 夹在**同一对 tick（`phf=3166` 与 `3167`）之间**、`gt` 逐字同值（上一行 52.7500／下一行 52.7667）；
+两车各打 **21 条** `[SMOKE]`，该条都是**第 21 条**（文件行 `pffix_1.log:3327` ∕ `pffix_2.log:3325`——差 2 行是此前各车打的行数不同，⛔ 锚点错位）。
+同口径的⛔ 探针对 `fixf60_1/_2` 也是第 21 条（文件行 160∕161），§10.1 表末行的 `fixf1`∕`fixf2` 则都是 `:162`。
+**⇒ 锚点本身没漂，两车在该 tick 上不等的是 `kills`∕`enemies`∕站位**，属状态分岔，且分岔⛔ 起于此处（首差在 f=189∕339，见 11.4）。
+⚠ 本表用的 `pffix` 对⛔ `# cmd:` 入档（11.0 已降级为参考值）；同结构在有档的 `pfbul` 对上重取，`kills` 首差在 f=640、`gt` 全等 3300 行（11.1∕11.4）。
+
+### 11.4 `kills` 差 1 的下游链——首差不等的不是 `kills`，是弹清单
+
+`pfbul` 对（唯一有 `nb`∕`bpos` 的全列对）逐字原文，`grep -a "^\[PF\] f=189 " pfbul_{1,2}.log`：
+
+```
+A [PF] f=189 pf=188 phf=189 ms=4495 d=0.033333 gt=3.1333 kills=2 en=2 rs=-9190719330059377095 fs=-2286603525309269390 eb=0 pr=4 cr=10 nb=47 pl=(388.17,187.03) bpos=(302140885631:557.22,432.56|…
+B [PF] f=189 pf=188 phf=189 ms=4342 d=0.033333 gt=3.1333 kills=2 en=2 rs=-9190719330059377095 fs=-2286603525309269390 eb=0 pr=4 cr=10 nb=48 pl=(388.17,187.03) bpos=(302140885633:557.22,432.56|…
+```
+
+同帧逐字只差三处：`ms`、`nb=47`∕`48`、`bpos` 第三项（B 多一枚 `236.82,337.69`）。**`rs` 与 `fs` 两条 rng 流在该帧还全等**。
+
+四对逐列首差帧号（`pfdiff.py` 原样输出，剔 `get_instance_id()` 后比）：
+
+| 列 | pfp33 | pfpd | pfrs | pfbul |
+|---|---|---|---|---|
+| `nb` 弹清单规模 | 无此列 | 无此列 | 无此列 | **189** (47∕48) |
+| `bpos` 弹坐标串 | 无此列 | 无此列 | 无此列 | **189** |
+| `fs`＝`fx_rng.state` | 无此列 | 无此列 | **339** | **339** |
+| `esig` 敌名册（剔 id） | 570 | **339** | **339** | **339** |
+| `pr` 道具数 | 无此列 | 无此列 | 339 (3∕4) | 339 (4∕3) |
+| `cr` 木箱数 | 无此列 | 无此列 | 339 (8∕9) | 339 (9∕8) |
+| `pl` 玩家坐标 | 无此列 | 无此列 | 342 | 342（差 0.02 px） |
+| `rs`＝`Game.rng.state` | 无此列 | 无此列 | 800 | **640** |
+| `kills` | 640 (9∕10) | 640 (10∕9) | 868 (16∕15) | 640 (10∕9) |
+| `en` | 651 (4∕3) | 651 (3∕4) | 879 (4∕5) | 651 (3∕4) |
+
+f=339（`gt=5.6333`）逐字行——**`rs` 两车同值、`fs` 已分岔**：
+
+```
+A … kills=6 en=1 rs=7465379167724004279 fs= 3238195480506496912 eb=0 pr=4 cr=9 nb=15 …
+B … kills=6 en=1 rs=7465379167724004279 fs=-416114959540782174 eb=0 pr=3 cr=8 nb=14 …
+```
+
+- 🔴 **两条 rng 流⛔ 是分岔的第一现场**：f=189 那帧 `nb`∕`bpos` 已不等，而 `rs`∕`fs` 两车**逐字同值**（该行原文见上）；`fs` 首差 339、`rs` 首差 640∕800 都**晚于**弹清单。⇒ 最早可观测差＝**一枚 Bullet 节点的有无**（该帧 `eb=0` ⛔ 敌弹、`pl` 逐字同、`pr`∕`cr` 同值），⛔ 一次随机抽取。本枚一度把这里写成"分岔从 `fx_rng` 流进来"——**已否证**，见 11.9-1。
+- `esig` 在 f=339 的原文（剔 id）：A `rusher:4.7::false|` ∕ B `rusher:2.4::false|`（`pfbul`、`pfrs`、`pfpd` 三对同帧同号，A∕B 角色**在两对间互换**）。`kills` 要到 f≈889–890 才第一次不等——**`kills` 差 1 是那次命中的下游，⛔ 独立事件**。
+- ⚠ **A∕B 互换**：`pfp33` 是 A=9∕B=10，`pfpd`∕`pfbul` 是 A=10∕B=9；`fs` 的两个值 `-416114959540782174` 与 `3238195480506496912` 在 `pfrs` 与 `pfbul` 里正好换了车 ⇒ **同一台机、同旗标、同种子，两条分支都会发生，⛔ 由车序号决定**。这是"掷硬币分岔"的直接证据。
+- 分岔点在四对之间⛔ 稳定（弹清单 189 ／ `esig` 339∕570 ／ `kills` 640∕868）——只报这个事实，⛔ 由此下"该排除哪个字段"的结论。
+
+### 11.5 掩码尺子被探针自己的签名列吹大（bpos∕esig 量化）
+
+同一对 `pfbul` 跑两遍 L1 比较器（`python production/sprint-43/tools/spr43_maskcmp.py`），第二遍先 `sed -E 's/ (bpos|esig)=[^ ]*//g'` 剔掉那两列：
+
+| 指标 | 含 `bpos`∕`esig` | 剔掉后 |
+|---|---|---|
+| 原始行数差 | 1 | 1 |
+| 原始不等行 | 3405 | 3405 |
+| ② 掩码后按序不等行 | **4269** | **2619** |
+| ⑤ 掩码签名集 | A=382 类 ∕ B=378 类 | A=52 ∕ B=50 |
+| ⑤ 单边合计 | **250 类**（A=127 B=123） | **8 类**（A=5 B=3） |
+
+⇒ 那两列把**单边类从 8 吹到 250（×31）**、把掩码不等行吹 +63%；剔掉后剩下的 8 类正是行为类：
+`只在A: [SMOKE] upgrade picked: atk`、`只在B: upgrade picked: chain`／`crit`、`只在B: [SMOKE] spawned skeleton [death] scale=#`、`[SMOKE-E]∕[SMOKE-STALL] goblin∕rusher hp=# pos=(#, #)`。
+⇒ **拿带 `bpos` 的日志去跑 L1＝自己造噪声**；本节 L1 数一律用剔列口径，⛔ 与 11.6 的 8 类并列比较时才可比。
+
+🔴 **退场期引擎行⛔ 可当跨树判据（本枚现读，8 车逐字计数）**：`grep -ac` 分别数 `ObjectDB instances were leaked`／`resources still in use`／`^WARNING:`／`^ERROR:`／`^\[ERR\]`：
+
+| 车 | `l2pre_1` | `l2pre_2` | `l2post_1` | `l2post_2` | `l2fix60_1` | `l2fix60_2` | `fixf1` | `fixf2` |
+|---|---|---|---|---|---|---|---|---|
+| 引擎退场行（`^ERROR:`，含 leaked∕in-use 两条） | 1 | **0** | 1 | 1 | 1 | 1 | 1 | 1 |
+| `[ERR]`（门控口径） | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+⇒ 同一棵树的两车（`l2pre_1` 有、`l2pre_2` 无）⛔ 给出同一个有无 ⇒ **该行是逐车抖动，⛔ 是改前／改后的信号**；按主理人在册口径（退场期 `WARNING:`∕`ERROR:` ⛔ 计入 `[ERR]`），门控仍取 `[ERR]`=0 这条。⚠ 另：`_tools/spr43_bell/step/l2pre_rc.err` 有 249 B 的这类退场行、`l2post_rc.err` 为 0 B——**两台的差异来自 stderr 分流跑法，⛔ 来自树**（本枚差点把它记成跨树差，记在这里防后来人）。
+
+### 11.6 合规存档车对 `l2fix60`（⛔ 探针，裁定 §1 L2 ＋ §3-2 空载 ＋ §3-3 墙钟∕tick）
+
+跑法（`_tools/spr43_bell/step/l2pair.sh l2fix60 3200 --fixed-fps 60`，逐字在日志首行）：
+
+```
+WALL tag=l2fix60 car=1 exit=0 lines=168 wall_s=4.70 quit_after=3200 last_Game_time=52.8 ticks_approx=3168
+WALL tag=l2fix60 car=2 exit=0 lines=167 wall_s=4.73 quit_after=3200 last_Game_time=53.0 ticks_approx=3180
+```
+
+⇒ `--quit-after 3200`＝**4.7 秒墙钟、约 3170 tick、约 53 秒仿真**的迭代上限，三个量⛔ 相等（裁定 §3-3 要的就是这两个数）。
+
+- **L1**：原始不等行=140｜掩码后按序不等行=61｜单边 A=5 B=3 合计 **8 类**；`validate problems=0` 与 `[SMOKE-S43-BELL] done checked=7 declared=7 failed=0 … self_consistent=true` 四条逐字锚点⛔ 漂移；`[ERR]` A=0 B=0；判定 `MASK-DIVERGE`。
+- **L2**（`spr43_l2state.py`）：`L2-BUCKETS visited=26 non-equal=7`；不等＝`kills pairs=21 changed=16 first@logline=70 A=16 B=20`、`enemies changed=3 A=4 B=2`、`resonance`、`mag`∕`skill`∕`weapon`（`tag=SMOKE-P` A 53∕B 52）、`dead`（`tag=SMOKE-STALL` A 18∕B 16）；余 19 桶 `changed=0`（`state floor room doors seed cell neighbors neighbor locked cleared dir kind self_consistent`）。**L2＝FAIL。**
+- **L3**：`t pairs=21 unequal=15 max=0.2000`、`player`∕`camera pairs=7 unequal=6 max=180.0`、`pos`（`SMOKE-STALL`）unequal=12；`hp` 单独印（`SMOKE-E` 8∕8、`SMOKE-STALL` 18∕18、`SMOKE-P` 1∕1），⛔ 混进 `other`。
+- 旧对 `fixf60_1/_2` 同器复跑：`kills`∕`enemies` 各 `changed=1`，首差 `A=18 B=17 ∕ A=2 B=3`，余 19 桶 `changed=0`。
+
+### 11.7 面板暂停把计数器与仿真时钟脱钩（本枚重算，四车）
+
+按 `[SMOKE]` 序号 `i` 算拖尾 `trail_i = round(60·t_i) − 150·i`（命令：`grep -a "^\[SMOKE\] t=" <log> | awk '…i++…'`；本枚现读输出）：
+
+```
+l2fix60_1  0 0 0 0 18 18 18 18 …(恒 18，21 项)
+l2fix60_2  0 0 0 0 18 18 30 30 …(第 7 项起恒 30)
+pffix_1    0 0 0 0 18 18 18 18 …(恒 18)
+pffix_2    0 0 0 0 18 18 18 18 …(恒 18)
+```
+
+- 四车都在**第 5 条** `[SMOKE]` 一次性跳到 +18 后不再动 ⇒ 第一次面板暂停＝**18 tick**，两车⛔ 不等。
+- `l2fix60` 车2 在第 6→7 条之间**再多停 12 tick**（30 vs 18）——这正是 11.6 里 `kills` 从 L6∕L7 之间开始固化、`t=` 从此恒差 0.2 秒的那一段。
+- 暂停落点（逐字）：`scripts/upgrade_panel.gd:163` `get_tree().paused = true`、`:165` `if autopilot and OS.get_environment("SMOKE_NO_AUTOPICK") == "":`、`:166-168` `Game.safe_delay(0.5, self, true, func() -> void: if _root.visible: _pick(0))`、`:276` `get_tree().paused = false`。
+- 暂停期间时钟照走：`scripts/game_state.gd:571`(前缀串)无关；关键是 `:115` `process_mode = Node.PROCESS_MODE_ALWAYS`、`:132` `func _process(_delta: float) -> void:`、`:137` `time += FIXED_DT`；`:927/929` `safe_delay` → `get_tree().create_timer(sec, process_always)`。
+- `game_main` 侧⛔ `PROCESS_MODE_ALWAYS`（继承默认）⇒ `scripts/game_main.gd:443` `_smoke_frame += 1` 在暂停帧里停，`Game.time` 不停。
+- **探针自身改变分岔点**（只报事实）：`esig` 对首差 phf=339（面板暂停之前），⛔ 探针的 `l2fix60` 对首差在 `[SMOKE]` 第 6 条（第一次自动选卡之后），`pffix` 对 `kills` 首差 f=734。三对⛔ 给出同一个分岔 tick。
+
+### 11.8 铰链句——自动驾驶按什么推进（逐字原文）
+
+答：**按自己的整数计数器推进，⛔ 用帧间 `delta`。**
+
+```
+433	func _process(delta: float) -> void:
+443		_smoke_frame += 1
+450		if _smoke_frame % 150 == 0:
+488		_smoke_campaign_controller(delta)
+518	func _smoke_campaign_controller(_delta: float) -> void:
+529		_smoke_controller_frames += 1
+530		if _smoke_controller_wait > 0:
+531			_smoke_controller_wait -= 1
+532			return
+544			if _smoke_controller_frames == 1:
+550		elif _smoke_controller_phase == "clear" and _smoke_controller_frames >= 6:
+580		if room_state == "combat" and _smoke_controller_frames >= 30:
+```
+
+- 判据全是整数帧计数比较（`:544` `== 1`、`:550`∕`:580` `>= 6`∕`>= 30`），等待量 `:530-532` 用 `-1` 递减；⛔ 处拿 `delta` 累计时间。
+- `awk 'NR>=518 && NR<=540' scripts/game_main.gd | grep -c delta` → **1**（＝形参本身且带下划线）。
+- 但报表打的是 `Game.time`（`:450-454`，值＝`_process` 帧×FIXED_DT）⇒ **帧计数与仿真时钟在面板暂停期间脱钩**（实测 +18∕+30，见 11.7），这正是"同种子同旗标下两车对不上同一 tick"的可观测入口。
+
+### 11.9 候选线索（⛔ 结论，只列盘上事实）
+
+1. **`fx_rng`⛔ 未播种——本枚查证后否证（且差点是自己筛子砍出来的）**：`grep -rn "\.seed *=" scripts/ | wc -l` → **27**，其中 `fx_rng.seed` **2** 条：`scripts/game_state.gd:331-332` `func reset_fx_rng()` → `fx_rng.seed = int(hash("spr8_fx:%d" % run_seed))`（播种）与 `scripts/game_main.gd:8637`（F01 断言，⛔ 赋值）。调用点 `scripts/game_state.gd:363`（`reset()` 内）∕`scripts/game_main.gd:1696`，且 `:1695` `Game.run_seed = Game.rng.seed`；`scripts/player.gd:1065` 注释同口径。
+   ⚠ 本枚第一次跑的是 `grep -rn "\.seed *=" scripts/ | head -20`——**27 条被截成 20 条，`game_state.gd:332` 正好落在截断之后**，于是得到"全仓⛔ 给 fx_rng 播种"这个**假事实**。见 11.11-3。
+   ⇒ 该线索⛔ 成立；`fs` 在 f=339 分岔⛔ 因播种缺失，而是被 11.4 的上游状态差带出来的（`scripts/player.gd:925` 每发子弹取一次 `fx_rng` 音高、`:887` 每次挥击取一次）。
+2. **进程内身份进了键**：`scripts/game_main.gd:743` `return "%s:%d" % [attack_id, attacker.get_instance_id()]`——该键存入 `_attack_tells`（`:762`）并被迭代（`:841`、`:5615`）；同族 `scripts/boss.gd:449`、`scripts/boss.gd:608`、`scripts/game_main.gd:5614`、`scripts/slug.gd:749` `var target_id := player.get_instance_id()`。实测同一只 rusher 两车 id 不同（`pfesig_1.log:383` `rusher:4.7:331316464379:false` vs `pfesig_2.log:383` `rusher:4.7:331215801096:false`，本枚现读）。
+3. **仿真路径内无墙钟源**：`grep -rn "get_ticks_msec\|get_ticks_usec\|Time\.get\|OS\.get_ticks" scripts/` 命中 4 处——`scripts/dev_log.gd:36`、`scripts/game_state.gd:674`、`:1129`、`:1237`（后三处＝存档元数据），⛔ 处在战斗∕移动∕抽卡判定里。
+4. **无未播种全局 RNG**：`grep -rn "[^.a-zA-Z_0-9]rand[fi]()\|[^.a-zA-Z_0-9]rand[fi]_r" scripts/ | grep -v "Game\.\|fx_rng\|\brng\.\|#" | wc -l` → **0**（`scripts/weapons.gd:368-369`、`scripts/upgrades.gd:69`、`scripts/relics.gd:53` 四处命中全是注释）。
+5. **现场已有旗标**：`SMOKE_NO_AUTOPICK`（`scripts/upgrade_panel.gd:165`）——本枚⛔ 跑过它；按纪律⛔ 自行动门控跑法，等主理人点单。
+
+### 11.10 现场取字段全集（裁定 §1「⛔ 凭记忆」＋§3-2）
+
+命令：`grep -aoE "[a-zA-Z_]+=" _tools/spr43_bell/step/l2fix60_1.log | sort | uniq -c | sort -rn`
+
+```
+79 hp=  53 weapon=  53 skill=  53 mag=  41 room=  29 state=  27 floor=  26 pos=
+21 t=  21 kills=  21 enemies=  21 doors=  18 dead=  16 player=  16 dir=
+11 neighbor=  11 locked=  11 cleared=  7 camera=  6 neighbors=  6 cell=
+5 scale=  4 from=  2 kind=  1 self_consistent=  1 seed=  1 resonance=
+```
+
+与裁定 §1 那份（取自 `fixf1.log`）逐项对照：`hp 78→79`、`room 42→41`、`state 30→29`、`floor 28→27`、`pos 25→26`、`player 17→16`，钉∕抹归属⛔ 变；差的 1 来自本车 `[SMOKE-DOOR]`∕`[SMOKE-CAM]` 少打一条 ⇒ **字段全集是逐车属性，⛔ 当常量册用**。另本车⛔ 出现 `rooms=`（该字段只在 `SMOKE-SUPER` 线里打，本车没走到）。
+
+### 11.11 本枚自己的三处取数错误（就地记，⛔ 藏）
+
+1. **比较器的列名传参错位**：`fd()` 把"列名"当成了第 3 位参、"清洗正则"当成第 2 位 ⇒ 首轮四对 12 项全部返回 `rows=0`。**`rows=0` 是筛子坏掉，⛔"盘上没有"**——正是主理人这几轮一直在抓的那条（`SPR43_主理人核验_悬铃正名我自跑与三指纹.md` §五-1 同类）在我手上重演。改成显式三参后重跑，11.1∕11.4 的数出自修正后的运行。
+2. **"列缺失"被读成"全等"**：探针四个 build 的列集⛔ 同（11.0 表），旧 build 从不印 `rs`∕`bpos`，逐列比较抽出的是空串 ⇒ 判据一度写成 `EQUAL-through row 3300`——**一条恒假的"全等"**。已在 `pfdiff.py:38-40` 加 `ABSENT-IN-BUILD` 判别，11.1∕11.4 表里凡该 build 无此列的一律写"⛔ 该 build 无此列"。
+3. **`head` 截断造出一个假事实**：查"谁给 `fx_rng` 播种"时我跑的是 `grep -rn "\.seed *=" scripts/ | head -20`——盘上 **27** 条命中被砍成 20 条，而 `scripts/game_state.gd:332` 那条**正是播种语句、正好落在被砍掉的尾部**，于是我差点对主理人报"全仓⛔ 给表现层流播种"。**"我看到的列表里没有"⛔ 等于"盘上没有"**——这是主理人这几轮一直抓的那条（`SPR43_主理人核验_悬铃正名我自跑与三指纹.md` §五-1、`SPR43_实施单_编程侧_音频接线缺口两则与正向清单.md` 里 V-F 新增那条）在我手上第三次重演，而且这次是**方向相反**的重演（前两次是漏筛成"有"，这次是截断成"无"）。
+   ⇒ 口径：**计数型 grep 必须先 `wc -l` 拿全量，再决定要不要看前 N 条**；凡要下"不存在／没人这么写"的否定断言，⛔ 管道尾巴上带 `head`。已按此重跑（11.9-1）。
+4. ⇒ 顺升两条口径（本枚已落工具，⛔ 动他件）：**空载计数入档**（`pfpair.sh`／`l2pair.sh` 现印 `# idle_godot=` 到日志头，`c1abd37f4c51`∕`4e6d9e6e9a47`）；**逐列比较必须区分"缺失／全等／首差"三态**（`pfdiff.py:38-40`）。
+
+### 11.12 本枚⛔ 做
+
+⛔ 改 `scripts/*.gd`（含 `game_main.gd`、`upgrade_panel.gd`、`game_state.gd`）；⛔ 改 `project.godot`；⛔ 把 `--fixed-fps` 写进任何门控跑法；⛔ 动 `resources/` 一字节；⛔ 刷冻结表；⛔ 自行 commit∕push；⛔ 据本节下"应改用 X"的结论——裁定 §3-1 明写⛔ 自裁，本枚只交数。
