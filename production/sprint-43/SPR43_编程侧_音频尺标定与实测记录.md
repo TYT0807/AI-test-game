@@ -65,15 +65,19 @@
 
 | 条 | 判据出处 | 实测 |
 |---|---|---|
-| C1 尺子自洽 | 口径 :60 | 同件两次读数全等＝**是**；与 ffmpeg `ebur128` 互证 max\|ΔI\|＝**0.024 LU**（阈 0.15）；真峰互证 max\|ΔTP\|＝**0.002 dB**（参考＝`loudnorm input_tp`，阈 0.5） |
-| C2 对齐 | 口径 :61 | 三首 BGM 定档：本尺 −20.013／−19.976／−19.999，ffmpeg −20.000／−20.000／−20.000；组内 spread **0.037 LU**（本尺）／**0.000 LU**（ffmpeg），阈 1.0 |
-| C3 门限写明 | 口径 :62 | 绝对门 −70.0 LUFS＋相对门 −10.0 LU／块 400 ms／重叠 75％／K 偏置 −0.691（闸内打印常量） |
-| C4 被堵项如实挂账 | 口径 :63 | 现读：mp3 解码**在册**、libmp3lame 编码**在册**、本枚新装＝否 ⇒ 两条字面基线被否证，挂裁定（§7-1） |
-| C5 真峰上界 | 口径 :64 | 13 件全部 ≤ −1 dBTP，越界 **0 件**（最高 sfx_enemy_die −2.92 dBTP） |
+| C1 尺子自洽 | 口径「C1 自研 LUFS 自洽：同一文件跑两次读数一致」 | 同件两次读数全等＝**是**；与 ffmpeg `ebur128` 互证 max\|ΔI\|＝**0.024 LU**（阈 0.15）；真峰互证 max\|ΔTP\|＝**0.002 dB**（参考＝`loudnorm input_tp`，阈 0.5） |
+| C2 对齐 | 口径「C2 对齐口径：新素材与 S26 在册 BGM 同法测」 | 三首 BGM 定档：本尺 −20.013／−19.976／−19.999，ffmpeg −20.000／−20.000／−20.000；组内 spread **0.037 LU**（本尺）／**0.000 LU**（ffmpeg），阈 1.0 |
+| C3 门限写明 | 口径「C3 门限法写明：相对门 -10 LU ＋ 绝对门 -70 LUFS」 | 绝对门 −70.0 LUFS＋相对门 −10.0 LU／块 400 ms／重叠 75％／K 偏置 −0.691（闸内打印常量） |
+| C4 被堵项如实挂账 | 口径「C4 被堵项如实挂账 ＝ 双尺制」 | 现读：mp3 解码**在册**、libmp3lame 编码**在册**、本枚新装＝否 ⇒ 两条字面基线被否证，挂裁定（§7-1） |
+| C5 真峰上界 | 口径「C5 ⛔ 削波：任一交付件 true-peak ⩽ -1 dBTP」 | 13 件全部 ≤ −1 dBTP，越界 **0 件**。🔴 最高＝**`sfx_footstep.wav` −2.03 dBTP**（次 `sfx_reload −2.15`／`sfx_hit −2.28`／`sfx_shoot −2.61`；`sfx_enemy_die −2.92` 只排**第 5**）——本行上一版把最高件写成 `sfx_enemy_die −2.92` 是我取数时看错行，主理人现读纠正、我复核一致（判据正本同句已同步：`SPR42_音频条款核验与AUDIO_GATE.md` G-A3 行）。逐件数据自本枚起并入闸的**同一个 `rows`**：`_tools/spr43_audio/pcm/gate_result.json` **rows 3→13**，新增 `covers` 列标覆盖面（BGM＝`C1-C3+C5`／SFX＝`C5`）＋顶层 `c5` 汇总块 ⇒「任一交付件」这句话有 13 行数据撑着 |
 | C6 玩家可控 | 本枚新增（`_tools/spr43_audio/c6_probe.gd`） | 主音量拖到 0 → 总线 **−60.000 dB**；0.5 → **−6.021 dB**（期望 −6.02）；收尾还原 −0.000＝入口 −0.000；三滑块在册。链路走 `game_state.gd:1246` 与 `menu.gd:1048-1050→1089-1092` |
 
 ⚠ 一条告警：`bgm_finale` 上 ffmpeg 自己的两算法差 **0.290 LU**（`ebur128 −20.000` vs `loudnorm −20.290`）
 ⇒ 参考侧本身不是单一真值，本闸以 `ebur128` 为准并把该差值记账。
+
+🔴 **本枚自纠（V-F 句锚条我自己也在犯）**：本表「判据出处」列上一版写的是**裸行号** `口径 :60 … :64`，
+行号随口径文件增删就漂。自本枚起改**句锚**——五处同指 `production/sprint-43/SPR43_验证口径.md`
+（md5 `b5e500d7fbcc68aad058f3eefbfb70e5`／191 行现读，**本枚由 `9e4aa5590b2d0b92ff2504bcaae0a45d`／186 行刷新**——主理人同期加了 V-C9／V-C10（`:68`／`:69`）与 V-F 一条）V-C 表 C1—C5 行（`:60—:64` 现读未漂），引号内为该行列名原片段。
 
 ---
 
@@ -203,8 +207,17 @@ python production/sprint-43/tools/spr43_sfx_survey.py                 # 13 件�
 python production/sprint-43/tools/spr43_k_law.py                      # §2-C 三条支撑数字（整型原值复算）→ k_law.json
 python production/sprint-43/tools/spr43_verbatim_check.py             # §5「逐字」拷贝等值闸（红路已验，rc=1 可复现）
 python production/sprint-43/tools/spr43_maskcmp.py <logA> <logB>      # V-E ⑤ 数值掩码比对（D 件收口用）
-godot --headless --path . -s res://_tools/spr43_audio/c6_probe.gd     # C6 玩家可控链路
+python production/sprint-43/tools/spr43_driftstat.py <logA> <logB>    # 掩码后数值漂移量，按 label= 分组（§10）
+bash _tools/spr43_bell/step/sweep.sh 320 400 480 560                  # 同种子裸跑分帧扫描（§10.2）
+bash _tools/spr43_bell/step/fixedpair.sh <tag> 3200 [godot flags]     # 长车对跑，命令回显进日志首行（§10.4）
+"D:/SteamLibrary/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe" \
+  --headless --path . -s res://_tools/spr43_audio/c6_probe.gd         # C6 玩家可控链路
+"D:/SteamLibrary/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe" \
+  --headless --path . -s res://_tools/spr43_bell/t_dtstat.gd          # 真实 dt 分布（§10.3，⛔ 并发时跑）
 ```
+🔴 **本枚自纠 C**：本表原写 `godot --headless …`（裸命令），现读 `which godot` →
+`which: no godot in (…)`／**rc=1**（直接调用该命令 rc=127）⇒ 照抄跑不起来，已改成
+`[ -f ]` 现测通过的**全路径**（180,860,936 B／mtime Aug 19 14:01）。
 产物目录：`_tools/spr43_audio/{pcm,rt,synth,survey}/`——全部⛔ 在 `resources/` 之外。
 
 ---
@@ -248,6 +261,8 @@ OK 除函数名外逐字等值成立
 |---|---|---|
 | 自测 rc | `python production/sprint-43/tools/spr43_loudness.py --selftest; echo rc=$?` | `selftest_rc=0`；末行 `判据：dBTP ≥ 采样峰（严格成立…）` |
 | C1/C2/C5 | `python production/sprint-43/tools/spr43_audio_gate.py`（日志 `_tools/spr43_audio/gate_run.txt`） | `29:C1 尺子互证：max\|ΔI\| = 0.024 LU（阈 0.15）｜ 件数 3 ｜ 同件两次读数全等 是`／`30:真峰互证：max\|ΔTP\| = 0.002 dB`／`27:C2 对齐：ffmpeg 组 spread=0.000 LU ｜ 尺子组 spread=0.037 LU（阈 1.0）`／`31:C5 真峰上界 -1.0 dBTP：越界 0 件（硬条）`／`35:判定 GREEN ｜ RED 0 条` |
+| **C5 最高件（降序 top5）** | `python -c "import json;r=json.load(open('_tools/spr43_audio/survey/survey.json',encoding='utf-8'))['rows'];[print('%-22s %+7.3f %5dms short=%-5s'%(q['name'],q['tp_dbtp'],q['dur_ms'],q['short_file'])) for q in sorted(r,key=lambda q:-q['tp_dbtp'])[:5]]"` | 原样前 5 行＝`sfx_footstep.wav -2.028 250ms short=True`／`sfx_reload.wav -2.155 674ms short=False`／`sfx_hit.wav -2.278 250ms short=True`／`sfx_shoot.wav -2.608 125ms short=True`／`sfx_enemy_die.wav -2.920 459ms short=False`；越界件清单命令 `…print('n=',len(r),'over(-1.0)=',[q['name'] for q in r if q['tp_dbtp']>-1.0])` 现读＝`n= 13 over(-1.0)= []` |
+| **C5 并入闸产物** | `python production/sprint-43/tools/spr43_sfx_survey.py`（尾两行）＋ `python -c "import json;d=json.load(open('_tools/spr43_audio/pcm/gate_result.json',encoding='utf-8'));print(len(d['rows']),d['verdict'],d['c5']['n_over'])"` | `C5(10 SFX) 真峰 ≤ -1.0 dBTP ｜ 越界 0 件 ｜ 最高 sfx_footstep.wav **-2.03 dBTP** ｜ 次 sfx_reload.wav -2.15／sfx_hit.wav -2.28`／`C5-MERGE ... rows 3→13`；复核行现读＝`13 GREEN 0`。⚠ 合并**只加键**（`covers`／`tp_survey`／`dur_ms`／`short_file`＋顶层 `c5`），闸自身判定字段现读未动：`verdict=GREEN`／`reds=[]`／`worst_ruler_dev_lu=0.024`／`worst_tp_dev_db=0.002`／三行 BGM 的 `mine_i`…`nch` 逐字段与合并前一致；⛔ 幂等性靠人记——重跑本件 rows 恒 **13**（第二次实测 `rows_before=13 rows_after=13`）。⚠ 若单独重跑 `spr43_audio_gate.py`，它会以 3 行覆盖本产物 ⇒ **顺序固定：闸在前、台账机在后** |
 
 ### V4 SFX 分布（§4.1）
 
@@ -313,6 +328,18 @@ md5sum <全路径> | cut -c1-12 ; grep -c "" <全路径>
 | `production/sprint-43/tools/spr43_sfx_survey.py` | `a2409c1409a7` | 157 |
 | `production/sprint-43/tools/spr43_k_law.py`（本轮新增） | `6016735861ce` | 94 |
 | `production/sprint-43/tools/spr43_verbatim_check.py`（本轮新增） | `edf7d9161876` | 52 |
+| `production/sprint-43/tools/spr43_maskcmp.py`（本轮新增，§10 比对器） | `b871b4c67679` | 81 |
+| `production/sprint-43/tools/spr43_driftstat.py`（本轮新增，§10 漂移量） | `14fb90514e5e` | 89 |
+| `_tools/spr43_bell/step/sweep.sh`（分帧扫描 harness） | `dc8e4215fd3e` | — |
+| `_tools/spr43_bell/step/fixedpair.sh`（长车对 harness，命令回显进日志首行） | `fd684c6ced2b` | — |
+| `_tools/spr43_bell/step/dtstat_900.txt`（§10.3 dt 分布原始输出） | `debd1cfc09d8` | 12 |
+| `production/sprint-43/tools/spr43_perframe_cmp.py`（§11.1 逐帧表比对器） | `6d3c3cb8f342` | 87 |
+| `production/sprint-43/tools/spr43_l2state.py`（§11.4 L2/L3 分层比对器） | `c05034038977` | 104 |
+| `_tools/spr43_bell/t_perframe.gd`（§11 逐帧探测器，⛔ 生产件） | `a6118afc0cee` | 56 |
+| `_tools/spr43_bell/step/l2pair.sh`（§11.4 存档车台：墙钟＋tick，命令回显进日志首行） | `ac71aba3113e` | 36 |
+| `_tools/spr43_bell/step/pffix_1.log` / `pffix_2.log`（§11.2 探测车 3300 帧对） | `fb87d005ae19` / `f98b65e394d2` | 3469 / 3467 |
+| `_tools/spr43_bell/step/pfesig_1.log` / `pfesig_2.log`（§11.3 名册签名 900 帧对） | `f135a0346d02` / `a26c76b40e97` | 973 / 969 |
+| `_tools/spr43_bell/step/l2fix60_1.log` / `l2fix60_2.log`（§11.4 合规存档车对） | `6f0d5bffac1d` / `0d042b52734e` | 168 / 167 |
 | `_tools/spr42_measure/sfx_band_edge.py`（上游唯一副本，`find . -name sfx_band_edge.py` 全树仅此一件） | `aed6c1cc7286` | 106 |
 | `_tools/spr43_audio/survey/survey.json` | `f4fc825b943e9c57958ab043cc34d50a` | — |
 | `_tools/spr43_audio/band_edge.json` | `9cb57784431dea6db576c483ae270ee3` | — |
