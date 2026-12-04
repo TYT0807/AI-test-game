@@ -29,11 +29,11 @@
 
 | # | 判据 | 基准值 | 边界态（怎么算不合格） |
 |---|---|---|---|
-| **A1** | 旧名清零：`grep -rn "游灯" scripts/` | **0 命中** | 剩 1 命中即不合格；"只改了 relics、data 里还留着"＝**半成品报完成** |
+| **A1′** | 旧名清零：**作用域只有 `scripts/`**，判据 `grep -rn "游灯" scripts/` == **0 命中**。<br>🔴 **自噬修正（2026-12-04，正本见 `SPR43_主理人核验续二` §3）**：断言自身⛔ 得含被禁裸字——探针里那三处 `.contains("游灯")` 必须写成 **`.contains("\u6e38\u706f")`**（GDScript `\uXXXX`，运行时求值等价，**已实跑验证 `literal_eq=true`／`contains=true`**），断言说明串⛔ 嵌旧名（改为「…里**旧名**命中数 == 0」）。<br>⛔ 用 `grep -v` 排除探针块、⛔ 用注释划豁免区——那是把"不可满足"改成"靠约定维持"。 | **0 命中** | 剩 1 命中即不合格；"只改了 relics、data 里还留着"＝**半成品报完成**；⚠ **`production/` 与 `_tools/` 出现旧名⛔ 算违规**（文档要引用被禁串才能写判据，作用域只在 `scripts/`） |
 | **A2** | 新名**逐字**上屏：`relics.gd` 的 `name`／`upgrades.gd` 的 `name`／`data.gd` 的 `relics/drone` value 三串，与单 §1「改后」列**逐字符等**（含标点） | 三串全等 | 只"含悬铃"⛔ 算过（半截判据＝新旧名同时命中，等于没锁） |
 | **A3** | 新增断言到位：三串逐字断言 ＋ 旧名清零断言各**至少 1 条**，且措辞逐字取自本件 V-A1／V-A2 与单 §3 | 探针日志里 `done checked=N declared=N` 且 N 比改前**多** | ⛔ 放宽／删除／改写既有断言来"过门"；⛔ 自拟判据措辞 |
 | **A4** | id 未动：`upgrade_panel.gd` 的 `_icon_for(key)` 里 `if key == "drone"` 分支照旧返回 `Assets.T_TURRET` 帧，且该探针**仍然绿** | 绿 | 该条红＝有人顺手把 `id`／`icon`／存档键也改了 ⇒ **停下上报**，⛔ 自行回滚 |
-| **A5** | 冻结槽位移＝**预告值**：本单收官时 `20 OK / 15 FAILED` → **`18 OK / 17 FAILED`**（`relics.gd`、`upgrades.gd` 原属 OK） | 18/17 | 报成"我没动冻结表"＝假绿；报成"出事"＝把预告当事故 |
+| **A5** | 冻结槽位移＝**预告值**：`20 OK / 15 FAILED` → **`18 OK / 17 FAILED`**。<br>🔴 **推导已现读坐实（⛔ 猜）**：本批只 4 支 `.gd` 被改（`git status --porcelain scripts/`），其中 `data.gd`／`game_main.gd` 的冻结记录**≠** `git show HEAD:` 版 ⇒ **基线就已是 FAILED，再改⛔ 动计数**；只有 `relics.gd`／`upgrades.gd` 的冻结记录 **＝** HEAD 版 ⇒ **这两支才是 OK→FAILED 的 2 次位移**。 | **18/17**（19:2x 实测命中） | 报成"我没动冻结表"＝假绿；报成"出事"＝把预告当事故 |
 | **A6** | 主车**⛔ 一处行为变化**：净化／派卡／存档三条链路 E1 指纹逐字不漂移（见 V-E） | 与改前**完全相同** | 漂移＝接错了调用点（本单名义上只动字符串） |
 
 **我复现的方式**：自己跑 `grep -rn "游灯" scripts/`、自己 `md5sum -c`、自己跑 `SMOKE=1` 主车对比 E1 指纹段。⛔ 采信报告里的"已改完"。
@@ -90,8 +90,32 @@
 1. `SMOKE=1` 主车：validate `problems=0`／**每个探针** `done checked=N declared=N`／`[ERR]` = **0**／`ok=false` = **0**。
 2. **E1 指纹**开关是 `SMOKE_META_FINGERPRINT=1`（⚠ ⛔ 误记 `SMOKE_META`——历史上这条我错过一次）。
 3. 存档链：`SMOKE_SAVE=1` **必须配 `--quit-after 3200`**，否则帧数不足会出**假绿**（历史教训在册）。
-4. churn 对比**必钉 `SMOKE_SEED`**（不钉会产生上百行假差异）；只比**断言行**；
-   `[SMOKE-NAV]` `[SMOKE-CAM]` `[SMOKE-E]` `[SMOKE-LOOP]` `[SMOKE-STALL]` 与时间戳属实时抖动，**⛔ 比对**。
+4. 🔴 **churn 口径重订（2026-12-04，正本见 `SPR43_主理人核验续二` §4；旧写法作废）**：
+   **⛔ 再拿"日志逐字相同"当判据**——实测同参两车（`SMOKE_SEED=12345 SMOKE_META_FINGERPRINT=1`，3200 帧）diff = **117 行**。
+   新判据＝**四条逐字锚点 ＋ 一条数值掩码签名集**，缺一即红：
+   - ① `[SMOKE] validate problems=0` 行逐字等值；
+   - ② `[SMOKE-META] fingerprint …` 行逐字等值（**这是唯一被授权逐字比的长行**）；
+   - ③ 每个探针 `done checked=N declared=N failed=0` 行逐字等值（**N 允许变**，但 `checked==declared` 且 `failed==0` 恒成立）；
+   - ④ `[ERR]` == **0** 且 `ok=false` == **0**；
+   - ⑤ 其余行先 `s/-?\d+(\.\d+)?/#/g` 掩数字、再取**模式集合**做差集；差集必须 ⊆ 白名单（下表）。**冒出白名单外的新签名⇒停下报我**，⛔ 自行解释成"抖动"。
+   ⚠ 我历版白名单（`[SMOKE-NAV]/[SMOKE-CAM]/[SMOKE-E]/[SMOKE-LOOP]/[SMOKE-STALL]`）**本来就是错的**：实测最大两个抖动源是 **`[SMOKE]` 43 行／`[SMOKE-P]` 26 行**，从未被我列进去。
+   ⚠ **钉种子≠可复现**：掩掉数字后仍有 **16 类（19 行）**单边模式，且是**真分岔**（下表＝现读白名单，`#` 为掩掉的数字）。
+   机理判断（⛔ 当事实）：smoke 自动驾驶按真实帧推进 ⇒ 同种子下 **rng 抽取次数**不同 ⇒ 后续每次取模错位。**种子钉住抽取序列，⛔ 钉住抽取次数。**
+   **churn 白名单正本（2026-12-04 19:2x 现读自 `_tools/spr43_bell/ctl_{1,2}.log`，`#`＝掩掉的数字；单边共 16 类／19 行）**：
+
+   | 只在车 1（5 类／7 行） | 只在车 2（11 类／12 行） |
+   |---|---|
+   | `[SMOKE-E] goblin hp=# pos=(#, #)` ×3 | `[SMOKE-NAV] room=(#, #) player=(#, #) -> door=(#, #)` ×2 |
+   | `[SMOKE] spawned goblin [death] scale=#` | `[SMOKE] spawned rusher [death] scale=#` |
+   | `[SMOKE] spawned skeleton [ranged] scale=#` | `[SMOKE] spawned wolf [death] scale=#` |
+   | `[SMOKE] t=# floor=# room=(#,#) elite state=combat doors=# kills=# enemies=#` | `[SMOKE] t=# floor=# room=(#,#) combat state=cleared doors=# kills=# enemies=#` |
+   | `[SMOKE-E] rusher hp=# pos=(#, #)` | `[SMOKE] level up -> Lv.# choices` ／ `[SMOKE] upgrade picked: speed` ／ `[SMOKE] resonance=#/#` |
+   | | `[SMOKE-STALL] zombie hp=# pos=(#, #) dead=false` |
+   | | `[SMOKE-E] zombie ／ wolf ／ skeleton hp=# pos=(#, #)` 各 1 |
+
+   ⇒ 读法：⚠ 这张表是**抖动允许集**，⛔ 稳定输出清单。**怪物品种、房间终态、有没有升级三选一都会变**；
+   冒出表外新签名（尤其 `fingerprint` 行的 kind 清单／房间坐标变化）＝**结构漂移，红，停下报我**。
+   ⚠ 引擎收尾噪声 `ERROR: n resources still in use`／`WARNING: n ObjectDB instances leaked`（实测 3/2 与 11/10 抖动）**⛔ 计入 `[ERR]` 判定**（现口径用 `[ERR]` 字面，未被污染；⛔ 有人日后改 `grep -c ERROR`）。
 5. 汇总计数**⛔ 用 `awk -F:` 配绝对路径**（盘符冒号会切错字段，恒得 0——这个坑已踩过）。
 6. 冻表**只由我在批收官时刷**；编程侧⛔ 刷、⛔ commit、⛔ push 之外的历史重写。
 

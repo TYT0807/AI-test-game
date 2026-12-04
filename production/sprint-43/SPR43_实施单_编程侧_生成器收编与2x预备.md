@@ -10,8 +10,12 @@
 
 **⛔ 能重跑的东西，就⛔ 能翻倍。** 本枚现读：
 
-- `git ls-files _tools` = **0** ⇒ **仓内一个美术生成器都没有**（`_tools/` 整目录 gitignored，`.gitignore:6`）。
-- 唯一在册工具是音频那四支：`production/sprint-26/tools/{encode_bgm.sh, spr26_bgm_synth.py, spr26_bgm_probe.py, README.md}`——**美术侧是空的**。
+- `git ls-files _tools` = **0**，而磁盘 `_tools/` 递归 `.py` = **1683 支**（顶层就有 227）⇒ **96% 的施工工具对 git 不可见**（`_tools/` 整目录 gitignored，`.gitignore:6`）。
+- ⚠🔴 **本行原写法是错的，2026-12-04 19:2x 就地更正**：我原先写「唯一在册工具是音频那四支……**美术侧是空的**」——**假**。现读 `git ls-files tools/` = **47 条**（`.py` **6** ／ `.gd` **6** ／ `.json` **9** ／ `.png` **3**），`git ls-files production/` 里另有 **4** 支 `.py/.sh`。
+  在册的**不只是音频**：`tools/vfx_pipeline/pixelfx_pipeline.py` 是一支**真在产图的流水线**（`from PIL import Image, ImageDraw` ＋ numpy ＋ hashlib ＋ `.save()` 出 PNG／GIF，`:378` 有 tres 路径自检），配套 `tools/vfx_pipeline/godot_spriteframes_converter.gd`。
+  它的 `tools/vfx_pipeline/palette.json` 现读：**`colors` 恰 10 色** ＋ `transparent=#00000000` ＋ `alpha_threshold=128` ⇒ **「10 色索引／纯透明底／硬阈值」这套美术合规口径在 git 里本来就有一份实现**，我此前误以为它只活在 gitignored 的 `spr25_art_gen.py` 文件头。
+  ⚠ 环境侧同步更正：**`PIL 13.0.0` 已装**（另 `numpy 2.5.4`）。⇒ 本单⛔ 因此放开新依赖：现网 `generated/` 那 83 张是**标准库**产物，换 PIL 就可能⛔ 能复现出同 md5（见 P2 第 2 条）。
+- **这对甲方案是好消息**：⛔ 从零建管线——**照 `tools/` 已有的约定搬**（`tools/<线>/` 目录、具名 `palette.json`、JSON 参数表、脚本内自检、tracked）。P1 的来路账因此多一列（见 §2）。
 - 纹理 **116 张 PNG**：`resources/texture/` 12 ＋ `resources/texture/generated/` **83** ＋ `resources/texture/monsters/` **21**。
 - `spr25_art_gen.py` 里格宽是**硬编码**（`:267` `col * 32`、`:269` `5 * 32`）⇒ 翻倍⛔ 换个常数，得先把"哪个数是格宽"从脚本血肉里分出来。
 
