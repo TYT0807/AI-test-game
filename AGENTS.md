@@ -232,7 +232,19 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
 - 作者原话：**「这个仓库就是方便你自己回溯的，写的 readme 那些也是给你的队友们一起看的啊！更新推送是给你们用的，不是我的，我把这个当作工具给你用！」**
 - ⇒ 生效口径：**commit／push 是主理人与编程侧的日常自有动作，⛔ 再拿它去向作者逐次点头**（作废 §8:208「每次都要作者单独点头／主理人永不 push」与 §12 授权线里「main 逐次授权」的**请示面**；旧行留原形，⛔ 回填覆盖）。
 - ⇒ 文档的读者是**队友 agent**，不是作者：写稿要能被回溯（谁在什么时候按什么证据定了什么），⛔ 写成需要作者代读代记的形式，⛔ 让重要裁定只存在于会话里。
-- 仍⛔ 不动的三条硬面：⛔ force push／⛔ 改写已推送历史／⛔ 把门禁未绿的提交按「绿」报。每次 push 写清**推了什么、几个 commit、哪条门禁什么色**，⛔ 只报一句「已推送」。
+- 🔴 仍⛔ 不动的三条硬面：⛔ force push／⛔ 改写已推送历史／⛔ 门禁未绿的提交按「绿」报。每次 push 写清**推了什么、几个 commit、哪条门禁什么色**，⛔ 只报一句「已推送」。
+- 🔴 **推送配方实测更正（主理人 2026-12-04，`61c0763` 落地趟现场）**：本机 `http.sslbackend=schannel`，
+  内网中间层会**随机复位 TLS**（同一命令连发 4 趟，两红两绿），且**写通道比读通道更容易被复位**——
+  ⓪默认走代理时 push 恒 `schannel: failed to receive handshake`；
+  ①一次性命令 **`-c http.proxy="" -c https.proxy=""`（绕开中间层）才推得动**，`-c http.version=HTTP/1.1` 仍带；
+  ②`-c http.sslBackend=openssl` 反更糟（`unexpected eof while reading`），⛔ 采纳、⛔ 写进配置；
+  ③读端也要**按趟重试**：`ls-remote` 红⛔ 判「远端读不通」，至少三趟再定；
+  ④`credential.interactive=false` 下 push 成功也会夹一行 `Cannot prompt because user interactivity has been disabled` 噪音，
+  **以 rc 与 `9e301ef..61c0763  main -> main` 那行为准**，⛔ 把该噪音当失败。推完 `git fetch` 对齐再看 ahead（本轮实测 ahead=0／behind=0）。
+- ⚠️ **本仓是公开仓（12-04 实测：带 `-c credential.helper=` 的匿名 `ls-remote` 能读到 `refs/heads/main`）**
+  ⇒ 令牌字面⛔ 入任何会被推上来的文件，**包括 AGENTS.md**：那等于把口令贴到公网，任何爬虫与 GitHub 扫描器都会拿到。
+  作者令「写入 AGENTS」按 11-24 先例执行＝**写死规程与落点路径，⛔ 写死口令值**；队友要用的话，
+  `git credential fill` 在这台机上直接出凭据（本轮已验互等），⛔ 需要谁把口令抄进文档。
 - 🔴 本轮坐实的敞口：**整个 S42 从未 commit**（`git log -1` = `9e301ef`，S41 R103；盘上 61 条未提交＝18 个 `.gd` 改动 ＋ 约 4600 行 ＋ 未跟踪的新脚本／纹理／`tools/`）。
   这就是「强调好几次保存」一直没成的原因——只存在会话与工作区里，一次事故全没。⇒ 即刻起按批落 commit，⛔ 攒到收官。
 
