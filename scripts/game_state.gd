@@ -107,6 +107,10 @@ var _meta_inited := false
 var _meta_future_version := false
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
+## SPR43 V-C10（单 §四）：未注册键的静默 return 必须可见。本进程内累计命中数与按键 census，
+## 由 game_main 的 [SMOKE-S43-AUDIO] 探针末行印出——⛔ 让"没接上的声音"继续以零成本通过全部门。
+var sfx_missing_hits := 0
+var sfx_missing_keys: Dictionary = {}
 var _slow_tween: Tween
 
 
@@ -867,6 +871,15 @@ func _sigil_persist_selftest() -> void:
 
 func sfx(name: String, pitch := 1.0, volume_db := 0.0) -> void:
 	if not Assets.SFX.has(name):
+		# V-C10：这里原来是一条零成本静默 return（⛔ 日志／⛔ 计数／⛔ 报错）——玩家听到的是"没声音"，盘上⛔ 留痕。
+		# 计数全量记；Dev.check 每个键只报第一次，免得同一只哑音把 [ERR] 刷成噪音。
+		# ⛔ 为了让探针绿而删掉本行 has() 判断（那是把尺子砸了）；⛔ 在此碰 rng／物理。
+		sfx_missing_hits += 1
+		var seen: int = int(sfx_missing_keys.get(name, 0)) + 1
+		sfx_missing_keys[name] = seen
+		if seen == 1:
+			Dev.check(false, "sfx_missing_key",
+				"未注册音频键 \"%s\" 被调用（本进程第 %d 次命中）" % [name, sfx_missing_hits])
 		return
 	var vol: float = volume_db + _coef_db("sfx")
 	for p in _sfx_pool:

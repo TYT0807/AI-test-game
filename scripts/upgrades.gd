@@ -8,7 +8,7 @@ const POOL := [
 	{"id": "speed", "name": "疾速靴", "desc": "移动速度 +12%", "icon": "boots", "max": 5, "tag": "surv"},
 	{"id": "hp", "name": "生命强化", "desc": "生命上限 +1，并回满", "icon": "face", "max": 4, "tag": "surv"},
 	{"id": "bomb", "name": "雷火补给", "desc": "雷火携带上限 +1，并补满", "icon": "bomb", "max": 3, "tag": "elem"},
-	{"id": "turret", "name": "游灯升级", "desc": "解锁 / 升级游灯 Mk", "icon": "drone", "max": 4, "tag": "surv"},
+	{"id": "turret", "name": "悬铃调音", "desc": "解锁 / 升级悬铃 Mk", "icon": "drone", "max": 4, "tag": "surv"},
 	{"id": "magnet", "name": "磁力吸引", "desc": "拾取范围 +50%", "icon": "diamond", "max": 4, "tag": "surv"},
 	{"id": "crit", "name": "弱点洞悉", "desc": "暴击率 +15%（双倍伤害）", "icon": "ears", "max": 3, "tag": ["fire", "elem"]},
 	{"id": "velocity", "name": "投射轨迹加速", "desc": "光霰飞行速度 +25%", "icon": "dot", "max": 3, "tag": "fire"},

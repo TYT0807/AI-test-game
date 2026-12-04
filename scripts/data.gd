@@ -689,7 +689,7 @@ const FLAVOR := {
 	"relics/mag": "深膛。少整备一回，多活一秒。",
 	"relics/eye": "猎手印记。暴击看天，装了看常。",
 	"relics/radar": "六感警报。无敌更长，走位更滑。",
-	"relics/drone": "双游灯。多一盏照着。",
+	"relics/drone": "双悬铃。多一枚跟着。",
 	"relics/heart": "黄金心脏。上限加一还回满，见到就拿。",
 	"relics/mr_resoshield": "谐振护盾。共鸣爆发送盾，盾在毒不侵。",
 	"relics/mr_kinetic": "动能转换器。挨打跑得快，疼也值。",

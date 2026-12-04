@@ -114,6 +114,7 @@ var _boost_ticked := false  # 本局引导加成是否已递减（防止结算 +
 var _telegraphs := 0
 var _smoke := false
 var _smoke_frame := 0
+var _s43_audio_done := false	# SPR43 音频接线探针只跑一次（单 §三 P0 判据），⛔ 每报一次染一行日志形状
 var _smoke_door_repeat: Dictionary = {}   # BUG-001：按层记录同一过门重复次数
 var _smoke_stall_pos: Vector2 = Vector2.ZERO
 var _smoke_stall_t: float = 0.0
@@ -246,6 +247,57 @@ func _ready() -> void:
 		var t: Texture2D = upgrade_panel._icon_for("__rg7_missing_key__")
 		Dev.check(t != null, "rg7", "upgrade_panel 对不存在的图标 key 返回 null")
 		print("[RG-7] upgrade_panel._icon_for(nonexistent) texture=%s" % ("ok" if t != null else "NULL"))
+	# ---- SPR43 V-A 悬铃正名锁（单：SPR43_实施单_编程侧_正名墨笠与文案断言连带.md §3；措辞逐字取 V-A1／V-A2／V-A4）----
+	# ⛔ 影响 rng、⛔ 写运行时状态：只回读 Relics.POOL／Upgrades.POOL／Data.FLAVOR 与面板取图。
+	if _smoke:
+		var bl_checked := 0
+		var bl_failed := 0
+		var bl_declared := 7
+		var bl_drone: Dictionary = {}
+		for bl_r in Relics.POOL:
+			if str(bl_r.get("id", "")) == "drone":
+				bl_drone = bl_r
+		var bl_turret: Dictionary = {}
+		for bl_u in Upgrades.POOL:
+			if str(bl_u.get("id", "")) == "turret":
+				bl_turret = bl_u
+		var bl_old_hits := 0
+		for bl_r2 in Relics.POOL:
+			for bl_v1 in bl_r2.values():
+				if str(bl_v1).contains("\u6e38\u706f"):
+					bl_old_hits += 1
+		for bl_u2 in Upgrades.POOL:
+			for bl_v2 in bl_u2.values():
+				if str(bl_v2).contains("\u6e38\u706f"):
+					bl_old_hits += 1
+		for bl_k in Data.FLAVOR:
+			if str(Data.FLAVOR[bl_k]).contains("\u6e38\u706f"):
+				bl_old_hits += 1
+		var bl_icon: Texture2D = upgrade_panel._icon_for("drone")
+		var bl_at: AtlasTexture = bl_icon as AtlasTexture
+		var bl_icon_ok: bool = bl_at != null and bl_at.atlas == Assets.T_TURRET and bl_at.region == Assets.TURRET_FRAME_A
+		var bl_cases := [
+			[str(bl_drone.get("name", "<无>")) == "双悬铃",
+				"V-A2 遗物 name 逐字「双悬铃」（实测 %s）" % str(bl_drone.get("name", "<无>"))],
+			[str(bl_drone.get("desc", "<无>")) == "再悬一枚残响之铃",
+				"V-A2 遗物 desc 逐字「再悬一枚残响之铃」（实测 %s）" % str(bl_drone.get("desc", "<无>"))],
+			[str(bl_turret.get("name", "<无>")) == "悬铃调音",
+				"V-A2 升级 name 逐字「悬铃调音」（实测 %s）" % str(bl_turret.get("name", "<无>"))],
+			[str(bl_turret.get("desc", "<无>")) == "解锁 / 升级悬铃 Mk",
+				"V-A2 升级 desc 逐字「解锁 / 升级悬铃 Mk」（实测 %s）" % str(bl_turret.get("desc", "<无>"))],
+			[str(Data.FLAVOR.get("relics/drone", "<无>")) == "双悬铃。多一枚跟着。",
+				"V-A2 手记 value 逐字「双悬铃。多一枚跟着。」（实测 %s）" % str(Data.FLAVOR.get("relics/drone", "<无>"))],
+			[bl_old_hits == 0,
+				"V-A1 旧名清零：遗物池／升级池／手记里旧名命中数 == 0（实测 %d）" % bl_old_hits],
+			[bl_icon_ok,
+				"V-A4 id 未动：_icon_for(drone) 仍回 Assets.T_TURRET ＋ TURRET_FRAME_A（实测 %s）" % ("ok" if bl_icon_ok else "漂移/NULL")],
+		]
+		for bl_c in bl_cases:
+			bl_checked += 1
+			if not Dev.check(bool(bl_c[0]), "s43bell", str(bl_c[1])):
+				bl_failed += 1
+		print("[SMOKE-S43-BELL] done checked=%d declared=%d failed=%d old_name_hits=%d self_consistent=%s" % [
+			bl_checked, bl_declared, bl_failed, bl_old_hits, str(bl_checked == bl_declared)])
 
 	if _smoke:
 		# 固定种子可复现某张地图：SMOKE_SEED=12345
@@ -379,6 +431,68 @@ func _ready() -> void:
 		_smoke_controller_start()
 
 
+## SPR43 音频接线 P0 探针（单 §三 判据／§四 V-C9／§六.1）：注册↔调用集差的**运行时侧**。
+## 静态脚本只能看字面量键，本探针管两件事：① 两只新键真在表上且指向对的文件；② V-C10 的
+## `Game.sfx_missing_hits` 在本进程真为 0（⛔ 靠"我 grep 过"判绿——grep 看不见变量键／三元式第二段）。
+## ⛔ 写任何游戏状态、⛔ 碰 rng、⛔ 调 sfx()：只回读，一枪不开，免得探针自己挪动 E1 三指纹。
+func _smoke_s43_audio_probe() -> void:
+	if _s43_audio_done:
+		return
+	_s43_audio_done = true
+	var ad_checked := 0
+	var ad_failed := 0
+	var ad_declared := 8
+	var ad_suffix_res: Resource = Assets.SFX.get("suffix") as Resource
+	var ad_power_res: Resource = Assets.SFX.get("powerup") as Resource
+	var ad_step_res: Resource = Assets.SFX.get("footstep") as Resource
+	var ad_step_path := "" if ad_step_res == null else str(ad_step_res.resource_path)
+	# 步频账（口径 §五 新条：两个分母同条并印，⛔ 只报一个让读者自己对）：
+	#   walk_ticks＝时钟真推进的拍（移动且动画是 walk_*）；moving_ticks＝所有移动拍（含开火时动画切到
+	#   attack 而被冻结相位的拍）。hz_walk 是构造步频（≈1/周期），hz_moving 是玩家实际听到的密度。
+	# raw delta 在 smoke 里被 Engine.time_scale=2.0 放大过（见 player.gd:181 E6 注），故 wall 口径单列。
+	var ad_cycle: float = float(player._step_cycle)
+	var ad_walk_sec: float = float(player._step_walk_ticks) * Game.FIXED_DT
+	var ad_moving_sec: float = float(player._step_moving_ticks) * Game.FIXED_DT
+	var ad_hz_walk := float(player._step_plays) / ad_walk_sec if ad_walk_sec > 0.0 else 0.0
+	var ad_hz_moving := float(player._step_plays) / ad_moving_sec if ad_moving_sec > 0.0 else 0.0
+	var ad_hz_ceiling := 1.0 / ad_cycle if ad_cycle > 0.0 else 0.0
+	var ad_cycle_frames := int(round(ad_cycle * 60.0))
+	var ad_cases := [
+		[Assets.SFX.has("suffix"), "V-C9 suffix 已注册（单 §一 取甲：别名复用 sfx_powerup.wav）"],
+		[ad_suffix_res != null and ad_suffix_res == ad_power_res,
+			"V-C9 suffix 与 powerup 指向同一 Resource（实测 %s）%s" % [
+				"null" if ad_suffix_res == null else str(ad_suffix_res.resource_path),
+				"" if ad_suffix_res != null and ad_suffix_res == ad_power_res else "⇒ 别名断链"]],
+		[Assets.SFX.has("footstep"), "V-C9 footstep 已注册（单 §二 取甲：孤儿件首次接线）"],
+		[ad_step_path.ends_with("resources/audio/sfx_footstep.wav"),
+			"footstep 放的是那支孤儿件本身（实测 %s）" % ad_step_path],
+		[Game.sfx_missing_hits == 0,
+			"V-C10 本进程未注册键命中数 == 0（实测 %d，键 %s）" % [Game.sfx_missing_hits, str(Game.sfx_missing_keys)]],
+		[player._step_plays >= 3,
+			"步频门真的在响：plays >= 3（实测 %d／行走 %.1f sim 秒／移动 %.1f sim 秒）" % [
+				player._step_plays, ad_walk_sec, ad_moving_sec]],
+		[ad_cycle > 0.0 and ad_hz_ceiling < 4.0 and ad_hz_walk < 4.0 and ad_hz_moving < 4.0,
+			"⛔ 机关枪：构造上限 1/周期=%.2f Hz、行走秒=%.2f Hz、移动秒=%.2f Hz 三者皆 < 4.0（周期 %.3f s＝%d 物理帧）" % [
+				ad_hz_ceiling, ad_hz_walk, ad_hz_moving, ad_cycle, ad_cycle_frames]],
+		[player._step_plays < 2 or (player._step_gap_min >= ad_cycle_frames - 1 and player._step_suppressed == 0),
+			"每步至少隔满一个步幅且无同帧叠声：gap_min=%d ≥ 周期帧 %d-1、suppressed=%d（gap=%d—%d plays=%d）" % [
+				player._step_gap_min, ad_cycle_frames, player._step_suppressed,
+				player._step_gap_min, player._step_gap_max, player._step_plays]],
+	]
+	for ad_c in ad_cases:
+		ad_checked += 1
+		if not Dev.check(bool(ad_c[0]), "s43audio", str(ad_c[1])):
+			ad_failed += 1
+	print(("[SMOKE-S43-AUDIO] done checked=%d declared=%d failed=%d missing_hits=%d missing_keys=%s "
+		+ "step_plays=%d walk_ticks=%d moving_ticks=%d hz_ceiling=%.2f hz_walk=%.2f hz_moving=%.2f "
+		+ "cycle=%.4fs/%df gap=%d—%d suppressed=%d vol_db=-9.0 time_scale=%.1f frame=%d self_consistent=%s") % [
+			ad_checked, ad_declared, ad_failed, Game.sfx_missing_hits, str(Game.sfx_missing_keys),
+			player._step_plays, player._step_walk_ticks, player._step_moving_ticks,
+			ad_hz_ceiling, ad_hz_walk, ad_hz_moving, ad_cycle, ad_cycle_frames,
+			player._step_gap_min, player._step_gap_max, player._step_suppressed,
+			Engine.time_scale, _smoke_frame, str(ad_checked == ad_declared)])
+
+
 func _process(delta: float) -> void:
 	_tick_hitstop()  # [S41-R99-H] 消费点（⛔ 包住 _process 本体：本行之后全部照跑＝渲染/HUD/探针计时）
 	_trauma = maxf(0.0, _trauma - 2.4 * delta)
@@ -390,6 +504,11 @@ func _process(delta: float) -> void:
 		_tick_floor_theme(delta)
 	if _smoke:
 		_smoke_frame += 1
+		# SPR43 音频接线探针：一车只印一行（⛔ 进 `% 150` 报告块，那会染 `[SMOKE] t=` 的日志形状）。
+		# 1200＝本车末帧约 1593（`[SMOKE] t=53.1` ÷ 每 150 帧推进 2.5 sim 秒反推）里最晚的安全界，
+		# 取样越大步频实测越可信；⛔ 取 ≥1593，那会让探针整车不触发＝静默假绿。
+		if not _s43_audio_done and _smoke_frame >= 1200:
+			_smoke_s43_audio_probe()
 		if OS.get_environment("SMOKE_REPRO_TRACE") != "" and _smoke_frame % 150 == 0:
 			print("[SMOKE-META-EXTRA] repro frame=%d time=%.4f" % [_smoke_frame, Game.time])
 		if OS.get_environment("SMOKE_DUMP") != "" and (_smoke_frame == 240 or _smoke_frame % 1200 == 0):

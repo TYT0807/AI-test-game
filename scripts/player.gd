@@ -109,6 +109,16 @@ var _reload_gen := 0
 var _swap_t := 0.0
 var _fire_cd := 0.0
 var _heavy_hold_t := 0.0	# R99a §H-2：长按 melee_heavy 的累计秒数——按下期间累加、松手当帧结算后立即归零（⛔ 另起第二把秒表）。
+## SPR43 音频接线 P0-②：脚步声步进时钟与它的账（口径见 `_tick_footsteps()`）。全部实例态，⛔ 持久化、⛔ 进观测指纹。
+var _step_t := 0.0
+var _step_frame := -1
+var _step_plays := 0
+var _step_suppressed := 0
+var _step_moving_ticks := 0
+var _step_walk_ticks := 0	# 时钟真推进的拍数（移动且动画是 walk*）——步频的两个分母之一，与 moving 同条并印
+var _step_cycle := 0.0	# 最近一次量到的行走周期（秒），只供探针印数，⛔ 当判定分母的替身
+var _step_gap_min := 0
+var _step_gap_max := 0
 ## R106 WP2b：本拍补投标记；只置位，具体动作仍走原输入更新与三闸。
 var _r106_replay_shoot := false
 var _r106_replay_aim := Vector2.DOWN
@@ -663,6 +673,55 @@ func _update_anim(delta: float) -> void:
 
 	if _stance_probe:
 		_sample_stance(delta, moving)
+	_tick_footsteps(moving)
+
+
+## 步行一格的周期：跟着图集走（walk_* 4 格 ÷ 12fps = 0.333s），⛔ 写死秒数——补帧／改 fps 自动跟。
+## 取当前动画名：朝向一换周期跟着换，⛔ 拿 walk_down 一份常量册代表三只脚。
+func _walk_cycle_len() -> float:
+	var anim: String = sprite.animation
+	if sprite.sprite_frames == null or not anim.begins_with("walk"):
+		return 0.0
+	if not sprite.sprite_frames.has_animation(anim):
+		return 0.0
+	return float(sprite.sprite_frames.get_frame_count(anim)) \
+		/ maxf(float(sprite.sprite_frames.get_animation_speed(anim)), 1.0)
+
+
+## SPR43 音频接线 P0-②（单 §二，落法取甲）：行走步声挂点。只在移动态落声、每物理拍最多一次
+## （`_step_frame` 闸＝「同一帧多只脚不叠声」的结构性保证，拦到第二次就记 `_step_suppressed`）。
+## 🔴 累计走 `Game.FIXED_DT` 而⛔ raw `delta`：面板暂停期间本节点停摆而仿真时钟照走（S43 实测记录 §11.5
+##    拖尾 +18／+30 拍），拿 `delta` 累计会让步频随 `--fixed-fps`／掉帧漂——只量得动仿真节拍的数才可复现。
+## 🔴 停步／开火（动画切到 attack，`_walk_cycle_len()` 回 0）时**冻结**相位而⛔ 归零：归零会让每次起步
+##    都要先走完一整个周期才落第一声（实测 12345 车 4 声／241 移动拍＝0.99 Hz，听感是"迈了两步没声"），
+##    冻结则起步即落步、之后严格按步幅走。开火期间不出 footstep 正是「⛔ 抢战斗音」的顺带保证。
+## ⛔ 碰 rng（pitch 恒 1.0，⛔ fx_rng 抖程＝会挪 E1 指纹）、⛔ 改速度／碰撞／`delta` 消费顺序。
+func _tick_footsteps(moving: bool) -> void:
+	if not moving:
+		return
+	_step_moving_ticks += 1
+	var cycle := _walk_cycle_len()
+	if cycle <= 0.0:
+		return
+	_step_cycle = cycle
+	_step_walk_ticks += 1
+	_step_t += Game.FIXED_DT
+	if _step_t < cycle:
+		return
+	_step_t = 0.0
+	var pf: int = Engine.get_physics_frames()
+	if pf == _step_frame:
+		_step_suppressed += 1
+		return
+	if _step_frame >= 0:
+		var gap: int = pf - _step_frame
+		if _step_gap_min == 0 or gap < _step_gap_min:
+			_step_gap_min = gap
+		if gap > _step_gap_max:
+			_step_gap_max = gap
+	_step_frame = pf
+	_step_plays += 1
+	Game.sfx("footstep", 1.0, -9.0)
 
 
 ## 动画自身时长：跟着图集走（4 格 ÷ 12fps = 0.333s），⛔ 写死秒数——补帧一变它自动跟。

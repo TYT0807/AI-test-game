@@ -36,6 +36,11 @@ const SFX := {
 	"melee_sw": preload("res://resources/audio/sfx_shoot.wav"),
 	"melee_hit": preload("res://resources/audio/sfx_hit.wav"),
 	"melee_heavy": preload("res://resources/audio/sfx_hit.wav"),
+	# SPR43 音频接线 P0（单：SPR43_实施单_编程侧_音频接线缺口两则与正向清单.md §一／§二，均取甲）：
+	# suffix＝词缀触发，注册为 powerup 的别名（获得族）；⛔ 复用 secret（空间发现族，会让玩家找不存在的密道）。
+	# footstep＝原孤儿件 sfx_footstep.wav 首次接线；调用点在 player.gd 的 _tick_footsteps()。
+	"suffix": preload("res://resources/audio/sfx_powerup.wav"),
+	"footstep": preload("res://resources/audio/sfx_footstep.wav"),
 }
 
 const MUSIC := [

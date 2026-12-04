@@ -14,7 +14,7 @@ const POOL := [
 	{"id": "mag", "name": "深膛", "desc": "所有武器器膛 +4", "icon": "relic_mag"},
 	{"id": "eye", "name": "猎手印记", "desc": "暴击率 +10%", "icon": "relic_eye"},
 	{"id": "radar", "name": "六感警报", "desc": "无敌时间延长，移速 +8%", "icon": "relic_radar"},
-	{"id": "drone", "name": "双游灯", "desc": "再召唤一座游灯", "icon": "relic_drone"},
+	{"id": "drone", "name": "双悬铃", "desc": "再悬一枚残响之铃", "icon": "relic_drone"},
 	{"id": "heart", "name": "黄金心脏", "desc": "生命上限 +1 并回满", "icon": "relic_heart"},
 	# ---- SPR7：局外解锁内容（增量：未解锁不进池，解锁后进池）----
 	{"id": "mr_resoshield", "name": "谐振护盾", "desc": "残响共鸣爆发时获得 1 层护盾，护盾存在时免疫中毒",
