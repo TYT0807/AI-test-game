@@ -70,7 +70,7 @@
 | C3 门限写明 | 口径「C3 门限法写明：相对门 -10 LU ＋ 绝对门 -70 LUFS」 | 绝对门 −70.0 LUFS＋相对门 −10.0 LU／块 400 ms／重叠 75％／K 偏置 −0.691（闸内打印常量） |
 | C4 被堵项如实挂账 | 口径「C4 被堵项如实挂账 ＝ 双尺制」 | 现读：mp3 解码**在册**、libmp3lame 编码**在册**、本枚新装＝否 ⇒ 两条字面基线被否证，挂裁定（§7-1） |
 | C5 真峰上界 | 口径「C5 ⛔ 削波：任一交付件 true-peak ⩽ -1 dBTP」 | 13 件全部 ≤ −1 dBTP，越界 **0 件**。🔴 最高＝**`sfx_footstep.wav` −2.03 dBTP**（次 `sfx_reload −2.15`／`sfx_hit −2.28`／`sfx_shoot −2.61`；`sfx_enemy_die −2.92` 只排**第 5**）——本行上一版把最高件写成 `sfx_enemy_die −2.92` 是我取数时看错行，主理人现读纠正、我复核一致（判据正本同句已同步：`SPR42_音频条款核验与AUDIO_GATE.md` G-A3 行）。逐件数据自本枚起并入闸的**同一个 `rows`**：`_tools/spr43_audio/pcm/gate_result.json` **rows 3→13**，新增 `covers` 列标覆盖面（BGM＝`C1-C3+C5`／SFX＝`C5`）＋顶层 `c5` 汇总块 ⇒「任一交付件」这句话有 13 行数据撑着 |
-| C6 玩家可控 | 本枚新增（`_tools/spr43_audio/c6_probe.gd`） | 主音量拖到 0 → 总线 **−60.000 dB**；0.5 → **−6.021 dB**（期望 −6.02）；收尾还原 −0.000＝入口 −0.000；三滑块在册。链路走 `game_state.gd:1246` 与 `menu.gd:1048-1050→1089-1092` |
+| C6 玩家可控 | 本枚新增（`_tools/spr43_audio/c6_probe.gd`） | 主音量拖到 0 → 总线 **−60.000 dB**；0.5 → **−6.021 dB**（期望 −6.02）；收尾还原 −0.000＝入口 −0.000；三滑块在册。链路走 `game_state.gd:1259`（重锚 12-05，原引 `:1246`） 与 `menu.gd:1048-1050→1089-1092` |
 
 ⚠ 一条告警：`bgm_finale` 上 ffmpeg 自己的两算法差 **0.290 LU**（`ebur128 −20.000` vs `loudnorm −20.290`）
 ⇒ 参考侧本身不是单一真值，本闸以 `ebur128` 为准并把该差值记账。
@@ -739,7 +739,7 @@ pffix_2    0 0 0 0 18 18 18 18 …(恒 18)
 - 四车都在**第 5 条** `[SMOKE]` 一次性跳到 +18 后不再动 ⇒ 第一次面板暂停＝**18 tick**，两车⛔ 不等。
 - `l2fix60` 车2 在第 6→7 条之间**再多停 12 tick**（30 vs 18）——这正是 11.6 里 `kills` 从 L6∕L7 之间开始固化、`t=` 从此恒差 0.2 秒的那一段。
 - 暂停落点（逐字）：`scripts/upgrade_panel.gd:163` `get_tree().paused = true`、`:165` `if autopilot and OS.get_environment("SMOKE_NO_AUTOPICK") == "":`、`:166-168` `Game.safe_delay(0.5, self, true, func() -> void: if _root.visible: _pick(0))`、`:276` `get_tree().paused = false`。
-- 暂停期间时钟照走：`scripts/game_state.gd:571`(前缀串)无关；关键是 `:115` `process_mode = Node.PROCESS_MODE_ALWAYS`、`:132` `func _process(_delta: float) -> void:`、`:137` `time += FIXED_DT`；`:927/929` `safe_delay` → `get_tree().create_timer(sec, process_always)`。
+- 暂停期间时钟照走：`scripts/game_state.gd:571`(前缀串)无关；关键是 `:119`（重锚 12-05，原 `:115`）`process_mode = Node.PROCESS_MODE_ALWAYS`、`:136`（重锚 12-05，原 `:132`）`func _process(_delta: float) -> void:`、`:141`（重锚 12-05，原 `:137`）`time += FIXED_DT`；`:942`（重锚 12-05，原 `:927/929`；现为单行）`safe_delay` → `get_tree().create_timer(sec, process_always)`。
 - `game_main` 侧⛔ `PROCESS_MODE_ALWAYS`（继承默认）⇒ `scripts/game_main.gd:443` `_smoke_frame += 1` 在暂停帧里停，`Game.time` 不停。
 - **探针自身改变分岔点**（只报事实）：`esig` 对首差 phf=339（面板暂停之前），⛔ 探针的 `l2fix60` 对首差在 `[SMOKE]` 第 6 条（第一次自动选卡之后），`pffix` 对 `kills` 首差 f=734。三对⛔ 给出同一个分岔 tick。
 
@@ -771,7 +771,7 @@ pffix_2    0 0 0 0 18 18 18 18 …(恒 18)
 1. **`fx_rng`⛔ 未播种——本枚查证后否证（且差点是自己筛子砍出来的）**：`grep -rn "\.seed *=" scripts/ | wc -l` → **27**，其中 `fx_rng.seed` **2** 条：`scripts/game_state.gd:331-332` `func reset_fx_rng()` → `fx_rng.seed = int(hash("spr8_fx:%d" % run_seed))`（播种）与 `scripts/game_main.gd:8637`（F01 断言，⛔ 赋值）。调用点 `scripts/game_state.gd:363`（`reset()` 内）∕`scripts/game_main.gd:1696`，且 `:1695` `Game.run_seed = Game.rng.seed`；`scripts/player.gd:1065` 注释同口径。
    ⚠ 本枚第一次跑的是 `grep -rn "\.seed *=" scripts/ | head -20`——**27 条被截成 20 条，`game_state.gd:332` 正好落在截断之后**，于是得到"全仓⛔ 给 fx_rng 播种"这个**假事实**。见 11.11-3。
    ⇒ 该线索⛔ 成立；`fs` 在 f=339 分岔⛔ 因播种缺失，而是被 11.4 的上游状态差带出来的（`scripts/player.gd:925` 每发子弹取一次 `fx_rng` 音高、`:887` 每次挥击取一次）。
-2. **进程内身份进了键**：`scripts/game_main.gd:743` `return "%s:%d" % [attack_id, attacker.get_instance_id()]`——该键存入 `_attack_tells`（`:762`）并被迭代（`:841`、`:5615`）；同族 `scripts/boss.gd:449`、`scripts/boss.gd:608`、`scripts/game_main.gd:5614`、`scripts/slug.gd:749` `var target_id := player.get_instance_id()`。实测同一只 rusher 两车 id 不同（`pfesig_1.log:383` `rusher:4.7:331316464379:false` vs `pfesig_2.log:383` `rusher:4.7:331215801096:false`，本枚现读）。
+2. **进程内身份进了键**：`scripts/game_main.gd:811`（重锚 12-05，原 `:743`） `return "%s:%d" % [attack_id, attacker.get_instance_id()]`——该键存入 `_attack_tells`（`:762`）并被迭代（`:841`、`:5615`）；同族 `scripts/boss.gd:449`、`scripts/boss.gd:608`、`scripts/game_main.gd:5614`、`scripts/slug.gd:749` `var target_id := player.get_instance_id()`。实测同一只 rusher 两车 id 不同（`pfesig_1.log:383` `rusher:4.7:331316464379:false` vs `pfesig_2.log:383` `rusher:4.7:331215801096:false`，本枚现读）。
 3. **仿真路径内无墙钟源**：`grep -rn "get_ticks_msec\|get_ticks_usec\|Time\.get\|OS\.get_ticks" scripts/` 命中 4 处——`scripts/dev_log.gd:36`、`scripts/game_state.gd:674`、`:1129`、`:1237`（后三处＝存档元数据），⛔ 处在战斗∕移动∕抽卡判定里。
 4. **无未播种全局 RNG**：`grep -rn "[^.a-zA-Z_0-9]rand[fi]()\|[^.a-zA-Z_0-9]rand[fi]_r" scripts/ | grep -v "Game\.\|fx_rng\|\brng\.\|#" | wc -l` → **0**（`scripts/weapons.gd:368-369`、`scripts/upgrades.gd:69`、`scripts/relics.gd:53` 四处命中全是注释）。
 5. **现场已有旗标**：`SMOKE_NO_AUTOPICK`（`scripts/upgrade_panel.gd:165`）——本枚⛔ 跑过它；按纪律⛔ 自行动门控跑法，等主理人点单。
@@ -1042,7 +1042,7 @@ secret 1200／＋三支 BGM），无一处需改。主理人给的 **72／215 ms
 `silence_duration 0.0721542 s`（一支 250 ms 的静音尾巴）——怀疑是它被当成了 shoot 的时长。**比值**：
 容器 2.0×、可听 1.46×，⛔「三倍」。
 **处置（本枚定）**：走第二条＝记已知近似，⛔ 把 `melee_sw` 改指 `sfx_hit.wav`。理由：`melee_heavy` 已经
-就是 `sfx_hit.wav`（`assets.gd:38`，且 `player.gd:888` 三元式在真用），再让 `melee_sw` 也指过去，
+就是 `sfx_hit.wav`（`assets.gd:38`，且 `player.gd:947`（重锚 12-05；原引 `:888` 实为 `[SMOKE-STANCE]` 打印，三元式在 `_swing_sfx` @ `:944`）三元式在真用），再让 `melee_sw` 也指过去，
 玩家就⛔ 能从听觉分辨"挥空"与"打中"——**把空挥做成命中音是假阳性反馈**，比"挥音偏薄"更糟。
 已知近似登记如下（本批⛔ 新增素材件，是在册状态）：
 > **已知近似 KA-1**：`melee_sw`（轻击／挥空）复用 `sfx_shoot.wav`（125 ms 容器、93 ms 可听），比命中件
