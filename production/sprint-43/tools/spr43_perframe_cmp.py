@@ -13,7 +13,9 @@ ROW = re.compile(r"^\[PF\] f=(\d+)\b")
 KV = re.compile(r"([a-z_][a-z0-9_]*)=(\S+)")
 INT = ("f", "pf", "phf", "ms", "kills", "en", "rs", "fs", "eb", "pr", "cr", "nb")
 FLOAT = ("d", "gt", "phfr")
-STATE = ("gt", "kills", "en", "rs", "fs", "pl", "eb", "pr", "cr", "nb", "bpos")
+STATE = ("gt", "kills", "en", "rs", "fs", "pl", "eb", "pr", "cr", "nb")
+# R-9：进程内身份列＝整列剔除（⛔ 掩码——掩码让「列存在」继续参与比对，单边类被吹 ×31）
+IDENTITY = ("bpos", "esig")
 IDEAL = 1.0 / 60.0
 
 
@@ -71,24 +73,34 @@ def delta_report(tag, rows):
           % (tag, len(over), 100.0 * len(over) / len(rows), over[:3]))
 
 
-def norm(key, v):
-    # esig/bpos embed get_instance_id(); those numbers are per-process memory identity and
-    # differ on frame 1 by construction, so they are masked before the "first divergence" scan.
-    return re.sub(r"\d{9,}", "#", v) if key in ("esig", "bpos") else v
-
-
 def first_diff(a, b, key):
     n = min(len(a), len(b))
     for i in range(n):
         if key not in a[i] or key not in b[i]:
             return None, "absent"
-        if norm(key, a[i][key]) != norm(key, b[i][key]):
+        if a[i][key] != b[i][key]:
             return a[i]["f"], ""
     return None, "none-within-%d" % n
 
 
+SHUTDOWN_NOISE = re.compile(r"^(ERROR|WARNING):.*(still in use|ObjectDB)", re.M)
+
+
+def scan_extra(path):
+    """Non-[PF] evidence the comparator reports but must not judge on (R-10).
+
+    Identity columns are counted in the raw text: `esig=` is legal-and-empty on some probe
+    builds, and the KV parser drops empty values, which would read as "column absent".
+    """
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        txt = fh.read()
+    return (len(SHUTDOWN_NOISE.findall(txt)), txt.count("[ERR]"),
+            {k: txt.count("%s=" % k) for k in IDENTITY})
+
+
 def main():
-    a, b = parse(sys.argv[1]), parse(sys.argv[2])
+    pa, pb = sys.argv[1], sys.argv[2]
+    a, b = parse(pa), parse(pb)
     ctx = 5
     if "--context" in sys.argv:
         ctx = int(sys.argv[sys.argv.index("--context") + 1])
@@ -96,11 +108,17 @@ def main():
     ratio_report("B", b)
     delta_report("A", a)
     delta_report("B", b)
+    na, ea, ia = scan_extra(pa)
+    nb, eb, ib = scan_extra(pb)
+    print("--- 退场期引擎行（R-10）：A=%d B=%d ｜ 有无＝逐车抖动，⛔ 作跨树判据 ｜ 门控仍取 [ERR]==0（A=%d B=%d）"
+          % (na, nb, ea, eb))
+    ident = ", ".join("%s A/B=%d/%d 行" % (k, ia[k], ib[k]) for k in IDENTITY)
+    print("--- 进程内身份列（R-9）：get_instance_id 派生 ⇒ 整列剔除、不参与比对（在册 %s）" % ident)
     n = min(len(a), len(b))
     dd = [a[i]["f"] for i in range(n) if "d" in a[i] and "d" in b[i] and a[i]["d"] != b[i]["d"]]
     print("--- d= cross-car equality (aligned by index): pairs=%d unequal=%d first=%s" % (n, len(dd), dd[:3]))
     print("--- first differing frame per column ---")
-    for key in STATE + ("phf", "ms", "phfr", "esig"):
+    for key in STATE + ("phf", "ms", "phfr"):
         f, note = first_diff(a, b, key)
         if note == "absent":
             continue
