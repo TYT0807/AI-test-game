@@ -7,6 +7,8 @@
 【路径口径】参数先按**当前工作目录**原样解析，落不到再按**仓根**拼；两处都落不到 ⇒ 记「读不到」。
 【退出码】0 全绿 ／ 1 有红件 ／ 3 闸自身锚点失效（本轮未对任何件作出有效判定，⛔ 计入红件）
          ／ 4 只有读不到件 ／ 5 只有不判收件 ／ 2 本件自身崩（打印原因，⛔ traceback）
+【裁-85】夹具件按**显式文件名前缀**单列：`PROBE_`／`CTRL_`／`ZHULIREN_PROBE_`／`STAIRSAMPLE_`；⛔ 凭「像不像夹具」判断。
+         夹具件仍逐件过闸、判红照样进明细并单列计数，只是⛔ 计入红件／绿件分母、⛔ 单独触发退出码 1（要它参与 rc 请另裁）。
          混炉时优先级：3 > 1 > 4 > 5。
 【裁-64】「尺子过」只能由**现跑尺子取 verdict** 得出；静态名单只印「尺子许可集含该名」。
 【裁-63】许可集按**目标渲染器**判：声明位＝表内 `meta.renderer`；缺字段一律按生产渲染器（最严）；
@@ -329,6 +331,17 @@ def is_frame_table(path):
         for x in fr)
 
 
+# 裁-85：夹具件按**显式文件名前缀**单列计数，不进红件／绿件分母。
+# ⛔ 这里不允许任何「是不是我认识的夹具」式判断——只认这四个前缀，别的一律当生产候选。
+# ③ 排除只影响统计口径：夹具件仍逐件过闸、仍照判红，单列 ≠ 放行。
+FIXTURE_PREFIXES = ("PROBE_", "CTRL_", "ZHULIREN_PROBE_", "STAIRSAMPLE_")
+
+
+def is_fixture(short_name):
+    base = short_name.rsplit("/", 1)[-1]
+    return base.startswith(FIXTURE_PREFIXES)
+
+
 def main():
     args = sys.argv[1:]
     print("== spr43_palette_gate 启动（显式名单＋出处；尺子侧结构锚；⛔ 反射取许可集）==")
@@ -368,21 +381,27 @@ def main():
 
     print("\n== 逐件 ==")
     for r in results:
-        print("%-4s %s  %s B  md5 %s" % (r["class"], r["file"], r["size"], r["md5"]))
+        print("%-4s %s%s  %s B  md5 %s"
+              % (r["class"], r["file"], "〔夹具〕" if is_fixture(r["file"]) else "", r["size"], r["md5"]))
         if r.get("sheet"):
             print("     sheet=%s" % r["sheet"])
         print("     用色 %s" % r["names"])
         for x in r["reasons"]:
             print("     · %s" % x)
 
-    n_red = sum(1 for r in results if r["class"] == "红件")
-    n_green = sum(1 for r in results if r["class"] == "绿件")
-    n_hold = sum(1 for r in results if r["class"] == "不判收")
-    n_miss = sum(1 for r in results if r["class"] == "读不到")
+    prod = [r for r in results if not is_fixture(r["file"])]
+    fix = [r for r in results if is_fixture(r["file"])]
+    n_red = sum(1 for r in prod if r["class"] == "红件")
+    n_green = sum(1 for r in prod if r["class"] == "绿件")
+    n_hold = sum(1 for r in prod if r["class"] == "不判收")
+    n_miss = sum(1 for r in prod if r["class"] == "读不到")
+    fx_cls = {}
+    for r in fix:
+        fx_cls[r["class"]] = fx_cls.get(r["class"], 0) + 1
 
     if scan_mode or n_red or n_hold:
         over_agg = {}
-        for r in results:
+        for r in prod:
             pal = set(n for n, _, _ in RENDERER_PALETTE)
             for nm in r["names"]:
                 if nm not in pal:
@@ -403,15 +422,24 @@ def main():
                   % (RENDERER.replace(os.sep, "/"), 31, 41))
 
     print("\n== 判定汇总 ==")
-    print("扫描件 %d ｜红件 %d ｜绿件 %d ｜不判收 %d ｜读不到 %d"
-          % (len(results), n_red, n_green, n_hold, n_miss))
-    if n_hold:
+    print("扫描件 %d（生产候选 %d ＋ 夹具件 %d）" % (len(results), len(prod), len(fix)))
+    print("生产候选：红件 %d ｜绿件 %d ｜不判收 %d ｜读不到 %d"
+          % (n_red, n_green, n_hold, n_miss))
+    print("夹具件  ：%s  （裁-85：单列，⛔ 不进上面分母；仍逐件过闸、仍照判红）"
+          % (" ｜".join("%s %d" % (k, fx_cls[k])
+                        for k in ("红件", "绿件", "不判收", "读不到") if k in fx_cls) or "0 件"))
+    if fx_cls.get("红件"):
+        print("  夹具红件 %d 件（前缀命中，逐件见上方明细）：%s"
+              % (fx_cls["红件"], "、".join(r["file"].rsplit("/", 1)[-1]
+                                          for r in fix if r["class"] == "红件")[:300]))
+    if n_hold or fx_cls.get("不判收"):
         print("不判收件必须逐件列名计数，⛔ 静默消失（裁-63.4）")
         for r in results:
             if r["class"] == "不判收":
-                print("  不判收 %s 用色计数 %s" % (r["file"], r.get("counts")))
+                print("  不判收%s %s 用色计数 %s"
+                      % ("〔夹具〕" if is_fixture(r["file"]) else "", r["file"], r.get("counts")))
     if n_red:
-        has_live = any("尺子过、渲染器炸" in x for r in results for x in r["reasons"])
+        has_live = any("尺子过、渲染器炸" in x for r in prod for x in r["reasons"])
         print("结论：**红 —— 生产渲染器吃不下这些色名/图元**%s"
               % ("（其中含尺子现跑 ACCEPTED ⇒ 尺子过、渲染器炸）" if has_live else "（尺子现跑已同步拒收）"))
         return 1
