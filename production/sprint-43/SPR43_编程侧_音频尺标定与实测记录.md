@@ -1101,7 +1101,7 @@ names bgm_overworld/outlaw/finale.mp3 ＋ sfx_{boom,enemy_die,footstep,hit,picku
 | 打印块行范围 | `scripts/game_main.gd:**486-493**` | `sed -n '486,493p'`（裁定册写的是 `:486-494`，**第 494 行不属该块**） |
 | 键数 | **17 个 `名=` 键** | `python - <<'PY'` 数格式串 `([a-z_]+)=%` ⇒ `checked declared failed missing_hits missing_keys step_plays walk_ticks moving_ticks hz_ceiling hz_walk hz_moving cycle gap suppressed time_scale frame self_consistent` |
 | 替换值数 | **19 个** | `cycle=%.4fs/%df` 与 `gap=%d—%d` 一键两值 |
-| 与裁定册的差 | 册里写「那一行印 **16 个量**」 | 我现读＝**17 键／19 值**。⚠ 差异集中在 `self_consistent=%s`（该键现读在盘上）。**⛔ 我按 16 落册**——按实数登记，等主理人裁是否把 16 当历史快照 |
+| 与裁定册的差 | 册里写「那一行印 **16 个量**」 | 我现读＝**17 键／19 值**。⚠ 差异集中在 `self_consistent=%s`（该键现读在盘上）。**裁-80 已裁**（正本 `裁78至80…md:70-75`）：正确数 **19 个量**、「16 个量」作废。本行原挂「我按 16 落册等你裁」现收口。三个数并立不互斥：`名=%` 计 **17**、`名=` 含常量 `vol_db=-9.0` 计 **18**、格式串占位符计 **19**（`cycle` 一键两值＋`gap` 一键两值） |
 
 配套改的两条 `player.gd` 指针（§12.1／§12.3，本枚就地重锚并注明漂移）：`suffix` 调用 `:1581`→**`:1587`**（漂 6 行）、`footstep` 调用 `:711`→**`:724`**（漂 13 行）。两条均由主理人 `核验_音频接线批`§2-E 抓出、我 `sed -n` 现读复核后才改，**⛔ 直接采信其报数**。
 `scripts/player.gd` 现读 `md5 a60ca750e3cc`／3154 行＝与 §12.0 表「改后」列逐字相同 ⇒ **漂移是我落册时就写错的，⛔ 归因于后续改动**。
