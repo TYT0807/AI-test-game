@@ -8,6 +8,8 @@
 【退出码】0 全绿 ／ 1 有红件 ／ 3 闸自身锚点失效（本轮未对任何件作出有效判定，⛔ 计入红件）
          ／ 4 只有读不到件 ／ 5 只有不判收件 ／ 2 本件自身崩（打印原因，⛔ traceback）
 【裁-85】夹具件按**显式文件名前缀**单列：`PROBE_`／`CTRL_`／`ZHULIREN_PROBE_`／`STAIRSAMPLE_`；⛔ 凭「像不像夹具」判断。
+         裁-90 ① 另点名补入五个完整文件名（`BOB_BAD_shift2`／`BOB_control_walk`／`NEGATIVE_control_box_stack`／
+         `POSITIVE_control_stair_humanoid`／`SELFTEST_min_stable_outline_walk`）；夹具红件不单独触发退出码 1（裁-90 ② 已确认）。
          夹具件仍逐件过闸、判红照样进明细并单列计数，只是⛔ 计入红件／绿件分母、⛔ 单独触发退出码 1（要它参与 rc 请另裁）。
          混炉时优先级：3 > 1 > 4 > 5。
 【裁-64】「尺子过」只能由**现跑尺子取 verdict** 得出；静态名单只印「尺子许可集含该名」。
@@ -335,11 +337,15 @@ def is_frame_table(path):
 # ⛔ 这里不允许任何「是不是我认识的夹具」式判断——只认这四个前缀，别的一律当生产候选。
 # ③ 排除只影响统计口径：夹具件仍逐件过闸、仍照判红，单列 ≠ 放行。
 FIXTURE_PREFIXES = ("PROBE_", "CTRL_", "ZHULIREN_PROBE_", "STAIRSAMPLE_")
+# 裁-90 ①：上面四个前缀漏了这五件（工坊历轮造的对照样本），按**完整文件名**点名补入——仍⛔ 凭「像不像夹具」判断。
+# 新增夹具须先登记再用，并写清谁造的、测哪条腿（裁-90 ①）。
+FIXTURE_NAMES = ("BOB_BAD_shift2.json", "BOB_control_walk.json", "NEGATIVE_control_box_stack.json",
+                 "POSITIVE_control_stair_humanoid.json", "SELFTEST_min_stable_outline_walk.json")
 
 
 def is_fixture(short_name):
     base = short_name.rsplit("/", 1)[-1]
-    return base.startswith(FIXTURE_PREFIXES)
+    return base.startswith(FIXTURE_PREFIXES) or base in FIXTURE_NAMES
 
 
 def main():
@@ -429,7 +435,7 @@ def main():
           % (" ｜".join("%s %d" % (k, fx_cls[k])
                         for k in ("红件", "绿件", "不判收", "读不到") if k in fx_cls) or "0 件"))
     if fx_cls.get("红件"):
-        print("  夹具红件 %d 件（前缀命中，逐件见上方明细）：%s"
+        print("  夹具红件 %d 件（前缀或裁-90 ① 点名命中，逐件见上方明细）：%s"
               % (fx_cls["红件"], "、".join(r["file"].rsplit("/", 1)[-1]
                                           for r in fix if r["class"] == "红件")[:300]))
     if n_hold or fx_cls.get("不判收"):
