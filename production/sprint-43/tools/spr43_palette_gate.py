@@ -6,12 +6,19 @@
 
 【路径口径】参数先按**当前工作目录**原样解析，落不到再按**仓根**拼；两处都落不到 ⇒ 记「读不到」。
 【退出码】0 全绿 ／ 1 有红件 ／ 3 闸自身锚点失效（本轮未对任何件作出有效判定，⛔ 计入红件）
-         ／ 4 只有读不到件 ／ 5 只有不判收件 ／ 2 本件自身崩（打印原因，⛔ traceback）
+         ／ 4 只有读不到件 ／ 5 只有不判收件 ／ 6 有判收不成立件（裁-93 ②）／ 2 本件自身崩（打印原因，⛔ traceback）
 【裁-85】夹具件按**显式文件名前缀**单列：`PROBE_`／`CTRL_`／`ZHULIREN_PROBE_`／`STAIRSAMPLE_`；⛔ 凭「像不像夹具」判断。
          裁-90 ① 另点名补入五个完整文件名（`BOB_BAD_shift2`／`BOB_control_walk`／`NEGATIVE_control_box_stack`／
          `POSITIVE_control_stair_humanoid`／`SELFTEST_min_stable_outline_walk`）；夹具红件不单独触发退出码 1（裁-90 ② 已确认）。
          夹具件仍逐件过闸、判红照样进明细并单列计数，只是⛔ 计入红件／绿件分母、⛔ 单独触发退出码 1（要它参与 rc 请另裁）。
-         混炉时优先级：3 > 1 > 4 > 5。
+         混炉时优先级：3 > 1 > 6 > 4 > 5。
+【裁-93】判收前提腿（正本：`SPR43_主理人裁定_裁93至96_尺版本字段与预览绑定.md`，裁定选项 a）：
+         每件判收件必须带 `meta.caliber.ruler_md5`，且值＝**本次现跑的尺 md5**；缺字段／非字符串／对不上 ⇒ 该件
+         归类「判收不成立」，单列计数、⛔ 进绿件分母、⛔ 进红件分母、触发退出码 6。
+         ⛔ 不开豁免名单、⛔ 不因「分母好看」放软、⛔ 不因件多而只抽样。
+         取值口径：本仓裁定与判卡一律用 **8 位短式** md5（如 `9bfed4ba`），故接受「完整 32 位相等」或「≥8 位十六进制前缀相等」；
+         短于 8 位、非十六进制、或前缀不符 ⇒ 一律不成立（此长度口径为主理人未裁项，见回报 §16.4）。
+         色名／图元越界的**事实**不随归类改写而消失：`pre_caliber` 保留落腿前的归类，判定汇总里印「其中本应红 M 件」并逐件列名。
 【裁-64】「尺子过」只能由**现跑尺子取 verdict** 得出；静态名单只印「尺子许可集含该名」。
 【裁-63】许可集按**目标渲染器**判：声明位＝表内 `meta.renderer`；缺字段一律按生产渲染器（最严）；
          ⛔ 从 sheet 名／文件名／目录推断；声明为非生产渲染器 ⇒ 「不判收」，⛔ 判绿。
@@ -64,6 +71,7 @@ NON_COLOR_UPPER = ("PNG_SIG",)   # 反射会误当色名的模块级常量（spr
 
 G_FAILS = []   # 闸自身锚点/契约失效（G 类）
 RULER_SLOTS_CACHE = []   # 由 gate_startup 的结构锚现读填入，⛔ 写死
+RULER_MD5_CACHE = []     # 由 gate_startup 现读填入＝本次判收所用尺 md5（裁-93 ②），⛔ 写死
 
 
 def gfail(tag, msg):
@@ -125,6 +133,7 @@ def gate_startup():
         return
     print("生产渲染器 %s  %d B  md5 %s" % (RENDERER.replace(os.sep, "/"), n_ren, h_ren))
     print("判收尺子   %s  %d B  md5 %s" % (RULER.replace(os.sep, "/"), n_rul, h_rul))
+    RULER_MD5_CACHE.append(h_rul)   # 裁-93 ②：本轮所有件的判收前提都对齐这一个 md5
 
     rl = read_lines(RENDERER)
     for name, _, lineno in RENDERER_PALETTE:
@@ -232,6 +241,25 @@ def relname(abs_path):
         return abs_path.replace(os.sep, "/")
 
 
+def ruler_md5_recorded(meta):
+    """裁-93 ②：只认 `meta.caliber.ruler_md5` 这一个键。`meta.caliber` 这层壳早已存在，
+    装的是 `boil_cap_idle`／`frame_cap` 一类标定旋钮——⛔ 拿「有 caliber 对象」当通过。"""
+    cal = meta.get("caliber")
+    return (cal.get("ruler_md5") if isinstance(cal, dict) else None), \
+        (RULER_MD5_CACHE[0] if RULER_MD5_CACHE else "")
+
+
+def caliber_ok(rec, live):
+    if not isinstance(rec, str) or not isinstance(live, str) or not live:
+        return False
+    v = rec.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]+", v):
+        return False
+    if len(v) == 32:
+        return v == live
+    return len(v) >= 8 and live.startswith(v)
+
+
 def judge(rel, abs_path):
     raw = open(abs_path, "rb").read()
     size, digest = len(raw), hashlib.md5(raw).hexdigest()
@@ -304,7 +332,14 @@ def judge(rel, abs_path):
     else:
         cls = "不判收"
         reasons.append("声明目标渲染器 = %r（非生产渲染器）⇒ 不判收：⛔ 判绿、⛔ 进判收与 resources/" % decl)
-    return {"file": short, "size": size, "md5": digest, "class": cls,
+    base_cls = cls
+    if cls in ("红件", "绿件"):
+        rec, live = ruler_md5_recorded(meta)
+        if not caliber_ok(rec, live):
+            reasons.insert(0, "判收不成立：`meta.caliber.ruler_md5` %s ／ 本次现跑尺 md5 %s（裁-93 ②）"
+                           % ("缺失" if rec is None else "记录值 %r 对不上" % (rec,), live))
+            cls = "判收不成立"
+    return {"file": short, "size": size, "md5": digest, "class": cls, "pre_caliber": base_cls,
             "names": sorted(names), "counts": names, "sheet": t.get("sheet"), "reasons": reasons}
 
 
@@ -387,8 +422,10 @@ def main():
 
     print("\n== 逐件 ==")
     for r in results:
-        print("%-4s %s%s  %s B  md5 %s"
-              % (r["class"], r["file"], "〔夹具〕" if is_fixture(r["file"]) else "", r["size"], r["md5"]))
+        print("%-4s %s%s%s  %s B  md5 %s"
+              % (r["class"], r["file"], "〔夹具〕" if is_fixture(r["file"]) else "",
+                 "〔本应红〕" if (r["class"] == "判收不成立" and r.get("pre_caliber") == "红件") else "",
+                 r["size"], r["md5"]))
         if r.get("sheet"):
             print("     sheet=%s" % r["sheet"])
         print("     用色 %s" % r["names"])
@@ -401,22 +438,30 @@ def main():
     n_green = sum(1 for r in prod if r["class"] == "绿件")
     n_hold = sum(1 for r in prod if r["class"] == "不判收")
     n_miss = sum(1 for r in prod if r["class"] == "读不到")
+    # 裁-93 ②：判收不成立件退出红／绿分母，但越界事实按落腿前的归类（pre_caliber）继续记账。
+    n_nocal = sum(1 for r in prod if r["class"] == "判收不成立")
+    n_nocal_was_red = sum(1 for r in prod if r["class"] == "判收不成立" and r.get("pre_caliber") == "红件")
+
+    def fact_cls(r):
+        return r.get("pre_caliber") if r["class"] == "判收不成立" else r["class"]
+
     fx_cls = {}
     for r in fix:
         fx_cls[r["class"]] = fx_cls.get(r["class"], 0) + 1
+    fx_nocal_was_red = sum(1 for r in fix if r["class"] == "判收不成立" and r.get("pre_caliber") == "红件")
 
-    if scan_mode or n_red or n_hold:
+    if scan_mode or n_red or n_hold or n_nocal:
         over_agg = {}
         for r in prod:
             pal = set(n for n, _, _ in RENDERER_PALETTE)
             for nm in r["names"]:
                 if nm not in pal:
                     over_agg.setdefault(nm, {"红件": [], "不判收": []})
-                    key = "不判收" if r["class"] == "不判收" else ("红件" if r["class"] == "红件" else None)
+                    key = "不判收" if r["class"] == "不判收" else ("红件" if fact_cls(r) == "红件" else None)
                     if key:
                         over_agg[nm][key].append(r["file"])
         if over_agg:
-            print("\n== 越界色名汇总（⛔ 生产在册表里没有的名）==")
+            print("\n== 越界色名汇总（⛔ 生产在册表里没有的名；按落腿前归类记账，裁-93 ③ 事实不静默消失）==")
             for nm in sorted(over_agg):
                 c = over_agg[nm]
                 print("  %-9s 红件 %d ／ 不判收 %d" % (nm, len(c["红件"]), len(c["不判收"])))
@@ -427,13 +472,30 @@ def main():
             print("  标签口径：板归属由现读量出——生产板 %s:%d-%d；另一板见 _tools/spr42_remake/fold_gen.py:22-24（fold 线已退役，⛔ 进判收）"
                   % (RENDERER.replace(os.sep, "/"), 31, 41))
 
+    try:
+        _, h_end = fp(RULER)
+    except Exception:
+        h_end = "?"
+    if RULER_MD5_CACHE and h_end != RULER_MD5_CACHE[0]:
+        print("\n⚠ 本轮跑动期间尺子被换过：开局 %s → 收口 %s（裁-91 ③ 禁止静默换版；本轮判收前提一律按开局尺 %s 计）"
+              % (RULER_MD5_CACHE[0][:8], h_end[:8], RULER_MD5_CACHE[0][:8]))
+
     print("\n== 判定汇总 ==")
     print("扫描件 %d（生产候选 %d ＋ 夹具件 %d）" % (len(results), len(prod), len(fix)))
-    print("生产候选：红件 %d ｜绿件 %d ｜不判收 %d ｜读不到 %d"
-          % (n_red, n_green, n_hold, n_miss))
+    print("生产候选：红件 %d ｜绿件 %d ｜判收不成立 %d ｜不判收 %d ｜读不到 %d"
+          % (n_red, n_green, n_nocal, n_hold, n_miss))
     print("夹具件  ：%s  （裁-85：单列，⛔ 不进上面分母；仍逐件过闸、仍照判红）"
           % (" ｜".join("%s %d" % (k, fx_cls[k])
-                        for k in ("红件", "绿件", "不判收", "读不到") if k in fx_cls) or "0 件"))
+                        for k in ("红件", "绿件", "判收不成立", "不判收", "读不到") if k in fx_cls) or "0 件"))
+    if n_nocal or fx_cls.get("判收不成立"):
+        print("  判收不成立（裁-93 ②：缺 `meta.caliber.ruler_md5` 或值 ≠ 本次现跑尺 md5）：生产候选 %d ＋ 夹具 %d 件"
+              % (n_nocal, fx_cls.get("判收不成立", 0)))
+        if n_nocal_was_red or fx_nocal_was_red:
+            print("  其中**本应红**：生产候选 %d ＋ 夹具 %d ——色名/图元越界仍是事实，只是判收前提缺失，⛔ 当已修（裁-93 ③）"
+                  % (n_nocal_was_red, fx_nocal_was_red))
+            for r in results:
+                if r["class"] == "判收不成立" and r.get("pre_caliber") == "红件":
+                    print("    本应红%s %s" % ("〔夹具〕" if is_fixture(r["file"]) else "", r["file"]))
     if fx_cls.get("红件"):
         print("  夹具红件 %d 件（前缀或裁-90 ① 点名命中，逐件见上方明细）：%s"
               % (fx_cls["红件"], "、".join(r["file"].rsplit("/", 1)[-1]
@@ -449,6 +511,10 @@ def main():
         print("结论：**红 —— 生产渲染器吃不下这些色名/图元**%s"
               % ("（其中含尺子现跑 ACCEPTED ⇒ 尺子过、渲染器炸）" if has_live else "（尺子现跑已同步拒收）"))
         return 1
+    if n_nocal:
+        print("结论：**判收不成立 —— %d 件生产候选未带与本次现跑尺对得上的 `meta.caliber.ruler_md5`"
+              "（绿件 %d 为已带合格尺声明者，才进裁-92 验收式）**（退出码 6；裁-93 ② 不开豁免）" % (n_nocal, n_green))
+        return 6
     if n_miss:
         print("结论：**读不到 —— 有 %d 件未能定位/解析，未参与判定**（⛔ 当作色板事故、⛔ 计入红件）" % n_miss)
         return 4
