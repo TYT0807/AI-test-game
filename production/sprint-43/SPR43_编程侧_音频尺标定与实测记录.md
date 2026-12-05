@@ -868,7 +868,8 @@ pffix_2    0 0 0 0 18 18 18 18 …(恒 18)
 	"footstep": preload("res://resources/audio/sfx_footstep.wav"),
 ```
 
-🔴 ⛔ 动调用点参数：`player.gd:1581` 仍是 `Game.sfx("suffix", 0.9, -6.0)` 逐字未改（本批只加注册行）。
+🔴 ⛔ 动调用点参数：`player.gd:1587` 仍是 `Game.sfx("suffix", 0.9, -6.0)` 逐字未改（本批只加注册行）。
+（⚠ 本句原写 `:1581`＝**漂 6 行**——`:1581` 现读是 `e.apply_slow(...)`，`sed -n '1587p'` 才是那句调用。主理人 `核验_音频接线批`§2-E 抓出，我现读复核一致。）
 🔴 `resources/audio/` 本批**零字节改动**：现读 13 件全部 mtime＝2026-11-15 17:11／19:35（BGM 三支 mp3），
 `git status -s resources/` 空、`git diff --stat HEAD -- resources/` 空。
 
@@ -932,7 +933,8 @@ DISK-UNREGISTERED: ['sfx_boom', 'sfx_enemy_die', 'sfx_footstep', 'sfx_hit', 'sfx
 探针断言按「⛔ 机关枪」取 `<4.0 Hz`（三个口径都判），下限⛔ 取——停步／开火天经地义会拉低密度，取下限会把
 "打得久走得少"误判成红。要更严就改判 `hz_walk ∈ [2.5, 3.1]`（本批三车 2.77—2.96，有余量）。
 
-**F-C 的音量偏置（本枚取"加 `volume_db`"，⛔ 改素材）**：`player.gd:711` `Game.sfx("footstep", 1.0, -9.0)`。
+**F-C 的音量偏置（本枚取"加 `volume_db`"，⛔ 改素材）**：`player.gd:724` `Game.sfx("footstep", 1.0, -9.0)`。
+（⚠ 本句原写 `:711`＝**漂 13 行**——`:711` 现读是 `_step_t = 0.0`，`sed -n '724p'` 才是那句调用。主理人 `核验_音频接线批`§2-E 抓出，我现读复核一致。）
 `-9.0` 不是拍的，是把每个键的**调用点增益**乘上素材响度后的混音账（新工具
 `production/sprint-43/tools/spr43_mix_table.py`，别名键先经 `assets.gd` 解析到**文件名**再取数）：
 
@@ -1086,3 +1088,20 @@ names bgm_overworld/outlaw/finale.mp3 ＋ sfx_{boom,enemy_die,footstep,hit,picku
 **13 件全部测量读数（`tp_dbtp`／`samp_peak_dbfs`／`rms_dbfs`／`lufs_i`／`dur_ms`／`fs`／`nch`）逐字未变**，
 两个新注册键只加在代码侧，⛔ 新增素材件 ⇒ rows 仍是 13 ✅（与主理人预期一致）。
 冻结表⛔ 本枚刷（等主理人手工）。
+
+### 12.8 G｜基线册补句：本批新增一条日志形状＝授权项，非事故（裁-63至69 §八-1 欠账收口）
+
+🔴 **口径**：`[SMOKE-S43-AUDIO] done …` 这一行是**本批授权新增**的日志形状。凡拿它跑跨树／跨车 churn 比对，
+**「只在一侧出现该行」＝授权项，⛔ 记成回归或事故**；真要判回归看的是 E1 三指纹逐字与 `[ERR]`/`ok=false` 两类门控，不是这条新行的有无。
+
+落点现读（⛔ 抄任何旧册的行号，本枚 `grep -n` ＋ `sed -n` 双坐实）：
+
+| 项 | 现读 | 命令 |
+|---|---|---|
+| 打印块行范围 | `scripts/game_main.gd:**486-493**` | `sed -n '486,493p'`（裁定册写的是 `:486-494`，**第 494 行不属该块**） |
+| 键数 | **17 个 `名=` 键** | `python - <<'PY'` 数格式串 `([a-z_]+)=%` ⇒ `checked declared failed missing_hits missing_keys step_plays walk_ticks moving_ticks hz_ceiling hz_walk hz_moving cycle gap suppressed time_scale frame self_consistent` |
+| 替换值数 | **19 个** | `cycle=%.4fs/%df` 与 `gap=%d—%d` 一键两值 |
+| 与裁定册的差 | 册里写「那一行印 **16 个量**」 | 我现读＝**17 键／19 值**。⚠ 差异集中在 `self_consistent=%s`（该键现读在盘上）。**⛔ 我按 16 落册**——按实数登记，等主理人裁是否把 16 当历史快照 |
+
+配套改的两条 `player.gd` 指针（§12.1／§12.3，本枚就地重锚并注明漂移）：`suffix` 调用 `:1581`→**`:1587`**（漂 6 行）、`footstep` 调用 `:711`→**`:724`**（漂 13 行）。两条均由主理人 `核验_音频接线批`§2-E 抓出、我 `sed -n` 现读复核后才改，**⛔ 直接采信其报数**。
+`scripts/player.gd` 现读 `md5 a60ca750e3cc`／3154 行＝与 §12.0 表「改后」列逐字相同 ⇒ **漂移是我落册时就写错的，⛔ 归因于后续改动**。
