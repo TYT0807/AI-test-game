@@ -5,6 +5,9 @@ const Meta := preload("res://scripts/meta.gd")
 ## HUD：状态面板、波次横幅、Boss 血条、连杀、暂停/结算覆盖层。
 ## process_mode = ALWAYS：暂停与死亡时仍接收输入（Esc / R）。
 
+# 左上列：x 原点与块间距（间距≥痕阶上飘量 8px，乙阶浮起来也⛔ 碰到上一行）
+const LEFT_COL_X := 12.0
+const LEFT_COL_GAP := 12.0
 ## 状态图标一律走 Assets.xicon(key)（坑 7）；新增状态只追加这里，禁止直接查表
 const STATUS_DEFS := [
 	{"key": "guard", "name": "护盾"},
@@ -66,6 +69,8 @@ var _floor_sign_sub_label: Label   # Sprint 18 B：层签第二行（形势+主�
 var _abyss_tier_label: Label   # Sprint 21 C：深渊档指示（常驻只读，不用 banner）
 var _minimap_panel: PanelContainer
 var _meta_panel: PanelContainer
+var _hp_panel: PanelContainer   # 左上第一块（头像＋血条＋资源），进顺排链
+var _trace_lift := 0.0          # 乙阶「散成烟」上飘量（旧实现直接 tween position:y，与顺排互斥）
 var _compact := false
 
 
@@ -91,6 +96,7 @@ func _ready() -> void:
 	# ---- 左上：头像 + 血条 + 资源 ----
 	var panel := PanelContainer.new()
 	panel.position = Vector2(12, 12)
+	_hp_panel = panel
 	_style_panel(panel)
 	root.add_child(panel)
 	var hb := HBoxContainer.new()
@@ -405,7 +411,6 @@ func _build_dungeon_ui(root: Control) -> void:
 ## 左上状态条：护盾层数 / 连锁闪电 / 淬毒概率，成组一行、图标 ≤20px、未获得不占位（B5/L1）
 func _build_status_ui(root: Control) -> void:
 	_status_panel = PanelContainer.new()
-	_status_panel.position = Vector2(12, 84)
 	_style_panel(_status_panel)
 	_status_panel.visible = false  # 三项全 0 时整条隐藏，不占常驻 HUD 位
 	root.add_child(_status_panel)
@@ -438,19 +443,32 @@ func _build_status_ui(root: Control) -> void:
 ## V-12：乙的「散开」与甲的「无回应」必须像素可辨——甲侧＝静置灰字无数字，乙侧＝青字淡出＋上飘。
 func _build_trace_ui(root: Control) -> void:
 	_incense_label = Label.new()
-	_incense_label.position = Vector2(12, 152)
 	_incense_label.add_theme_font_size_override("font_size", _fs(12))
 	_incense_label.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.08))
 	_incense_label.add_theme_constant_override("outline_size", 4)
 	_incense_label.text = "香 0/3  册 0  见地 0"
 	root.add_child(_incense_label)
 	_trace_label = Label.new()
-	_trace_label.position = Vector2(12, 172)
 	_trace_label.add_theme_font_size_override("font_size", _fs(16))
 	_trace_label.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.08))
 	_trace_label.add_theme_constant_override("outline_size", 5)
 	_trace_label.text = ""
 	root.add_child(_trace_label)
+
+
+## 左上五块顺排（作者 12-05 点名「左上还有一大坨胡在一起」）。
+## 旧实现给每块钉死 y 槽（12／84／118／152／172），那组数假定每块高 72／34／34／20；
+## meta 面板会随层签、层签副行、深渊档、三流派长到 ~130px，香／痕阶两行于是压进它自己的行里。
+## 现按**实测高度**顺排：任一块长高只把下面的块顶开，⛔ 互相遮挡。
+## 只动位置——⛔ 隐藏内容、⛔ 改文案、⛔ 改字号、⛔ 改任何玩法数值。
+func _layout_left() -> void:
+	var y := LEFT_COL_X
+	for c in [_hp_panel, _status_panel, _meta_panel, _incense_label, _trace_label]:
+		if c == null or not is_instance_valid(c) or not c.visible:
+			continue
+		var lift: float = _trace_lift if c == _trace_label else 0.0
+		c.position = Vector2(LEFT_COL_X, y + lift)
+		y += c.size.y + LEFT_COL_GAP
 
 
 func _trace_display_name(id: String) -> String:
@@ -473,7 +491,7 @@ func _refresh_trace() -> void:
 	if _trace_tw != null and _trace_tw.is_valid():
 		_trace_tw.kill()
 	_trace_tw = null
-	_trace_label.position = Vector2(12, 172)
+	_trace_lift = 0.0
 	_trace_label.modulate = Color(1, 1, 1)
 	var who := _trace_display_name(String(Game.main.trace_last_target))
 	match String(Game.main.trace_last_feel):
@@ -482,7 +500,7 @@ func _refresh_trace() -> void:
 			_trace_label.modulate = Color(0.45, 0.9, 0.95)
 			_trace_tw = _trace_label.create_tween()
 			_trace_tw.tween_property(_trace_label, "modulate:a", 0.15, 0.9)
-			_trace_tw.parallel().tween_property(_trace_label, "position:y", 164.0, 0.9)
+			_trace_tw.parallel().tween_property(self, "_trace_lift", -8.0, 0.9)
 		"silent":
 			# 甲阶＝世界根本没有回应：一枚静置灰占位，⛔ 数字、⛔ 动效（实稿 §1.6）
 			_trace_label.text = "无回应"
@@ -501,7 +519,6 @@ func _refresh_trace() -> void:
 func _build_meta_ui(root: Control) -> void:
 	var panel := PanelContainer.new()
 	_meta_panel = panel
-	panel.position = Vector2(12, 118)
 	_style_panel(panel)
 	root.add_child(panel)
 	var vb := VBoxContainer.new()
@@ -777,6 +794,7 @@ func _process(_delta: float) -> void:
 	if sig != _tag_sig:
 		_tag_sig = sig
 		refresh_tags()
+	_layout_left()   # 每帧顺排：块高随文案／字号变，硬编槽位一遇长内容就叠
 
 
 ## 底部提示行：从当前 InputMap 动态生成（按键重绑后自动跟随）
