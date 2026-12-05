@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""spr43_palette_gate.py —— 调色板交集闸（裁-41 / 裁-52 / 裁-53）
+"""spr43_palette_gate.py —— 调色板交集闸（裁-41 / 裁-52 / 裁-53 → 本版按裁-63…裁-67 重写）
 
 判据只有一条：既能红、又不崩。红牌＝判定汇总＋逐件指纹＋非零退出，⛔ 拿 traceback 当裁定。
 
-右侧集合（渲染契约在册色名）取自本文件的显式名单 RENDERER_PALETTE，出处
-`_tools/spr25_art_gen.py:31-41`。⛔ 从工具反射里长出来（`dir()`／`hasattr`／正则扫大写）：
-实测 `dir()` 首字母大写过滤＝13 名（含 `:28` PNG_SIG 与 `:44` class Sheet），
-全大写过滤＝12 名（含 PNG_SIG），两者都把文件头魔数当色。反射在本件只用于
-「发现未登记的增/缩」（G3），⛔ 充当许可集本身。
+【路径口径】参数先按**当前工作目录**原样解析，落不到再按**仓根**拼；两处都落不到 ⇒ 记「读不到」。
+【退出码】0 全绿 ／ 1 有红件 ／ 3 闸自身锚点失效（本轮未对任何件作出有效判定，⛔ 计入红件）
+         ／ 4 只有读不到件 ／ 5 只有不判收件 ／ 2 本件自身崩（打印原因，⛔ traceback）
+         混炉时优先级：3 > 1 > 4 > 5。
+【裁-64】「尺子过」只能由**现跑尺子取 verdict** 得出；静态名单只印「尺子许可集含该名」。
+【裁-63】许可集按**目标渲染器**判：声明位＝表内 `meta.renderer`；缺字段一律按生产渲染器（最严）；
+         ⛔ 从 sheet 名／文件名／目录推断；声明为非生产渲染器 ⇒ 「不判收」，⛔ 判绿。
+【裁-66】尺子侧一律结构锚（正则定位 `SLOTS = [` 到匹配的 `]`）；渲染器侧保留行号锚＋G2 现读校验。
+【裁-67】色键显式白名单 `COLOR_KEYS = ("c",)`；非色键上出现形如色名的值 ⇒ 红（防 schema 漂移恒绿）。
 
-用法：python spr43_palette_gate.py <frame_table.json> [...]
-      python spr43_palette_gate.py --scan <dir> [...]
-退出码：0 全绿／1 红牌／2 本件自身崩（打印原因，⛔ traceback）
+用法：python production/sprint-43/tools/spr43_palette_gate.py <frame_table.json> [...]
+      python production/sprint-43/tools/spr43_palette_gate.py --scan <dir> [...]
 """
 import hashlib
 import io
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -28,8 +32,9 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 
 RENDERER = os.path.join("_tools", "spr25_art_gen.py")
 RULER = os.path.join("_tools", "spr42_gemini_inbox", "audit_frame_table.py")
+PROD_RENDERER = "_tools/spr25_art_gen.py"
 
-# 唯一真相：渲染器模块级 4 元组赋值（name, 文件, 磁盘行号）
+# 唯一真相：生产渲染器模块级 4 元组赋值（name, 文件, 磁盘行号）——裁-53 钉的显式名单
 RENDERER_PALETTE = [
     ("CLR", RENDERER, 31),
     ("INK", RENDERER, 32),
@@ -43,42 +48,27 @@ RENDERER_PALETTE = [
     ("CYAN", RENDERER, 40),
     ("COPPER", RENDERER, 41),
 ]
+# 生产渲染器可用图元（def 行号锚；`taper`／`slope` 不在此列）
+RENDERER_PRIMS = [("put", RENDERER, 49), ("erase", RENDERER, 54), ("box", RENDERER, 60),
+                  ("hline", RENDERER, 65), ("vline", RENDERER, 69)]
+# 尺子侧锚点全为结构锚（裁-66），⛔ 写死行号
+RULER_SLOTS_ANCHOR = re.compile(r"^[ \t]*SLOTS[ \t]*=[ \t]*\[")
+RULER_CONTRACT_ANCHOR = re.compile(r"^[ \t]*RENDERER_CONTRACT_SLOTS[ \t]*=[ \t]*\[")
 
-# 尺子侧许可集（带出处，供双向 diff；⛔ 当渲染器可用集）
-RULER_SLOTS_DECL = ["CLR", "INK", "GREY", "BROWN", "STONE", "BONE", "RUST",
-                    "RUST_DIM", "LIT", "CYAN", "COPPER", "RED", "RED_DIM"]
-RULER_SLOTS_SPAN = (30, 33)
-RULER_W8R_PALETTE_SPAN = (167, 167)
+COLOR_KEYS = ("c",)
+NON_COLOR_UPPER = ("PNG_SIG",)   # 反射会误当色名的模块级常量（spr25_art_gen.py:28）
 
-# 仅 W8R 重做线可用：谁用谁声明（声明通道＝表里 sheet == "W8R.png"，尺子 :523 同判）
-W8R_ONLY = ["RED", "RED_DIM"]
-W8R_DECLARE_SHEET = "W8R.png"
-
-# 盘上现存的两套色板（都带出处行号，现读校验）：越界名的标签只能从这里量，⛔ 硬编
-BOARDS = [
-    ("miner", RENDERER, 31, 41),
-    ("fold", os.path.join("_tools", "spr42_remake", "fold_gen.py"), 22, 24),
-]
-# 已声明的消费端（板 → 文件:行）：用来区分「已在渲染路径」与「仅在设内」
-CONSUMERS = {
-    "miner": [(os.path.join("_tools", "spr42_gemini_inbox", "w8_assemble.py"), 46, 47),
-              (os.path.join("_tools", "spr42_gemini_inbox", "gate_row08.py"), 19, 20)],
-    "fold": [(os.path.join("_tools", "spr42_measure", "board.py"), 34, 34),
-             (os.path.join("_tools", "spr42_remake", "hero_atlas_v3.py"), 190, 190)],
-}
-
-PRIMS = ("box", "hline", "vline", "put", "erase")
-
-RED_LINES = []
+G_FAILS = []   # 闸自身锚点/契约失效（G 类）
+RULER_SLOTS_CACHE = []   # 由 gate_startup 的结构锚现读填入，⛔ 写死
 
 
-def red(tag, msg):
-    RED_LINES.append((tag, msg))
-    print("RED  [%s] %s" % (tag, msg))
+def gfail(tag, msg):
+    G_FAILS.append(tag)
+    print("闸失效[%s] %s" % (tag, msg))
 
 
 def read_lines(rel):
-    full = os.path.join(ROOT, rel)
+    full = rel if os.path.isabs(rel) else os.path.join(ROOT, rel)
     if not os.path.isfile(full):
         raise IOError("缺件 " + rel)
     with io.open(full, encoding="utf-8") as fh:
@@ -90,63 +80,108 @@ def fp(rel):
     return len(raw), hashlib.md5(raw).hexdigest()
 
 
+def struct_list(lines, anchor):
+    """从 anchor 命中的 `[` 起，读到配平的 `]`，返回 (起行, 止行, 引号内大写名列表, 原文)。"""
+    start = None
+    for i, l in enumerate(lines, 1):
+        if anchor.match(l):
+            start = i
+            break
+    if start is None:
+        return None
+    depth = 0
+    buf = []
+    for j in range(start, len(lines) + 1):
+        for ch in lines[j - 1]:
+            if ch == "[":
+                depth += 1
+            if depth:
+                buf.append(ch)
+            if ch == "]":
+                depth -= 1
+                if depth == 0:
+                    span = "".join(buf)
+                    return start, j, re.findall(r'"([A-Za-z0-9_]+)"', span), span
+    return None
+
+
 def gate_startup():
     pal = [n for n, _, _ in RENDERER_PALETTE]
     if len(pal) != len(set(pal)):
-        red("G0", "本件名单自身有重复名")
+        gfail("G0", "本件名单自身有重复名")
+    prims = [n for n, _, _ in RENDERER_PRIMS]
+    if len(prims) != len(set(prims)):
+        gfail("G0", "图元名单自身有重复名")
 
-    n_ren, h_ren = fp(RENDERER)
-    n_rul, h_rul = fp(RULER)
-    print("渲染器 %s  %d B  md5 %s" % (RENDERER, n_ren, h_ren))
-    print("尺子   %s  %d B  md5 %s" % (RULER, n_rul, h_rul))
+    try:
+        n_ren, h_ren = fp(RENDERER)
+        n_rul, h_rul = fp(RULER)
+    except Exception as exc:
+        gfail("G1", "契约文件读不到：%s" % exc)
+        return
+    print("生产渲染器 %s  %d B  md5 %s" % (RENDERER.replace(os.sep, "/"), n_ren, h_ren))
+    print("判收尺子   %s  %d B  md5 %s" % (RULER.replace(os.sep, "/"), n_rul, h_rul))
 
     rl = read_lines(RENDERER)
     for name, _, lineno in RENDERER_PALETTE:
         ln = rl[lineno - 1] if 0 < lineno <= len(rl) else ""
         if not re.match(r"^%s\s*=\s*\(" % re.escape(name), ln):
-            red("G2", "在册名 %s 的出处 %s:%d 现读不是它的赋值行：\n     现读 = %r" % (name, RENDERER, lineno, ln[:60]))
+            gfail("G2", "在册名 %s 的出处 %s:%d 现读不是它的赋值行（现读 %r）" % (name, RENDERER.replace(os.sep, "/"), lineno, ln[:48]))
+    for name, _, lineno in RENDERER_PRIMS:
+        ln = rl[lineno - 1] if 0 < lineno <= len(rl) else ""
+        if not re.match(r"^\s*def\s+%s\s*\(" % re.escape(name), ln):
+            gfail("G2", "图元 %s 的出处 %s:%d 现读不是它的 def 行（现读 %r）" % (name, RENDERER.replace(os.sep, "/"), lineno, ln[:48]))
 
     ul = read_lines(RULER)
-    span = "\n".join(ul[RULER_SLOTS_SPAN[0] - 1:RULER_SLOTS_SPAN[1]])
-    missing = [x for x in RULER_SLOTS_DECL if '"%s"' % x not in span]
+    slots = struct_list(ul, RULER_SLOTS_ANCHOR)
+    if slots is None:
+        gfail("G6", "尺子侧结构锚失效：%s 里定位不到 `SLOTS = [`" % RULER.replace(os.sep, "/"))
+        return
+    s_lo, s_hi, ruler_names, _ = slots
+    RULER_SLOTS_CACHE.extend(ruler_names)
+    print("尺子 SLOTS（结构锚现读）%s:%d-%d ⇒ %d 名 %s" % (RULER.replace(os.sep, "/"), s_lo, s_hi, len(ruler_names), ruler_names))
+    if "SLOTS" in "".join(ruler_names):
+        gfail("G6", "尺子 SLOTS 锚读到了自身名字，锚点吃歪")
+    contract = struct_list(ul, RULER_CONTRACT_ANCHOR)
+    if contract is None:
+        gfail("G6", "尺子侧 RENDERER_CONTRACT_SLOTS 锚失效（工坊未落该名单）")
+    else:
+        c_lo, c_hi, contract_names, _ = contract
+        print("尺子 RENDERER_CONTRACT_SLOTS（结构锚现读）%s:%d-%d ⇒ %d 名 %s"
+              % (RULER.replace(os.sep, "/"), c_lo, c_hi, len(contract_names), contract_names))
+        if sorted(contract_names) != sorted(pal):
+            gfail("G1", "两域各自声明的生产渲染器契约不平：本件多 %s ／ 尺子多 %s ⇒ 有一侧名单已烂"
+                  % (sorted(set(pal) - set(contract_names)), sorted(set(contract_names) - set(pal))))
+
+    extras = sorted(set(ruler_names) - set(pal))
+    missing = sorted(set(pal) - set(ruler_names))
+    print("双向 diff（静态，仅记账）  尺子 SLOTS 比生产契约多 = %s ｜生产契约比 SLOTS 多 = %s" % (extras, missing))
     if missing:
-        red("G2", "尺子侧出处 %s:%d-%d 现读缺名 %s（名单已漂，须重锚）" % (RULER, RULER_SLOTS_SPAN[0], RULER_SLOTS_SPAN[1], missing))
-    extra_in_ruler = re.findall(r'"([A-Z][A-Z0-9_]*)"', span)
-    drift = sorted(set(extra_in_ruler) - set(RULER_SLOTS_DECL))
-    if drift:
-        red("G2", "尺子侧现读多出未登记名 %s（尺子被改过，本件名单未跟上）" % drift)
+        gfail("G1", "生产在册名 %s 不在尺子许可集里 ⇒ 用这些色的表恒被尺子拒，闸与尺子打架" % missing)
+    print("说明：上面的差集⛔ 用来断言「尺子会放行」——裁-64 要求现跑尺子取 verdict（本件在红件上现跑）。")
 
-    ruler_extras = sorted(set(RULER_SLOTS_DECL) - set(pal))
-    pal_extras = sorted(set(pal) - set(RULER_SLOTS_DECL))
-    print("双向 diff  尺子侧多（渲染器无名）= %s" % ruler_extras)
-    print("           渲染器侧多（尺子不认）  = %s" % pal_extras)
-    if pal_extras:
-        red("G1", "渲染器在册名⛔ 在尺子许可集里：%s ⇒ 这些色的表恒被尺子拒，闸与尺子打架" % pal_extras)
-    unaccounted = sorted(set(ruler_extras) - set(W8R_ONLY))
-    if unaccounted:
-        red("G1", "尺子许可集多出无名越界者 %s（既非渲染器在册、又未列入 W8R 专用表）⇒ 尺子过、渲染器炸" % unaccounted)
-
-    mod_path = os.path.join(ROOT, "_tools")
-    if mod_path not in sys.path:
-        sys.path.insert(0, mod_path)
+    mod_dir = os.path.join(ROOT, "_tools")
+    if mod_dir not in sys.path:
+        sys.path.insert(0, mod_dir)
     try:
         import spr25_art_gen as ART
     except Exception as exc:
-        red("G3", "渲染器导入失败 %s: %s" % (type(exc).__name__, exc))
+        gfail("G3", "生产渲染器导入失败 %s: %s" % (type(exc).__name__, exc))
         return
     for name in pal:
         v = getattr(ART, name, None)
-        ok = isinstance(v, tuple) and len(v) == 4 and all(isinstance(i, int) and 0 <= i <= 255 for i in v)
-        if not ok:
-            red("G3", "在册名 %s 现读值不是 4 字节色元组（%r）⇒ 在册≠实存" % (name, v))
+        if not (isinstance(v, tuple) and len(v) == 4 and all(isinstance(i, int) and 0 <= i <= 255 for i in v)):
+            gfail("G3", "在册名 %s 现读值不是 4 字节色元组（%r）⇒ 在册≠实存" % (name, v))
     undeclared = sorted(n for n in dir(ART)
-                        if n[:1].isupper() and n not in pal and n not in ("PNG_SIG",)
+                        if n[:1].isupper() and n not in pal and n not in NON_COLOR_UPPER
                         and isinstance(getattr(ART, n), tuple) and len(getattr(ART, n)) == 4)
     if undeclared:
-        red("G3", "渲染器里出现未登记的 4 元组名 %s ⇒ 契约增色未走本件名单（⛔ 靠反射自动放行）" % undeclared)
+        gfail("G3", "渲染器里出现未登记的 4 元组名 %s ⇒ 契约增色未走本件名单（⛔ 靠反射自动放行）" % undeclared)
+    print("反射口径对照：dir() 首字母大写 = %d 名（含 PNG_SIG/Sheet），全大写 = %d 名（含 PNG_SIG）"
+          % (len([n for n in dir(ART) if n[:1].isupper()]),
+             len([n for n in dir(ART) if n == n.upper() and n[:1].isalpha()])))
 
-    body = "\n".join("%d\t%s" % (i + 1, l) for i, l in enumerate(rl))
-    print("\n渲染器体内消费（剔定义行 :31-41）")
+    print("生产在册名在渲染器体内的引用（剔定义行 :31-41）")
     unused = []
     for name in pal:
         hits = [i for i, l in enumerate(rl, 1)
@@ -157,56 +192,116 @@ def gate_startup():
     print("在册未用（显式记账，⛔ 默默缩集）= %s" % unused)
 
 
-def scan_table(rel):
-    full = rel if os.path.isabs(rel) else os.path.join(ROOT, rel)
-    raw = open(full, "rb").read()
+def resolve(arg):
+    for cand in (arg, os.path.join(ROOT, arg)):
+        if os.path.isfile(cand):
+            return os.path.abspath(cand)
+    return None
+
+
+def run_ruler(abs_path):
+    """现跑尺子取 verdict（裁-64）。返回 (verdict, rc, 是否取到)。"""
+    if not os.path.isfile(os.path.join(ROOT, RULER)):
+        return "未取到（尺子文件读不到）", None, False
+    ruler_abs = os.path.join(ROOT, RULER)
+    try:
+        p = subprocess.run([sys.executable, os.path.basename(RULER), "--json", abs_path],
+                           cwd=os.path.dirname(ruler_abs),
+                           capture_output=True, text=True, timeout=180,
+                           encoding="utf-8", errors="replace")
+    except Exception as exc:
+        return "未取到（%s）" % type(exc).__name__, None, False
+    for line in reversed(p.stdout.splitlines()):
+        s = line.strip()
+        if s.startswith("{") and '"verdict"' in s:
+            try:
+                return json.loads(s).get("verdict", "未取到（无 verdict 字段）"), p.returncode, True
+            except Exception:
+                return "未取到（判卡不可解析）", p.returncode, False
+    return "未取到（尺子无判卡输出）", p.returncode, False
+
+
+def relname(abs_path):
+    try:
+        return os.path.relpath(abs_path, ROOT).replace(os.sep, "/")
+    except ValueError:
+        return abs_path.replace(os.sep, "/")
+
+
+def judge(rel, abs_path):
+    raw = open(abs_path, "rb").read()
     size, digest = len(raw), hashlib.md5(raw).hexdigest()
+    short = relname(abs_path)
     try:
         t = json.loads(raw.decode("utf-8"))
+        assert isinstance(t, dict)
     except Exception as exc:
-        return {"file": rel, "size": size, "md5": digest, "verdict": "RED",
-                "reasons": ["JSON 解析失败 %s: %s" % (type(exc).__name__, exc)],
-                "used": [], "over": [], "declared_ok": []}
+        return {"file": short, "size": size, "md5": digest, "class": "读不到",
+                "names": [], "reasons": ["解析失败 %s: %s" % (type(exc).__name__, exc)]}
     pal = set(n for n, _, _ in RENDERER_PALETTE)
-    sheet = t.get("sheet") or ""
-    declares_w8r = sheet.endswith(W8R_DECLARE_SHEET)
-    used, bad_prim, empty_frames = [], [], []
-    for f in t.get("frames") or []:
-        ops = list(f.get("ops") or [])
-        ops += list(f.get("patch_ops") or [])
+    prims = set(n for n, _, _ in RENDERER_PRIMS)
+    meta = t.get("meta") if isinstance(t.get("meta"), dict) else {}
+    decl = meta.get("renderer")
+    frames = t.get("frames") or []
+    ops_all = []
+    empty_frames = []
+    for f in frames:
+        ops = list(f.get("ops") or []) + list(f.get("patch_ops") or [])
         if not ops:
             empty_frames.append(f.get("frame", "?"))
-        for op in ops:
-            o = op.get("o")
-            if o not in PRIMS:
-                bad_prim.append("%s@frame%s" % (o, f.get("frame", "?")))
-            c = op.get("c")
-            if isinstance(c, str) and c not in [x[0] for x in used]:
-                used.append((c, sheet))
-    names = sorted(n for n, _ in used)
-    over_raw = [n for n in names if n not in pal]
-    declared_ok = [n for n in over_raw if declares_w8r and n in W8R_ONLY]
-    over = [n for n in over_raw if n not in declared_ok]
+        ops_all += [o for o in ops if isinstance(o, dict)]
+    names = {}
+    bad_prim, stray_keys, no_color_key = [], [], []
+    for op in ops_all:
+        o = op.get("o")
+        if o not in prims:
+            bad_prim.append(str(o))
+        for key in COLOR_KEYS:
+            if key in op:
+                v = op[key]
+                if isinstance(v, str):
+                    names[v] = names.get(v, 0) + 1
+        if o != "erase" and not any(k in op for k in COLOR_KEYS):
+            no_color_key.append(str(o))
+        for key, v in op.items():
+            if key in prims or key in COLOR_KEYS:
+                continue
+            if isinstance(v, str) and re.match(r"^[A-Z][A-Z0-9_]*$", v):
+                stray_keys.append("%s=%s" % (key, v))
     reasons = []
-    if over:
-        in_ruler = [n for n in over if n in RULER_SLOTS_DECL]
-        msg = "越界色名 %s（⛔ 渲染器无此名，getattr 即 AttributeError）" % over
-        if in_ruler:
-            msg += " ｜尺子许可集却含 %s ⇒ **尺子过、渲染器炸**" % in_ruler
+    if decl is None or decl in (PROD_RENDERER, "spr25_art_gen", RENDERER.replace(os.sep, "/")):
+        if not ops_all:
+            reasons.append("无可判面：帧 %s 既无 ops 也无 patch_ops ⇒ 色名闸空跑，⛔ 记绿" % empty_frames)
+            cls = "红件"
         else:
-            msg += " ｜尺子许可集亦不含（自创色名）"
-        reasons.append(msg)
-    if declared_ok:
-        reasons.append("声明式放行 %s（sheet=%s 走 W8R 重做线，未并入基础色板）" % (declared_ok, sheet))
-    if bad_prim:
-        reasons.append("非法图元 %s" % sorted(set(bad_prim)))
-    if empty_frames and not used:
-        reasons.append("无可判面：帧 %s 既无 ops 也无 patch_ops ⇒ 色名闸空跑，⛔ 记绿" % empty_frames)
-        verdict = "RED"
+            over = sorted(n for n in names if n not in pal)
+            live = None
+            if over or bad_prim:
+                vr, rc, got = run_ruler(abs_path)
+                live = (vr, rc, got)
+            if over:
+                if got and vr == "ACCEPTED":
+                    tag = "尺子现跑 rc=%s verdict=ACCEPTED ⇒ **尺子过、渲染器炸**" % rc
+                else:
+                    tag = "尺子现跑 rc=%s verdict=%s（洞在尺子侧已闭，本件⛔ 断言「尺子过」）" % (rc, vr)
+                static_in_slots = sorted(n for n in over if n in RULER_SLOTS_CACHE)
+                reasons.append("越界色名 %s（生产渲染器无此名，getattr 即 AttributeError）｜%s" % (over, tag))
+                if static_in_slots:
+                    reasons.append("尺子许可集含该名（静态名单，仅记账）= %s" % static_in_slots)
+            if bad_prim:
+                reasons.append("非法图元 %s（生产渲染器 Sheet 无此方法）｜尺子现跑 verdict=%s"
+                               % (sorted(set(bad_prim)), live[0]))
+            if stray_keys:
+                reasons.append("非色键上出现形如色名的值 %s ⇒ schema 漂移，色名抽取可能静默漏检（裁-67）"
+                               % sorted(set(stray_keys)))
+            if no_color_key:
+                reasons.append("绘制图元缺色键 %s ⇒ 取色时 KeyError" % sorted(set(no_color_key)))
+            cls = "红件" if reasons else "绿件"
     else:
-        verdict = "RED" if (over or bad_prim) else "GREEN"
-    return {"file": rel, "size": size, "md5": digest, "sheet": sheet, "used": names,
-            "over": over, "declared_ok": declared_ok, "verdict": verdict, "reasons": reasons}
+        cls = "不判收"
+        reasons.append("声明目标渲染器 = %r（非生产渲染器）⇒ 不判收：⛔ 判绿、⛔ 进判收与 resources/" % decl)
+    return {"file": short, "size": size, "md5": digest, "class": cls,
+            "names": sorted(names), "counts": names, "sheet": t.get("sheet"), "reasons": reasons}
 
 
 def collect(dirs):
@@ -234,112 +329,99 @@ def is_frame_table(path):
         for x in fr)
 
 
-def board_names():
-    out = {}
-    for tag, rel, lo, hi in BOARDS:
-        try:
-            lines = read_lines(rel)
-        except Exception as exc:
-            red("G4", "板 %s 出处 %s:%d-%d 读不到：%s" % (tag, rel, lo, hi, exc))
-            continue
-        block = lines[lo - 1:hi]
-        if tag == "miner":
-            names = [m.group(1) for l in block
-                     for m in [re.match(r"^([A-Z][A-Z0-9_]*)\s*=\s*\(", l)] if m]
-        else:
-            names = re.findall(r'"([A-Z][A-Z0-9_]*)"\s*:', "\n".join(block))
-        if not names:
-            red("G4", "板 %s 出处 %s:%d-%d 现读不含任何色名（行号已漂）" % (tag, rel, lo, hi))
-        out[tag] = names
-        print("板 %-6s %s:%d-%d  ⇒ %d 名 %s" % (tag, rel, lo, hi, len(names), names))
-    for tag, refs in CONSUMERS.items():
-        for rel, lo, hi in refs:
-            try:
-                lines = read_lines(rel)
-                body = "\n".join(lines[lo - 1:hi])
-            except Exception as exc:
-                red("G4", "消费端 %s 读不到：%s" % (rel, exc))
-                continue
-            if not body.strip():
-                red("G4", "消费端 %s:%d-%d 现读为空行（行号已漂）" % (rel, lo, hi))
-    return out
-
-
 def main():
     args = sys.argv[1:]
-    print("== spr43_palette_gate 启动（显式名单＋出处行号，⛔ 反射取许可集）==")
+    print("== spr43_palette_gate 启动（显式名单＋出处；尺子侧结构锚；⛔ 反射取许可集）==")
     gate_startup()
-    print("\n盘上现存色板（现读校验出处行号）")
-    boards = board_names()
+    if G_FAILS:
+        print("\n== 判定汇总 ==")
+        print("闸自身失效项 = %d（%s）" % (len(G_FAILS), sorted(set(G_FAILS))))
+        print("结论：**闸失效 —— 本轮未对任何件作出有效判定**（不计红件、不计绿件，退出码 3）")
+        return 3
 
     scan_mode = "--scan" in args
     if scan_mode:
         args.remove("--scan")
     if not args:
-        red("USAGE", "缺参数：给 frame_table.json 路径，或 --scan <dir>")
-    targets = args
+        print("用法错误：给 frame_table.json 路径，或 --scan <dir>")
+        return 4
+
+    targets = [a for a in args]
     if scan_mode:
         cands = collect(args)
         targets = [p for p in cands if is_frame_table(p)]
         print("\n回扫候选 %d 件（*.json）⇒ 帧表形状命中 %d 件" % (len(cands), len(targets)))
 
     results = []
-    for p in targets:
-        rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+    for a in targets:
+        abs_path = resolve(a)
+        if abs_path is None:
+            results.append({"file": a, "size": -1, "md5": "-", "class": "读不到",
+                            "names": [], "reasons": ["读不到：cwd 与仓根两处都落不到（参数口径见本件 docstring）"]})
+            continue
         try:
-            results.append(scan_table(p))
-        except Exception as exc:
-            results.append({"file": rel, "size": -1, "md5": "-", "verdict": "RED",
-                            "used": [], "over": [], "declared_ok": [],
-                            "reasons": ["读取失败 %s: %s" % (type(exc).__name__, exc)]})
+            results.append(judge(relname(abs_path), abs_path))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            results.append({"file": relname(abs_path),
+                            "size": -1, "md5": "-", "class": "读不到", "names": [],
+                            "reasons": ["读不到 %s: %s" % (type(exc).__name__, exc)]})
+
     print("\n== 逐件 ==")
     for r in results:
-        print("%-5s %s  %d B  md5 %s" % (r["verdict"], r["file"], r["size"], r["md5"]))
-        print("       用色 %s" % r["used"])
-        if r.get("declared_ok"):
-            print("       声明式放行 %s" % r["declared_ok"])
+        print("%-4s %s  %s B  md5 %s" % (r["class"], r["file"], r["size"], r["md5"]))
+        if r.get("sheet"):
+            print("     sheet=%s" % r["sheet"])
+        print("     用色 %s" % r["names"])
         for x in r["reasons"]:
-            print("       · %s" % x)
+            print("     · %s" % x)
 
-    if scan_mode and results:
-        agg = {}
+    n_red = sum(1 for r in results if r["class"] == "红件")
+    n_green = sum(1 for r in results if r["class"] == "绿件")
+    n_hold = sum(1 for r in results if r["class"] == "不判收")
+    n_miss = sum(1 for r in results if r["class"] == "读不到")
+
+    if scan_mode or n_red or n_hold:
+        over_agg = {}
         for r in results:
-            for n in r["over"]:
-                agg.setdefault(n, []).append(r["file"])
-        print("\n== 越界色名汇总（全库回扫口径）==")
-        if not agg:
-            print("  越界名 = 0 件")
-        pal_set = set(n for n, _, _ in RENDERER_PALETTE)
-        for n in sorted(agg):
-            home = [t for t, ns in boards.items() if n in ns]
-            if not home:
-                label = "两板皆无 ⇒ 自创色名"
-            else:
-                used_by = []
-                for t in home:
-                    for rel, lo, hi in CONSUMERS.get(t, []):
-                        used_by.append("%s:%d-%d" % (rel.replace(os.sep, "/"), lo, hi))
-                state = "已在渲染路径（消费端见下）" if used_by else "仅在设内（无已声明消费端）"
-                label = "在册于 %s 板 / %s" % (home, state)
-            print("  %-9s %2d 件  %s" % (n, len(agg[n]), label))
-            print("      基准板（miner）含该名 = %s ｜尺子 SLOTS 含 = %s"
-                  % (n in pal_set, n in RULER_SLOTS_DECL))
-            for t in home:
-                for rel, lo, hi in CONSUMERS.get(t, []):
-                    print("      %s 板消费端 %s:%d-%d" % (t, rel.replace(os.sep, "/"), lo, hi))
-            for f in agg[n][:8]:
-                print("      %s" % f)
-            if len(agg[n]) > 8:
-                print("      …另 %d 件" % (len(agg[n]) - 8))
+            pal = set(n for n, _, _ in RENDERER_PALETTE)
+            for nm in r["names"]:
+                if nm not in pal:
+                    over_agg.setdefault(nm, {"红件": [], "不判收": []})
+                    key = "不判收" if r["class"] == "不判收" else ("红件" if r["class"] == "红件" else None)
+                    if key:
+                        over_agg[nm][key].append(r["file"])
+        if over_agg:
+            print("\n== 越界色名汇总（⛔ 生产在册表里没有的名）==")
+            for nm in sorted(over_agg):
+                c = over_agg[nm]
+                print("  %-9s 红件 %d ／ 不判收 %d" % (nm, len(c["红件"]), len(c["不判收"])))
+                for f in (c["红件"] + c["不判收"])[:6]:
+                    print("      %s" % f)
+                if len(c["红件"]) + len(c["不判收"]) > 6:
+                    print("      …另 %d 件" % (len(c["红件"]) + len(c["不判收"]) - 6))
+            print("  标签口径：板归属由现读量出——生产板 %s:%d-%d；另一板见 _tools/spr42_remake/fold_gen.py:22-24（fold 线已退役，⛔ 进判收）"
+                  % (RENDERER.replace(os.sep, "/"), 31, 41))
 
-    n_red = sum(1 for r in results if r["verdict"] == "RED")
-    startup_red = sum(1 for t, _ in RED_LINES if t.startswith("G"))
     print("\n== 判定汇总 ==")
-    print("启动闸（G0/G1/G2/G3）红项 = %d ｜扫描件 = %d ｜红件 = %d ｜绿件 = %d"
-          % (startup_red, len(results), n_red, len(results) - n_red))
-    print("结论：%s" % ("**红 —— 尺子过、渲染器炸**" if (n_red or startup_red) else "绿"))
-    if n_red or startup_red:
+    print("扫描件 %d ｜红件 %d ｜绿件 %d ｜不判收 %d ｜读不到 %d"
+          % (len(results), n_red, n_green, n_hold, n_miss))
+    if n_hold:
+        print("不判收件必须逐件列名计数，⛔ 静默消失（裁-63.4）")
+        for r in results:
+            if r["class"] == "不判收":
+                print("  不判收 %s 用色计数 %s" % (r["file"], r.get("counts")))
+    if n_red:
+        has_live = any("尺子过、渲染器炸" in x for r in results for x in r["reasons"])
+        print("结论：**红 —— 生产渲染器吃不下这些色名/图元**%s"
+              % ("（其中含尺子现跑 ACCEPTED ⇒ 尺子过、渲染器炸）" if has_live else "（尺子现跑已同步拒收）"))
         return 1
+    if n_miss:
+        print("结论：**读不到 —— 有 %d 件未能定位/解析，未参与判定**（⛔ 当作色板事故、⛔ 计入红件）" % n_miss)
+        return 4
+    if n_hold and not n_green:
+        print("结论：**不判收 —— 本轮没有一件进入生产判收**")
+        return 5
+    print("结论：绿")
     return 0
 
 
@@ -349,6 +431,6 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as exc:
-        print("GATE-CRASH %s: %s" % (type(exc).__name__, exc))
-        print("结论：红（本件自身未能完成判定，⛔ 当绿）")
+        print("闸自身崩 %s: %s" % (type(exc).__name__, exc))
+        print("结论：**闸失效 —— 本轮未对任何件作出有效判定**（退出码 2）")
         sys.exit(2)

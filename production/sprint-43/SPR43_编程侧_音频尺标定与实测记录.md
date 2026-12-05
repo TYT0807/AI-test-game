@@ -268,6 +268,7 @@ OK 除函数名外逐字等值成立
 | C1/C2/C5 | `python production/sprint-43/tools/spr43_audio_gate.py`（日志 `_tools/spr43_audio/gate_run.txt`） | `29:C1 尺子互证：max\|ΔI\| = 0.024 LU（阈 0.15）｜ 件数 3 ｜ 同件两次读数全等 是`／`30:真峰互证：max\|ΔTP\| = 0.002 dB`／`27:C2 对齐：ffmpeg 组 spread=0.000 LU ｜ 尺子组 spread=0.037 LU（阈 1.0）`／`31:C5 真峰上界 -1.0 dBTP：越界 0 件（硬条）`／`35:判定 GREEN ｜ RED 0 条` |
 | **C5 最高件（降序 top5）** | `python -c "import json;r=json.load(open('_tools/spr43_audio/survey/survey.json',encoding='utf-8'))['rows'];[print('%-22s %+7.3f %5dms short=%-5s'%(q['name'],q['tp_dbtp'],q['dur_ms'],q['short_file'])) for q in sorted(r,key=lambda q:-q['tp_dbtp'])[:5]]"` | 原样前 5 行＝`sfx_footstep.wav -2.028 250ms short=True`／`sfx_reload.wav -2.155 674ms short=False`／`sfx_hit.wav -2.278 250ms short=True`／`sfx_shoot.wav -2.608 125ms short=True`／`sfx_enemy_die.wav -2.920 459ms short=False`；越界件清单命令 `…print('n=',len(r),'over(-1.0)=',[q['name'] for q in r if q['tp_dbtp']>-1.0])` 现读＝`n= 13 over(-1.0)= []` |
 | **C5 并入闸产物** | `python production/sprint-43/tools/spr43_sfx_survey.py`（尾两行）＋ `python -c "import json;d=json.load(open('_tools/spr43_audio/pcm/gate_result.json',encoding='utf-8'));print(len(d['rows']),d['verdict'],d['c5']['n_over'])"` | `C5(10 SFX) 真峰 ≤ -1.0 dBTP ｜ 越界 0 件 ｜ 最高 sfx_footstep.wav **-2.03 dBTP** ｜ 次 sfx_reload.wav -2.15／sfx_hit.wav -2.28`／`C5-MERGE ... rows 3→13`；复核行现读＝`13 GREEN 0`。⚠ 合并**只加键**（`covers`／`tp_survey`／`dur_ms`／`short_file`＋顶层 `c5`），闸自身判定字段现读未动：`verdict=GREEN`／`reds=[]`／`worst_ruler_dev_lu=0.024`／`worst_tp_dev_db=0.002`／三行 BGM 的 `mine_i`…`nch` 逐字段与合并前一致；⛔ 幂等性靠人记——重跑本件 rows 恒 **13**（第二次实测 `rows_before=13 rows_after=13`）。⚠ 若单独重跑 `spr43_audio_gate.py`，它会以 3 行覆盖本产物 ⇒ **顺序固定：闸在前、台账机在后** |
+| **R-5 键名归一（裁-68 落地）** | `python production/sprint-43/tools/spr43_sfx_survey.py` ＋ `python -c "import json;d=json.load(open('_tools/spr43_audio/pcm/gate_result.json',encoding='utf-8'));print(len(d['rows']),d['verdict'],d['c5']['n_checked'],sum(1 for r in d['rows'] if r.get('tp_dbtp') is not None),sum(1 for r in d['rows'] if 'tp_survey' in r))"` | 现读 `C5-ROWCHECK ｜ rows 内 `tp_dbtp` 非空行 = 13 ｜ rows 总行 = 13 ｜ c5.n_checked = 13 ｜ 缺键行 = 0 [] ｜ 合并丢行 = 0 []`＋`C5-MERGE ... rows 13→13`＋复核行 `13 GREEN 13 13 3`（13 行、GREEN、n_checked 13、非空 13、`tp_survey` 别名 3 行）；三条 mp3 的 `tp_dbtp` 与改名前 `tp_survey` 逐字等（-7.438／-6.939／-7.181）。⚠ 上一行「合并只加键（…`tp_survey`…）」＝改名前历史实测，现网键名＝`tp_dbtp`，别名下一批删 |
 
 ### V4 SFX 分布（§4.1）
 
@@ -331,6 +332,8 @@ md5sum <全路径> | cut -c1-12 ; grep -c "" <全路径>
 | `production/sprint-43/tools/spr43_audio_gate.py` | `61496147922d` | 298 |
 | `production/sprint-43/tools/spr43_band_edge.py`（本轮改注释后重算） | `0f2278087a07` | 312 |
 | `production/sprint-43/tools/spr43_sfx_survey.py`（🔴 本轮加 C5 并入闸产物后重算，旧值 `a2409c1409a7`／157 行已失效） | `7f8bf4a28d59` | 229 |
+| `production/sprint-43/tools/spr43_sfx_survey.py`（🔴 裁-68 R-5 落地后重算，旧值 `7f8bf4a28d59`／229 行已失效） | `a05a9060efad` | 274 |
+| `production/sprint-43/tools/spr43_palette_gate.py`（🔴 v2 重写后重算，旧值 `6b01c4f7728d`／354 行已失效） | `218f41822e93` | 436 |
 | `production/sprint-43/tools/spr43_k_law.py`（本轮新增） | `6016735861ce` | 94 |
 | `production/sprint-43/tools/spr43_verbatim_check.py`（本轮新增） | `edf7d9161876` | 52 |
 | `production/sprint-43/tools/spr43_maskcmp.py`（本轮新增，§10 比对器） | `b871b4c67679` | 81 |

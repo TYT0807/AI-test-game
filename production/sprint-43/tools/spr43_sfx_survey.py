@@ -71,7 +71,42 @@ def survey(path, ff):
             "hi18_db": db[B.FREQS.index(18000)], "edge_khz": edge / 1000.0}, None
 
 
-def merge_c5_into_gate(rows):
+def check_c5_rows(d, lost=()):
+    """行完整性检查（裁-68-2/3）：计数**只走 `d["rows"]`**，按行不按整档键名。
+
+    ⛔ 整档按键名数 `tp_dbtp`——`c5.top3` 每条也带这个键，13 件里只有 10 行有值时
+    整档照样数出 13，正把 R-5 要治的那个洞糊成一条假绿。
+    ⛔ 只拿 `nonnull == c5.n_checked` 当判据：`n_checked` 与 `rows` 同源，少测一件会**同步变小**、
+    照样相等＝假绿（实测：12 件时 12==12 仍绿）。故另加两条——每行都得带值、合并⛔ 丢行。
+    """
+    rows = d.get("rows", [])
+    n_checked = d.get("c5", {}).get("n_checked")
+    missing = [r.get("name", "<无名>") for r in rows if "tp_dbtp" not in r]
+    nonnull = sum(1 for r in rows if r.get("tp_dbtp") is not None)
+    keyed = sum(1 for r in rows if "tp_dbtp" in r)
+    whole = keyed + len(d.get("c5", {}).get("top3", []))
+    print("C5-ROWCHECK ｜ rows 内 `tp_dbtp` 非空行 = %d ｜ rows 总行 = %d ｜ c5.n_checked = %s ｜ 缺键行 = %d %s ｜ 合并丢行 = %d %s"
+          % (nonnull, len(rows), n_checked, len(missing), missing or "[]",
+             len(lost), list(lost) or "[]"))
+    print("              （整档按键名数 = %d ＝ rows 有键 %d ＋ c5.top3 %d ⇒ ⛔ 当判据，这条是假绿形状）"
+          % (whole, keyed, len(d.get("c5", {}).get("top3", []))))
+    out = []
+    if missing:
+        out.append("有 %d 行缺 `tp_dbtp` 键：%s（缺键会被读成「没越界」——正是 R-5 要治的病）"
+                   % (len(missing), "、".join(missing)))
+    if lost:
+        out.append("合并后 %d 行从 `rows` 里消失：%s ⇒ ⛔ 静默丢行（该件没测成却被当成不在册）"
+                   % (len(lost), "、".join(lost)))
+    if nonnull != len(rows):
+        out.append("`tp_dbtp` 非空行 %d ≠ 行集总数 %d ⇒ 有行无量，⛔ 宣称「全 %s 件已验真峰」"
+                   % (nonnull, len(rows), n_checked))
+    if nonnull != n_checked:
+        out.append("`tp_dbtp` 非空行数 %d ≠ c5.n_checked %s ⇒ 有件未被真峰尺覆盖，⛔ 宣称「响度已验」"
+                   % (nonnull, n_checked))
+    return out
+
+
+def merge_c5_into_gate(rows, fails):
     """把 C5（真峰上界）逐件结果并进**闸自己的那一份** `gate_result.json.rows`。
 
     为什么在这儿合：`spr43_audio_gate.py` 的 C1—C3 只跑 BGM（要互证 LUFS-I，短件无解），
@@ -87,6 +122,7 @@ def merge_c5_into_gate(rows):
     with open(js, encoding="utf-8") as fh:
         d = json.load(fh)
     n_before = len(d.get("rows", []))
+    names_before = [r.get("name", "<无名>") for r in d.get("rows", [])]
     kept = []
     for r in d.get("rows", []):
         if r.get("covers") == "C5":          # 幂等：本件重跑不叠加
@@ -98,7 +134,8 @@ def merge_c5_into_gate(rows):
     for r in kept:
         s = by_name.get(r["name"])
         if s is not None:
-            r["tp_survey"] = round(s["tp_dbtp"], 3)
+            r["tp_dbtp"] = round(s["tp_dbtp"], 3)
+            r["tp_survey"] = r["tp_dbtp"]      # 兼容别名留一版（裁-68-4），下批删
             r["dur_ms"] = s["dur_ms"]
             r["short_file"] = s["short_file"]
     for s in rows:
@@ -117,6 +154,14 @@ def merge_c5_into_gate(rows):
                "top3": [{"name": s["name"], "tp_dbtp": round(s["tp_dbtp"], 3),
                          "dur_ms": s["dur_ms"], "short_file": s["short_file"]} for s in top],
                "merged_by": "spr43_sfx_survey.py", "rows_before": n_before, "rows_after": len(kept)}
+    lost = [n for n in names_before if n not in {r.get("name") for r in kept}]
+    problems = check_c5_rows(d, lost)
+    if problems:
+        for p in problems:
+            print("   ✗ %s" % p)
+        fails.append("C5-MERGE 行完整性检查红，`%s` ⛔ 未落盘（保持上一版）：%s"
+                     % (rel, "；".join(problems)))
+        return None
     tmp = js + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(d, fh, ensure_ascii=False, indent=1)
@@ -186,7 +231,7 @@ def main():
               % (G.TP_CEIL, sum(1 for r in sfx if r["tp_dbtp"] > G.TP_CEIL),
                  tt[0]["name"], tt[0]["tp_dbtp"], tt[1]["name"], tt[1]["tp_dbtp"],
                  tt[2]["name"], tt[2]["tp_dbtp"]))
-        c5 = merge_c5_into_gate(rows)
+        c5 = merge_c5_into_gate(rows, fails)
         if c5:
             print("C5-MERGE `_tools/spr43_audio/pcm/gate_result.json` ｜ rows %d→%d ｜ 全 %d 件口径：越界 %d 件，最高 %s %+.2f dBTP"
                   % (c5["rows_before"], c5["rows_after"], c5["n_checked"], c5["n_over"],
@@ -213,7 +258,7 @@ def main():
                      "最高 `%s %+.2f dBTP`。\n" % (c5["rows_before"], c5["rows_after"], c5["n_checked"],
                                                   c5["n_over"], c5["top3"][0]["name"], c5["top3"][0]["tp_dbtp"]))
         else:
-            fh.write("\nC5 并入闸产物＝**未发生**（`gate_result.json` 不在盘上或本件无 SFX 行），⛔ 把上面那句当已做。\n")
+            fh.write("\nC5 并入闸产物＝**未发生**（`gate_result.json` 不在盘上／本件无 SFX 行／行完整性检查红未落盘），⛔ 把上面那句当已做。\n")
     js = os.path.join(OUT, "survey.json")
     with open(js, "w", encoding="utf-8") as fh:
         json.dump({"ffmpeg": ff, "ref_min_ms": REF_MIN_MS, "rows": rows, "fails": fails},
