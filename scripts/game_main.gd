@@ -381,8 +381,6 @@ func _ready() -> void:
 			_test_start_buffer()
 		if OS.get_environment("SMOKE_S32_SHRINE") != "":
 			_smoke_s32_shrine_probe()
-		if OS.get_environment("SMOKE_W8_FRAMES") != "":
-			_smoke_w8_frames_probe()
 		if OS.get_environment("SMOKE_SHRINE_CAL") != "":
 			_smoke_shrine_cal_probe()
 		if OS.get_environment("SMOKE_MELEE") != "":
@@ -1082,7 +1080,7 @@ func _smoke_r106_boss_probe() -> void:
 
 ## SMOKE_TRACE_RANK／SMOKE_TABOO／SMOKE_INCENSE（s512 T7）：三条探针全部同步无 await。
 ## s514 D-7 破例：痕阶探针里挂 SMOKE_V12 才跑的 V-12 像素腿有 await 段（跨 216 帧）。现网 46 套 canon
-## 命令不带 SMOKE_V12 ⇒ 整段跳过 ⇒ 三条探针对现网的同步语义与 declared=58 逐字不变。
+## 命令不带 SMOKE_V12 ⇒ 整段跳过 ⇒ 三条探针对现网的同步语义与 declared=64 逐字不变（SPR44 前是 58）。
 ## ⛔ print 门控字典原文（验收面要求 `ok=false` 计数恒 0）：读数一律经 _tr_shot／_tb_shot 压成一行。
 ## 判定只读 TraceRank／讳表／香位（口径 V-06）：探针是调用方，⛔ 在第二处重算阶。
 
@@ -1485,8 +1483,49 @@ func _smoke_trace_rank_probe() -> void:
 			_smoke_frame, str(hud.visible), str(pl.autopilot), str(pl.control_locked), _spawn_cd,
 			str(v12_frames), str(v12_feels), str(v12_deltas), str(v12_labelplus),
 			str(v12_rect_a), str(v12_rect_b), str(v12_rect_c), str(v12_rect_a == v12_rect_c)])
-	# 站点 51 处，V-06 那条在 8 元素 for 里 ⇒ 实跑 58 遍；V-12 像素腿只在 SMOKE_V12 下再叠 3 遍（硬上界 61）
-	var declared := 58 + v12_extra
+	# ══ SPR44｜族必须随**手上**武器（主理人核验 §三-3 三条腿）══
+	# 这三条是「已换」态的孪生腿：s512 回执 §:149 当年因「会动玩家状态面」而未动，本件把它动了——
+	# 入口整组快照 slots/slot/slot_mags/_swap_t，出口逐字还原并补发 weapon_changed，⛔ 污染后续探针与存档。
+	var wf_slots: Array = pl.weapon_slots.duplicate(true)
+	var wf_slot := int(pl.slot)
+	var wf_mags: Dictionary = pl.slot_mags.duplicate(true)
+	var wf_swap_t := float(pl._swap_t)
+	pl.weapon_slots = ["zhushan", "liechi"]
+	pl.slot = 1
+	pl.slot_mags["liechi"] = pl.mag_cap_for("liechi")
+	pl._swap_t = 0.0
+	_tr_assert(String(pl.cur_weapon()) == "liechi" and String(pl.weapon_slots[0]) == "zhushan", \
+			"SPR44 前置：0 号槽朱砂笔／1 号槽 liechi（器）／手上＝1 号槽")
+	_tr_assert(_weapon_family() == "器", \
+			"SPR44① 已换态族＝器（修前这里读到 0 号槽的「俗」＝SPR44 本体缺陷）")
+	_ml_clear()
+	var wf_e = _ml_place("boss", 90.0, 0.0)
+	var wf_hp0 := float(wf_e.hp)
+	var wf_te := trace_events
+	wf_e.take_damage(9.0, Vector2.RIGHT, false)
+	var wf_delta := wf_hp0 - float(wf_e.hp)
+	_tr_assert(absf(wf_delta - 9.0) < 1e-9 and trace_events == wf_te + 1 and trace_last_feel == "full", \
+			"SPR44② 器×乙 同一次 take_damage＝原值 9.0（⛔ 恒 0、⛔ 封顶 1）feel=full｜delta=%.1f gate %d→%d" % [
+				wf_delta, wf_te, trace_events])
+	_ml_clear()
+	pl._swap_t = 0.0
+	pl.swap_weapon()
+	_tr_assert(int(pl.slot) == 0 and _weapon_family() == "俗", \
+			"SPR44③a swap→手上回 0 号槽朱砂笔＝俗（按 Q 只翻 slot，族必须跟着翻）")
+	pl._swap_t = 0.0
+	pl.swap_weapon()
+	_tr_assert(int(pl.slot) == 1 and _weapon_family() == "器", \
+			"SPR44③b 再 swap→手上回 1 号槽 liechi＝器")
+	pl.weapon_slots = wf_slots
+	pl.slot = wf_slot
+	pl.slot_mags = wf_mags
+	pl._swap_t = wf_swap_t
+	pl.weapon_changed.emit(pl.weapon_slots, pl.slot)
+	_tr_assert(String(pl.cur_weapon()) == String(wf_slots[wf_slot]) and _weapon_family() == "俗" \
+			and not pl.slot_mags.has("liechi"), \
+			"SPR44 出口：玩家状态面逐字还原（手上回朱砂笔、族回俗、liechi 配额不留在表里）")
+	# 站点 57 处，V-06 那条在 8 元素 for 里 ⇒ 实跑 64 遍；V-12 像素腿只在 SMOKE_V12 下再叠 3 遍（硬上界 67）
+	var declared := 64 + v12_extra
 	print("[SMOKE-TRACE_RANK] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d flavor_size=%d" % [
 		_tr_checked, declared, _tr_failed, int(Game.rng.seed), int(Game.rng.state), Data.FLAVOR.size()])
 
@@ -3428,104 +3467,6 @@ func _smoke_s32_shrine_probe() -> void:
 	Dev.check(_s32_checked == _S32_DECLARED, "s32_shrine",
 		"自校验失败: s32 checked(%d) != declared(%d)" % [_s32_checked, _S32_DECLARED])
 	print("[SMOKE-S32-SHRINE] done checked=%d declared=%d" % [_s32_checked, _S32_DECLARED])
-
-
-## ---------------- Sprint 42 J2：W8 页表消费侧只读探针（SMOKE_W8_FRAMES） ----------------
-## 目标＝实施单 §2 J2：接线前把「`Assets.w8_frames("youth")` 今天到底产出什么」变成机读物证，六项逐条打印。
-## 🔴 三条硬约束（实施单 §2 J2）：⛔ 对 SpriteFrames 做任何写操作、⛔ 把帧贴到任何节点、⛔ 让探针影响 rng。
-##   ⇒ 本探针只调 get_* 回读；不 _roll／不 _advance／不碰 player.sprite。
-## ⚠ 取 `Assets` 走场景内 autoload 全局名（本探针挂在 `_ready`，编译期晚于 autoload 注册）；
-##   `-s` SceneTree 驱动那条路径本探针未覆盖。
-## ⚠ 第 5 项 `w_frames("youth")` 命中的是 `_cache["w_youth"]`＝player 手上同一个对象（assets.gd:255-256），
-##   所以这里⛔ 任何写调用，否则是在改生产帧表。
-const _W8F_DECLARED := 7
-var _w8f_checked := 0
-var _w8f_failed := 0
-
-
-func _w8f_assert(ok: bool, nn: String, measured, expect) -> void:
-	_w8f_checked += 1
-	if not ok:
-		_w8f_failed += 1
-	Dev.check(ok, "w8_frames", "%s | measured=%s expect=%s" % [nn, str(measured), str(expect)])
-	print("[SMOKE-W8F] #%02d %s measured=%s expect=%s" % [_w8f_checked, nn, str(measured), str(expect)])
-
-
-## 首帧贴图的资源路径：帧是 assets.gd:at() 造的 AtlasTexture，路径在 .atlas 上。
-func _w8f_tex_path(f: SpriteFrames, anim: String) -> String:
-	if f.get_frame_count(anim) <= 0:
-		return "NO-FRAME"
-	var t: Texture2D = f.get_frame_texture(anim, 0)
-	if t == null:
-		return "NULL"
-	if t is AtlasTexture:
-		return String((t.atlas as Resource).resource_path)
-	return String(t.resource_path)
-
-
-func _smoke_w8_frames_probe() -> void:
-	_w8f_checked = 0
-	_w8f_failed = 0
-	var rng_in := "%d/%d" % [int(Game.rng.seed), int(Game.rng.state)]
-	var f8: SpriteFrames = Assets.w8_frames("youth")
-	var names8: Array = f8.get_animation_names()
-	names8.sort()
-	# 第 1 项：anim 名清单（排序后逐字）
-	_w8f_assert(names8.size() == 6, "1-anim-names", str(names8), "6 个动画名（沿用现网名，assets.gd:282-289）")
-	# 第 2 项：每个 anim 的帧数 / loop / speed（逐字打印，齐全且无空 anim）
-	var per: Array = []
-	var total8 := 0
-	var empty8 := 0
-	for a in names8:
-		var c := f8.get_frame_count(a)
-		total8 += c
-		if c <= 0:
-			empty8 += 1
-		per.append("%s:frames=%d,loop=%s,speed=%s" % [a, c, str(f8.get_animation_loop(a)), str(f8.get_animation_speed(a))])
-	_w8f_assert(per.size() == 6 and empty8 == 0, "2-per-anim", " | ".join(per), "6 条齐全且每 anim frames>0")
-	# 第 3 项：总帧数（🔴 期望 22；不等 ⇒ 报红停手，归主理人裁）
-	_w8f_assert(total8 == 22, "3-total-frames", total8, 22)
-	# 第 4 项：该 SpriteFrames 的 texture 路径（🔴 期望 W8.png；不等 ⇒ 报红停手）
-	var paths8: Array = []
-	for a in names8:
-		paths8.append(_w8f_tex_path(f8, a))
-	var uniq8: Array = []
-	for p8 in paths8:
-		if not uniq8.has(p8):
-			uniq8.append(p8)
-	uniq8.sort()
-	_w8f_assert(uniq8.size() == 1 and String(uniq8[0]) == "res://resources/texture/W8.png",
-		"4-texture-path", " | ".join(paths8), "六 anim 同源 res://resources/texture/W8.png")
-	# 第 5 项：同样五项跑 w_frames("youth") ⇒ F2 实证（两条线现在用的是不同的图）
-	var fw: SpriteFrames = Assets.w_frames("youth")
-	var namesw: Array = fw.get_animation_names()
-	namesw.sort()
-	var totalw := 0
-	var perw: Array = []
-	for a in namesw:
-		var cw := fw.get_frame_count(a)
-		totalw += cw
-		perw.append("%s:frames=%d,loop=%s,speed=%s" % [a, cw, str(fw.get_animation_loop(a)), str(fw.get_animation_speed(a))])
-	var texw := _w8f_tex_path(fw, String(namesw[0]))
-	_w8f_assert(texw == "res://resources/texture/shardbearer.png" and texw != String(uniq8[0]),
-		"5-old-line-frames", "names=%s total=%d per=%s tex=%s" % [
-			str(namesw), totalw, " | ".join(perw), texw],
-		"tex=res://resources/texture/shardbearer.png 且与 W8 页不同源")
-	# 第 6 项：middle/old 的 texture 路径（F2 fallback 实证；裁甲＝老化档停用 ⇒ 回落是正确行为，本行登记⛔ 待修）
-	var texm := _w8f_tex_path(Assets.w8_frames("middle"), "idle")
-	var texo := _w8f_tex_path(Assets.w8_frames("old"), "idle")
-	_w8f_assert(texm == "res://resources/texture/shardbearer_middle.png"
-		and texo == "res://resources/texture/shardbearer_old.png",
-		"6-stage-fallback", "middle=%s old=%s" % [texm, texo],
-		"回落旧矿工页（assets.gd:277-278），两档均⛔ 取到 W8.png")
-	# 第 7 项：本探针零 rng 消耗自证（单里⛔「影响 rng」但没给机检位，此处补一条登记）
-	var rng_out := "%d/%d" % [int(Game.rng.seed), int(Game.rng.state)]
-	_w8f_assert(rng_in == rng_out, "7-rng-untouched", "in=%s out=%s" % [rng_in, rng_out], "seed/state 逐字不变")
-
-	Dev.check(_w8f_checked == _W8F_DECLARED, "w8_frames",
-		"自校验失败: w8f checked(%d) != declared(%d)" % [_w8f_checked, _W8F_DECLARED])
-	print("[SMOKE-W8F] done checked=%d declared=%d failed=%d rng=%s wiring=NONE" % [
-		_w8f_checked, _W8F_DECLARED, _w8f_failed, rng_out])
 
 
 ## ---------------- Sprint 33：灾祸压低 dn 并集 + 赎回结算探针（SMOKE_SHRINE_CAL） ----------------
@@ -5607,7 +5548,7 @@ func _record_insight(res: Dictionary) -> void:
 func _weapon_family() -> String:
 	if not is_instance_valid(player) or player.weapon_slots.is_empty():
 		return TraceRank.DEFAULT_FAMILY
-	return TraceRank.family_of(String(player.weapon_slots[0]))
+	return TraceRank.family_of(String(player.cur_weapon()))
 
 
 func trace_gate(target: Node, amount: float) -> Dictionary:

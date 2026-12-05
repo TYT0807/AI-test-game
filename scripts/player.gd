@@ -237,7 +237,7 @@ func _ready() -> void:
 	add_child(shape)
 
 	sprite = AnimatedSprite2D.new()
-	sprite.sprite_frames = Assets.w_frames()
+	sprite.sprite_frames = Assets.hero_frames()
 	sprite.animation = "idle"
 	sprite.play()
 	add_child(sprite)
@@ -503,7 +503,7 @@ func _life_borrow_stage_for_frames(frames: int, count: int) -> String:
 func _sync_life_borrow_sprite() -> void:
 	if sprite == null:
 		return
-	var next_frames := Assets.w_frames(life_borrow_stage)
+	var next_frames := Assets.hero_frames(life_borrow_stage)
 	if sprite.sprite_frames == next_frames:
 		return
 	var keep_animation := sprite.animation

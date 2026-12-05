@@ -2,9 +2,6 @@ extends Node
 ## 素材工厂：把现有图集切成帧，集中管理所有 rect 常量。
 ## 图集行号/列号标定有误时，只改这个文件。
 
-const T_SHARDBEARER := preload("res://resources/texture/shardbearer.png")
-const T_SHARDBEARER_MIDDLE := preload("res://resources/texture/shardbearer_middle.png")
-const T_SHARDBEARER_OLD := preload("res://resources/texture/shardbearer_old.png")
 const T_JIE_SHOU_OVERLAY := preload("res://resources/texture/jie_shou_overlay.png")
 const T_SLUG := preload("res://resources/texture/wraithswarm.png")
 const T_TURRET := preload("res://resources/texture/浮游炮.png")
@@ -13,7 +10,6 @@ const T_TILES := preload("res://resources/texture/瓦片.png")
 const T_DYN := preload("res://resources/texture/动态瓦片.png")
 const T_UI := preload("res://resources/texture/道具ui.png")
 const T_ENEMY2 := preload("res://resources/texture/generated/虫群2.png")
-const T_W8 := preload("res://resources/texture/W8.png")
 
 const SFX := {
 	"shoot": preload("res://resources/audio/sfx_shoot.wav"),
@@ -48,29 +44,6 @@ const MUSIC := [
 	preload("res://resources/audio/bgm_outlaw.mp3"),
 	preload("res://resources/audio/bgm_finale.mp3"),
 ]
-
-# ---- 拾痕者图集：160x288，5×9 格 32px；第 0-3 列是动画帧 ----
-const SHARDBEARER_CELL := 32
-const SHARDBEARER_ROW_IDLE := 2
-const SHARDBEARER_ROW_WALK_DOWN := 0
-const SHARDBEARER_ROW_WALK_UP := 3
-const SHARDBEARER_ROW_SIDE := 6
-const SHARDBEARER_ROW_ATTACK := 1
-const SHARDBEARER_ROW_DIE := 8
-
-# ---- W8 八向页图集：128x640，4 列 × 20 行 32px；row_id = facing_base + pose_offset ----
-# facing_base：down=0 / downright=4 / right=8 / upright=12 / up=16；pose_offset：idle=0 / walk=1 / attack=2 / die=3
-# 镜像口径：left = right + flip_h、downleft = downright + flip_h、upleft = upright + flip_h；down 与 up 不参与镜像。
-# 前提：铜牌无数字无字母、侧视单眼，所以水平镜像合法。
-# 本行常量与 SHARDBEARER_ROW_* 语义不同（那是 5×9 页），两套不可混用。
-const W8_PAGE_COLS := 4
-const W8_PAGE_ROWS := 20
-const W8_ROW_IDLE := 0
-const W8_ROW_WALK_DOWN := 1
-const W8_ROW_ATTACK := 2
-const W8_ROW_DIE := 3
-const W8_ROW_WALK_SIDE := 9
-const W8_ROW_WALK_UP := 17
 
 # ---- 游魂聚合体图集：96x192，3×6 格 32px；每行一种变体，3 帧行走 ----
 const S_CELL := 32
@@ -238,74 +211,48 @@ func icon(key: String) -> AtlasTexture:
 	return at(T_UI, ICON_RECTS[key])
 
 
-func w_rect(col: int, row: int) -> Rect2:
-	return Rect2(col * SHARDBEARER_CELL, row * SHARDBEARER_CELL, SHARDBEARER_CELL, SHARDBEARER_CELL)
-
-
 func slug_rect(col: int, row: int) -> Rect2:
 	return Rect2(col * S_CELL, row * S_CELL, S_CELL, S_CELL)
 
 
-## 玩家 拾痕者 的全套动画
-func w_frames(stage := "youth") -> SpriteFrames:
-	var tex: Texture2D = T_SHARDBEARER
-	var stage_id := "youth"
-	if stage == "middle":
-		tex = T_SHARDBEARER_MIDDLE
-		stage_id = "middle"
-	elif stage == "old":
-		tex = T_SHARDBEARER_OLD
-		stage_id = "old"
-	var key := "w_" + stage_id
-	if _cache.has(key):
-		return _cache[key]
+## 主角占位块（作者令：三张 拾痕者 图全废，新主角尺寸未裁，先放占位）。
+## 颜色⛔ 新造：骨白 220,213,196 填 + 近黑 26,26,31 描 1px 边，取现网 16 色板（`_tools/spr25_art_gen.py:32,36`）。
+## 六动画名／每动画帧数／fps／loop 逐字沿用旧图集口径：`player.gd:681-687` 的步行周期按「帧数 ÷ fps」反推，步声节拍挂在它上面。
+const HERO_CELL := 32
+const HERO_FILL := Color8(220, 213, 196, 255)
+const HERO_EDGE := Color8(26, 26, 31, 255)
+
+
+func _hero_placeholder_tex() -> ImageTexture:
+	if _cache.has("hero_ph_tex"):
+		return _cache["hero_ph_tex"]
+	var img := Image.create(HERO_CELL, HERO_CELL, false, Image.FORMAT_RGBA8)
+	img.fill(HERO_FILL)
+	for i in HERO_CELL:
+		img.set_pixel(i, 0, HERO_EDGE)
+		img.set_pixel(i, HERO_CELL - 1, HERO_EDGE)
+		img.set_pixel(0, i, HERO_EDGE)
+		img.set_pixel(HERO_CELL - 1, i, HERO_EDGE)
+	var t := ImageTexture.create_from_image(img)
+	_cache["hero_ph_tex"] = t
+	return t
+
+
+## `_stage` 占位期不参与取图（借命三阶段机制照旧跑，只是三档同图），故三档返回同一个对象：
+## `player.gd:507` 的 `sprite.sprite_frames == next_frames` 等值早退因此成立，切阶段不会重刷动画。
+func hero_frames(_stage := "youth") -> SpriteFrames:
+	if _cache.has("hero_ph"):
+		return _cache["hero_ph"]
+	var one: Rect2 = Rect2(0, 0, HERO_CELL, HERO_CELL)
 	var f := SpriteFrames.new()
 	f.remove_animation("default")
-	_add_anim(f, tex, "idle", [w_rect(0, SHARDBEARER_ROW_IDLE), w_rect(1, SHARDBEARER_ROW_IDLE)], 3.0, true)
-	_add_anim(f, tex, "walk_down", _row_rects(SHARDBEARER_ROW_WALK_DOWN), 12.0, true)
-	_add_anim(f, tex, "walk_up", _row_rects(SHARDBEARER_ROW_WALK_UP), 12.0, true)
-	_add_anim(f, tex, "walk_side", _row_rects(SHARDBEARER_ROW_SIDE), 12.0, true)
-	_add_anim(f, tex, "attack", _row_rects(SHARDBEARER_ROW_ATTACK), 12.0, false)
-	_add_anim(f, tex, "die", _row_rects(SHARDBEARER_ROW_DIE), 6.0, false)
-	_cache[key] = f
-	return f
-
-
-func _row_rects(row: int) -> Array:
-	return [w_rect(0, row), w_rect(1, row), w_rect(2, row), w_rect(3, row)]
-
-
-## 玩家 W8 八向页的动画集。T1 沿用现网 6 个动画名，只把取格换到 W8 页。
-## 借命三阶段的老化靠换贴图表现，W8 只做了 youth 一页，故 stage 非 youth 一律回落旧页 w_frames，
-## 否则 middle/old 与 youth 取到同一页，越借越苍老的外观信号会静默消失。
-func w8_frames(stage := "youth") -> SpriteFrames:
-	if stage != "youth":
-		return w_frames(stage)
-	var key := "w8_" + stage
-	if _cache.has(key):
-		return _cache[key]
-	var specs := [
-		["idle", W8_ROW_IDLE, 2, 3.0, true],
-		["walk_down", W8_ROW_WALK_DOWN, 4, 12.0, true],
-		["walk_up", W8_ROW_WALK_UP, 4, 12.0, true],
-		["walk_side", W8_ROW_WALK_SIDE, 4, 12.0, true],
-		["attack", W8_ROW_ATTACK, 4, 12.0, false],
-		["die", W8_ROW_DIE, 4, 6.0, false],
-	]
-	for s in specs:
-		var row := int(s[1])
-		for col in int(s[2]):
-			if col >= W8_PAGE_COLS or row >= W8_PAGE_ROWS:
-				push_error("W8 取格越界 anim=%s col=%d row=%d page=%dx%d" % [s[0], col, row, W8_PAGE_COLS, W8_PAGE_ROWS])
-				return SpriteFrames.new()
-	var f := SpriteFrames.new()
-	f.remove_animation("default")
-	for s in specs:
-		var rects: Array = []
-		for col in int(s[2]):
-			rects.append(w_rect(col, int(s[1])))
-		_add_anim(f, T_W8, String(s[0]), rects, float(s[3]), bool(s[4]))
-	_cache[key] = f
+	_add_anim(f, _hero_placeholder_tex(), "idle", [one, one], 3.0, true)
+	_add_anim(f, _hero_placeholder_tex(), "walk_down", [one, one, one, one], 12.0, true)
+	_add_anim(f, _hero_placeholder_tex(), "walk_up", [one, one, one, one], 12.0, true)
+	_add_anim(f, _hero_placeholder_tex(), "walk_side", [one, one, one, one], 12.0, true)
+	_add_anim(f, _hero_placeholder_tex(), "attack", [one, one, one, one], 12.0, false)
+	_add_anim(f, _hero_placeholder_tex(), "die", [one, one, one, one], 6.0, false)
+	_cache["hero_ph"] = f
 	return f
 
 
