@@ -14,7 +14,7 @@
 
 ## 当前状态
 
-**Sprint 32–40 已收官（S40 文档面同步批：主理人独立核验 R18 PASS，S40 首次 RUN-GREEN 复现成立）。** 共 34 个 GDScript 脚本；冻结快照 `production/sprint-21/SPR21-FROZEN.md5` **34/34** 校验通过。
+**Sprint 32–40 已收官（S40 文档面同步批：主理人独立核验 R18 PASS，S40 首次 RUN-GREEN 复现成立）。** 共 34 个 GDScript 脚本；冻结快照 `production/sprint-21/SPR21-FROZEN.md5` **34/34** 校验通过。**12-05 现读**：主角三图 `shardbearer{,_middle,_old}.png` 与矿工 `W8.png` 已按作者令全删，主角上屏＝`scripts/assets.gd` 的 `hero_frames()` 代码自绘 32×32 骨白占位方块（借命三阶段字段与机制保留）；新主角上屏尺寸已裁 **128×128**，正本＝`production/sprint-44/hero/liudao_player_concept_flare.png`（md5 `0786adec…`），重画从这张出发、⛔ 不再生成新图。
 
 Sprint 27–31 的主题是**「不加机制、只改关系」**：项目当前的主矛盾是 Mechanics 过饱和、Dynamics 贫乏，所以这五批一条新实体、一张新表、一次新 `Game.rng` 消费都没有，只让已有系统互相改写——主题改灾祸（S27 批一）、跨局改开局资本（S27 批二）、倍率分离修「只升不降」（S27 批三）、净化代价咬到底（S28 批一）、第 12 层以上回卷并把文案改报实值（S28 批二）、发现度改写深渊起点（S29）、资产文件名原创化（S30）、灾祸文案改读施加时快照（S31）。
 

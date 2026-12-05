@@ -301,7 +301,7 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
 ### 9.1 敌人视觉的两条轨（2026-11-17 实读）
 
 - **原创轨**：`rusher/brute/spitter/bomber/elite/boss/splitter/mini` 共 8 种走 `atlas:"slug"` →
-  `resources/texture/wraithswarm.png`（96×192，S26 原创「游魂聚合体」）；Boss 骨架 `PrismWarden` → `shardbearer.png`（160×288）。
+  `resources/texture/wraithswarm.png`（96×192，S26 原创「游魂聚合体」）；Boss 骨架 `PrismWarden` ⛔ 不吃主角图集——实际取生成件 `Assets.g("boss_prism_core")`／`"boss_prism_shard"`／`"boss_prism_death_shard"`（`scripts/boss.gd:126,131,923`），所以删主角图不影响 Boss 视觉。
 - **烂大街轨**：其余约 20 种走 `tex:"<名>"` → `resources/texture/monsters/*.png`，**21 张 32×32、0.3–0.4KB 的 CC0
   Tiny Creatures 通用奇幻 bestiary**（goblin / orc / ogre / minotaur / beholder / skeleton_king / demon / dragon /
   vampire / slime…），内部 id 与显示名同为通用奇幻名——与《六道卷》调性无关，是「小怪太烂大街」的实体所在。
@@ -360,6 +360,7 @@ S27 以后新增：`SMOKE_CAL_THEME` `SMOKE_OATH_GRANT` `SMOKE_PURIFY_COST` `SMO
 | 色名 `LIT`／`COPPER`／`RUST_DIM`＝合法灯芯；「LIT 恰 8 且 3×3 挖心」是硬闸 | `LIT`／`COPPER` **退场**（`audit_frame_table.py:168` 已记 `RETIRED`）；唯一高亮改 `CYAN`（笔尖青焰）。⚠ 那套硬闸**全在 gitignored `_tools/`**，`grep -rn -w "LIT" scripts/` = 0 命中——别以为代码里有 |
 | 上屏道具名「**双游灯**／游灯升级」 | 语义名早在册为「**残响悬铃**（炮台）」（`SPR30_改名实施单:27`、`SPR34:425`）。⇒ 上屏统一到**悬铃族**，两套并存是这次要修的（`SPR43_实施单_编程侧_正名墨笠与文案断言连带.md`） |
 | 精灵格宽 32px 是定案 | **已裁升 64px，走甲**（`TILE` 16→32 ＋ `ZOOM` 3.0→1.5 ⇒ 屏幕一个像素⛔ 变）。🔴 前置＝**生成器收编**：`git ls-files _tools` = 0，⛔ 能重跑的东西⛔ 能翻倍 |
+| 主角图集 `resources/texture/shardbearer.png`（160×288，5×9 格 32px）＋ `_middle`／`_old` ＋ 矿工 `W8.png` | **12-05 作者令全删**（判废料）。现网⛔ 主角贴图：`assets.gd` 的 `T_SHARDBEARER*`／`SHARDBEARER_ROW_*`／`SHARDBEARER_CELL`／`w_frames()`／`w_rect()`／`_row_rects()` 一并删净，`player.gd:240`／`:506` 改接 `hero_frames()`＝代码自绘 32×32 骨白方块（填 `BONE 220,213,196` ＋ 1px `INK 26,26,31` 描边，⛔ 新造色），六动画名／帧数／fps 逐字沿用旧口径以保住步声节拍。新主角 128×128，正本 `production/sprint-44/hero/liudao_player_concept_flare.png`。证据＝`production/sprint-43/SPR43_编程侧_闸v2与R5落地_并答裁77-3行消费清单.md` §十七 |
 
 ## 11. 作者偏好（跨项目硬规矩，源自 WorkBuddy 长期记忆）
 
