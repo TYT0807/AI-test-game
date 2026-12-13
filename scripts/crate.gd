@@ -29,7 +29,7 @@ func crate_take_damage(amount: float) -> void:
 		return
 	hp -= int(amount)
 	_sprite.modulate = Color(2.0, 1.6, 1.6)
-	get_tree().create_timer(0.08).timeout.connect(func() -> void:
+	get_tree().create_timer(0.08, false, true).timeout.connect(func() -> void:
 		if is_instance_valid(_sprite):
 			_sprite.modulate = Color.WHITE)
 	if hp <= 0:

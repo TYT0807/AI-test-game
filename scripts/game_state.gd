@@ -29,6 +29,10 @@ const Upgrades := preload("res://scripts/upgrades.gd")
 const Meta := preload("res://scripts/meta.gd")
 ## 遗物池（图鉴 relics 分类校验用）
 const RelicsRef := preload("res://scripts/relics.gd")
+## S47 器选页配装：起始武器核验要查 DEFS 存在性，同 :29 那道 autoload 看不到全局类名的坑
+const WeaponsRef := preload("res://scripts/weapons.gd")
+## 起始武器缺省值＝存档缺字段／非法值／未解锁三态的唯一回退目标（⛔ 在别处再写一遍字面量）
+const START_WEAPON_FALLBACK := "zhushan"
 
 ## 局外存档路径：与 settings.cfg 分文件，回滚代码不会动玩家设置
 const META_PATH := "user://meta.cfg"
@@ -53,12 +57,17 @@ var xp := 0
 var xp_need := 5
 var combo := 0
 var combo_t := 0.0
-## [S41-R99-H] hitstop_t：近战命中全局微冻，FIXED_DT 计数（普 4 步／重 6 步／Boss 减半 3⇄5），递减在 _process(:107) 既有簇内。⛔ Engine.time_scale（E6＋smoke 2.0 叠乘污染）⛔ create_timer 承载玩法窗⛔ 任何 rng。零新抽守恒：SMOKE_SEED 钉后 rng.seed/state 逐字不动。
+## [S41-R99-H] hitstop_t：近战命中全局微冻，FIXED_DT 计数（普 4 步／重 6 步／Boss 减半 3⇄5），递减原在画面墙 `_process` 的既有簇内，SPR44 裁-236 #6／单β 6-A 已把它**搬进 `_physics_process`**并改吃物理 `delta`（＝仿真秒，⛔ raw delta 禁令仍然生效・口径同裁-244）。⛔ Engine.time_scale（E6＋smoke 2.0 叠乘污染）⛔ create_timer 承载玩法窗⛔ 任何 rng。零新抽守恒：SMOKE_SEED 钉后 rng.seed/state 逐字不动。
 const HITSTOP_STEPS := 4
 const HITSTOP_STEPS_HEAVY := 6
 const HITSTOP_STEPS_BOSS := 3
 const HITSTOP_STEPS_BOSS_HEAVY := 5
 var hitstop_t := 0.0
+## SPR44 裁-300／单β §二：命中强度的**显式携带件**——`slug.take_damage` 收不到 heavy 形参，旧写法从刚置位的
+## `hitstop_t` 除回步数反推（自证腿：判据建在除法凑对上）⇒ 改读本字段，⛔ 除法。
+## 🔴 口径边界（裁-312）：本字段属**命中强度携带件**，⛔ 冻结状态位（冻结载体仍是 `entities.process_mode` 自身，
+##    见 `game_main.gd` 的 [S41-R99-H] 函数头）；纯布尔・⛔ 接任何 rng・⛔ 参与种子派生 ⇒ `:56` 的零新抽守恒不变。
+var hitstop_heavy := false
 ## R106 WP2b：唯一槽位；新输入覆盖旧输入。计数只作探针审计，reset 清零。
 var _r106_input_buffer := {}
 var _r106_buffer_beat := 0
@@ -101,6 +110,7 @@ var meta := {
 	"version": 1, "crystals": 0, "unlocked": [], "boost": {},
 	"runs_played": 0, "best_floor": 0, "abyss_unlocked": false, "abyss_best_tier": 0,
 	"total_time": 0.0, "total_earned": 0, "last_played": 0, "saved_at": 0,
+	"start_weapon": "",
 }
 ## meta 是否已在本次进程初始化过（SMOKE 隔离档只在首次读取前删一次）
 var _meta_inited := false
@@ -136,17 +146,64 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not playing:
 		return
-	## 先记冻结期按下沿，再 drain hitstop；TTL 只走整型拍。
+	## 每物理拍记一次按下沿（`beat` 幂等）；TTL 只走整型拍。🔴 本函数⛔ 读 `hitstop_t`（只读 `Engine.get_physics_frames()`），故 6-A 把 drain 搬进物理墙不改这里的数据依赖。
 	_r106_tick_input_buffer()
-	time += FIXED_DT
+	# SPR44 裁-237：`time` 的累加已**搬走**（不是复制）到下面的 `_physics_process`——此处⛔ 不留
+	# 第二处累加，两处都加＝时间跑双倍速。本函数其余（输入缓冲／TTL）留画面墙；`combo_t`／`hitstop_t` 递减簇已
+	# 由 裁-236 #6／单β 6-A **搬进** `_physics_process`（⛔ 两处都减＝计时跑双倍速，与上面 `time` 同一教训）。
+
+
+## SPR44 裁-221 乙-3 ＋ 裁-237：`Game.time` 从**画面墙**（`_process`）搬到**物理墙**（本函数），
+## 并把累加量从常数 `FIXED_DT` 改成物理回调给的 `delta`。
+##
+## 为什么这样写才帧率无关（实测存档：`_tmp/probe_clock/`，数字已落盘到切片方案 §十一）：
+##   · `_physics_process` 恒 60.1 拍/真实秒（headless 且 `Engine.time_scale=2.0` 下仍不变），且每拍
+##     `delta` = (1/60) × `time_scale` = 0.033333（min=max=avg）⇒ 累加 = 真实秒 × `time_scale`，
+##     即**仿真秒**，与渲染帧率无关。
+##   · 旧写法 `_process` 里 `time += FIXED_DT` ＝每帧 1/60，而 idle 率**随机器与负载漂**：本机盘上本批
+##     前各车 `d_process/d_physics` = **3845～4346 ÷ 1800 = 2.136～2.414**（LING 车日志，见切片方案
+##     §十一.2），裸探针 `_tmp/probe_clock/` 测 144.7 帧/真实秒 = 2.409 ⇒ 同一个 `time` 在不同机器
+##     ／不同负载下走不同速度（60Hz 机器上≈1.0 倍）⇒ 喂在 `Game.time` 上的自动驾驶方向（player 的
+##     `sin(Game.time * 2.2)`）、商店起跳门（main 的 `Game.time > 2.0`）跨机不同帧触发 ⇒ LING #12
+##     坐标类断言的机间差。
+##   · ⛔ 没取甲（`time += Game.FIXED_DT`）：甲与改前逐拍等价、零行为变化，也就没把「累加量」和
+##     「物理墙」对齐，`delta` 携带的 `time_scale` 语义仍被丢掉。
+##
+## ⚠ 搬墙＝触发拍重排，属**裁-240 基线重建**：本批后的双跑／跨机对账⛔ 别拿旧基线判红。
+## ⚠ `combo_t`／`hitstop_t` 那一簇（上面 `_process` 里）仍按既有正典「⛔ raw delta・⛔ 挪出
+##    `_process`」保留原样：裁-236／257 判它属 #6 另单，本批不动、也不覆盖那条注释。
+## ⚠ 本 Autoload 是 `process_mode = PROCESS_MODE_ALWAYS`（`:119`）⇒ 物理回调在暂停期同样跑，
+##    与搬之前的 `_process` 一致；故保留 `if not playing: return` 守冻结语义。`playing`（`:85`
+##    声明）的全量写点已 grep 核实＝本文件 `:353`（`reset()` 置 true）／`:429`（存档回填）＋
+##    `game_main.gd:801/4988/6562`（置 false）；⛔ 本仓不存在 `pause_game()` 这类函数 ⇒ 搬墙
+##    不改任何冻结语义，只是将同一条早退规则换到物理相位上评估。
+## ── SPR44 单β 6-A（裁-236 #6／裁-257／裁-259／裁-312）──
+## 🔴 本函数**覆盖 Sprint 10 那条 E6「固定步递减・⛔ 挪出 `_process`」裁定在「墙」的这一半**：`combo_t`／`hitstop_t`
+##    递减簇已由 `_process` 搬进这里并改吃物理 `delta`。裁定原文保留在簇内注释里，⛔ 删——否则下一个人看不到历史理由。
+## ✅ 为什么不算 raw delta：物理 `delta` 实测 = (1/60) × `Engine.time_scale`＝**仿真秒**（裁-241），与 `COMBO_WINDOW`、
+##    `HITSTOP_STEPS × FIXED_DT` 同为游戏秒量纲 ⇒ 只换量化相位、不改量纲；本函数 `if not playing: return` 与旧 `_process`
+##    同构，「结算帧不 drain、残留 ≤6 拍」照旧成立。
+## ⚠ 上面 §⚠ 那句「`combo_t`／`hitstop_t` 那一簇…本批不动」是**当时的边界判断**（判给 #6 另单），现已被本单执行，
+##    ⛔ 读成「现在还不动」；本批属裁-240 基线重建（落拍重排 ⇒ 依赖绝对拍数的计数类字段要重建基线）。
+func _physics_process(delta: float) -> void:
+	if not playing:
+		return
+	time += delta  # SPR44 裁-237：累加改吃物理 delta（= 仿真秒），⛔ 不再用 `FIXED_DT` 常数
+	# SPR44 单β 6-A（裁-236 #6／裁-257）：下面两簇从 `_process` **搬来**（⛔ 复制・两处都减＝计时跑双倍速），
+	# 递减基准由常数 `FIXED_DT` 改吃本回调的 `delta`＝仿真秒（实测 (1/60) × `Engine.time_scale`・每拍 min=max，
+	# 裁-241）⇒ 连击窗口／打击停顿不再随渲染帧率漂（旧写法每**渲染帧**扣一个 FIXED_DT，idle:phys ≈2.41 ⇒ 高刷快 2.4 倍）。
+	# 🔴 赋值侧⛔ 动：`COMBO_WINDOW`（3.0 游戏秒）与 `HITSTOP_STEPS × FIXED_DT` 的**步数语义**不变，本单只换递减基准。
 	if combo > 0:
-		combo_t -= FIXED_DT
+		combo_t -= delta
 		if combo_t <= 0.0:
 			combo = 0
 			combo_changed.emit(combo)
 	# 递减与 combo_t 同簇（FIXED_DT 计数・⛔ raw delta・⛔ 挪出 _process）：排在 not playing 早退之后＝结算帧不 drain，残留 ≤6 拍
+	# ↑ 上面那半句「⛔ 挪出 _process」是 Sprint 10 E6 裁定原文，本单**保留不删**（留住历史理由），只做显式覆盖：
+	#   经 裁-236 #6／单β 6-A，本簇已搬进 `_physics_process`。raw delta 禁令**仍然有效**——本回调的 `delta` 是仿真秒、
+	#   ⛔ 渲染帧率相关的 raw 帧时间；本簇只拿它减一个量纲为秒的计时器，⛔「拿物理 delta 当 1/60 用」（裁-241 逐处核过）。
 	if hitstop_t > 0.0:
-		hitstop_t = maxf(0.0, hitstop_t - FIXED_DT)
+		hitstop_t = maxf(0.0, hitstop_t - delta)
 
 
 ## R106 WP2b：采样只在 hitstop 有效域发生；未冻结拍由 player 原生 just_pressed 消费。
@@ -339,6 +396,7 @@ func reset_fx_rng() -> void:
 func reset() -> void:
 	_reset_r106_input_state()
 	hitstop_t = 0.0
+	hitstop_heavy = false  # SPR44 裁-300：携带件与 `hitstop_t` 同复位（漏一处＝脏态跨局）
 	time = 0.0
 	kills = 0
 	score = 0
@@ -939,7 +997,11 @@ func main_ok() -> bool:
 ## process_always 放在 cb 之前：多行 lambda 作尾参时，后置逗号参数解析不可靠。
 func safe_delay(sec: float, owner_node: Node, process_always: bool, cb: Callable) -> void:
 	var owner_ref: WeakRef = weakref(owner_node)
-	get_tree().create_timer(sec, process_always).timeout.connect(_safe_delay_timeout.bind(owner_ref, cb))
+	# SPR44 裁-239：改 helper 一行、12 处调用点自动生效（⛔ 不逐处传参——`cb` 是末位实参，GDScript
+	# 尾随 lambda 要求回调必须是最后一个实参，中途插参会打断 12 处写法）。第 3 参 process_in_physics
+	# =true ⇒ 延迟回调在**物理拍**上取时：跨 reload 仍触发、owner 失效自动跳过的语义不变，只把
+	# 量化从随帧率漂的 idle 帧换成恒定 1/60 拍（`process_always` 仍由调用方决定暂停期是否照走）。
+	get_tree().create_timer(sec, process_always, true).timeout.connect(_safe_delay_timeout.bind(owner_ref, cb))
 
 
 func _safe_delay_timeout(owner_ref: WeakRef, cb: Callable) -> void:
@@ -966,6 +1028,7 @@ func _default_meta() -> Dictionary:
 		"version": Meta.VERSION, "crystals": 0, "unlocked": [], "boost": {},
 		"runs_played": 0, "best_floor": 0, "abyss_unlocked": false, "abyss_best_tier": 0,
 		"total_time": 0.0, "total_earned": 0, "last_played": 0, "saved_at": 0,
+		"start_weapon": "",
 	}
 
 
@@ -1049,6 +1112,11 @@ func _read_meta(path: String) -> void:
 	meta["saved_at"] = maxi(0, int(cfg.get_value("meta", "saved_at", 0)))
 	meta["abyss_unlocked"] = bool(cfg.get_value("meta", "abyss_unlocked", false))
 	meta["abyss_best_tier"] = maxi(0, int(cfg.get_value("meta", "abyss_best_tier", 0)))
+	# S47：只把文件里的**原始值**搬进内存，⛔ 在这儿判合法／判解锁——
+	# 核验一律推迟到 get_start_weapon()（单源），这样旧档缺字段、手写非法值、
+	# 以及「选了件后来被收回的器」都走同一条回退逻辑，⛔ 两套账。
+	# ⛔ 加进上面的 missing 清单：老档没这个键是正常缺省，不是损坏，⛔ 每次启动 warn 玩家。
+	meta["start_weapon"] = String(cfg.get_value("meta", "start_weapon", ""))
 
 
 ## SMOKE 探针：清空 / 强制给残响 / 强制解锁（只改内存，绝不落盘）
@@ -1237,6 +1305,41 @@ func meta_content_unlocked(kind: String, entry: Dictionary) -> bool:
 	return Meta.content_available(kind, String(entry.get("id", "")), meta.get("unlocked", []))
 
 
+## S47 器选页配装・起始武器核验（唯一真源）。三条回退 START_WEAPON_FALLBACK＝空值／非 DEFS 成员／未解锁。
+## 🔴 解锁判断只借 meta_content_unlocked（⛔ 自抄 gate 逻辑）；存在性另查 DEFS.has，原因＝
+##   content_available 对「没有 gate 的 id」直接返 true，未登记的非法 id 恰好没 gate，
+##   单靠它挡不住（会判成「已解锁」）。⇒ 两条腿缺一不可，⛔ 以后精简掉 DEFS.has 那条。
+## 纯读（只读 meta["unlocked"]・⛔ 写任何状态）⇒ 机检可直调造非法态，⛔ 改存档做实验。
+func verify_start_weapon(raw: String) -> String:
+	var id := raw.strip_edges()
+	if id == "" or not WeaponsRef.DEFS.has(id):
+		return START_WEAPON_FALLBACK
+	if not meta_content_unlocked("weapon", {"id": id}):
+		return START_WEAPON_FALLBACK
+	return id
+
+
+## 起始武器读取入口（单源）：器选页与 start_run 共用这一个，⛔ 别处再读 meta["start_weapon"]。
+func get_start_weapon() -> String:
+	return verify_start_weapon(String(meta.get("start_weapon", "")))
+
+
+## 「设为起手」的唯一写入入口。只接受核验通过的件：非法／未解锁⇒返回 false 且一个字节都不落盘
+## （⛔ 把回退值当玩家意图存进去——那会抹掉「日后解锁即恢复原选择」这条）。
+func set_start_weapon(id: String) -> bool:
+	var want := id.strip_edges()
+	var v := verify_start_weapon(want)
+	if v != want and want != START_WEAPON_FALLBACK:
+		Dev.info("meta", "起始武器请求被拒：%s（非 DEFS 成员或未解锁）" % id)
+		return false
+	var prev: Variant = meta.get("start_weapon", "")
+	meta["start_weapon"] = v
+	if not save_meta():
+		meta["start_weapon"] = prev
+		return false
+	return true
+
+
 ## 局末结算：把本局累计拾取折算成结晶并落盘
 ## stats: {diamonds=本局累计拾取, kills, max_floor, time, score}
 func meta_settle_run(stats: Dictionary) -> Dictionary:
@@ -1330,7 +1433,11 @@ func slowmo(duration: float, factor: float) -> void:
 	if _slow_tween and _slow_tween.is_valid():
 		_slow_tween.kill()
 	enemy_speed_mult = factor
-	get_tree().create_timer(duration, false).timeout.connect(_slow_back)
+	# SPR44 裁-238：第 3 参 process_in_physics=true。原写法 `process_in_physics` 缺省＝false ⇒
+	# 时钟道具的 `enemy_speed_mult` 复原拍挂在 idle 墙上，触发时刻随帧率漂（144Hz 机上比 60Hz
+	# 机早约 2.4 倍的帧数落拍）。慢放的**时长语义**本来就是仿真秒，改物理拍后与 `slowmo_fx`
+	# 的画面侧相差 ≤1 拍（裁-258 判 `slowmo_fx` 不跟搬，属表现层）。
+	get_tree().create_timer(duration, false, true).timeout.connect(_slow_back)
 
 
 func _slow_back() -> void:

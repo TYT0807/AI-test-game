@@ -12,6 +12,8 @@ const TIER_COLOR := [
 const TIER_DMG := [0.0, 1.0, 2.0, 3.0, 4.0]
 const TIER_INTERVAL := [0.0, 1.3, 1.05, 0.85, 0.65]
 const TIER_RANGE := [0.0, 130.0, 140.0, 150.0, 170.0]
+## 悬铃世界精灵的虚化不透明度（§裁定-5・α 只走 modulate）。
+const GHOST_ALPHA := 0.5
 
 var target: Node2D
 var tier := 0
@@ -24,7 +26,12 @@ var sprites: Array = []
 
 
 func _ready() -> void:
+	# 悬铃在 tier=0（还没吃到「悬铃调音」）时 ⛔ 该有实体：旧写法只建精灵、不套档位，
+	# `visible` 停在默认 true，又因 `_physics_process` 在 tier<=0 早退而钉在主角坐标上
+	# （`game_main.gd:4925` 进房把炮台挪到主角身上）⇒ 立牌把主角腰以下整个挡掉。
+	z_index = -1  # 画在主角（z=0）身后・⛔ 再挡腿脚
 	_add_sprite()
+	_apply_tier_visual()
 
 
 func _add_sprite() -> void:
@@ -52,7 +59,10 @@ func add_unit() -> void:
 func _apply_tier_visual() -> void:
 	visible = tier >= 1
 	for s in sprites:
-		s.modulate = TIER_COLOR[tier]
+		# 裁定-5：虚化走 modulate 的 α・⛔ 改纹理像素（铃图 alpha 只有 0／255 两档）
+		var c: Color = TIER_COLOR[tier]
+		c.a = GHOST_ALPHA
+		s.modulate = c
 
 
 func _physics_process(delta: float) -> void:

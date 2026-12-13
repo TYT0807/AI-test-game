@@ -11,6 +11,8 @@ const RELEASE := 18
 const STAGGER := 48
 const SHORTEN := 60
 const MAX_SHORTEN := 3
+## 停走切档阈值（世界像素/秒）：move_and_slide 之后现读 velocity，撞墙顶死即归零。
+const LOCOMOTION_STOP_EPS := 0.5
 
 signal life_borrow_started(source, frames)
 signal life_borrow_shortened(source, frames, count)
@@ -132,6 +134,20 @@ func _frames_for(id: String) -> SpriteFrames:
 	if c.get("atlas", "") == "slug":
 		return Assets.slug_frames(int(c.get("row", 0)))
 	return Assets.monster_frames(String(c.get("tex", "goblin")))
+
+
+## 停走切档：挂了 `<名>_idle.png` 的怪才有 idle 这一拍，站定播 idle、走动播 walk。
+## ⛔ 无 idle 档的怪（含游魂图集单位）在此早退＝维持今日「永远播 walk」的行为；
+## ⛔ 不碰 flip_h／bob；⛔ 覆盖 die——死亡在 _die 里 play("die") 且 dead=true，本函数见 dead 即退。
+func _sync_locomotion() -> void:
+	if sprite == null or dead:
+		return
+	var sf: SpriteFrames = sprite.sprite_frames
+	if sf == null or not sf.has_animation("idle"):
+		return
+	var target := "idle" if velocity.length() < LOCOMOTION_STOP_EPS else "walk"
+	if sprite.animation != target:
+		sprite.play(target)
 
 
 func _ensure_life_borrow_overlay() -> void:
@@ -385,6 +401,7 @@ func _physics_process(delta: float) -> void:
 	# 呼吸/浮动：静态贴图也能看出「活着」
 	sprite.position.y = sin(_bob * 6.0 + _phase) * 1.2 - 1.0
 	_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+	_sync_locomotion()
 
 	if not _primed and _r106_attack_phase == "idle" \
 			and _hit_cd <= 0.0 and dmg > 0 and dist < 14.0 and not player.dead:
@@ -580,7 +597,7 @@ func _heal_allies(amount: float, range_v: float) -> void:
 	if healed > 0:
 		Game.sfx("powerup", 1.6, -12.0)
 		sprite.modulate = Color(0.65, 1.5, 0.75)
-		get_tree().create_timer(0.12).timeout.connect(func() -> void:
+		get_tree().create_timer(0.12, false, true).timeout.connect(func() -> void:
 			if is_instance_valid(sprite) and not dead:
 				sprite.modulate = Color.WHITE if affix == "" else Data.AFFIXES[affix]["tint"])
 
@@ -1061,7 +1078,7 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 		shield_hits -= 1
 		Game.sfx("hit", 1.4, -6.0)
 		sprite.modulate = Color(0.7, 1.3, 1.5)
-		get_tree().create_timer(0.12).timeout.connect(func() -> void:
+		get_tree().create_timer(0.12, false, true).timeout.connect(func() -> void:
 			if is_instance_valid(sprite) and not dead:
 				sprite.modulate = Color.WHITE)
 		return
@@ -1093,12 +1110,14 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 	_knock += from_dir * knock_in
 	if variant == "boss":
 		# R99 §C-1／补裁 §J4·I-2：Boss 命中同样触发但减半（普 4 步→3 步・重 6 步→5 步）——正形判据＝variant == "boss"
-		# （裁件原句所指旧判据盘面零枚・已由补裁 §I-2 作废）。slug 收不到 heavy 形参，故从刚置位的 Game.hitstop_t 反推步数再换档：
-		var steps := int(round(Game.hitstop_t / Game.FIXED_DT))
-		if steps == Game.HITSTOP_STEPS:
-			Game.hitstop_t = Game.HITSTOP_STEPS_BOSS * Game.FIXED_DT
-		elif steps == Game.HITSTOP_STEPS_HEAVY:
-			Game.hitstop_t = Game.HITSTOP_STEPS_BOSS_HEAVY * Game.FIXED_DT
+		# （裁件原句所指旧判据盘面零枚・已由补裁 §I-2 作废）。slug 收不到 heavy 形参，旧写法是从刚置位的 `Game.hitstop_t` 除回步数再换档——SPR44 裁-300 判那是**自证腿**（正确性建在「除法刚好凑对」上：6-A 把 drain 搬进物理墙后，同拍先后序一变就拿到 3／5，而 3／5 正是 BOSS 档合法值・值域撞档不可区分）⇒ 改读调用侧显式携带的 `Game.hitstop_heavy`，⛔ 除法。
+		# 🔴 守卫＝**空档才置位**闩（裁-432）：`hitstop_t <= 0.0` 才进置位分支。顿帧只由 player 的近战首击**新建**，
+		#    已有空档外的命中（子弹／链击／溅射／毒打进 boss）⛔ 改档也⛔ 把耗尽中的档回满——β 旧写法用 `hitstop_t > 0.0`
+		#    顶替 α 的 `steps ∈ {4,6}`，那条件同时放行「新建」与「耗尽中回满」两条路（可达性见 裁-432 表），故判补。
+		#    ⚠ 与 α 有一处**已知语义差**・⛔ 当等价：同一物理帧内两次命中，α 是**最后一次**定档（steps 仍为整档），
+		#    本闩是**第一次**定档（首击定档）。档位改读调用侧携带件 `Game.hitstop_heavy`・⛔ 除法（裁-300）。
+		if Game.hitstop_t <= 0.0:
+			Game.hitstop_t = (Game.HITSTOP_STEPS_BOSS_HEAVY if Game.hitstop_heavy else Game.HITSTOP_STEPS_BOSS) * Game.FIXED_DT
 		Game.boss_hp_changed.emit(maxf(hp, 0.0), max_hp)
 	# [S41-R99-V] 受击方向＝from_dir 入参既有面复用：sprite.scale 沿打击轴压扁 0.8、0.08s 与闪白同回调还原；⛔ 动 collision_shape；boss 只闪不扁。击退＝_knock += from_dir * knock_in（缺省 60.0＝老装备轨迹逐字不变）；⛔ apply_blast_push（player.gd:770 dash 196—210px 纠缠禁令）。
 	if variant != "boss":
@@ -1107,7 +1126,7 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 		else:
 			sprite.scale = Vector2(1.0, 0.8)
 	sprite.modulate = Color(1.9, 1.25, 1.25)
-	get_tree().create_timer(0.08).timeout.connect(func() -> void:
+	get_tree().create_timer(0.08, false, true).timeout.connect(func() -> void:
 		if is_instance_valid(sprite) and not dead:
 			sprite.modulate = Color.WHITE
 			sprite.scale = Vector2.ONE)

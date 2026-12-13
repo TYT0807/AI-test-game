@@ -18,7 +18,10 @@ const STATUS_DEFS := [
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _xp_bar: ProgressBar
-var _bomb_label: Label
+var _mana_bar: ProgressBar      # SPR44 V-01
+var _mana_label: Label          # SPR44 V-01
+var _ammo_label: Label        # HUD B：弹药行「弹药 · 可开火 N 次 · 炸弹 N」（§F 真值）
+var _calamity_label: Label    # HUD B：本层灾祸名与效果（文本单源 game_main._calamity_name）
 var _diamond_label: Label
 var _score_label: Label
 var _time_label: Label
@@ -69,7 +72,15 @@ var _floor_sign_sub_label: Label   # Sprint 18 B：层签第二行（形势+主�
 var _abyss_tier_label: Label   # Sprint 21 C：深渊档指示（常驻只读，不用 banner）
 var _minimap_panel: PanelContainer
 var _meta_panel: PanelContainer
-var _hp_panel: PanelContainer   # 左上第一块（头像＋血条＋资源），进顺排链
+var _hp_panel: VBoxContainer    # 左上第一块（生命／灵光两条短条＋弹药行），进顺排链
+# HUD B：构筑详情整块改由**现有 Esc 暂停页**渲染（作者 12-11 点单，⛔ 新增入口）。
+# 节点仍由 HUD 建、HUD 持有——`Game.main.hud._xxx` 这些探针读数口一个不动，只是父节点在
+# 「HUD 隐形抽屉」与「菜单 `_center`」之间成对搬；文本拼装单源仍在下面这些 writer 里。
+var _build_holder: Control      # 未挂到暂停页时的落脚处（常驻 visible=false）
+var _build_scroll: ScrollContainer
+var _build_box: VBoxContainer
+var _equip_label: Label         # 装备详目（法器／副手）
+var _relic_label: Label         # 已持遗物名
 var _trace_lift := 0.0          # 乙阶「散成烟」上飘量（旧实现直接 tween position:y，与顺排互斥）
 var _compact := false
 
@@ -93,51 +104,46 @@ func _ready() -> void:
 	root.theme = Assets.theme()
 	add_child(root)
 
-	# ---- 左上：头像 + 血条 + 资源 ----
-	var panel := PanelContainer.new()
-	panel.position = Vector2(12, 12)
-	_hp_panel = panel
-	_style_panel(panel)
-	root.add_child(panel)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 10)
-	panel.add_child(hb)
-	var face := TextureRect.new()
-	face.texture = Assets.icon("face")
-	face.custom_minimum_size = Vector2(44, 44)
-	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hb.add_child(face)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 3)
-	hb.add_child(vb)
+	# ---- 左上（HUD B・作者 12-11 点单）：只留两条短条＋数值 + 弹药行 ----
+	# ⛔ 44×44 头像、⛔ `_style_panel` 大底板：作者点名撤掉，块体直接坐在画面上；
+	# 没了底板衬底，数值行改加描边（`outline_*`）保证在亮地形上仍读得清。
+	_hp_panel = VBoxContainer.new()
+	_hp_panel.add_theme_constant_override("separation", 2)
+	_hp_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_hp_panel)
 
 	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(170, 14)
+	_hp_bar.custom_minimum_size = Vector2(96, 12)
 	_hp_bar.show_percentage = false
+	_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_style_bar(_hp_bar, Color("6ab04c"))
-	vb.add_child(_hp_bar)
-	_xp_bar = ProgressBar.new()
-	_xp_bar.custom_minimum_size = Vector2(170, 6)
-	_xp_bar.show_percentage = false
-	_style_bar(_xp_bar, Color("4c9db0"))
-	vb.add_child(_xp_bar)
-	_hp_label = Label.new()
-	_hp_label.add_theme_font_size_override("font_size", _fs(12))
-	vb.add_child(_hp_label)
+	_hp_panel.add_child(_hp_bar)
+	_hp_label = _left_value_label(_hp_panel, 12)
+	# SPR44 V-01：灵光条（表里字段名仍是 `mana`，文案按裁-112 叫「灵光」）。
+	# ⚠️ 走 `_process` 轮询（同 `_skill_bar` 的既有套路），⛔ 不挂 `Game.player_hp_changed`
+	# 那类信号——实测该信号在全仓**只有声明与连接、无人 emit**，挂上去是死线。
+	# 🔴 B-03 边界态：灵光为 0 时显示空条，⛔ 隐藏（game_main.gd:9998 咬 `_mana_bar.visible`）。
+	_mana_bar = ProgressBar.new()
+	_mana_bar.custom_minimum_size = Vector2(96, 8)
+	_mana_bar.show_percentage = false
+	_mana_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style_bar(_mana_bar, Color("3b7dd8"))
+	_hp_panel.add_child(_mana_bar)
+	_mana_label = _left_value_label(_hp_panel, 12)
+	_ammo_label = _left_value_label(_hp_panel, 12)
 
-	var res_row := HBoxContainer.new()
-	res_row.add_theme_constant_override("separation", 6)
-	hb.add_child(res_row)
-	_icon_label(res_row, "bomb")
-	_bomb_label = Label.new()
-	res_row.add_child(_bomb_label)
-	_icon_label(res_row, "diamond")
+	# 资源读数（残响结晶／得分）与修为条属构筑详情，见 `_build_detail_ui`——左上不占位。
+	_xp_bar = ProgressBar.new()
+	_xp_bar.custom_minimum_size = Vector2(210, 6)
+	_xp_bar.show_percentage = false
+	_xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style_bar(_xp_bar, Color("4c9db0"))
 	_diamond_label = Label.new()
-	res_row.add_child(_diamond_label)
+	_diamond_label.add_theme_font_size_override("font_size", _fs(13))
 	_score_label = Label.new()
-	_score_label.add_theme_font_size_override("font_size", _fs(14))
-	res_row.add_child(_score_label)
+	_score_label.add_theme_font_size_override("font_size", _fs(13))
+	_calamity_label = _left_value_label(root, 12)
+	_calamity_label.visible = false   # 无灾祸不占位（`set_calamity` 里随文本切）
 
 	# ---- 右上：时间/击杀/波次 ----
 	var tr := VBoxContainer.new()
@@ -219,6 +225,9 @@ func _ready() -> void:
 	_build_status_ui(root)
 	_build_meta_ui(root)
 	_build_trace_ui(root)
+	# HUD B：构筑详情（装备详目／共鸣与流派进度／香·册·见地／层签…）从左上撤下，
+	# 整块交给**现有 Esc 暂停页**渲染。必须在上面四个 builder 之后跑——它搬的是它们建的节点。
+	_build_detail_ui(root)
 
 	# ---- 覆盖层：结算 / 暂停 ----
 	var go := _overlay(root, "你倒下了", Color(0.9, 0.25, 0.2))
@@ -280,8 +289,8 @@ func _ready() -> void:
 		_hp_bar.max_value = max_hp
 		_hp_bar.value = hp
 		_hp_label.text = "生命 %d/%d" % [hp, max_hp])
-	Game.bombs_changed.connect(func(n: int, _cap: int) -> void:
-		_bomb_label.text = "×%d" % n)
+	# 🔴 HUD B：`Game.bombs_changed`（game_state.gd:5）全仓零 emit＝死信号，作者令**保持死着**、
+	# ⛔ 为它新加发射点。炸弹数改由 `_refresh_ammo` 走 `_process` 直读 `player.bombs`（§F）。
 	Game.score_changed.connect(func(_s: int) -> void: _refresh_counters())
 	Game.combo_pop.connect(_on_combo_pop)
 	Game.xp_changed.connect(func(xp: int, need: int, _lv: int) -> void:
@@ -299,7 +308,8 @@ func _ready() -> void:
 	_hp_bar.value = 3
 	_xp_bar.max_value = 5
 	_xp_bar.value = 0
-	_bomb_label.text = "×2"
+	_ammo_label.text = ""
+	_calamity_label.text = ""
 	_diamond_label.text = "0"
 	_score_label.text = "得分 0"
 	_time_label.text = "00:00"
@@ -456,14 +466,183 @@ func _build_trace_ui(root: Control) -> void:
 	root.add_child(_trace_label)
 
 
-## 左上五块顺排（作者 12-05 点名「左上还有一大坨胡在一起」）。
+## 左上数值行（HUD B 撤掉底板后靠描边读得清）。
+func _left_value_label(parent: Node, size: int) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", _fs(size))
+	l.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.08))
+	l.add_theme_constant_override("outline_size", 4)
+	parent.add_child(l)
+	return l
+
+
+## HUD B（作者 12-11 点单）：**构筑详情块**。左上只留生命／灵光两条短条＋数值、弹药行、活跃护盾数、
+## 灾祸名与效果；装备详目、共鸣与流派进度、香／册／见地、层签、修为、结晶／得分全撤出常驻画面，
+## 整块交给**现有 Esc 暂停页**（`menu.gd::show_page("pause")`）渲染——⛔ 新增入口、⛔ 受击弹出。
+## 节点仍由 HUD 建与持有（`Game.main.hud._xxx` 这些探针读数口一个不动），搬的只是父节点；
+## 文本拼装单源仍是下面这些 writer，⛔ 在 menu 侧再拼一遍。
+func _build_detail_ui(root: Control) -> void:
+	_build_holder = Control.new()
+	_build_holder.visible = false
+	_build_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_build_holder)
+	_build_scroll = ScrollContainer.new()
+	_build_scroll.custom_minimum_size = Vector2(600, 300)
+	_build_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_build_box = VBoxContainer.new()
+	_build_box.add_theme_constant_override("separation", 3)
+	_build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_scroll.add_child(_build_box)
+	_build_holder.add_child(_build_scroll)
+
+	_build_box.add_child(_detail_title("构筑详情"))
+	var xp_row := HBoxContainer.new()
+	xp_row.add_theme_constant_override("separation", 8)
+	xp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_box.add_child(xp_row)
+	xp_row.add_child(_detail_caption("修为"))
+	xp_row.add_child(_xp_bar)
+	_equip_label = _detail_line("法器 —")
+	_relic_label = _detail_line("遗物 —")
+	_equip_label.add_theme_color_override("font_color", Color(0.92, 0.88, 0.78))
+	_relic_label.add_theme_color_override("font_color", Color(0.92, 0.88, 0.78))
+	_suffix_label.reparent(_build_box)        # F2/A 反应词缀（原左下角）
+	for i in range(1, _status_boxes.size()):  # 连锁／淬毒＝构筑概率，随详情进暂停页；护盾留左上
+		_status_boxes[i].reparent(_build_box)
+	_meta_panel.reparent(_build_box)          # 挑战因子／共鸣／三流派／主题／层签／深渊档
+	_incense_label.reparent(_build_box)       # 香／册／见地
+	var res_row := HBoxContainer.new()
+	res_row.add_theme_constant_override("separation", 6)
+	res_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_box.add_child(res_row)
+	res_row.add_child(_detail_caption("残响结晶"))
+	res_row.add_child(_diamond_label)
+	res_row.add_child(_detail_caption("得分"))
+	res_row.add_child(_score_label)
+
+
+func _detail_title(t: String) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", _fs(16))
+	l.add_theme_color_override("font_color", Color(0.55, 0.85, 0.9))
+	return l
+
+
+func _detail_caption(t: String) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", _fs(13))
+	l.add_theme_color_override("font_color", Color(0.62, 0.62, 0.68))
+	return l
+
+
+func _detail_line(t: String) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", _fs(13))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(560, 0)
+	_build_box.add_child(l)
+	return l
+
+
+## 暂停页开页时由 menu 调：把块挂到 `host`。⛔ 挂 `_rows`——`show_page` 每次切页把 `_rows` 子件
+## `visible=false` + `queue_free()`（menu.gd:321-324 防同帧重复购买），块跟着一死就断了探针读数口。
+## `at_index`＝插在标题与按钮之间；`_center` 的子件不在任何清理路径里，节点身份与 `.text` 全程有效。
+func attach_build_details(host: Node, at_index: int = 1) -> void:
+	if _build_scroll == null or not is_instance_valid(_build_scroll):
+		return
+	if host == null or not is_instance_valid(host):
+		return
+	if _build_scroll.get_parent() != host:
+		_build_scroll.reparent(host)
+	if at_index >= 0 and at_index < host.get_child_count():
+		host.move_child(_build_scroll, at_index)
+	_build_scroll.visible = true
+	refresh_equip_details()
+
+
+## 离页即收回隐形抽屉（`visible=false` 的 holder）：⛔ 让块渗到设置／主菜单等其它页，
+## ⛔ 让它回到左上占位。抽屉里的 writer 照跑，探针随时读 `.text` 都是真值。
+func detach_build_details() -> void:
+	if _build_scroll == null or not is_instance_valid(_build_scroll):
+		return
+	if _build_holder == null or not is_instance_valid(_build_holder):
+		return
+	if _build_scroll.get_parent() != _build_holder:
+		_build_scroll.reparent(_build_holder)
+
+
+## 装备详目只在开页时拼一次（⛔ 进 `_process` 每帧拼字符串）。
+func refresh_equip_details() -> void:
+	if _equip_label == null or not is_instance_valid(_equip_label):
+		return
+	if Game.main == null or not is_instance_valid(Game.main):
+		return
+	var p = Game.main.player
+	if p == null or not is_instance_valid(p):
+		return
+	var parts: Array[String] = []
+	for i in p.weapon_slots.size():
+		var tag: String = "主手" if i == 0 else ("副手" if i == 1 else ("槽%d" % (i + 1)))
+		parts.append("%s · %s" % [tag, _weapon_display(String(p.weapon_slots[i]))])
+	_equip_label.text = "法器 · " + " ｜ ".join(PackedStringArray(parts))
+	var rn: Array[String] = []
+	for r in p.relics:
+		rn.append(String(Data.ACTIVE_RELICS.get(String(r), {}).get("name", String(r))))
+	_relic_label.text = "遗物 · " + ("、".join(PackedStringArray(rn)) if not rn.is_empty() else "无")
+
+
+func _weapon_display(id: String) -> String:
+	if id == "" or not Weapons.DEFS.has(id):
+		return "空手"
+	return String(Weapons.DEFS[id].get("name", id))
+
+
+## §F 弹药真值（作者 12-11 定）：普通远程＝`floor(灵光 ÷ 每次开火蓝耗)`＝还能开几火（不足一发即 0，
+## 与 `player._fire()` 的 `if mana < cost: return` 同式，⛔ 另立算法）。远程技能期＝「过载 · 不耗蓝」
+## （裁-169 把技能期 cost 归零，此刻算 mana/cost 是撒谎）。未装备／近战／异常蓝耗（弹幕族却 `ling_cost`
+## 为 0）⇒ **整行不显示**，⛔ 报「不限」。炸弹数直读 `player.bombs`；`Game.bombs_changed` 保持死着。
+func _refresh_ammo(p) -> void:
+	if _ammo_label == null or not is_instance_valid(_ammo_label):
+		return
+	var wid: String = String(p.cur_weapon())
+	if wid == "" or not Weapons.DEFS.has(wid) or Weapons.is_melee_id(wid):
+		_ammo_label.visible = false
+		return
+	var cost: int = Weapons.ling_cost(wid)
+	if cost <= 0:
+		_ammo_label.visible = false
+		return
+	_ammo_label.visible = true
+	if p.skill_active():
+		_ammo_label.text = "弹药 · 过载 · 不耗蓝 · 炸弹 %d" % int(p.bombs)
+	else:
+		_ammo_label.text = "弹药 · 可开火 %d 次 · 炸弹 %d" % [
+			int(floorf(p.mana / float(cost))), int(p.bombs)]
+
+
+## HUD B：左上灾祸行。文本＝`game_main._calamity_name()` 现算的「名（效果实值）」，由
+## `update_floor_sign()` 同通道传入；⛔ 在 hud 侧再拼一遍百分比。无灾祸＝空串＝不占位。
+func set_calamity(text: String) -> void:
+	if _calamity_label == null or not is_instance_valid(_calamity_label):
+		return
+	_calamity_label.text = text
+	_calamity_label.visible = text != ""
+
+
+## 左上顺排（作者 12-05 点名「左上还有一大坨胡在一起」）。
 ## 旧实现给每块钉死 y 槽（12／84／118／152／172），那组数假定每块高 72／34／34／20；
 ## meta 面板会随层签、层签副行、深渊档、三流派长到 ~130px，香／痕阶两行于是压进它自己的行里。
 ## 现按**实测高度**顺排：任一块长高只把下面的块顶开，⛔ 互相遮挡。
 ## 只动位置——⛔ 隐藏内容、⛔ 改文案、⛔ 改字号、⛔ 改任何玩法数值。
+## HUD B 后左上只剩四块（血蓝条／护盾／灾祸／痕阶反应）：构筑详情已搬进暂停页，⛔ 在此给搬走的
+## 节点定位——它们在 `_build_box` 里由容器排，硬写 `position` 会与容器打架。
+## 痕阶行留在左上：它是击杀瞬间的四态反馈（V-12 的甲／乙像素可辨靠它在画面里），不是构筑台账。
 func _layout_left() -> void:
 	var y := LEFT_COL_X
-	for c in [_hp_panel, _status_panel, _meta_panel, _incense_label, _trace_label]:
+	for c in [_hp_panel, _status_panel, _calamity_label, _trace_label]:
 		if c == null or not is_instance_valid(c) or not c.visible:
 			continue
 		var lift: float = _trace_lift if c == _trace_label else 0.0
@@ -647,14 +826,14 @@ func _refresh_status(p) -> void:
 		int(roundf(p.poison_chance * 100.0)),
 	]
 	var texts: Array[String] = ["×%d" % vals[0], "%d%%" % vals[1], "%d%%" % vals[2]]
-	var any_active := false
 	for i in _status_boxes.size():
 		var on: bool = vals[i] > 0
 		_status_boxes[i].visible = on
 		if on:
-			any_active = true
 			_status_labels[i].text = "%s %s" % [String(STATUS_DEFS[i]["name"]), texts[i]]
-	_status_panel.visible = any_active and not _compact
+	# HUD B：左上这条只承载**活跃护盾数**（box0）；连锁／淬毒是构筑概率，已随详情进暂停页，
+	# ⛔ 让它们单独把左上撑出一条空板（旧口径「任一 active 就显示」会露出空白底板）。
+	_status_panel.visible = _status_boxes[0].visible and not _compact
 
 
 ## 精简 HUD（设置项）：隐藏 meta 面板与状态条
@@ -787,6 +966,17 @@ func _process(_delta: float) -> void:
 		var total: float = p.SKILL_CD if p.skill_cd > 0.0 else 1.0
 		_skill_bar.value = 1.0 - p.skill_cd / total if p.skill_cd > 0.0 else 1.0
 		_skill_label.text = "空格·过载！" if p.skill_active() else ("空格·过载" if p.skill_cd <= 0.0 else "过载冷却")
+		# SPR44 V-01：蓝条轮询刷新。V-01 边界态：蓝量为 0 时显示空条，不崩溃、不隐藏。
+		_mana_bar.max_value = p.mana_max
+		_mana_bar.value = p.mana
+		_mana_label.text = "灵光 %d/%d" % [int(floor(p.mana + 0.0001)), int(p.mana_max)]
+		_refresh_ammo(p)   # HUD B §F：弹药行（同 `_mana_bar` 套路走轮询，⛔ 吃 `bombs_changed` 死信号）
+		# SPR44 单C（方案乙，实施单《HUD血条接错信号》§一）：血条与蓝条**同一套路**走 `_process` 轮询。
+		# `Game.player_hp_changed`（game_state.gd:4）全仓**只有声明与 :292 一次连接、0 次 emit** ⇒ 死线；
+		# 主角真发的是 `player.hp_changed`（player.gd:7 / :2855 / :2915），连它要吃生成时序 ⇒ ⛔ 不采用方案甲。
+		_hp_bar.max_value = p.max_hp
+		_hp_bar.value = p.hp
+		_hp_label.text = "生命 %d/%d" % [p.hp, p.max_hp]
 		_refresh_status(p)
 		_refresh_trace()   # s512 T6：痕阶表现轮询（同 _tag_sig 的既有变化检测套路，不开新信号）
 	# 流派进度变化检测：选卡/预置/meta 发放/读档都会改 tag_counts，逐一挂接容易漏
@@ -805,7 +995,7 @@ func _build_hint_text() -> String:
 		"%s 技能" % Assets.action_label("skill"),
 		"%s 切枪" % Assets.action_label("swap"),
 		"%s 购买" % Assets.action_label("buy"),
-		"%s 换弹" % Assets.action_label("reload"),
+		"%s 重抽" % Assets.action_label("reload"),
 		"%s 暂停" % Assets.action_label("pause"),
 	]
 	return "    ".join(PackedStringArray(parts))
@@ -819,15 +1009,6 @@ func _right_label(parent: Container, size: int) -> Label:
 	l.add_theme_constant_override("outline_size", 5)
 	parent.add_child(l)
 	return l
-
-
-func _icon_label(parent: Container, key: String) -> void:
-	var t := TextureRect.new()
-	t.texture = Assets.icon(key)
-	t.custom_minimum_size = Vector2(16, 16)
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	parent.add_child(t)
 
 
 func _style_panel(p: PanelContainer) -> void:

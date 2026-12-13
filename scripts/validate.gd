@@ -101,7 +101,10 @@ func run() -> Array:
 	_check_abyss()
 	_check_weapon_kinds()
 	_check_boss_weapons()
+	_check_ling_cost()
+	_check_start_weapon()
 	_check_daily()
+	_check_asset_registry()
 	_check_scripts_compile()
 	if OS.get_environment("SMOKE_V8") != "":
 		_v8_probe()
@@ -778,6 +781,142 @@ func _check_daily() -> void:
 		problems.append("daily_path 为空")
 
 
+## S46 闭环闸（O4 孤儿产物普查・裁定 裁-3 第二段）：`resources/texture/generated/` 每一枚 PNG 必须
+## 满足「①在 GEN_NAMES ∨ ②活树里有字面加载点」，二者皆无 ⇒ problem。
+## 生产闸 ⛔ 携带「这批故意不管」的名单——归档宣告留在 _tools/s46_zoom128/gate_asset_registry.py 人工维护。
+## 判据源＝代码现读・⛔ production/** 文档：SPR25:42 那句「prop_vine 被 boss.gd:261 引用・非孤立资产」的锚
+## 早已腐烂，却替一堵「看得见子弹打得到、玩家看不见」的墙背了整代普查的书（锚失效即断言作废）。
+const REGISTRY_PNG_DIR := "res://resources/texture/generated"
+const REGISTRY_SCAN_ROOTS := ["res://scripts", "res://scene", "res://tests", "res://tools", "res://addons"]
+const REGISTRY_SKIP_DIRS := ["_backup", "__pycache__", ".godot", ".git"]
+const REGISTRY_TEXT_EXTS := ["gd", "tscn", "tres", "godot"]
+# S46 第十轮・主理人裁定（甲）＝豁免白名单（12-09 21:4x）：作者票-2 已裁「只改文档标注・文件不动」，
+# 本闸若把同批件判 problem 即与作者裁定相冲 ⇒ 走豁免。⛔ (乙) 登记进 GEN_NAMES（造「登记了但不绘制」的假账）・
+# ⛔ (丙) 补加载点（＝改 weapons.gd・超出作者授权面）。
+# 逐枚自带出处、⛔ 静默豁免（出处为空 ⇒ 不生效・当漏网）。豁免 ≠ 在册：这些件仍零加载点、⛔ 当现役素材引用。
+const REGISTRY_EXEMPT := {
+	"wpn_shotgun": "作者 12-09 20:2x 票-2「只改文档标注，文件不动」（SPR46_主理人裁定_首批删除授权与正典标注_v1.md:3）・标注落点 SPR25_美术合规与原创规格.md:51",
+	"wpn_rifle": "同上票-2・标注落点 SPR25_美术合规与原创规格.md:51（四枚同批・git tracked=YES）",
+	"wpn_railgun": "同上票-2・标注落点 SPR25_美术合规与原创规格.md:51",
+	"wpn_launcher": "同上票-2・标注落点 SPR25_美术合规与原创规格.md:51",
+}
+# 作者票-2 同批还含 `resources/texture/icon.png`，但本闸分母只有 generated/*.png（不扩面）⇒ 只点名不入账。
+const REGISTRY_EXEMPT_DECLARED := ["icon"]
+var _reg_load_rx: RegEx = null
+var _reg_png_rx: RegEx = null
+
+
+func _check_asset_registry() -> void:
+	var dir := DirAccess.open(REGISTRY_PNG_DIR)
+	if dir == null:
+		problems.append("资产登记闸：打不开 " + REGISTRY_PNG_DIR + "・本闸未执行・⛔ 当通过")
+		return
+	var on_disk: Array = []
+	for f in dir.get_files():
+		if String(f).ends_with(".png"):
+			on_disk.append(String(f).trim_suffix(".png"))
+	on_disk.sort()
+	var loaded := {}
+	var src_files := _collect_load_stems(loaded)
+	if src_files == 0:
+		Dev.info("validate", "资产登记闸作废：可读源码 0 份（导出包内 .gd 已编译为 .gdc）・⛔ 把「零加载点」当结论")
+		return
+	var tier1 := 0
+	var tier2 := 0
+	var exempt := 0
+	var miss := 0
+	var exempt_hit: Array = []
+	var redundant: Array = []
+	for stem in on_disk:
+		if Assets.GEN_NAMES.has(stem):
+			tier1 += 1
+			if REGISTRY_EXEMPT.has(stem):
+				redundant.append(String(stem))
+		elif loaded.has(stem):
+			tier2 += 1
+			if REGISTRY_EXEMPT.has(stem):
+				redundant.append(String(stem))
+		elif REGISTRY_EXEMPT.has(stem) and String(REGISTRY_EXEMPT[stem]).strip_edges() != "":
+			exempt += 1
+			exempt_hit.append(String(stem))
+		else:
+			miss += 1
+			problems.append("零加载点未登记：generated/" + String(stem) + ".png 既不在 GEN_NAMES（Assets.g 返回 null＝不绘制）也无字面加载点、且不在豁免表・复现：grep -rn \"" + String(stem) + ".png\" scripts/ scene/ tests/ tools/")
+	var ghost := 0
+	for s in Assets.GEN_NAMES:
+		if not on_disk.has(String(s)):
+			ghost += 1
+	# 四项恒等式在行内可验（主理人裁定・甲）：盘上 ＝ ①＋②＋豁免＋真漏网
+	var sum4: int = tier1 + tier2 + exempt + miss
+	var declared_unused: Array = []
+	for k in REGISTRY_EXEMPT:
+		if not on_disk.has(String(k)):
+			declared_unused.append(String(k))
+	Dev.info("validate", "资产登记闸：盘上 %d ＝ ①GEN_NAMES %d ＋ ②字面加载点 %d ＋ ③豁免 %d ＋ 真漏网 %d ・恒等=%s・源码 %d 份・表内但盘上无 %d" % [
+		on_disk.size(), tier1, tier2, exempt, miss,
+		"OK" if sum4 == on_disk.size() else ("RED(%d!=%d)" % [sum4, on_disk.size()]), src_files, ghost])
+	Dev.info("validate", "  豁免明细：%s・宣告但不在本盘上=%s・票-2 同批但本闸不覆盖=%s・豁免已冗余(该件另有在册/加载点)=%s" % [
+		", ".join(exempt_hit) if not exempt_hit.is_empty() else "（无）",
+		", ".join(declared_unused) if not declared_unused.is_empty() else "（无）",
+		", ".join(REGISTRY_EXEMPT_DECLARED),
+		", ".join(redundant) if not redundant.is_empty() else "（无）"])
+	if sum4 != on_disk.size():
+		problems.append("资产登记闸恒等式不闭合：盘上 %d ≠ ①%d＋②%d＋③%d＋漏网 %d・本闸自身缺陷・⛔ 拿本次结论" % [
+			on_disk.size(), tier1, tier2, exempt, miss])
+
+
+## 递归收集活树里的「字面加载点」stem → 首个锚 file:line。返回读到的源码文件份数。
+func _collect_load_stems(loaded: Dictionary) -> int:
+	var n := 0
+	for root in REGISTRY_SCAN_ROOTS:
+		n += _collect_load_stems_in(root, loaded)
+	var pf := FileAccess.open("res://project.godot", FileAccess.READ)
+	if pf != null:
+		n += 1
+		_scan_load_stems("res://project.godot", pf.get_as_text(), loaded)
+	return n
+
+
+func _collect_load_stems_in(path: String, loaded: Dictionary) -> int:
+	var d := DirAccess.open(path)
+	if d == null:
+		return 0
+	var n := 0
+	d.list_dir_begin()
+	var name := d.get_next()
+	while name != "":
+		if d.current_is_dir():
+			if not REGISTRY_SKIP_DIRS.has(name):
+				n += _collect_load_stems_in(path + "/" + name, loaded)
+		elif REGISTRY_TEXT_EXTS.has(String(name.get_extension()).to_lower()):
+			var fa := FileAccess.open(path + "/" + name, FileAccess.READ)
+			if fa != null:
+				n += 1
+				_scan_load_stems(path + "/" + name, fa.get_as_text(), loaded)
+		name = d.get_next()
+	d.list_dir_end()
+	return n
+
+
+func _scan_load_stems(fp: String, text: String, loaded: Dictionary) -> void:
+	if _reg_load_rx == null:
+		_reg_load_rx = RegEx.new()
+		_reg_load_rx.compile("(preload|load)\\s*\\(|path\\s*=")
+		_reg_png_rx = RegEx.new()
+		_reg_png_rx.compile("([^\"'/]+)\\.png")
+	var lines: PackedStringArray = text.split("\n")
+	for i in lines.size():
+		var ln := String(lines[i])
+		if ln.strip_edges().begins_with("#"):
+			continue
+		if _reg_load_rx.search(ln) == null:
+			continue
+		for m in _reg_png_rx.search_all(ln):
+			var stem := String(m.get_string(1))
+			if stem != "" and not loaded.has(stem):
+				loaded[stem] = fp + ":" + str(i + 1)
+
+
 ## 启动期全脚本编译扫描：load() 即编译，解析错误在此点名。
 ## --check-only --script 对非 autoload 脚本会假报 autoload 标识符缺失，本扫描在
 ## autoload 全部就位的运行环境里执行，无假阳性，修完即知、不用再翻 --check-only 噪声。
@@ -1242,3 +1381,102 @@ func _strip_comments(text: String) -> String:
 		if not String(ln).strip_edges().begins_with("#"):
 			keep.append(String(ln))
 	return "\n".join(keep)
+
+
+## SPR44 裁-144／V-03／V-04 的**静态门**（AGENTS §4-5 登记三件套的「机检」面）。
+## 为什么必须落在 validate 而不是只落在运行期探针：
+## `Weapons.ling_cost()`（weapons.gd:41-44）对**缺字段**与**未知 id**都 `get(..., 0)` 静默回 0，
+## 而 0 蓝耗在屏上表现完全正常（照样能开火）——一条写错 key 的武器表项会让蓝条形同虚设，
+## 运行期的 V-03 探针只抽 `zhushan` 一把，测不到其余 23 把。所以这里全表遍历。
+## ⛔ 不写死「24 把／28 把」这种分母（GUARD-1 同型缺陷）：增删一把武器不该把这道门判红。
+const LING_COST_MIN := 2	# V-03 基准区间下沿（裁-144 初稿标定）
+const LING_COST_MAX := 14	# V-03 基准区间上沿
+
+
+func _check_ling_cost() -> void:
+	for wid in WeaponsScript.DEFS:
+		var d: Dictionary = WeaponsScript.DEFS[wid]
+		var id := String(wid)
+		var raw: Variant = d.get("ling_cost", null)
+		if WeaponsScript.is_melee_id(id):
+			# V-04：近战一律不耗蓝（架式配额已是限制，再叠蓝耗＝双重限制）。
+			# ⛔ 只验"缺字段"——缺字段与显式 0 在 getter 里同值，但显式写 `ling_cost: 3` 是行为差异，必须咬。
+			if raw != null and int(raw) != 0:
+				problems.append("近战武器 %s 带蓝耗 ling_cost=%d（V-04 要求近战一律 0：架式配额已是限制）" % [
+					id, int(raw)])
+			continue
+		# 弹幕侧：缺字段＝静默 0＝白嫖开火，比红更坏，所以在这里点名。
+		if raw == null:
+			problems.append("弹幕武器 %s 缺 ling_cost 字段（getter 回 0 → 该枪完全不吃蓝，蓝条形同虚设）" % id)
+			continue
+		var v := int(raw)
+		if v < LING_COST_MIN or v > LING_COST_MAX:
+			problems.append("弹幕武器 %s 蓝耗 %d 越界（V-03 区间 %d～%d）" % [id, v, LING_COST_MIN, LING_COST_MAX])
+		# 表值 vs getter 读数对账：挡住"字段名拼错／getter 被改坏"这两类静默回退。
+		if WeaponsScript.ling_cost(id) != v:
+			problems.append("武器 %s 表值 ling_cost=%d 与 Weapons.ling_cost() 读数 %d 不一致（getter 静默回退）" % [
+				id, v, WeaponsScript.ling_cost(id)])
+
+
+## S47 器选页配装・两条机检（实施单 §一.5）。
+## ①解锁态单源：配装面（game_state.verify_start_weapon）里 meta_content_unlocked("weapon" 恰 1 处，
+##   器选页整块源码里⛔任何解锁判断惯用句。第二处判断＝两套账：将来收一件器只会锁掉一半。
+## ②回退面：缺省／非法值必须回退缺省件，且把**具体观测值**写进断言（可证伪，AGENTS §4-5 口径）。
+## 🔴 一律先过 _strip_comments：这些注释本身就写着"⛔ 别用 X"，不剥注释＝自检自己红。
+func _check_start_weapon() -> void:
+	var fb := Game.START_WEAPON_FALLBACK
+	var gs_src := _strip_comments(FileAccess.get_file_as_string("res://scripts/game_state.gd"))
+	if gs_src == "":
+		problems.append("起始武器机检落空：game_state.gd 源码回读为空")
+		return
+	# ── ①单源（结构面）──
+	if not gs_src.contains("func get_start_weapon("):
+		problems.append("game_state.gd 读不到 func get_start_weapon( 定义（器选页与 start_run 的共用入口＝单源破口）")
+	var n := _occ(gs_src, "meta_content_unlocked(\"weapon\"")
+	if n != 1:
+		problems.append("配装面解锁判断不是单源：game_state.gd 里 meta_content_unlocked(\"weapon\" 出现 %d 次（须恰 1＝只在 verify_start_weapon 内）" % n)
+	# start_run 注入面须走入口，⛔ 就地再读存档字段（读了也得再判一次合法性＝第二套账）
+	var gm_src := _strip_comments(FileAccess.get_file_as_string("res://scripts/game_main.gd"))
+	var inj := _occ(gm_src, "get_start_weapon()")
+	if inj < 1:
+		problems.append("game_main.gd 里读不到 get_start_weapon() 调用（注入 %d 处＝起始武器没接上）" % inj)
+	if _occ(gm_src, "meta.get(\"start_weapon\"") > 0 or _occ(gm_src, "meta[\"start_weapon\"") > 0:
+		problems.append("game_main.gd 绕开入口直读存档字段（注入面须只走 get_start_weapon()）")
+	# ── ②回退面（行为面・纯函数直调，⛔ 改存档做实验）──
+	for raw in ["", "   ", "no_such_weapon_xyz", "ZHUSHAN", "zhushan_x", "wpn_zhushan"]:
+		var got := Game.verify_start_weapon(String(raw))
+		if got != fb:
+			problems.append("起始武器核验回退破口：verify_start_weapon(\"%s\") 读到 %s（须 %s）" % [raw, got, fb])
+	# 正对照：一把已解锁且≠缺省件的器必须**原样返回**——⛔ 全表回退也能让上面六条全绿（假绿）
+	var unlocked: Array = WeaponsScript.unlocked_ids()
+	if unlocked.is_empty():
+		problems.append("Weapons.unlocked_ids() 返回空表（器选页会全锁・起始武器永远回退）")
+	else:
+		var pos := ""
+		for x in unlocked:
+			if String(x) != fb:
+				pos = String(x)
+				break
+		if pos == "":
+			problems.append("已解锁集合里除缺省件外没有第二件（正对照无从建立）：%s" % str(unlocked))
+		elif Game.verify_start_weapon(pos) != pos:
+			problems.append("起始武器核验把合法件也回退了：verify_start_weapon(\"%s\") 读到 %s（须原样）" % [
+				pos, Game.verify_start_weapon(pos)])
+	# 🔴 「合法但未解锁」这一条腿今天**测不到**：meta.gd 里三条 weapon gate（u_mw_swarm／u_mw_arc／
+	# u_mw_cluster）全是 "default": true ⇒ 没有任何 DEFS 成员处于锁定态，构造不出该输入。
+	# 所以这里咬**结构**：核验函数体里必须有那条解锁腿——将来一有 default:false 的器落表，
+	# 回退面自动生效，⛔ 到那时才发现腿是空的（诚实口径见回件，⛔ 造个假态假装测过）。
+	var vf := _slice(gs_src, "func verify_start_weapon(", "func get_start_weapon(")
+	if vf == "":
+		problems.append("game_state.gd 里切不到 verify_start_weapon 函数体（锚失效）")
+	elif not vf.contains("meta_content_unlocked"):
+		problems.append("起始武器核验缺解锁腿：verify_start_weapon 体内读不到 meta_content_unlocked（切片 %d 字符）" % vf.length())
+	elif not vf.contains("DEFS.has"):
+		problems.append("起始武器核验缺存在性腿：verify_start_weapon 体内读不到 DEFS.has（非法 id 无 gate→content_available 会判成已解锁）")
+
+
+## 子串出现次数（与 _slice/_strip_comments 同族的小工具）
+func _occ(text: String, needle: String) -> int:
+	if needle == "":
+		return 0
+	return text.split(needle).size() - 1

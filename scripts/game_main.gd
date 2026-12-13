@@ -176,12 +176,19 @@ var _calamity := ""
 var _calamity_floor := -1
 var _calamity_frail_cut := 0
 var _calamity_saved_diamond_mult := 1.0
-var _calamity_saved_mag_cap_mult := 1.0
+## SPR44 裁-163：原 `_calamity_saved_ling_mult`（弹匣系数）→ 灵光回复系数。
+var _calamity_saved_ling_mult := 1.0
 var _calamity_theme_rule := ""     # S27 复合变体身份：施加瞬间快照主题派生结果，clear 只读它（禁现查 floor_num——陷阱 1：换层时 floor_num 已先自增）
 const _OG_TOAST_TAG := "誓约遗赠"   # S27 批二：遗赠 toast 首词（D01 锚点；探针侧 _OG_TAG 须与本值逐字一致）
 var _calamity_frail_ratio := 0.2   # S27：本层实际虚弱比例（文案按实值显示，见 _calamity_name / _frail_ratio）
 var _calamity_speed_mult_applied := 1.0   # S31：frenzy 施加时实际倍率（文案只读快照，不读 live）
-var _calamity_ammo_mult_applied := 1.0    # S31：scarce_ammo 施加时实际弹匣系数（同上）
+## SPR44 裁-163：原 `_calamity_ling_mult_applied`（弹匣系数）→ 改记**灵光回复系数**。
+## 裁-112 把灾祸改绑到灵光回复量，弹匣/配额不再受灾祸影响。
+var _calamity_ling_mult_applied := 1.0
+## SPR44：灵光回复系数（灾祸 `scarce_ling` 生效时 = 0.7）。pickup.gd 拾取灵光时读它。
+## 🔴 V-14／A-07 钉死「生效时回蓝 5.6 = 8 × 0.7」⇒ 系数取**平 0.7**，
+##    原弹匣时代的岩浆 0.7 / 藤 0.65 / 默认 0.5 三档主题变体**不再保留**（见交付报告）。
+var ling_mult := 1.0
 var _calamity_forced := false  # SMOKE_CALAMITY：跳过 15% 概率强制触发
 var _mod_enemy_speed_mult := 1.0   # S27 批三：modifier 贡献的敌速倍率（与主题贡献分离）
 var _mod_diamond_mult := 1.0       # S27 批三：modifier 贡献的残响倍率（同上——live 值 = _mod_* + 主题 maxf）
@@ -305,6 +312,10 @@ func _ready() -> void:
 		if seed_env != "":
 			Game.rng.seed = int(seed_env)
 		print("[SMOKE] seed=%d" % Game.rng.seed)
+		_smoke_hero_atlas_probe()   # SPR45 v4 §4-0・🔴 无条件跑（挂 SMOKE_FACING8 分支＝静默无覆盖）
+	if _smoke and OS.get_environment("SMOKE_FACING8") != "":
+		_smoke_facing8_probe()
+
 
 	menu = MenuScript.new()
 	add_child(menu)
@@ -373,6 +384,15 @@ func _ready() -> void:
 			_smoke_meta_probe()
 		if OS.get_environment("SMOKE_CAL_THEME") != "":
 			_smoke_cal_theme_probe()
+		if OS.get_environment("SMOKE_LING") != "":
+			# SPR44 切片一：蓝条与灵光断言套件。异步段要真等物理帧（拾取结算／吸附位移／HUD 跟手），
+			# 口径同 SMOKE_MELEE／SMOKE_SWEEP ⇒ 走 call_deferred。
+			# ⛔ 与 SMOKE_MELEE 同进程双跑：两条都要 `give_player_weapon` + 读写 `slot_mags` /
+			#    `Player.melee_swings`，交错推进会把对方的计数吃掉 ⇒ 造错态要响，⛔ 静默跳过。
+			if OS.get_environment("SMOKE_MELEE") != "":
+				Dev.err("ling", "SMOKE_LING 与 SMOKE_MELEE 同进程双跑（武器槽与近战计数器互扰）⇒ 整条探针未跑")
+			else:
+				call_deferred("_smoke_ling_probe")
 		if OS.get_environment("SMOKE_OATH_GRANT") != "":
 			_test_oath_grant()
 		if OS.get_environment("SMOKE_PURIFY_COST") != "":
@@ -429,6 +449,33 @@ func _ready() -> void:
 		_smoke_controller_start()
 
 
+## SPR44 裁-245 门前提取证：从**盘上源码**回读 needle 落在哪个顶层 `func` 体内，用来钉住「这道
+## 门挂在哪堵墙上」。⛔ 不写死入口名——写死的那条正是这个季度里躺着的错注释：`_smoke_ling_probe`
+## 把音频门写成「`_physics_process:524`」，而 `:524` 其实在 `func _process` 体内（裁-244 已订正）。
+## 门挪墙而文字不改，靠人读注释读不出来 ⇒ 让机检去读源码。needle 要求以 `\n` + 缩进开头，这样
+## 传参处那串字面量不会被自己匹配到（实码行前面是真的换行＋制表符，字面量里是 `\n` 两个字符）。
+## 手法沿用本项目既有先例：门禁本来就 `FileAccess.get_file_as_string` 回读源码做字面断言
+## （`:955` 读 `attack_tell.gd` 断言它无自有 process 回调；`validate.gd` 的 `_slice(main_src, ...)`）。
+## ⛔ 不计进任何 `declared`（`ad_declared` 恒 8、`_LING_DECLARED` 恒 21）——护栏不是被测对象。
+func _spr44_gate_entry(needle: String, expect_fn: String) -> Dictionary:
+	var res := {"fn": "", "line": 0, "wall": "NOT-FOUND", "ok": false}
+	var src := FileAccess.get_file_as_string("res://scripts/game_main.gd")
+	var li := src.find(needle)
+	if li < 0:
+		return res
+	var head := src.substr(0, li + 1)
+	var fi := head.rfind("\nfunc ")
+	if fi >= 0:
+		var nl := src.find("\n", fi + 6)
+		res["fn"] = src.substr(fi + 6, nl - fi - 6) if nl > fi + 6 else src.substr(fi + 6)
+	res["line"] = head.count("\n") + 1
+	var fname := String(res["fn"]).split("(")[0].strip_edges()
+	res["wall"] = "_physics_process（物理墙）" if fname == "_physics_process" \
+		else ("_process（idle 墙）" if fname == "_process" else fname)
+	res["ok"] = fname == expect_fn
+	return res
+
+
 ## SPR43 音频接线 P0 探针（单 §三 判据／§四 V-C9／§六.1）：注册↔调用集差的**运行时侧**。
 ## 静态脚本只能看字面量键，本探针管两件事：① 两只新键真在表上且指向对的文件；② V-C10 的
 ## `Game.sfx_missing_hits` 在本进程真为 0（⛔ 靠"我 grep 过"判绿——grep 看不见变量键／三元式第二段）。
@@ -437,6 +484,21 @@ func _smoke_s43_audio_probe() -> void:
 	if _s43_audio_done:
 		return
 	_s43_audio_done = true
+	# 裁-245 门前提断言（⛔ 不占 `ad_declared` 计数——它是护栏、不是被验断言；那条恒为 8）：
+	# 音频门挪墙而文字还说旧墙，这种错在本项目能躺一整季（`_smoke_ling_probe` 里那条就是）。
+	# ⇒ 入口墙从盘上源码回读 + 两侧帧数各印；任一不成立＝取样窗口不对，整条探针不算数。
+	var _ad_src := _spr44_gate_entry(
+		"\n\t\tif not _s43_audio_done and Engine.get_physics_frames() >= 500:", "_process")
+	var _ad_walk: int = player._step_walk_ticks if is_instance_valid(player) else -1
+	if not bool(_ad_src.get("ok")) or Engine.get_physics_frames() < 500 or _ad_walk < 15:
+		Dev.err("s43audio", (
+			"SMOKE_S43_AUDIO 门前提不成立：入口=%s（源码行 %s，期望 _process）物理拍=%d（需 >=500）"
+			+ "idle 帧=%d walk_ticks=%d（需 >=15；各车实测 92～345 ⇒ 按最坏值 ≥6× 裕度）⇒ 取样窗口不对，整条音频探针不算数，⛔ 记 PASS") % [
+				str(_ad_src.get("wall")), str(_ad_src.get("line")), Engine.get_physics_frames(),
+				_smoke_frame, _ad_walk])
+		return
+	print("[SMOKE-S43-AUDIO] gate entry=%s source_line=%s idle_frame=%d physics_frame=%d walk_ticks=%d" % [
+		str(_ad_src.get("wall")), str(_ad_src.get("line")), _smoke_frame, Engine.get_physics_frames(), _ad_walk])
 	var ad_checked := 0
 	var ad_failed := 0
 	var ad_declared := 8
@@ -491,8 +553,26 @@ func _smoke_s43_audio_probe() -> void:
 			Engine.time_scale, _smoke_frame, str(ad_checked == ad_declared)])
 
 
-func _process(delta: float) -> void:
-	_tick_hitstop()  # [S41-R99-H] 消费点（⛔ 包住 _process 本体：本行之后全部照跑＝渲染/HUD/探针计时）
+## SPR44 裁-221 乙-3 ＋ 裁-236 #7/#8 ＋ 裁-248：玩法计时、创伤相机、自动驾驶节拍搬上**物理墙**。
+## 为什么是物理墙（实测存档见 production/sprint-44 切片方案 §十一）：物理 **60.1 拍/真实秒**恒定
+## （既不随 `Engine.time_scale`、也不随刷新率变），每拍 `delta = (1/60) × time_scale = 0.033333`
+## （min=max=avg）＝**仿真秒**；idle 侧本机 **144.7 帧/真实秒**且随负载漂（同机两车 idle:phys 实测
+## 2.384～2.411）⇒ 挂在 idle 墙上的一切计时与 rng 抽样次数都是帧率的函数（裁-236 的 #6/#7/#8
+## 三族同根，本批搬 #7/#8，#6 另立单）。搬完的四条后果全部属裁-240 的基线重建，⛔ 别拿旧基线判红：
+##   1. `_spawn_cd -= delta` 与 `_trauma - 2.4 * delta` 量纲是秒，语义不变，变的只是**落拍**量化成
+##      恒定 1/30——`:4310` 一带触发后重置把余量丢弃，旧写法丢弃的相位随帧率变，新写法恒定。
+##   2. `Game.fx_rng` 的两次抽样从「每 idle 帧」变「每物理拍」⇒ 下游依赖抽样次数的绝对值整体挪。
+##   3. 父节点 `_physics_process` 先于子节点 ⇒ 生成／清场挪到实体自身物理步**之前**（裁-240）。
+##   4. `_smoke_campaign_controller` 的 `_smoke_controller_frames`/`_wait` 是**拍计数**（裁-236 #8），
+##      单位由 1/144.7 真实秒变 1/60 真实秒 ⇒ 自动驾驶节拍的仿真耗时 ×2.41，且输入喂给物理世界
+##      早一拍；`wait` 常量按裁-249 **不缩放**（烟测脚手架参数，不是设计数值）。
+## ⛔ `_tick_room` 的 `if/elif` 互斥整段搬、不拆（裁-221）。⛔ `_trauma * _trauma * 12.0` 的 `12.0`
+## 本批不动（属裁-230 的 128 批）。
+## SPR44 单β 6-B（裁-236 #6／裁-312）：本函数首行新挂的是 `_tick_hitstop()` 的**采样**——6-A 把 drain 搬进
+## 物理墙后，采样若仍留在 `_process`，帧率依赖只是从「时长」挪到「相位」而没消除（它决定冻结的起止拍）。
+## 原纪律逐条保留：⛔ 包住本体・⛔ 新字段当冻结状态位・⛔ rng・⛔ create_timer 承载玩法窗・🔴 `_smoke` 全程旁路。
+func _physics_process(delta: float) -> void:
+	_tick_hitstop()  # SPR44 单β 6-B（裁-236 #6／裁-312）：本行从 `_process` **搬来**（⛔ 两处都调＝同一拍翻两次 mode）——采样落拍由随帧率漂的 idle 帧换成恒定物理拍，顿帧起止不再「时长搬墙了、相位还在 idle」。尾部原纪律⛔ 变：⛔ 包住本体（本行之后的相机抖／`_tick_room`／探针照跑）・⛔ 新字段当冻结状态位・⛔ rng・⛔ create_timer 承载玩法窗・🔴 `_smoke` 全程旁路（见 `_tick_hitstop` 函数头）⇒ 本行在烟测里只读不翻。
 	_trauma = maxf(0.0, _trauma - 2.4 * delta)
 	if camera:
 		var s := _trauma * _trauma * 12.0
@@ -501,11 +581,26 @@ func _process(delta: float) -> void:
 		_tick_room(delta)
 		_tick_floor_theme(delta)
 	if _smoke:
+		# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
+		_smoke_campaign_controller(delta)
+
+
+func _process(delta: float) -> void:
+	if _smoke:
 		_smoke_frame += 1
 		# SPR43 音频接线探针：一车只印一行（⛔ 进 `% 150` 报告块，那会染 `[SMOKE] t=` 的日志形状）。
-		# 1200＝本车末帧约 1593（`[SMOKE] t=53.1` ÷ 每 150 帧推进 2.5 sim 秒反推）里最晚的安全界，
-		# 取样越大步频实测越可信；⛔ 取 ≥1593，那会让探针整车不触发＝静默假绿。
-		if not _s43_audio_done and _smoke_frame >= 1200:
+		# SPR44 裁-234 ＋ 裁-251 ＋ 裁-252 ＋ 裁-268：门条件 **idle 帧 → 物理拍**，取 **500**。换算⛔ 不取单点：
+		#   旧门 `_smoke_frame >= 1200` 挂在 idle 墙，而 idle:phys 比**随机器与负载漂**——本机盘上本批前
+		#   各车 `d_process/d_physics` = **3845～4346 ÷ 1800 = 2.136～2.414**（n=23，由 `_tmp/spr44_clockstats.py`
+		#   现读各车 LING done 行落盘）⇒ 1200 idle 帧的等效拍区间 = 1200 ÷ [2.414, 2.136] = **[497, 562]**。
+		#   取 500 落在区间**短端**（比 idle 最慢那辆车少采约一成真实秒），安全理由不是「500 ≈ 503.8」而是裕度：
+		#   本门采步音，`walk_ticks` 各车实测 **92～345**（最差 melee 车 92／93），门槛按裁-261 只写
+		#   `>= 15` ⇒ 按**最坏值**仍 **≥6×**（⛔ 写 `==` 某值＝恒红尺）。⛔ 取更高＝推后取样点、挤掉 LING 门 525。
+		#   旧注释「本车末帧约 1593／`[SMOKE] t=53.1` ÷ 每 150 帧 2.5 sim 秒」是 idle 帧口径，随门换墙作废。
+		#   单点参考（⛔ 别当常数——上一版本注释正是把它当成了常数）：4291/1800 = 2.384，见 `_tmp/spr44_hpbarj/`。
+		# 裁-245 前提断言在 `_smoke_s43_audio_probe()` 首段：入口墙盘上回读 + 两侧帧数，不满足
+		#   `Dev.err` 显式失败退出、⛔ 记 PASS。
+		if not _s43_audio_done and Engine.get_physics_frames() >= 500:
 			_smoke_s43_audio_probe()
 		if OS.get_environment("SMOKE_REPRO_TRACE") != "" and _smoke_frame % 150 == 0:
 			print("[SMOKE-META-EXTRA] repro frame=%d time=%.4f" % [_smoke_frame, Game.time])
@@ -551,7 +646,6 @@ func _process(delta: float) -> void:
 				print("[SMOKE] shot saved at frame ", _smoke_frame)
 		_smoke_shop_tick()
 		_smoke_secret_tick()
-		_smoke_campaign_controller(delta)
 		# BUG-001 断言：清场后坐标长时间几乎不动（纯 print，不产生 ERROR 行）
 		if room_state == "cleared" and is_instance_valid(player):
 			_smoke_stall_t += delta
@@ -789,8 +883,9 @@ func _smoke_controller_finish(label: String, detail: String) -> void:
 
 ## [S41-R99-H] 消费点：hitstop_t > 0 时冻结 entities 子树的行为步，相机/HUD/房间 tick 照走＝「渲染 UI 不停」。
 ## 载体＝entities.process_mode 自身（子树开关即状态位：零新增字段・零 rng・⛔ Engine.time_scale・⛔ create_timer・⛔ 计时器承载玩法窗）。
+## 🔴 「零新增字段」的口径只管**冻结载体本身**（用 `process_mode` 当状态位，⛔ 另建 `is_frozen` 一类）；SPR44 单β §二新增的 `Game.hitstop_heavy` 是**命中强度携带件**、⛔ 冻结状态位，⛔ 属该口径的约束对象。依据：裁-300／裁-312。
 ## 只翻一个子树的 mode，⛔ 包住 _process 本体；本文件不持实体步进器（_tick_room 不推 entities），故这是不碰 bullet.gd 的唯一单文件形态。
-## 🔴 _smoke 全程旁路：盾反/清扫探针的③帧计数面要真等物理帧（:5766 纪律），子树冻结会饿死 done 计数＝实施单 s329 明令不得影响的路径。
+## 🔴 _smoke 全程旁路：盾反/清扫探针的③帧计数面要真等物理帧（:7746 纪律），子树冻结会饿死 done 计数＝实施单 s329 明令不得影响的路径。
 func _tick_hitstop() -> void:
 	if _smoke or entities == null:
 		return
@@ -1492,7 +1587,8 @@ func _smoke_trace_rank_probe() -> void:
 	var wf_swap_t := float(pl._swap_t)
 	pl.weapon_slots = ["zhushan", "liechi"]
 	pl.slot = 1
-	pl.slot_mags["liechi"] = pl.mag_cap_for("liechi")
+	# SPR44 裁-165：liechi 是**弹幕**武器 ⇒ ⛔ 不写 `slot_mags`（该表已收窄为近战专用，
+	# 弹幕 DEFS 也已无 `mag` 字段）。原行 `pl.slot_mags["liechi"] = pl.mag_cap_for("liechi")` 删除。
 	pl._swap_t = 0.0
 	_tr_assert(String(pl.cur_weapon()) == "liechi" and String(pl.weapon_slots[0]) == "zhushan", \
 			"SPR44 前置：0 号槽朱砂笔／1 号槽 liechi（器）／手上＝1 号槽")
@@ -1796,6 +1892,20 @@ func start_run() -> void:
 	# Sprint 14 C：图鉴发现度被动——开局一次性起始状态（复用既有接口，载体硬约束草案 §5.4）。
 	# 注入在契约同段之后、rng 首抽之前：只改起始状态不改 rng 消耗顺序（E1 零漂移，同上口径）
 	_apply_codex_boons()
+	# S47 器选页配装：起始武器注入。同属这一段「只改起始状态・零 rng」的簇（E1 逐字不变口径同上）。
+	# 🔴 ⛔ 走 give_player_weapon() 那条漏斗：槽 1 空时它先填槽 1（player.gd:373），落不到票面要的槽 0。
+	# 写法照 _apply_sigil_contract 的 arsenal 段（直写槽 + 补发信号）；近战才灌弹匣（SPR44 裁-165），
+	# ⛔ 给弹幕件写 slot_mags。与现值相同⇒整段跳过（默认档没配装时一个字段都不写）。
+	if is_instance_valid(player):
+		var sw := Game.get_start_weapon()
+		if String(player.weapon_slots[0]) != sw:
+			player.weapon_slots[0] = sw
+			if Weapons.is_melee_id(sw):
+				player.slot_mags[sw] = player.mag_cap_for(sw)
+			player.weapon_changed.emit(player.weapon_slots, player.slot)
+		if _smoke:
+			print("[SMOKE-WPICK] start_weapon=%s slot0=%s slot1=%s slot=%d" % [
+				sw, String(player.weapon_slots[0]), String(player.weapon_slots[1]), player.slot])
 	_oath_grant()   # S27 批二：誓约遗赠（连兑现 → 开局残响）——必须在契约（purse 是赋值会抹前置注入）之后、rng 首抽前（零 rng 纪律）
 	# 每层地图用「由 (run_seed, 层号) 派生」的独立 rng：第 N 层地图只由 (run_seed, N)
 	# 决定，与帧数 / 战斗节奏 / 解锁内容完全无关（解锁档与默认档地图逐字一致）
@@ -1977,7 +2087,7 @@ func _roll_calamity() -> void:
 		return
 	if Game.floor_num < 2:
 		return  # 第 1 层保底无灾祸（新手保护）
-	_calamity = ["frail", "frenzy", "scarce_ammo", "scarce_ore"][Game.rng.randi_range(0, 3)]
+	_calamity = ["frail", "frenzy", "scarce_ling", "scarce_ore"][Game.rng.randi_range(0, 3)]
 	if not Game.calamity_floors.has(Game.floor_num):
 		Game.calamity_floors.append(Game.floor_num)   # B5：同层不重复登记（Array.erase 只删首个，防残留）
 	_apply_calamity()
@@ -2010,11 +2120,12 @@ func _calamity_name(id: String) -> String:
 			if _calamity_speed_mult_applied <= 1.0:
 				return "狂乱（敌人不再加速）"
 			return "狂乱（敌人加速 %d%%）" % int(round((_calamity_speed_mult_applied - 1.0) * 100.0))
-		"scarce_ammo":
-			# S31：读施加时快照（不读 live）；削减 <=0 走「不再削减」，禁 -0%
-			if _calamity_ammo_mult_applied >= 1.0:
-				return "弹药荒（弹匣不再削减）"
-			return "弹药荒（弹匣 -%d%%）" % int(round((1.0 - _calamity_ammo_mult_applied) * 100.0))
+		"scarce_ling":
+			# SPR44 裁-112：作用对象由「弹匣上限」改为「灵光回复量」。
+			# S31 口径保留：读施加时快照（不读 live）；削减 <=0 走「不再削减」，禁 -0%
+			if _calamity_ling_mult_applied >= 1.0:
+				return "灵光枯竭（灵光回复不再削减）"
+			return "灵光枯竭（灵光回复 -%d%%）" % int(round((1.0 - _calamity_ling_mult_applied) * 100.0))
 		"scarce_ore":
 			var base: float = maxf(_calamity_saved_diamond_mult, 0.001)
 			var ore_cut := 1.0 - 0.7 / base
@@ -2028,7 +2139,7 @@ func _calamity_name(id: String) -> String:
 func _apply_calamity() -> void:
 	# 保存进入灾祸前的倍率（换层还原用——核验 #2：不抹 modifier 全局倍率）
 	_calamity_saved_diamond_mult = Game.main.diamond_mult
-	_calamity_saved_mag_cap_mult = player.mag_cap_mult
+	_calamity_saved_ling_mult = ling_mult
 	# S27：施加瞬间快照主题 rule（clear 只读它）。🔴 必须经 Data 主题派生函数（内部 4+((n-4)%8)，
 	# 12 层回卷 vein）——禁止绕过它直查 FLOOR_THEMES 表：floor_num 直下标在 12 层拿空字典 → 变体静默失效
 	_calamity_theme_rule = String(Data.theme_for_floor(Game.floor_num).get("rule", ""))
@@ -2055,18 +2166,15 @@ func _apply_calamity() -> void:
 					Game.calamity_speed_mult = 1.25
 			# S31：存写进效果通道的那个数（施加时快照）——文案只读它，抗后续 live 漂移
 			_calamity_speed_mult_applied = Game.calamity_speed_mult
-		"scarce_ammo":
-			# S27 复合变体：岩浆逼你走位站不定 → 弹匣不再是瓶颈；藤替你堵路 → 不必按原量开火
-			match _calamity_theme_rule:
-				"magma":
-					player.mag_cap_mult = 0.7
-				"vines":
-					player.mag_cap_mult = 0.65
-				_:
-					player.mag_cap_mult = 0.5
-			# S31：施加时快照实际弹匣系数（文案只读它）
-			_calamity_ammo_mult_applied = player.mag_cap_mult
-			player.mag_changed.emit(player.mag(), player.mag_cap())
+		"scarce_ling":
+			# SPR44 裁-112／V-14／A-07：系数平 0.7（回蓝 8 × 0.7 = 5.6）。
+			# 🔴 原弹匣时代的岩浆 0.7 / 藤 0.65 / 默认 0.5 三档主题变体**不再保留**——
+			#    V-14「生效时回蓝 5.6」与 A-07 是平值判据，留变体会让非岩浆层回 4.0 而非 5.6。
+			ling_mult = 0.7
+			# S31：施加时快照实际系数（文案只读它）
+			_calamity_ling_mult_applied = ling_mult
+			if is_instance_valid(player):
+				player.mana_changed.emit(player.mana, player.mana_max)
 		"scarce_ore":
 			if Game.main != null and is_instance_valid(Game.main):
 				Game.main.diamond_mult = minf(Game.main.diamond_mult, 0.7)
@@ -2080,10 +2188,11 @@ func _clear_calamity_effects() -> void:
 				player.max_hp += _calamity_frail_cut   # 差值增量还原（含层内成长）
 				player.hp = mini(player.hp, player.max_hp)
 				player.hp_changed.emit(player.hp, player.max_hp)
-		"scarce_ammo":
+		"scarce_ling":
+			# SPR44 裁-112：灾祸不再压配额，只还原灵光回复系数
+			ling_mult = 1.0
 			if is_instance_valid(player):
-				player.mag_cap_mult = _calamity_saved_mag_cap_mult
-				player.mag_changed.emit(player.mag(), player.mag_cap())
+				player.mana_changed.emit(player.mana, player.mana_max)
 		"scarce_ore":
 			if Game.main != null and is_instance_valid(Game.main):
 				Game.main.diamond_mult = _calamity_saved_diamond_mult
@@ -2093,11 +2202,11 @@ func _clear_calamity_effects() -> void:
 		# B6：saved 值重置收拢进条件——空灾祸层 clear 前后 saved 保持不变（纯语义收拢，零行为变化）
 		_calamity_frail_cut = 0
 		_calamity_saved_diamond_mult = 1.0
-		_calamity_saved_mag_cap_mult = 1.0
 		_calamity_theme_rule = ""      # S27：变体身份随灾祸一起失效。🔴 禁止在此处现查 floor_num/_theme_rule（陷阱 1：floor 已是新层；_theme_rule 恰为旧值纯属调用顺序巧合）
 		_calamity_frail_ratio = 0.2    # S27：比例复位为基线
 		_calamity_speed_mult_applied = 1.0   # S31：快照随灾祸同生共死（不跨层/跨局）
-		_calamity_ammo_mult_applied = 1.0
+		_calamity_ling_mult_applied = 1.0
+		ling_mult = 1.0
 
 
 ## ---------------- Sprint 27 批一：主题×灾祸复合探针（SMOKE_CAL_THEME） ----------------
@@ -2106,21 +2215,37 @@ func _clear_calamity_effects() -> void:
 ## 故入口无条件打印、每条断言伴随无条件 #NN 行、末尾 done checked=… 并自校验 checked==declared。
 ## 三段式（§5.2）：段1 施加 → 段2 换层精确还原 → 段3 再施加幂等；换层构造复刻 next_floor
 ## 生产顺序（game_main.gd:1505-1509：floor 自增 → clear → 清 id → 主题），禁用真实 next_floor()。
-const _CT_DECLARED := 117  # 批三 103 + S28 批二 G7 + H7（口径 G08=刀一变异非运行期断言；单子 118 按「按实报」条款收 117）
+# 原 117（批三 103 + S28 批二 G7 + H7）
+#   − SPR44 裁-174 删除 7 条：③ magma×scarce_ling 3 段 + ③ vines×scarce_ling 3 段（`_CT_VARIANTS` 出表）
+#     + ⑤3 差额正 1 条  ⇒ 110
+#   − SPR44 裁-176 删除 5 条：③B f5×ammo 段1..段5（`_CT_TICK_CELLS` 的 toxic×scarce_ling 格随之出表）
+#     ⇒ 105
+# 规则取消依据见各删除点的就地注释（裁-112／裁-163／裁-170／裁-176），⛔ 不是因为断言红了才删。
+const _CT_DECLARED := 105
 
-# A 组 6 变体格：[楼层, 灾祸, 施加期望, 还原期望, 主题 rule 字面量]（frail 的还原期望是 max_hp）
+# A 组变体格：[楼层, 灾祸, 施加期望, 还原期望, 主题 rule 字面量]（frail 的还原期望是 max_hp）
+# 🔴 SPR44 裁-170 删除 2 格：`magma×scarce_ling 0.7` 与 `vines×scarce_ling 0.65`。
+#    它们测的规则是「**灾祸·灵光枯竭的系数随楼层主题变档**」（岩浆逼你走位站不定→弹匣不再是瓶颈 /
+#    藤替你堵路→不必按原量开火）。弹匣退役后理由逐字失效，`_apply_calamity()` 的 scarce_ling
+#    分支已无主题 match（`game_main.gd:2067-2075`，平 0.7）⇒ **规则没了，不是实现变了**（裁-112/163/170）。
+#    ⚠️ 不是「红了就删」：magma 格现在的实测值 0.7 与基线**相等**，它已不再是"变体"，
+#    留在表里会让 ④c 零分支扫描少扫一格。删格后两格自动回落进 ④c（扫描数 24 → 26），覆盖不减。
 const _CT_VARIANTS := [
 	[4, "frail", 1.0, 10.0, "vein"],      # vein×frail: cut 1（0.10）——轻
 	[7, "frail", 4.0, 10.0, "silent"],    # silent×frail: cut 4（0.40）——重
-	[8, "scarce_ammo", 0.7, 1.0, "magma"],   # magma×弹药荒: 0.7——轻
-	[11, "scarce_ammo", 0.65, 1.0, "vines"], # vines×弹药荒: 0.65——轻
 	[10, "frenzy", 1.45, 1.0, "swamp"],   # swamp×狂乱: 1.45——重
 	[9, "frenzy", 1.4, 1.0, "ice"],       # ice×狂乱: 1.40——重
 ]
 
-# B 组 2 时变格（走 _theme_damage_tick 公共路径，5 段验）：[楼层, 灾祸]
+# B 组 1 时变格（走 _theme_damage_tick 公共路径，5 段验）：[楼层, 灾祸]
+# 🔴 SPR44 裁-176 删除 `[5, "scarce_ling"]`（toxic×灵光枯竭 0.7→0.6→0.5，下限 0.3）。
+#    它测的规则 = 「灵光枯竭的代价随毒巢时长变深」，立论绑在按匣开火瓶颈上；瓶颈被 裁-112（灾祸改绑
+#    灵光回复量）+ 裁-163（`mag_cap_mult` 删除）拆掉，三档主题变体又经 裁-170 裁定不重新设计，
+#    `_theme_damage_tick()` 的 toxic 递减分支已同步删除 ⇒ **规则没了，不是实现变了**，⛔ 不是红了才删。
+#    ⚠️ 这是内容损失（毒巢×灵光枯竭的时变代价不复存在），已报作者（裁-169至174 §四-1）；
+#       若作者要重设计三档变体，须连同 ③B 五段一起补回，`_CT_DECLARED` 再 +5。
+#    ⚠️ 该格出表后回落进 ④c 零分支扫描（扫描面 26 → 27），覆盖不减。
 const _CT_TICK_CELLS := [
-	[5, "scarce_ammo"],   # toxic×弹药荒: 0.5→0.4→0.3（每毒 tick −0.1，下限 0.3）——重
 	[8, "scarce_ore"],    # magma×残响枯竭: 0.7→…→0.5（每火 tick −0.05，下限 0.5）——重
 ]
 
@@ -2129,7 +2254,7 @@ var _ct_checked := 0
 # ---- S31：灾祸文案快照差分探针块（独立计数，不动既有 117 的 done 线）----
 ## 判红双门：打印带 ok= 且 Dev.check→[ERR]（团队口径 ok=false 与 QA 口径 [ERR] 同时可判）。
 ## 差分一律在「施加后制造 live 漂移 + 刷层签」之后取值（live==施加值时读＝现行错实现也绿＝假绿）。
-const _S31_DECLARED := 12
+const _S31_DECLARED := 11   # 🔴 SPR44 裁-186 删 A2t（12 → 11，删除理由见 `grep -n "裁-186 删除 A2t"`）：它测的 toxic tick 递减分支已随 裁-176 删除 ⇒ 不递减也绿＝恒绿尺，⛔ 不是红了才删
 var _s31_checked := 0
 
 
@@ -2153,7 +2278,7 @@ func _ct_reset_channels() -> void:
 	# 同帧差额对照的公共基线（实施单 §5.2）：四通道手工拉平，防多格间泄漏（player.gd:746 同源教训）
 	player.max_hp = 10
 	player.hp = 10
-	player.mag_cap_mult = 1.0
+	ling_mult = 1.0
 	diamond_mult = 1.0
 	Game.calamity_speed_mult = 1.0
 
@@ -2162,7 +2287,7 @@ func _ct_channel(id: String) -> float:
 	match id:
 		"frail": return float(_calamity_frail_cut)
 		"frenzy": return Game.calamity_speed_mult
-		"scarce_ammo": return player.mag_cap_mult
+		"scarce_ling": return ling_mult
 		"scarce_ore": return diamond_mult
 	return -1.0
 
@@ -2176,10 +2301,13 @@ func _ct_cleared_value(id: String) -> float:
 
 func _ct_baseline_pair(id: String) -> Array:
 	# 无主题层基线 [施加期望, 还原期望]（max_hp=10 构造下 frail cut=2 / 还原 10）
+	# 🔴 SPR44 裁-112／裁-170：`scarce_ling` 系数由旧弹匣时代的**默认档 0.5** 改为**平值 0.7**
+	#    （回蓝 8 × 0.7 = 5.6，V-14／A-07 逐字钉）。此处**改值不删格**——「灾祸施加一个确定系数」
+	#    这条规则还在，只是数值变了；删格会让 ①②④c⑤1 五条同时失去覆盖（它们都读这张表）。
 	match id:
 		"frail": return [2.0, 10.0]
 		"frenzy": return [1.25, 1.0]
-		"scarce_ammo": return [0.5, 1.0]
+		"scarce_ling": return [0.7, 1.0]
 		"scarce_ore": return [0.7, 1.0]
 	return [-1.0, -1.0]
 
@@ -2243,7 +2371,7 @@ func _smoke_cal_theme_probe() -> void:
 	var real_mod_es := _mod_enemy_speed_mult   # ⑨ 用：真实调用点接线值（④/⑥4 归一会改字段，故入口先存）
 	var real_mod_d := _mod_diamond_mult
 	var save_csm: float = Game.calamity_speed_mult
-	var save_mc: float = player.mag_cap_mult
+	var save_mc: float = ling_mult
 	var save_mhp: int = player.max_hp
 	var save_hp: int = player.hp
 	var save_tam: float = player.terrain_accel_mult
@@ -2252,7 +2380,7 @@ func _smoke_cal_theme_probe() -> void:
 	_ct_checked = 0
 
 	# ---- ① 基线通道（4）：无主题层（floor 1）四灾祸的基线值 ----
-	for id in ["frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+	for id in ["frail", "frenzy", "scarce_ling", "scarce_ore"]:
 		_ct_reset_channels()
 		_calamity = id
 		_apply_calamity()
@@ -2262,7 +2390,7 @@ func _smoke_cal_theme_probe() -> void:
 		_calamity = ""
 
 	# ---- ② 三段式·基线（12）：floor 2→3，每灾祸 段1 施加 / 段2 换层还原 / 段3 再施加幂等 ----
-	for id in ["frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+	for id in ["frail", "frenzy", "scarce_ling", "scarce_ore"]:
 		var bp2 := _ct_baseline_pair(id)
 		_ct_reset_channels()
 		Game.floor_num = 2
@@ -2282,7 +2410,10 @@ func _smoke_cal_theme_probe() -> void:
 		_clear_calamity_effects()
 		_calamity = ""
 
-	# ---- ③ 三段式·变体（A 18 = 6 格×3 段；B 组另 10 = 2 时变格×5 段，见下方 ③B 段）----
+	# ---- ③ 三段式·变体（A 12 = 4 格×3 段；B 组另 5 = 1 时变格×5 段，见下方 ③B 段）----
+	# 🔴 本注旧文「A 18 = 6 格／B 10 = 2 格」是 裁-170、裁-176 之前的存量过期（实测 `_CT_VARIANTS`
+	#    `:2140` 现 4 格、`_CT_TICK_CELLS` `:2155` 现 1 格）。计数类注**三处同源**：本注、
+	#    `_CT_DECLARED` 台账 `:2126-2131`、④c 标题括号注 `:2482`——改表时三处一起改，⛔ 漏一处就静默过期。
 	# 段2 的换层增量必须让 rule 真的改变（4→5 / 7→8 / 8→9 / 10→11 / 11→12）；🔴 禁用 4→12（回卷后 rule 相同，写错也能蒙过）
 	for v in _CT_VARIANTS:
 		var f3 := int(v[0])
@@ -2304,7 +2435,7 @@ func _smoke_cal_theme_probe() -> void:
 		_calamity = ""
 
 	# ---- ④ 覆盖补全（9）：换层时序 4 + 幂等 4 + 零分支扫描 1 ----
-	# S27 批三 §4 段级归一：④ 段读 diamond 的地方（④a ore / ④c 13 号格）落在无 pressure 分支层或
+	# S27 批三 §4 段级归一：④ 段读 diamond 的地方（④a ore / ④c 真实路径格 f6×scarce_ore）落在无 pressure 分支层或
 	# 依赖 saved，先显式把 _mod_* 归一到 1.0（出口统一从入口快照还原，不污染本局真实 modifier）
 	_mod_enemy_speed_mult = 1.0
 	_mod_diamond_mult = 1.0
@@ -2319,12 +2450,12 @@ func _smoke_cal_theme_probe() -> void:
 	_ct_assert(is_equal_approx(player.max_hp, 10.0), "④换层时序 frail: max_hp 还原", player.max_hp, 10.0)
 	_ct_reset_channels()
 	Game.floor_num = 5
-	_calamity = "scarce_ammo"
+	_calamity = "scarce_ling"
 	_apply_calamity()
 	_ct_floor_advance(6)
 	_calamity = ""
 	_apply_floor_theme()
-	_ct_assert(is_equal_approx(player.mag_cap_mult, 1.0), "④换层时序 ammo: mag_cap 还原", player.mag_cap_mult, 1.0)
+	_ct_assert(is_equal_approx(ling_mult, 1.0), "④换层时序 ammo: mag_cap 还原", ling_mult, 1.0)
 	_ct_reset_channels()
 	Game.floor_num = 6
 	_apply_floor_theme()   # 真实路径：pressure 把 diamond_mult 拉到 1.5
@@ -2374,15 +2505,15 @@ func _smoke_cal_theme_probe() -> void:
 	_calamity = ""
 	_ct_reset_channels()
 	Game.floor_num = 5
-	_calamity = "scarce_ammo"
+	_calamity = "scarce_ling"
 	_apply_calamity()
-	var idem_am: float = player.mag_cap_mult
+	var idem_am: float = ling_mult
 	_clear_calamity_effects()
 	_calamity = ""
 	Game.floor_num = 5
-	_calamity = "scarce_ammo"
+	_calamity = "scarce_ling"
 	_apply_calamity()
-	_ct_assert(is_equal_approx(player.mag_cap_mult, idem_am), "④幂等 ammo: 清后再施加同值", player.mag_cap_mult, idem_am)
+	_ct_assert(is_equal_approx(ling_mult, idem_am), "④幂等 ammo: 清后再施加同值", ling_mult, idem_am)
 	_clear_calamity_effects()
 	_calamity = ""
 	_ct_reset_channels()
@@ -2398,13 +2529,19 @@ func _smoke_cal_theme_probe() -> void:
 	_ct_assert(is_equal_approx(diamond_mult, idem_or), "④幂等 ore: 清后再施加同值", diamond_mult, idem_or)
 	_clear_calamity_effects()
 	_calamity = ""
-	# ④c 零分支扫描（B 阶段 24 格）：32 格 − 8 变体格（A 6 常数 + B 2 时变）。
-	# 其中 13 号格（pressure×scarce_ore）走真实路径 1.5→0.7→1.5，其余 23 格基线字面量。
+	# ④c 零分支扫描（27 格）：32 格 − 5 变体格（A 4 常数 + B 1 时变）。
+	# 🔴 SPR44 裁-170 后 A 组变体格由 6 减到 4（两格 scarce_ling 出表），扫描面 24 → 26；
+	# 🔴 SPR44 裁-176 后 B 组时变格由 2 减到 1（`toxic×scarce_ling` 递减分支删除），扫描面 26 → 27。
+	#    断言标题前半段格数由 `scan_i` 现算；括号注「27 含 11 号格」是**写死的**，改表时须同步
+	#    （⚠️ 本注释上一轮就是这么静默过期的：旧注写「26 含 13 号格」，而 13 号位属 SPR27 的 8 变体格
+	#     版本；裁-170 后实测 f6×scarce_ore 已落在 i=10（`_tmp/spr44_A02a/spr44_cal.log` 的 scan 行），
+	#     裁-176 后 i=11——改表后一律以 `[SMOKE-CAL-THEME] scan i=… cell=f6×scarce_ore` 实测为准）。
+	# 其中 11 号格（pressure×scarce_ore）走真实路径 1.5→0.7→1.5，其余 26 格基线字面量。
 	# 🔴 扫描行用 scan 前缀分流，禁用 #NN（否则污染 checked==declared 自校验，门控永久假绿）
 	var scan_bad: Array[String] = []
 	var scan_i := 0
 	for f in range(4, 12):
-		for id in ["frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+		for id in ["frail", "frenzy", "scarce_ling", "scarce_ore"]:
 			var is_variant := false
 			for v in _CT_VARIANTS:
 				if int(v[0]) == f and String(v[1]) == id:
@@ -2418,7 +2555,7 @@ func _smoke_cal_theme_probe() -> void:
 				continue
 			scan_i += 1
 			_ct_reset_channels()
-			Game.floor_num = f   # 每格落位：快照与 13 号格真实路径都以本格楼层为准（漏设会全部落在残留楼层上）
+			Game.floor_num = f   # 每格落位：快照与真实路径格（f6×scarce_ore）都以本格楼层为准（漏设会全部落在残留楼层上）
 			var ap_exp := float(_ct_baseline_pair(id)[0])
 			var cl_exp := float(_ct_baseline_pair(id)[1])
 			var special: bool = f == 6 and id == "scarce_ore"
@@ -2435,12 +2572,12 @@ func _smoke_cal_theme_probe() -> void:
 			if not (is_equal_approx(ap, ap_exp) and is_equal_approx(cl, cl_exp)):
 				scan_bad.append("f%d×%s(ap=%s,cl=%s)" % [f, id, ap, cl])
 			print("[SMOKE-CAL-THEME] scan i=%d cell=f%d×%s applied=%s cleared=%s" % [scan_i, f, id, ap, cl])
-	_ct_assert(scan_bad.is_empty(), "④c 零分支扫描 %d 格（26 含 13 号格）" % scan_i, scan_bad, "0 违例")
+	_ct_assert(scan_bad.is_empty(), "④c 零分支扫描 %d 格（27 含 11 号格）" % scan_i, scan_bad, "0 违例")
 
 	# ---- ⑤ 旁证（13）----
 	# ⑤1 无主题层（floor 3）四灾祸施加==基线
 	var n5_bad: Array[String] = []
-	for id in ["frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+	for id in ["frail", "frenzy", "scarce_ling", "scarce_ore"]:
 		_ct_reset_channels()
 		Game.floor_num = 3
 		_calamity = id
@@ -2453,29 +2590,18 @@ func _smoke_cal_theme_probe() -> void:
 	# ⑤2 空灾祸 clear 完全不碰倍率（复验 player.gd:753-761 层流程①）
 	_ct_reset_channels()
 	diamond_mult = 1.5
-	player.mag_cap_mult = 1.7
+	ling_mult = 1.7
 	_calamity = ""
 	_clear_calamity_effects()
-	_ct_assert(is_equal_approx(diamond_mult, 1.5) and is_equal_approx(player.mag_cap_mult, 1.7),
-		"⑤2 空灾祸 clear 不碰倍率", "%s/%s" % [diamond_mult, player.mag_cap_mult], "1.5/1.7")
+	_ct_assert(is_equal_approx(diamond_mult, 1.5) and is_equal_approx(ling_mult, 1.7),
+		"⑤2 空灾祸 clear 不碰倍率", "%s/%s" % [diamond_mult, ling_mult], "1.5/1.7")
 	_ct_reset_channels()
-	# ⑤3 差额正：scarce_ammo 在 magma 实测 0.70 ≠ ice 0.50（🔴 不许用 scarce_ore——apply 瞬间两格同为 0.7）
-	_ct_reset_channels()
-	Game.floor_num = 8
-	_calamity = "scarce_ammo"
-	_apply_calamity()
-	var v_magma: float = player.mag_cap_mult
-	_clear_calamity_effects()
-	_calamity = ""
-	_ct_reset_channels()
-	Game.floor_num = 10
-	_calamity = "scarce_ammo"
-	_apply_calamity()
-	var v_ice: float = player.mag_cap_mult
-	_clear_calamity_effects()
-	_calamity = ""
-	_ct_assert(is_equal_approx(v_magma, 0.7) and is_equal_approx(v_ice, 0.5) and not is_equal_approx(v_magma, v_ice),
-		"⑤3 差额正: magma 0.70 ≠ ice 0.50（唯一直接复合证据）", "%s/%s" % [v_magma, v_ice], "0.7/0.5 且不等")
+	# 🔴 SPR44 裁-174 删除 ⑤3「差额正：magma 0.70 ≠ ice 0.50」。
+	#    它测的规则 = 「同一灾祸在不同主题层给出**不同**系数」，即弹匣时代的三档变体直接复合证据。
+	#    该规则被 裁-112（灾祸改绑灵光回复量）+ 裁-163（`mag_cap_mult` 删除）+ 裁-170（平 0.7、
+	#    三档主题变体丢弃）取消，`_apply_calamity()` 的 scarce_ling 分支已无主题 match。
+	#    ⛔ 不是红了才删：ice 层实测 0.7 与 magma 层 0.7 现在**相等**，"差额为正"这条判据永不可能成立。
+	#    连带删除 2 行 setup（v_magma / v_ice 再无读者）。断言数 −1，_CT_DECLARED 同步。
 	# ⑤4 差额反：同主题不同通道互不越界
 	_ct_reset_channels()
 	Game.floor_num = 8
@@ -2520,17 +2646,17 @@ func _smoke_cal_theme_probe() -> void:
 	_ct_assert(sign_bad.is_empty(), "⑤7 层签含变体实值（f4=-10%/f7=-40%）", sign_bad, "0 违例")
 	# ⑤8 _calamity_name 四 id 均不返回原始 id
 	var nm_bad: Array[String] = []
-	for id in ["frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+	for id in ["frail", "frenzy", "scarce_ling", "scarce_ore"]:
 		if String(_calamity_name(id)) == id:
 			nm_bad.append(id)
 	_ct_assert(nm_bad.is_empty(), "⑤8 _calamity_name 不返回原始 id", nm_bad, "0 违例")
 	# ⑤9 换层构造：clear 时 _calamity 仍为旧值（next_floor :1507 早于 :1508）
 	_ct_reset_channels()
 	Game.floor_num = 5
-	_calamity = "scarce_ammo"
+	_calamity = "scarce_ling"
 	_apply_calamity()
 	_ct_floor_advance(6)
-	_ct_assert(_calamity == "scarce_ammo", "⑤9 换层 clear 时 _calamity 仍为旧值", _calamity, "scarce_ammo")
+	_ct_assert(_calamity == "scarce_ling", "⑤9 换层 clear 时 _calamity 仍为旧值", _calamity, "scarce_ling")
 	_calamity = ""
 	_apply_floor_theme()
 	# ⑤10 净化路径：clear 时 _calamity 仍为旧值（:2224 早于 :2225），且已还原
@@ -2620,10 +2746,13 @@ func _smoke_cal_theme_probe() -> void:
 	_calamity = ""
 	_ct_reset_channels()
 	Game.floor_num = 8
-	_calamity = "scarce_ammo"
+	_calamity = "scarce_ling"
 	_apply_calamity()
-	var n8 := String(_calamity_name("scarce_ammo"))
-	_ct_assert(n8 == "弹药荒（弹匣 -30%）" and is_equal_approx(player.mag_cap_mult, 0.7), "⑦ammo 实值", "%s mag=%s" % [n8, player.mag_cap_mult], "-30% mag=0.7")
+	var n8 := String(_calamity_name("scarce_ling"))
+	# 🔴 SPR44 裁-174 文案类：**改**为新文案，不是删（断言测的是「显示正确性」，规则变了文案也变了，断言本身仍有用）。
+	#    旧串（旧资源名 + 旧括号注）「...」→ 裁-112 定名「灵光枯竭（灵光回复 -30%）」；百分比仍来自
+	#    `_calamity_ling_mult_applied = 0.7` ⇒ 1 − 0.7 = 30%，与 ling_mult 实值同源。
+	_ct_assert(n8 == "灵光枯竭（灵光回复 -30%）" and is_equal_approx(ling_mult, 0.7), "⑦ammo 实值", "%s ling=%s" % [n8, ling_mult], "-30% ling=0.7")
 	_clear_calamity_effects()
 	_calamity = ""
 	_ct_reset_channels()
@@ -2636,45 +2765,20 @@ func _smoke_cal_theme_probe() -> void:
 	_clear_calamity_effects()
 	_calamity = ""
 
-	# ---- ③B B 组时变格（10）：2 格 × 5 段——施加 / 递减单调 / 下限钳制 / 换层还原 / 再施加 ----
+	# ---- ③B B 组时变格（5）：1 格 × 5 段——施加 / 递减单调 / 下限钳制 / 换层还原 / 再施加 ----
 	# tick 直调 _theme_damage_tick()；每次驱动前后存取 player.hp 再回填（§4.4：tick 会走 DoT/SMOKE 分支）
-	# ③B#7 toxic×scarce_ammo：0.5→0.4→0.3（每毒 tick −0.1，下限 0.3）
-	_ct_reset_channels()
-	Game.floor_num = 5
-	_apply_floor_theme()   # 真实路径：toxic 主题（_theme_rule="toxic"；terrain 改动由出口统一还原）
-	var hp_keep: int = player.hp
-	_calamity = "scarce_ammo"
-	_apply_calamity()
-	var ammo_apply: float = player.mag_cap_mult
-	_ct_assert(is_equal_approx(ammo_apply, 0.5), "③B f5×ammo 段1 施加=0.5", ammo_apply, 0.5)
-	_theme_damage_tick()
-	var ammo_t1: float = player.mag_cap_mult
-	player.hp = hp_keep
-	_theme_damage_tick()
-	var ammo_t2: float = player.mag_cap_mult
-	player.hp = hp_keep
-	_ct_assert(ammo_t1 < ammo_apply and ammo_t2 < ammo_t1 and is_equal_approx(ammo_t2, 0.3),
-		"③B f5×ammo 段2 递减单调至 0.3", "%s→%s→%s" % [ammo_apply, ammo_t1, ammo_t2], "0.5→0.4→0.3")
-	_theme_damage_tick()
-	player.hp = hp_keep
-	_theme_damage_tick()
-	player.hp = hp_keep
-	_ct_assert(is_equal_approx(player.mag_cap_mult, 0.3), "③B f5×ammo 段3 下限钳制", player.mag_cap_mult, 0.3)
-	_ct_floor_advance(6)
-	_calamity = ""
-	_apply_floor_theme()
-	_ct_assert(is_equal_approx(player.mag_cap_mult, 1.0), "③B f5×ammo 段4 换层还原=saved", player.mag_cap_mult, 1.0)
-	Game.floor_num = 5
-	_apply_floor_theme()
-	_calamity = "scarce_ammo"
-	_apply_calamity()
-	_ct_assert(is_equal_approx(player.mag_cap_mult, 0.5), "③B f5×ammo 段5 再施加=初值", player.mag_cap_mult, 0.5)
-	_clear_calamity_effects()
-	_calamity = ""
+	# 🔴 SPR44 裁-176 删除 ③B f5×ammo 段1..段5（5 条，`_CT_DECLARED` 110 → 105）。
+	#    它测的规则 = 「toxic 主题下 `ling_mult` 随毒 tick 0.7→0.6→0.5、下限 0.3」，该递减分支已从
+	#    `_theme_damage_tick()` 删除（依据见 裁-112／裁-163／裁-170／裁-176 的就地注释）。
+	#    ⛔ 不是红了才删：分支删后毒 tick 不再碰 `ling_mult`，段2 的递减与段3 的下限钳制**永不可能成立**
+	#    ——留着就是一把恒红尺（AGENTS §5：恒红尺与恒绿尺同罪）。
+	#    ⚠️ f5×scarce_ling 出表后回落进 ④c 零分支扫描，覆盖其「施加 0.7 / 还原 1.0」静态面；
+	#       「毒 tick 不降灵光倍率」这一副作用面无运行期断言——该开放项已经 裁-186 裁定**不补**（同 A2t：递减分支就是 裁-176 删掉的对象，无对象可测），⛔ 不再挂待裁。
 	# ③B#8 magma×scarce_ore：0.7→0.65→…→0.5（每火 tick −0.05，下限 0.5）
 	_ct_reset_channels()
 	Game.floor_num = 8
 	_apply_floor_theme()
+	var hp_keep: int = player.hp   # 🔴 原声明在已删除的 f5×ammo 段（裁-176），搬来本格；tick 会走 DoT 掉血，每拍回填防串污染
 	_calamity = "scarce_ore"
 	_apply_calamity()
 	var ore_apply: float = diamond_mult
@@ -2885,7 +2989,7 @@ func _smoke_cal_theme_probe() -> void:
 	_ct_reset_channels()
 	var g_old_hp: int = player.max_hp
 	var g_hp0: int = player.max_hp
-	var g_mc0: float = player.mag_cap_mult
+	var g_mc0: float = ling_mult
 	var g_dm0: float = diamond_mult
 	var g_cs0: float = Game.calamity_speed_mult
 	Game.floor_num = 12
@@ -2896,9 +3000,9 @@ func _smoke_cal_theme_probe() -> void:
 	_ct_assert(float(g_old_hp - player.max_hp) == 1.0, "G04 f12 实际削减==1（10×0.1，maxi(1,…) 钳）", g_old_hp - player.max_hp, 1)
 	_ct_floor_advance(13)
 	_ct_assert(_calamity_theme_rule == "", "G05 f12→f13 clear 后快照清空（clear 里现查 f13 主题的错误实现此处为 toxic）", _calamity_theme_rule, "空串")
-	_ct_assert(player.max_hp == g_hp0 and is_equal_approx(player.mag_cap_mult, g_mc0) and is_equal_approx(diamond_mult, g_dm0) and is_equal_approx(Game.calamity_speed_mult, g_cs0),
+	_ct_assert(player.max_hp == g_hp0 and is_equal_approx(ling_mult, g_mc0) and is_equal_approx(diamond_mult, g_dm0) and is_equal_approx(Game.calamity_speed_mult, g_cs0),
 		"G06 f12 clear 后四通道还原入口快照（主题重建前读——⑮ 同型）",
-		"(hp=%s, mc=%s, dm=%s, cs=%s)" % [player.max_hp, player.mag_cap_mult, diamond_mult, Game.calamity_speed_mult],
+		"(hp=%s, mc=%s, dm=%s, cs=%s)" % [player.max_hp, ling_mult, diamond_mult, Game.calamity_speed_mult],
 		"(hp=%s, mc=%s, dm=%s, cs=%s)" % [g_hp0, g_mc0, g_dm0, g_cs0])
 	_calamity = ""
 	# ---- H 组（7，S28 批二）：文案名义值 → 实际值 ----
@@ -2937,8 +3041,9 @@ func _smoke_cal_theme_probe() -> void:
 	_ct_assert(h05.contains("不再削减") and not h05.contains("-0%"), "H05 barren 局 scarce_ore 不显示 -0%（靶心）", h05, "含「不再削减」且无 -0%")
 	_ct_assert(is_equal_approx(_calamity_saved_diamond_mult, 0.7), "H06 前提守卫（恒过）：构造真的在 base=0.7", _calamity_saved_diamond_mult, 0.7)
 	# H07 四条文案首词逐字保留（跨批回归守卫，聚合）
+	# 🔴 SPR44 裁-174 文案类：**改**首词期望（旧资源名 → 灵光枯竭，裁-112），断言性质不变（仍验显示正确性）。
 	var h07_bad: Array[String] = []
-	for pair in [["frail", "虚弱"], ["frenzy", "狂乱"], ["scarce_ammo", "弹药荒"], ["scarce_ore", "残响枯竭"]]:
+	for pair in [["frail", "虚弱"], ["frenzy", "狂乱"], ["scarce_ling", "灵光枯竭"], ["scarce_ore", "残响枯竭"]]:
 		if not String(_calamity_name(String(pair[0]))).contains(String(pair[1])):
 			h07_bad.append(String(pair[0]))
 	_ct_assert(h07_bad.is_empty(), "H07 四条文案首词逐字保留（跨批回归守卫）", h07_bad, "0 违例")
@@ -2956,7 +3061,7 @@ func _smoke_cal_theme_probe() -> void:
 	_calamity_frail_cut = int(save_frail_cut)
 	_calamity_saved_diamond_mult = float(save_saved_dm)
 	Game.calamity_speed_mult = save_csm
-	player.mag_cap_mult = save_mc
+	ling_mult = save_mc
 	player.max_hp = save_mhp
 	player.hp = save_hp
 	player.terrain_accel_mult = save_tam
@@ -2965,7 +3070,7 @@ func _smoke_cal_theme_probe() -> void:
 	_calamity_frail_ratio = 0.2
 	_calamity_frail_cut = 0
 	_calamity_saved_diamond_mult = 1.0
-	_calamity_saved_mag_cap_mult = 1.0
+	_calamity_saved_ling_mult = 1.0
 	player.hp_changed.emit(player.hp, player.max_hp)
 	player.mag_changed.emit(player.mag(), player.mag_cap())
 	update_floor_sign()
@@ -2976,19 +3081,19 @@ func _smoke_cal_theme_probe() -> void:
 
 
 ## S31 灾祸文案快照差分探针：造局施加 → 制造 live 漂移 → 刷层签 → 取 _calamity_name + 层签文本。
-## 12 条（F1/F2/F0/A1/A2/A2t/A0/O1/O2/O3/O4/W1）。出口整体还原，不污染后续 autopilot / 八探针。
+## 11 条（F1/F2/F0/A1/A2/A0/O1/O2/O3/O4/W1；🔴 原 12 条，A2t 已随 裁-186 删除，就地注见 `grep -n "裁-186 删除 A2t"`）。出口整体还原，不污染后续 autopilot / 八探针。
 func _smoke_cal_theme_s31_probe() -> void:
 	_s31_checked = 0
 	var sv_mhp: int = player.max_hp
 	var sv_hp: int = player.hp
-	var sv_mc: float = player.mag_cap_mult
+	var sv_mc: float = ling_mult
 	var sv_dm: float = diamond_mult
 	var sv_csm: float = Game.calamity_speed_mult
 	var sv_floor: int = Game.floor_num
 	var sv_cal: String = _calamity
 	var sv_rule: String = _calamity_theme_rule
 	var sv_speed_app: float = _calamity_speed_mult_applied
-	var sv_ammo_app: float = _calamity_ammo_mult_applied
+	var sv_ammo_app: float = _calamity_ling_mult_applied
 	var sv_mod_dm: float = _mod_diamond_mult
 
 	# F1 frenzy apply 当刻（前提守卫·恒过：live==施加值，错实现也绿）
@@ -3014,43 +3119,33 @@ func _smoke_cal_theme_s31_probe() -> void:
 	_calamity_speed_mult_applied = 1.25
 
 	# A1 ammo apply 当刻（前提守卫）
+	# 🔴 SPR44 裁-174 文案类：改期望（裁-112 定名 + 裁-170 平 0.7 ⇒ 快照 -30%，旧值 -50% 属默认档 0.5）
 	_ct_reset_channels()
 	Game.floor_num = 1
-	_calamity = "scarce_ammo"
+	_calamity = "scarce_ling"
 	_apply_calamity()
-	var a1: String = _calamity_name("scarce_ammo")
-	_s31_assert(a1.contains("弹药荒") and a1.contains("-50%"), "A1 ammo apply 当刻=-50%", a1, "含 弹药荒+-50%")
+	var a1: String = _calamity_name("scarce_ling")
+	_s31_assert(a1.contains("灵光枯竭") and a1.contains("-30%"), "A1 ammo apply 当刻=-30%", a1, "含 灵光枯竭+-30%")
 
-	# A2 ammo 施加后改 live=0.9，文案仍报快照 -50%（验效果型·差分）
-	player.mag_cap_mult = 0.9
+	# A2 ammo 施加后改 live=0.9，文案仍报快照 -30%（验效果型·差分）
+	ling_mult = 0.9
 	update_floor_sign()
-	var a2n: String = _calamity_name("scarce_ammo")
+	var a2n: String = _calamity_name("scarce_ling")
 	var a2s: String = String(hud._floor_sign_label.text)
-	_s31_assert(a2n.contains("-50%") and not a2n.contains("-10%") and a2s.contains("-50%") and not a2s.contains("-10%"),
-		"A2 ammo 名义≠实际(live=0.9)", "name=%s | sign=%s" % [a2n, a2s], "含-50% 不含-10%")
+	_s31_assert(a2n.contains("-30%") and not a2n.contains("-10%") and a2s.contains("-30%") and not a2s.contains("-10%"),
+		"A2 ammo 名义≠实际(live=0.9)", "name=%s | sign=%s" % [a2n, a2s], "含-30% 不含-10%")
 
-	# A2t ammo 真实 toxic tick 0.5→0.4→0.3（验效果型·真实时变；live 会随 tick 漂到 -70%）
-	_ct_reset_channels()
-	Game.floor_num = 5
-	_apply_floor_theme()
-	var hp_keep: int = player.hp
-	_calamity = "scarce_ammo"
-	_apply_calamity()
-	_theme_damage_tick()
-	player.hp = hp_keep
-	_theme_damage_tick()
-	player.hp = hp_keep
-	update_floor_sign()
-	var a2tn: String = _calamity_name("scarce_ammo")
-	var a2ts: String = String(hud._floor_sign_label.text)
-	_s31_assert(a2tn.contains("-50%") and not a2tn.contains("-70%") and a2ts.contains("-50%") and not a2ts.contains("-70%"),
-		"A2t ammo 真实 tick 至0.3 仍报-50%", "name=%s | sign=%s | mc=%s" % [a2tn, a2ts, str(player.mag_cap_mult)], "含-50% 不含-70%")
-
+	# 🔴 SPR44 裁-186 删除 A2t「ammo 真实 toxic tick 至0.5 仍报-30%」（`_S31_DECLARED` 12 → 11）。
+	#    它测的规则＝「toxic tick 把 `ling_mult` 递减 0.7→0.6→0.5、文案仍报快照 -30%」——该递减分支
+	#    已随 裁-176 从 `_theme_damage_tick()` 删除 ⇒ 现行下「-50% 永不出现」，本条退化成**不递减也绿**
+	#    的恒绿尺（AGENTS §5：恒绿尺与恒红尺同罪）。删的据＝裁-176 ＋ 裁-186，⛔ 不是红了才删。
+	#    副作用面「毒 tick 不碰 `ling_mult`」经 裁-186 判**不补运行期断言**（就地注现盘位置：
+	#    `grep -n "毒 tick 不降灵光倍率"`；本块删行会让那个注的旧行号漂，⛔ 别再引死号）。
 	# A0 ammo 0 削减（合成前提守卫）
-	_calamity_ammo_mult_applied = 1.0
-	var a0: String = _calamity_name("scarce_ammo")
-	_s31_assert(a0.contains("弹药荒（弹匣不再削减）") and not a0.contains("-0%"), "A0 ammo 0=不再削减", a0, "含 弹匣不再削减 不含 -0%")
-	_calamity_ammo_mult_applied = 0.5
+	_calamity_ling_mult_applied = 1.0
+	var a0: String = _calamity_name("scarce_ling")
+	_s31_assert(a0.contains("灵光枯竭（灵光回复不再削减）") and not a0.contains("-0%"), "A0 ammo 0=不再削减", a0, "含 灵光回复不再削减 不含 -0%")
+	_calamity_ling_mult_applied = 0.7
 
 	# O1 压力层 ore base=1.5 → -53%（验效果型；快照分母）
 	_ct_reset_channels()
@@ -3092,11 +3187,11 @@ func _smoke_cal_theme_s31_probe() -> void:
 	_calamity_frail_cut = 2
 	_calamity_saved_diamond_mult = 1.0
 	_calamity_speed_mult_applied = 1.25
-	_calamity_ammo_mult_applied = 0.5
+	_calamity_ling_mult_applied = 0.7   # 🔴 SPR44 裁-174 文案类：探针出口回填现行施加系数（旧 0.5 属弹匣默认档）
 	var w1_bad: Array[String] = []
 	if not String(_calamity_name("frail")).contains("虚弱"): w1_bad.append("frail")
 	if not String(_calamity_name("frenzy")).contains("狂乱"): w1_bad.append("frenzy")
-	if not String(_calamity_name("scarce_ammo")).contains("弹药荒"): w1_bad.append("scarce_ammo")
+	if not String(_calamity_name("scarce_ling")).contains("灵光枯竭"): w1_bad.append("scarce_ling")   # 🔴 SPR44 裁-112 定名
 	if not String(_calamity_name("scarce_ore")).contains("残响枯竭"): w1_bad.append("scarce_ore")
 	_s31_assert(w1_bad.is_empty(), "W1 四首词逐字保留", str(w1_bad), "0 违例")
 
@@ -3104,11 +3199,11 @@ func _smoke_cal_theme_s31_probe() -> void:
 	_calamity = sv_cal
 	_calamity_theme_rule = sv_rule
 	_calamity_speed_mult_applied = sv_speed_app
-	_calamity_ammo_mult_applied = sv_ammo_app
+	_calamity_ling_mult_applied = sv_ammo_app
 	Game.floor_num = sv_floor
 	player.max_hp = sv_mhp
 	player.hp = sv_hp
-	player.mag_cap_mult = sv_mc
+	ling_mult = sv_mc
 	diamond_mult = sv_dm
 	_mod_diamond_mult = sv_mod_dm
 	Game.calamity_speed_mult = sv_csm
@@ -3558,7 +3653,7 @@ func _smoke_shrine_cal_probe() -> void:
 	Game.floor_num = 9
 	var sc2_sig := {}
 	var sc2_slot1 := {}
-	for cal2 in ["frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+	for cal2 in ["frail", "frenzy", "scarce_ling", "scarce_ore"]:
 		_calamity = cal2
 		var arr2: Array[String] = []
 		var s1cnt := {}
@@ -3612,7 +3707,7 @@ func _smoke_shrine_cal_probe() -> void:
 	var sc4_diff := 0
 	var sc4_by := {}
 	var sc4_mix := 0   # 诊断用：旧判据（对空灾祸比）的差异数，含门禁混淆，不参与判绿
-	for cal4 in ["frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+	for cal4 in ["frail", "frenzy", "scarce_ling", "scarce_ore"]:
 		_calamity = cal4
 		var d4x := 0
 		for x4b in range(-20, 21):
@@ -3710,7 +3805,7 @@ func _smoke_shrine_cal_probe() -> void:
 	Game.floor_num = 9
 	var s8_seed := Game.rng.seed
 	var s8_state := Game.rng.state
-	for cal8 in ["", "frail", "frenzy", "scarce_ammo", "scarce_ore"]:
+	for cal8 in ["", "frail", "frenzy", "scarce_ling", "scarce_ore"]:
 		_calamity = cal8
 		for x8 in range(-20, 21):
 			for y8 in range(-20, 21):
@@ -4193,7 +4288,7 @@ func _apply_sigil_contract() -> void:
 				print("[SMOKE-SIGIL] vigor injected: player.max_hp=%d" % player.max_hp)
 		"arsenal":
 			player.weapon_slots[1] = "liechi"
-			player.slot_mags["liechi"] = player.mag_cap_for("liechi")
+			# SPR44 裁-165：liechi 是**弹幕**武器 ⇒ ⛔ 不写 `slot_mags`（近战专用）。
 			player.weapon_changed.emit(player.weapon_slots, player.slot)
 		"purse":
 			Game.diamonds = 15
@@ -4222,15 +4317,23 @@ func _apply_sigil_contract() -> void:
 
 ## 楼层主题的持续规则（毒巢：每 3 秒掉 1 血；岩浆：每 0.5 秒掉 1 血）。
 ## DoT 计时统一走 E6 固定步（Game.FIXED_DT）——Sprint 10 规划侧裁定，毒巢由 raw delta 收敛
-func _tick_floor_theme(_delta: float) -> void:
+## SPR44 裁-236 #7 同批搬上物理墙（调用点在 `_physics_process`）＋ 裁-248 计时基准换成 delta。
+## 🔴 本函数**显式覆盖**紧随其上那条 Sprint 10 正典「DoT 计时统一走 E6 固定步（Game.FIXED_DT）」。
+## 覆盖理由（裁-248）：那条裁定的**目的**是消除 idle 墙 raw delta 的变帧率性；搬上物理墙后 `delta`
+## 已恒定（实测 min=max=avg=0.033333）⇒ 目的由物理墙本身达成，而继续用 `Game.FIXED_DT` 反而**引入
+## 新偏差**：60 拍/真实秒 × 1/60 = 1.0/真实秒，而仿真钟 = time_scale×真实秒 = 2.0/真实秒 ⇒ 门跑在
+## smoke 里，环境 DoT 会比世界慢 2 倍（toxic 的 3.0 阈值要 6 仿真秒才响）。真机 ts=1 恰好对上，但
+## 验收面在 smoke ⇒ 不改就是把已知 2× 偏差留在门里跑一整批。⛔ 阈值 `3.0`／`0.5` 一字未动；
+## ⛔ `_theme_t = 0.0` 的余量丢弃写法照旧（与 `_spawn_cd` 同型，本批只换基准、不换触发形状）。
+func _tick_floor_theme(delta: float) -> void:
 	match _theme_rule:
 		"toxic":
-			_theme_t += Game.FIXED_DT
+			_theme_t += delta
 			if _theme_t >= 3.0:
 				_theme_t = 0.0
 				_theme_damage_tick()
 		"magma":
-			_theme_t += Game.FIXED_DT
+			_theme_t += delta
 			if _theme_t >= 0.5:
 				_theme_t = 0.0
 				_theme_damage_tick()
@@ -4240,14 +4343,16 @@ func _tick_floor_theme(_delta: float) -> void:
 func _theme_damage_tick() -> void:
 	if not is_instance_valid(player):
 		return
-	# S27 B 组复合变体：时间让代价变深（全批唯一非查表 Dynamics）。snappedf 收敛浮点累加——
-	# 0.5-0.1*2 = 0.30000000000000004，不收敛则 == 0.3 断言假红
-	if _calamity == "scarce_ammo" and _theme_rule == "toxic":
-		var mc_new := maxf(0.3, snappedf(player.mag_cap_mult - 0.1, 0.001))
-		if not is_equal_approx(mc_new, player.mag_cap_mult):
-			player.mag_cap_mult = mc_new
-			player.mag_changed.emit(player.mag(), player.mag_cap())
-	elif _calamity == "scarce_ore" and _theme_rule == "magma":
+	# 🔴 SPR44 裁-176 删除 toxic×scarce_ling 递减分支（原 `if _calamity == "scarce_ling" and
+	#    _theme_rule == "toxic"`：每毒 tick `ling_mult` −0.1、下限 0.3，变化时再 emit 一次 HUD）。
+	#    它测的规则 = 「灵光枯竭的代价随毒巢时长变深」，立论绑在**按匣开火瓶颈**上（毒巢逼你少开火）；
+	#    该瓶颈被 裁-112（灾祸改绑灵光回复量）+ 裁-163（`mag_cap_mult` 删除）拆掉，三档主题变体又经
+	#    裁-170 裁定「不重新设计」⇒ **规则没了，不是实现变了**，⛔ 不是因为断言红了才删。
+	#    连带：`_CT_TICK_CELLS` 删 `[5, "scarce_ling"]`、③B 删该格 5 段、`_CT_DECLARED` 110 → 105、
+	#    该格回落进 ④c 零分支扫描（扫描面 26 → 27）。⚠️ 内容损失已报作者（裁-169至174 §四-1）。
+	# S27 B 组复合变体（现存唯一）：时间让代价变深。snappedf 把累加拉回 0.001 网格——
+	# 0.7 连减 4 次 0.05 不收敛会得 0.49999999999999983（同序复算实测）
+	if _calamity == "scarce_ore" and _theme_rule == "magma":
 		var dm_new := maxf(0.5, snappedf(diamond_mult - 0.05, 0.001))
 		diamond_mult = dm_new
 	if _smoke and OS.get_environment("SMOKE_MAGMA_PROBE" if _theme_rule == "magma" else "SMOKE_TOXIC_PROBE") != "":
@@ -4478,6 +4583,16 @@ func update_floor_sign() -> void:
 			sub_parts.append(flav)
 	hud.set_floor_sign("层签 · %s ｜ 灾祸：%s" % [theme_part, cal],
 		" ｜ ".join(PackedStringArray(sub_parts)))
+	_sync_hud_calamity()
+
+
+## HUD B（作者 12-11 点单）：左上「当前灾祸名与效果」行的唯一写入点。
+## 与层签同一次拼装、同一个时机（roll 全完成后）——⛔ 在 hud 侧再拼一遍百分比；
+## 无灾祸传空串，hud 侧 visible=false 不占位。百分比读 `_calamity_name()` 的实值口径（S27 §4.5）。
+func _sync_hud_calamity() -> void:
+	if not is_instance_valid(hud):
+		return
+	hud.set_calamity(_calamity_name(_calamity) if _calamity != "" else "")
 
 
 func _pick_spawn_pos() -> Vector2:
@@ -4569,7 +4684,7 @@ func _boss_weapon_drop() -> String:
 	if ids.is_empty():
 		return _random_weapon()
 	# HP-3 key 拼法（实施单逐字要求，⛔ 自创）：seed／层／房坐标三段 + "#序号"，
-	# 与盘上既有范式同源（`:1795`、`:4063`）。单发取用固定 i=0，同局同层同房 = 同一把。
+	# 与盘上既有范式同源（`:3213`、`:3436`）。单发取用固定 i=0，同局同层同房 = 同一把。
 	var coord := dungeon.current
 	var key := "%d_%d_%d" % [Game.run_seed, Game.floor_num, coord.x * 1000 + coord.y]
 	return String(ids[Game.stable_hash("%s#%d" % [key, 0]) % ids.size()])
@@ -4909,6 +5024,9 @@ func next_floor() -> void:
 		_clear_calamity_effects()
 		_calamity = ""   # 核验 #5：消除换层瞬间 _calamity 残留（圣所 purify 过滤读过期状态的时序不对称）
 		_apply_floor_theme()
+		# SPR44 实稿 §1.2：进层**初始满**（不保留上一层的蓝，避免囤积）
+		if is_instance_valid(player):
+			player.reset_mana_full()
 		if nf >= 3:
 			_milestone("floor3")
 		var frng := _floor_rng(nf)
@@ -5394,6 +5512,48 @@ func drop_pickup(pos: Vector2, kind: String, value := 1, payload := "") -> void:
 		Game.mark_codex("relics", payload)   # Sprint 13 C：已发现遗物登记（图鉴）
 
 
+## SPR44 裁-129／V-08：场上灵光上限 12 颗，超出时**最老的**消失。
+const LING_FIELD_CAP := 12
+var _ling_pickups: Array = []   # 生成序，最老在前
+
+
+## SPR44 裁-106／V-05：掉一颗灵光。
+## 🔴 抖动走 `Game.fx_rng`（呈现层旁路），⛔ 不动 `Game.rng`——
+## AGENTS §4-2「核心循环零新增 Game.rng 消费」。`drop_pickup()` 用的是 `Game.rng`，
+## 灵光不能走那条，否则整条随机流前移、E1 与冻结串全漂。
+func drop_ling(pos: Vector2) -> void:
+	# 先清掉已被拾取/释放的失效引用，再判上限
+	_ling_pickups = _ling_pickups.filter(func(p) -> bool: return is_instance_valid(p))
+	var pk := PickupScript.new()
+	pk.kind = "ling"
+	pk.value = 1
+	# V-05 边界态：击杀发生在屏幕边缘时灵光**不出界**——clamp_to_arena 保证落在可拾取范围
+	pk.position = clamp_to_arena(pos + Vector2(Game.fx_rng.randf_range(-8, 8), Game.fx_rng.randf_range(-8, 8)))
+	entities.add_child(pk)
+	_ling_pickups.append(pk)
+	while _ling_pickups.size() > LING_FIELD_CAP:
+		var oldest = _ling_pickups.pop_front()
+		if is_instance_valid(oldest):
+			oldest.queue_free()
+
+
+## SPR44 场上灵光数（V-08／A-06 断言用）
+func ling_field_count() -> int:
+	_ling_pickups = _ling_pickups.filter(func(p) -> bool: return is_instance_valid(p))
+	return _ling_pickups.size()
+
+
+## SPR44 收尾轮：**补盲口径**。数 `entities` 下**全部** kind=ling 拾取物（含未登记的），
+##    含 ⛔ 没登记进 `_ling_pickups` 的 `_ling_spawn()` 件（该函数注释明写刻意绕开 `drop_ling`，
+##    免被场上上限回收）。`ling_field_count()` 看不见它们 ⇒ 静置窗口的每帧清场用本函数补盲区。
+func _ling_all_count() -> int:
+	var n := 0
+	for c in entities.get_children():
+		if c is Pickup and String((c as Pickup).kind) == "ling":
+			n += 1
+	return n
+
+
 func on_slug_killed(slug) -> void:
 	Game.sfx("die", Game.fx_rng.randf_range(0.9, 1.15), -6.0)
 	Game.register_kill(slug.score_value)
@@ -5446,6 +5606,17 @@ func on_slug_killed(slug) -> void:
 		"boss":
 			drop_pickup(slug.global_position, "chest")
 			add_shake(0.8)
+	# SPR44 裁-106／V-05：击杀必掉灵光——普通 1 颗 / 精英 3 颗 / BOSS **回满**。
+	# ⚠️ 放在所有 `Game.rng` 抽取**之后**，且灵光自身走 fx_rng（见 drop_ling 注释），
+	#    ⛔ 不改动既有随机流的消耗顺序。
+	if slug.variant == "boss":
+		if is_instance_valid(player):
+			player.reset_mana_full()
+	elif slug.variant == "elite":
+		for i in 3:
+			drop_ling(slug.global_position)
+	else:
+		drop_ling(slug.global_position)
 
 
 # ---------------- M2 痕阶／M1 掌讳／M4 香 接线（s512 T4—T6.5） ----------------
@@ -5472,7 +5643,7 @@ func _trace_beat_seconds(beats: int) -> float:
 func _trace_id_of(target: Node) -> String:
 	if target.get_script() == FacelessScript:
 		return "faceless"
-	# 普通 Slug 无 codex_id 属性：get 返回 null，String(null) 非法——同 :4604 的既有守卫写法
+	# 普通 Slug 无 codex_id 属性：get 返回 null，String(null) 非法——同 :5545 的既有守卫写法
 	if not ("codex_id" in target):
 		return String(target.get("variant"))
 	var codex_name := String(target.get("codex_id"))
@@ -5960,7 +6131,7 @@ func slowmo_fx(duration: float) -> void:
 		return
 	var tw := create_tween()
 	tw.tween_property(_fx_rect, "color", Color(0.35, 0.45, 0.8, 0.22), 0.25)
-	get_tree().create_timer(duration, false).timeout.connect(func() -> void:
+	get_tree().create_timer(duration, false, true).timeout.connect(func() -> void:
 		if is_instance_valid(_fx_rect):
 			var tw2 := create_tween()
 			tw2.tween_property(_fx_rect, "color", Color(0, 0, 0, 0), 0.6))
@@ -6024,7 +6195,7 @@ func _shrine_theme_pref() -> Array:
 const CALAMITY_SHRINE_DOWN := {
 	"frail": ["blood_relic"],          # 体弱当层卖血契 = 劝人拿最薄的本钱去赌
 	"frenzy": ["ward_boon"],           # 狂乱当层护佑承诺的是它给不了的东西
-	"scarce_ammo": ["shard_pact"],     # 弹药稀缺当层，契约类钻石承诺兑现不了
+	"scarce_ling": ["shard_pact"],     # 弹药稀缺当层，契约类钻石承诺兑现不了
 	"scarce_ore": ["ore_upgrade"],     # 缺矿当层，淬炼升级是画饼
 }
 
@@ -6182,6 +6353,9 @@ func _shrine_execute(offer: Dictionary) -> void:
 			# 先清空会走空分支把 debuff 永久固化（max_hp/弹匣/掉率/敌速）
 			_clear_calamity_effects()
 			_calamity = ""
+			# HUD B：赎回当场撤掉左上灾祸行（`_calamity` 已清空 ⇒ 传空串＝不占位）。
+			# 层签主行沿用旧文本不动——那是本轮范围外的既有表现，⛔ 顺手改。
+			_sync_hud_calamity()
 			Game.redeemed_floors.append(Game.floor_num)   # S33：赎回记账的单一来源（F01 模式乙数它，第二处即红）
 			Game.purified_run = true   # S28 批一：本局净化过——S33 起仅作文案读数，代价改由赎回账计（作者 2026-11-17 裁决）
 			Game.calamity_floors.erase(Game.floor_num)   # 记录如实；本行不再承担代价（代价按未赎回份额计，见 settle_shards）
@@ -6473,13 +6647,31 @@ func _smoke_shop_tick() -> void:
 				break
 
 
+## HUD B 连带修（作者 12-11 点单）：选卡面板的**真实**可见态。
+## 外层 `upgrade_panel` 是 CanvasLayer，全仓从没写过它的 `visible`（默认恒 true），
+## 旧写法 `if upgrade_panel.visible: return` ⇒ 生产里 Esc 永远开不了暂停页，不只是选卡时。
+## 真标志在面板内部：upgrade_panel.gd:22 `_root: Control`，:31 关 :162 开 :274 选完关。
+## 走 `get()` 动态取：`upgrade_panel` 在本文件声明为 CanvasLayer（:95），跨脚本取不到私有成员。
+func _upgrade_panel_open() -> bool:
+	if upgrade_panel == null or not is_instance_valid(upgrade_panel):
+		return false
+	var r: Variant = upgrade_panel.get("_root")
+	return r is Control and (r as Control).visible
+
+
 func toggle_pause() -> void:
-	if upgrade_panel.visible or _game_over or _transitioning:
+	if _upgrade_panel_open() or _game_over or _transitioning:
 		return
 	var p := not get_tree().paused
 	get_tree().paused = p
-	hud.set_paused(p)
-	if menu != null and not _smoke:
+	# 🔴 S47-R 件一（作者 12-11 目视点单）：菜单暂停页在台时，HUD 那套暂停浮层**整体不出**。
+	# 旧写法同时开两套：`hud.set_paused(p)` 亮 hud.gd:278-285 的 holder（0.62 遮罩＋「已暂停」＋「Esc 继续」），
+	# `menu.show_page("pause")` 又盖 menu.gd:34-37 的 _shade（alpha 0.93・layer 200 压 HUD layer 10）——
+	# HUD 那套被压成一行残影（作者原屏约 (640,395) 的「Esc 继续」）。压暗由菜单页自己的 _shade 承担・⛔ 再叠 HUD 遮罩。
+	# SMOKE 趟（menu == null 或 _smoke）菜单页不开・HUD 浮层照旧＝既有断言口径一字未改。
+	var menu_page := menu != null and not _smoke
+	hud.set_paused(p and not menu_page)
+	if menu_page:
 		menu.show_page("pause" if p else "")
 
 
@@ -6683,7 +6875,7 @@ func _melee_probe_swing(id: String, count: int) -> Dictionary:
 ##    87（B1 首轮）→ 88（A3x）→ 91（D5 三条）→ 94（C2c 三条：主理人 §十一.2 记的是 +2，
 ##    编程侧多加了「give_weapon 确实执行」那条反证——⛔ 没有它，"捡武器"这条路一旦静默失败，
 ##    "旧复位不生效"会因为"根本没发生任何事"而假绿。偏差已在交付报告里向主理人点明）。
-const _ML_DECLARED := 94
+const _ML_DECLARED := 92   # SPR44 裁-164：原 94，删 C3 两条（规则已被裁-112 取消）
 const _ML_STATE0 := 20261118
 # V-A3 基准值（口径表逐字）：[dmg, reach, arc_deg, interval, mag, reload]
 const _ML_BASE3 := {
@@ -6763,7 +6955,7 @@ func _ml_equip(id: String, mag_left: int) -> void:
 	#    只有在 bonus=0 时才是那个数）、`skill_active()` 一真就整条免配额（V-C1 直接失效）、
 	#    crit 两开关决定 V-D2/D3 走不走爆炸分支。跑完由 `_ml_restore_stats` 还原。
 	pl.mag_bonus = 0
-	pl.mag_cap_mult = 1.0
+	ling_mult = 1.0
 	pl.skill_t = 0.0
 	pl.crit_chance = 0.0
 	pl.crit_boom = false
@@ -6782,7 +6974,7 @@ func _ml_stats() -> Dictionary:
 		"bscale": float(pl.bullet_scale), "crit": float(pl.crit_chance), "boom": bool(pl.crit_boom),
 		"chain": float(pl.chain_chance), "poison": float(pl.poison_chance), "fire": bool(pl.set_fire),
 		"frost": float(pl.frost_chance), "bounce": int(pl.bounce_count), "pierce": int(pl.pierce_bonus),
-		"cap_mult": float(pl.mag_cap_mult), "mbonus": int(pl.mag_bonus),
+		"cap_mult": float(ling_mult), "mbonus": int(pl.mag_bonus),
 		"auto": bool(pl.autopilot), "skill": float(pl.skill_t)}
 
 
@@ -6799,7 +6991,7 @@ func _ml_restore_stats(s: Dictionary) -> void:
 	pl.frost_chance = float(s["frost"])
 	pl.bounce_count = int(s["bounce"])
 	pl.pierce_bonus = int(s["pierce"])
-	pl.mag_cap_mult = float(s["cap_mult"])
+	ling_mult = float(s["cap_mult"])
 	pl.mag_bonus = int(s["mbonus"])
 	pl.autopilot = bool(s["auto"])
 	pl.skill_t = float(s["skill"])
@@ -7172,12 +7364,12 @@ func _smoke_melee_probe() -> void:
 	_ml_assert(int(pl.mag()) == mag_after, "C1 过载期间再输入仍无效（配额不动）", pl.mag(), mag_after)
 	_ml_assert(_ml_close(float(pl._reload_t), t_after), "C1 过载期间再输入不许重置计时", pl._reload_t, t_after)
 
-	# ── V-C3｜弹药荒把近战配额减半（X3 已接受此后果；⛔ 为近战开形态豁免）──────
-	pl.mag_cap_mult = 0.5
-	_ml_assert(pl.mag_cap_of("ml_cleaver") == 2, "C3 scarce_ammo 下阔刃配额 floor(4×0.5)",
-		pl.mag_cap_of("ml_cleaver"), 2)
-	pl.mag_cap_mult = 1.0
-	_ml_assert(pl.mag_cap_of("ml_cleaver") == 4, "C3 系数恢复后配额回 4", pl.mag_cap_of("ml_cleaver"), 4)
+	# ── V-C3｜**已按裁-164 删除**──────────────────────────────────────────────
+	# 原断言测的是「灾祸旧 id（scarce_＋旧资源名，裁-112 前）把近战配额减半」这条规则（`ling_mult = 0.5` →
+	# `mag_cap_of("ml_cleaver") == 2`）。裁-112 把灾祸改绑到**灵光回复量**、裁-163 删掉
+	# `mag_cap_mult`，该规则**已不存在**——不是实现变了，是规则没了。
+	# 🔴 删断言的依据＝「它测的规则被裁-112 取消」，⛔ 不是「断言红了就删」。
+	# ⛔ C1 / C2 / C2b / C2c / S5 / `_ML_BASE3` V-A3 仍然不动（测的是近战架式配额本身）。
 
 	# ── V-C4｜双槽满时捡新武器替换当前槽（give_weapon 现有语义，一行不改）───────
 	_ml_equip("ml_cleaver", 4)
@@ -7734,7 +7926,7 @@ func _smoke_parry_probe() -> void:
 	var s_hit_cd := int(pl._parry_hit_cd)
 	var s_stance := float(pl._stance_t)
 	# 🔴 `_ml_equip()` 会把 `slot_mags` 整表清空、覆写 `weapon_slots[0..1]` 与四个时序基准
-	#    （见 :4826）——`_ml_restore_stats()` 那张表全是玩家乘区，管不到这些 ⇒ 武器账另存另还，
+	#    （见 :6809）——`_ml_restore_stats()` 那张表全是玩家乘区，管不到这些 ⇒ 武器账另存另还，
 	#    ⛔ 探针跑完玩家手里还端着稳壁、弹仓是空的（同进程后面的 `[SMOKE]` 面就在这张残桌上继续跑）。
 	var s_slots: Array = pl.weapon_slots.duplicate(true)
 	var s_slot := int(pl.slot)
@@ -9452,3 +9644,1162 @@ func _test_start_buffer() -> void:
 		"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_sb_checked, _SB_DECLARED])
 	print("[SMOKE-START-BUFFER] done checked=%d declared=%d cfg_restored_bytes=%d" % [
 		_sb_checked, _SB_DECLARED, cfg0.length()])
+
+
+## ============ SPR44 切片一：蓝条与灵光断言套件（SMOKE_LING） ============
+## 落 验证口径 A-01／A-02／A-03'／A-04／A-05／A-07／A-09 ＋ 边界态 B-01～B-06／B-10 ＋ V-01/V-03/V-07/V-11。
+## 组织照同文件 `SMOKE_CAL_THEME`：独立计数、入口无条件打印、每条伴随 #NN 行、
+## 末尾 done checked=N declared=N 自校验。⛔ 与 SMOKE_MELEE 同进程双跑（两条都要改武器槽与近战计数器）。
+## 断言性质逐条标注（AGENTS §5）：本件除 #03／#21 外全为**验效果型**（两侧取于被测动作前后，观测实值差）。
+## 条数台账：原 20 → 21（SPR44 裁-178 加 #21「B-01p 非技能期」前提守卫 +1；条号追加在探针末尾，
+##   ⛔ 不插在 #05 之后——那会让 #06～#20 顺延 1，扰动主理人本轮复核过的 #15／#19 指针）。
+## ⚠️ #03 的判据自 裁-182 起含「隔离面零击杀」、#19 自 裁-185 起同样含（口径同构），两条都不是恒过
+##    守卫（⛔ 条数不变，仍各计 1 条；#19 由纯验效果型变**混合型**）。
+## ⚠️ 自证串里的「清灵光N帧」自 裁-184 起**删除**（恒 0＝无判别力的恒绿尺），清场动作本身保留。
+const _LING_DECLARED := 21
+const _LING_IDLE_FRAMES := 1800   # A-02 静置窗口：1800 物理帧 = 30 秒 @60Hz（project.godot 未覆写 → 默认 60）
+var _ling_checked := 0
+
+
+func _la(ok: bool, nn: String, measured, expect) -> void:
+	_ling_checked += 1
+	Dev.check(ok, "ling", "%s | measured=%s expect=%s" % [nn, str(measured), str(expect)])
+	print("[SMOKE-LING] #%02d %s measured=%s expect=%s" % [_ling_checked, nn, str(measured), str(expect)])
+
+
+## 造一颗拾取物（⛔ 走 `drop_ling`——那条带场上上限回收，会干扰本件的距离／数值断言）
+func _ling_spawn(dist: float, dir: Vector2, kind_str := "ling", val := 1) -> Node2D:
+	var pk := PickupScript.new()
+	pk.kind = kind_str
+	pk.value = val
+	pk.global_position = player.global_position + dir.normalized() * dist
+	entities.add_child(pk)
+	return pk
+
+
+## 等拾取真正结算（`_on_body_entered` 里 `_apply.call_deferred` + `queue_free`）
+func _ling_wait_gone(pk: Node, frames := 60) -> bool:
+	for _i in frames:
+		await get_tree().physics_frame
+		if not is_instance_valid(pk):
+			return true
+	return false
+
+
+func _smoke_ling_probe() -> void:
+	_ling_checked = 0   # 入口复位（口径同 `_ml_checked`）：双驱动下 checked 翻倍会假红
+	# 🔴 SPR44 裁-234 起跑门重写：**idle 帧 → 物理拍 ＋ 状态条件**，⛔ 不再拿 `_smoke_frame` 当尺。
+	# 本文件 #03 的口径注释早就写着「⛔ 拿 `_smoke_frame` 的绝对值当尺子（那是 process 帧号、不是
+	# 物理拍数）」——旧门自己违反了这条：它每物理拍轮询一次、退出条件却是 idle 帧数，于是 144.7Hz
+	# 机约 525 拍出循环、60Hz 机要约 750 拍，**世界白跑 225 拍** ⇒ 这就是 LING #12/#13 坐标漂的门源
+	# （与裁-236 #8 同根）。换算依据（本机实测、裁-251 要求写在门旁、⛔ 不猜）：idle:phys = 4291/1800
+	# = **2.384** ⇒ 旧门 1250 idle ÷ 2.384 = 524.3 → 取 **525 物理拍**。
+	# 为什么必须留 525 > 500 这 25 拍余量（原注释那段历史原因，照搬）：本探针要把 `autopilot` 整段
+	# 关掉（A-02 静置窗不允许自机开火吃蓝），而 SPR43 音频门要的是「自机一路走」的步音样本——首轮
+	# 实测抢先起跑让音频门只拿到 moving_ticks=39／step_plays=1，报出与本批无关的假红 [ERR] s43audio。
+	# 两门同挂物理墙之后，525 > 500 就是**结构上的先后保证**（⛔ 退回 idle 帧口径＝跨机可能倒序）。
+	# 上限 1800 拍＝30 仿真秒：等不到＝显式 Dev.err 退出、⛔ 记 PASS（「门没跑」另有 `[SMOKE-LING] done
+	# checked= declared=` 缺失兜底——churn C-b 比的就是 done 行）。
+	var _lg_waited := 0
+	while _lg_waited < 1800 and is_inside_tree():
+		if is_instance_valid(player) and Game.playing and room_state == "combat" \
+			and Engine.get_physics_frames() >= 525:
+			break
+		_lg_waited += 1
+		await get_tree().physics_frame
+	# 裁-245 前提断言：入口墙从**盘上源码**回读（⛔ 写死入口名——写死的那条就是刚被裁-244 订正的错
+	# 注释），＋ 触发时两侧帧数各印出来供跨机对账。任一不成立＝整条探针不算数。
+	var _lg_src := _spr44_gate_entry("\n\twhile _lg_waited < 1800 and is_inside_tree():", "_smoke_ling_probe")
+	if not bool(_lg_src.get("ok")) or not is_instance_valid(player) or not Game.playing \
+		or room_state != "combat" or Engine.get_physics_frames() < 525:
+		Dev.err("ling", (
+			"SMOKE_LING 门前提不成立：入口=%s（源码行 %s，期望 _smoke_ling_probe）player=%s "
+			+ "playing=%s room_state=%s 物理拍=%d（需 >=525）idle 帧=%d 已等=%d/1800 ⇒ 整条探针未跑，⛔ 记 PASS") % [
+				str(_lg_src.get("wall")), str(_lg_src.get("line")), str(is_instance_valid(player)),
+				str(Game.playing), room_state, Engine.get_physics_frames(), _smoke_frame, _lg_waited])
+		return
+	print("[SMOKE-LING] gate entry=%s source_line=%s idle_frame=%d physics_frame=%d waited_beats=%d room_state=%s" % [
+		str(_lg_src.get("wall")), str(_lg_src.get("line")), _smoke_frame, Engine.get_physics_frames(),
+		_lg_waited, room_state])
+	# 门已按物理拍对齐；这 1.2 秒尾隔若仍走 idle 墙，就在门上留一段随帧率漂的量化（裁-234 要求门上
+	# ⛔ 不留 idle 量化）⇒ 加第 3 参 process_in_physics=true，与门同墙。
+	await get_tree().create_timer(1.2, true, true).timeout
+	# ── 现场快照（出口还原，防探针污染在局态）──
+	var s_mana: float = player.mana
+	var s_autopilot: bool = player.autopilot
+	var s_ling_mult: float = ling_mult
+	var s_skill_t: float = player.skill_t
+	var s_weapon: String = player.cur_weapon()
+	var s_slots: Array = player.weapon_slots.duplicate()
+	var s_slot := int(player.slot)
+	var s_mags: Dictionary = player.slot_mags.duplicate(true)
+	var s_shots: Dictionary = player.slot_shots.duplicate(true)
+	var s_reload_t: float = player._reload_t
+	var s_mag_bonus: int = player.mag_bonus
+	var s_crit: float = player.crit_chance
+	var s_diamonds: int = Game.diamonds
+	var s_score: int = Game.score
+	# 确定性基线（口径同 `_ml_setup`）：⛔ 假定烟雾台架的乘区是 1.0
+	player.autopilot = false
+	player.mag_bonus = 0
+	player.crit_chance = 0.0
+	player.skill_t = 0.0
+	_clear_ling_field()
+
+	# ---- #01 A-01 上限 = 100 且回满 ----
+	player.reset_mana_full()
+	_la(player.mana_max == 100.0 and player.mana == 100.0, "A-01 上限=100 且 reset 后满",
+		"%s/%s" % [player.mana, player.mana_max], "100.0/100.0")
+	await _ling_shot("full")
+
+	# ---- #02 A-02 静置 30 秒蓝量逐字不变（不开枪、场上无灵光）----
+	# 隔离三件套（口径同 `_ml_setup` 的 `_spawn_cd = 1.0e9`）：⛔ 出怪 / ⛔ 场上灵光 / ⛔ 自机开火。
+	# 少任一条，本条量到的都不是"时间回复"，而是掉落回蓝或射击耗蓝。
+	var s_spawn_cd := _spawn_cd
+	_spawn_cd = 1.0e9
+	# 🔴 顺序修正（收尾轮）：先收在飞自机弹，再钉基线。原写法 `mana = 40` 在清弹**之前**，
+	#    清弹只是 `queue_free()`（帧末才删），同拍命中仍可能落地 ⇒ 基线被在途回蓝污染。
+	var idle_bul := _clear_friendly_bullets()   # 窗口内 ⛔ 自机不再开火（`autopilot=false`），清一次即够
+	var idle_entry_ling := _ling_all_count()   # 🔴 必须取在清场**之前**：这就是 d5 实测漏进断言的那颗
+	_clear_ling_field()
+	player.mana = 40.0   # 取中值：任何自然回复会抬高它，任何漏掉的消耗会压低它
+	# 🔴 入窗 settle（收尾轮实测补，⛔ 不是把断言改松）：`pickup.gd:142` 是
+	#    `_apply.call_deferred()` + `queue_free()`——回蓝在**同拍帧末**落地、节点同拍被删。
+	#    原先基线与首次查场同拍，于是「基线之后涨的那 8.0」没有任何一帧查得见。
+	#    实测坐实（`_tmp/spr44_b03diag/ling_d5.log`，同种子 8 连跑里唯一红的一次）：
+	#      入窗 tracked=1 all=1 mana=0.0 → 第 0 帧 mana=8.0 tracked=0 all=0 → 全程 `清灵光0帧`（🔴 引的是 裁-184 停打该字段**之前**的历史串）
+	#    ⇒ 漏的是**入窗那一拍已在场的 1 颗**（同拍被吃、同拍被删），⛔ 不是窗口里新掉的。
+	#    所以：入窗先清场 → 放干在途回蓝（次数进 #03 守卫串，⛔ 不静默吞）→ 才取本窗口的基线
+	#    `idle_lo`（下面第 3 拍之后的那次写值才是真基线，`player.mana = 40.0` 是复位）。
+	var idle_settle := 0
+	for _s in 3:
+		await get_tree().physics_frame
+		if _ling_all_count() > 0:
+			_clear_ling_field()
+		if player.mana != 40.0:
+			idle_settle += 1   # 在途回蓝落地次数（如实上报，⛔ 不静默吞）
+			player.mana = 40.0
+	var idle_lo: float = player.mana
+	var idle_hi: float = player.mana
+	var idle_p0 := _smoke_frame
+	var idle_x0 := Engine.get_physics_frames()
+	var kills0 := Game.kills
+	for _f in _LING_IDLE_FRAMES:
+		await get_tree().physics_frame
+		# 🔴 隔离面（首轮实测 mana 40→72＝+32＝4 颗灵光被吃）：探针把 autopilot 关掉只保证
+		#    "本探针不开枪"，⛔ 保证不了"窗口里没人死"——起跑前自机已经打出去的弹幕还在飞，
+		#    命中 → `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(8)`（`pickup.gd:155`）。
+		#    那是**掉落回蓝**，不是 V-02 要证的**时间自然回复**，两回事。所以窗口内每帧把场上
+		#    灵光清干净，让本条只可能因"随时间涨蓝"而红。
+		# 🔴 收尾轮改口径：查场用 `_ling_all_count()`（扫 `entities` 全部子节点）——旧 `ling_field_count()`
+		#    只数 `_ling_pickups`，⛔ 看不见 `_ling_spawn()`（它刻意绕开 `drop_ling`）造的未登记件。
+		# 🔴 裁-184：⛔ 不再打印「清灵光N帧」。两遍 20 个跑次实测**恒 0**（入窗先清 + settle 放干之后
+		#    窗口起点本就干净）⇒ 恒 0 的字段没有判别力＝恒绿尺（AGENTS §5，与恒红尺同罪），留着只会
+		#    让后来人误以为它在守着。清场动作照做；有判别力的自证是 `kills+%d`／`入窗%d颗`／`在途%d次`。
+		if _ling_all_count() > 0:
+			_clear_ling_field()
+		idle_lo = minf(idle_lo, player.mana)
+		idle_hi = maxf(idle_hi, player.mana)
+	var idle_dp := _smoke_frame - idle_p0
+	var idle_dx := Engine.get_physics_frames() - idle_x0
+	var idle_kills := Game.kills - kills0
+	_spawn_cd = s_spawn_cd   # 窗口一结束立刻放得出怪，⛔ 让隔离态渗到后面的条目
+	_la(player.mana == 40.0 and idle_lo == idle_hi, "A-02 静置 %d 帧蓝量逐字不变" % _LING_IDLE_FRAMES,
+		"now=%s min=%s max=%s" % [player.mana, idle_lo, idle_hi], "40.0/40.0/40.0")
+
+	# ---- #03 前提守卫型（裁-182 起**可红**：隔离面零击杀是硬判据）：窗口真推进两套时钟 ----
+	# 作用：证明 #02 不是"零帧假绿"（窗口内 `player._physics_process` 确实跑过，蓝量有机会变）。
+	# ⚠ 口径说明（实测，⛔ 推算）：烟雾台架 `Engine.time_scale = 2.0`（`game_main.gd:203`）而
+	#    headless 的 `_process` 不受 vsync 约束，跑动远快于固定步长的物理 ⇒ 实测
+	#    **Δprocess ≈ 2.4 × Δphysics**（4293／1800），方向和我先验写的相反。
+	#    ⛔ 拿 `_smoke_frame` 的绝对值当尺子（那是 process 帧号，不是物理拍数），也 ⛔ 用
+		#    `Game.time` 当"30 秒"证据——SPR44 裁-237 之后 `Game.time` 已在**物理墙**上 `+= delta`（每拍
+		#    (1/60)×time_scale），与物理拍同频、不再和 process 帧脱钩；但它仍＝真实秒×time_scale ⇒ 依旧
+		#    ⛔ 不作效果证据。30 游戏秒的口径照旧按物理拍算：1800 ÷ 60Hz（`project.godot` 未覆写）= 30s。
+	#    两侧同源 → AGENTS §5 第三类，只作窗口自证，不作效果证据。
+	# 🔴 裁-182：`idle_kills == 0` 由「守卫自报计数」升成**硬判据**——原来只把 `隔离面 kills+N`
+	#    打进 measured 串，漏了也不拦。这正是 A-02 间歇红的根因：起跑前 autopilot 已打出的弹幕
+	#    在窗口里命中 → `on_slug_killed` → `drop_ling` → 回蓝（实测
+	#    `_tmp/spr44_b03fix/ling_s12345_r3.log:154` measured=48.0／expect=40.0，当时守卫已自报
+	#    `隔离面 kills+2` 却无人拦）。它验的是**探针自身的隔离正确性**、不是产品行为
+	#    （AGENTS §5 第二类）⇒ 加它不引入假绿；红了报"隔离失效"，与 #02 的产品红分得开。
+	#    ✅ 裁-185 已裁：#19 的 B-03 窗口同构改法落地——同一把尺升成硬判据（`Game.kills == kills19_0`），
+	#       两扇隔离窗口口径一致；⛔ 仍只判「隔离失效」，与 #02 的产品红分得开（`_LING_DECLARED` 21 不变）。
+	_la(Game.playing and idle_dp > 0 and idle_dx >= _LING_IDLE_FRAMES and idle_kills == 0,
+		"A-02p 前提守卫：playing 且两套时钟真推进 且隔离面零击杀",
+		"playing=%s Δprocess=%d Δphysics=%d ‖ 隔离面 kills+%d 弹幕清%d发 入窗%d颗 在途%d次" % [
+			str(Game.playing), idle_dp, idle_dx, idle_kills, idle_bul, idle_entry_ling, idle_settle],
+		"true / >0 / >=%d / kills=0" % _LING_IDLE_FRAMES)
+
+	# ---- #04 V-03 开一枪扣蓝 = 该武器 ling_cost ----
+	give_player_weapon("zhushan")
+	player.mana = 100.0
+	var cost_z: int = Weapons.ling_cost("zhushan")
+	var sh0: int = int(player.slot_shots.get("zhushan", 0))
+	player._fire()
+	_la(cost_z == 2 and player.mana == 98.0 and int(player.slot_shots.get("zhushan", 0)) == sh0 + 1,
+		"V-03 zhushan 开一枪扣蓝=ling_cost", "cost=%d mana=%s shots=%d" % [cost_z, player.mana,
+		int(player.slot_shots.get("zhushan", 0))], "2 / 98.0 / +1")
+
+	# ---- #05 B-01 蓝量不足一发：开不了枪、不为负、不计为一发 ----
+	# 🔴 裁-178：B-01「蓝量不足开不了枪」经 裁-169 已定**技能期不适用**——技能期开火免蓝
+	#    （`player.gd:1039-1040`：`if skill_active(): cost = 0.0`）。不加这道前提守卫，一旦技能窗口
+	#    渗进本条（前面 `await _ling_shot()` 的 autopilot 会自己攒技能），mana=1.0 照样连发
+	#    ⇒ B-01 会把"探针隔离失效"误判成产品 bug。守卫在本拍**捕获**技能态，断言体落在 #21
+	#    （探针末尾）——插在 #05 之后会把 #06～#20 全部顺延 1，而 #15／#19 是主理人本轮复核过的
+	#    指针（裁-175至183 §三／§八），⛔ 不做无谓扰动。守卫仍是独立一条、独立标注（AGENTS §5 第二类），
+	#    ⛔ 不并进 B-01 的判据里冒充效果证据。
+	var b01_skill_active: bool = player.skill_active()   # 🔴 显式标注：`skill_active()` 无返回类型，`:=` 推不出（实测 Parse Error 9666）。捕获必须在改 mana / 开火之前
+	player.mana = 1.0   # < zhushan 的 2
+	var sh1: int = int(player.slot_shots.get("zhushan", 0))
+	player._fire()
+	_la(player.mana == 1.0 and int(player.slot_shots.get("zhushan", 0)) == sh1,
+		"B-01 蓝量不足开不了枪且不为负", "mana=%s shots_delta=%d" % [player.mana,
+		int(player.slot_shots.get("zhushan", 0)) - sh1], "1.0 / 0")
+
+	# ---- #06 A-09 技能期连续开火：蓝量变化 = 0 且确实开火 ----
+	player.mana = 0.0
+	player.activate_skill()
+	var sh2: int = int(player.slot_shots.get("zhushan", 0))
+	for _k in 12:
+		player._fire()
+	_la(player.mana == 0.0 and int(player.slot_shots.get("zhushan", 0)) == sh2 + 12 and player.skill_active(),
+		"A-09 技能期 12 连发蓝量变化=0 且真开火", "mana=%s delta=%d skill=%s" % [player.mana,
+		int(player.slot_shots.get("zhushan", 0)) - sh2, str(player.skill_active())], "0.0 / +12 / true")
+	player.skill_t = 0.0   # 技能窗口出栈，后续条目按非技能态判定
+
+	# ---- #07 A-04 拾取 1 颗灵光 = +8 精确 ----
+	ling_mult = 1.0
+	player.mana = 50.0
+	var pk7 := _ling_spawn(6.0, Vector2.RIGHT)
+	var gone7 := await _ling_wait_gone(pk7)
+	_la(gone7 and is_equal_approx(player.mana, 58.0), "A-04 拾取灵光 +8",
+		"g拾取=%s mana=%s" % [str(gone7), player.mana], "true / 58.0")
+
+	# ---- #08 B-04 蓝量 95 拾取 → 封顶 100（不是 103）----
+	# 🔴 SPR44 单α（裁-293／裁-299）：**探针侧隔离件**，⛔ 不改玩法——`drop_ling` 带场上上限回收，
+	#    本段自 A-02 静置窗结束到 V-07 起量之间⛔ 无清场，遗留 ling 会在本拍等待窗里被吃掉。`#08`／`#09` 只是被 `add_mana` 封顶吃平（巧合遮蔽，⛔ 隔离正确），`#10`／`#11` 直接红 ⇒ 四拍各补一次。
+	#    覆盖面：`_clear_ling_field()` 与 `_ling_all_count()` 都**只认 `kind == "ling"`** ⇒ 本件只保证「**ling 类已清**」，⛔ 写「场上已清空」（diamond 等非 ling 遗留看不见也清不掉，另议）。
+	_clear_ling_field()
+	player.mana = 95.0
+	var pk8 := _ling_spawn(6.0, Vector2.RIGHT)
+	var gone8 := await _ling_wait_gone(pk8)
+	_la(gone8 and player.mana == 100.0, "B-04 95+8 封顶 100", "mana=%s ling_left=%s" % [player.mana, _ling_all_count()], "100.0")
+
+	# ---- #09 B-05 满蓝拾取：灵光消失且蓝量不溢出 ----
+	_clear_ling_field()   # 隔离件（裁-293／裁-299）：本拍起量前清 ling 类
+	player.mana = 100.0
+	var pk9 := _ling_spawn(6.0, Vector2.RIGHT)
+	var gone9 := await _ling_wait_gone(pk9)
+	_la(gone9 and player.mana == 100.0, "B-05 满蓝拾取不溢出且消失",
+		"gone=%s mana=%s ling_left=%s" % [str(gone9), player.mana, _ling_all_count()], "true / 100.0")
+
+	# ---- #10 A-05 拾取 diamond 蓝量不变（V-09：灵光是独立掉落物）----
+	_clear_ling_field()   # 隔离件（裁-293／裁-299）：本拍起量前清 ling 类
+	player.mana = 60.0
+	var pk10 := _ling_spawn(6.0, Vector2.RIGHT, "diamond", 3)
+	var gone10 := await _ling_wait_gone(pk10)
+	_la(gone10 and player.mana == 60.0, "A-05 拾取 diamond 蓝量不变",
+		"gone=%s mana=%s ling_left=%s" % [str(gone10), player.mana, _ling_all_count()], "true / 60.0")
+
+	# ---- #11 A-07 scarce_ling 生效（ling_mult=0.7）回蓝 5.6 ----
+	ling_mult = 0.7
+	_clear_ling_field()   # 隔离件（裁-293／裁-299）：本拍起量前清 ling 类
+	player.mana = 50.0
+	var pk11 := _ling_spawn(6.0, Vector2.RIGHT)
+	var gone11 := await _ling_wait_gone(pk11)
+	_la(gone11 and is_equal_approx(player.mana, 55.6), "A-07 灾祸生效回蓝 5.6",
+		"mult=%s mana=%s ling_left=%s" % [ling_mult, player.mana, _ling_all_count()], "0.7 / 55.6")
+	ling_mult = 1.0
+
+	# ---- #12 V-07 40 像素内吸附（逐帧距离严格变小）----
+	# 🔴 两轮假红复盘（尺子搭错，⛔ 被测规则有问题）：
+	#    轮1 吸速 = 170+(60-d)×4 ≈ 4.2 px/帧（`pickup.gd:114`），40px 处约 10 帧就贴脸被吃掉
+	#        ⇒ 量到的是"还剩几个样本"而不是"有没有靠近"。
+	#    轮2 首样本 40.000 → 次样本 40.0006 不递减，两个成因：
+	#        a) `pickup.gd:107-109` 灵光**第一拍只绑定 `_player` 就 return**，本拍不动；
+	#        b) 主角残余滑移（autopilot 关掉后还在减速）没归零，6e-4 px 就够破坏严格性。
+	#    ⇒ 先烧掉绑定拍、把 `velocity` 钉零，再取严格递减序列；净靠近量另设下限，⛔ 只比首尾两帧。
+	_clear_ling_field()
+	player.mana = 100.0
+	var s_vel12: Vector2 = player.velocity
+	player.velocity = Vector2.ZERO
+	var pk12 := _ling_spawn(40.0, Vector2.UP)
+	await get_tree().physics_frame   # 绑定拍：灵光这一拍不动，⛔ 计入样本
+	var d12: Array = []
+	for _k in 4:
+		if not is_instance_valid(pk12):
+			break
+		d12.append(pk12.global_position.distance_to(player.global_position))
+		await get_tree().physics_frame
+	var mono12: bool = d12.size() >= 3
+	for _i in range(1, d12.size()):
+		mono12 = mono12 and (float(d12[_i]) < float(d12[_i - 1]))
+	var net12: float = (float(d12[d12.size() - 1]) - float(d12[0])) if d12.size() >= 2 else 0.0
+	_la(mono12 and net12 <= -8.0, "V-07 40px 内吸附（严格递减且净靠近≥8px）",
+		"%s 样本=%d 净=%s" % [str(d12), d12.size(), str(net12)], "≥3 样本 / 严格递减 / ≤-8.0")
+	player.velocity = s_vel12
+	if is_instance_valid(pk12):
+		pk12.queue_free()
+
+	# ---- #13 B-06 60 像素不吸附（位置逐字不变 **且没被吃掉**；⛔ 用"变化很小"这类模糊判据）----
+	# 🔴 变异刀 K5（把 `LING_MAGNET_RADIUS` 拍到 480）实测暴露本条的健壮性缺陷：
+	#    灵光被吸附后贴脸被 consume → `pk13` 已 free → 下一行读 `global_position` 直接
+	#    `SCRIPT ERROR: previously freed` → **探针当场断气**，#14～#20 整段不跑（done 行缺失、
+	#    [ERR] 只记 4 条而不是 5 条）。尺子被改动时应该**报红**，⛔ 崩给日志看。
+	var pk13 := _ling_spawn(60.0, Vector2.DOWN)
+	await get_tree().physics_frame
+	var p13a: Vector2 = pk13.global_position
+	for _k in 20:
+		await get_tree().physics_frame
+	var alive13 := is_instance_valid(pk13)
+	var p13b: Vector2 = pk13.global_position if alive13 else p13a + Vector2(999.0, 0.0)
+	_la(alive13 and p13a == p13b, "B-06 60px 不吸附（位置逐字不变且未被拾取）",
+		"alive=%s %s → %s" % [str(alive13), str(p13a), str(p13b)], "true / 同一坐标")
+	if alive13:
+		pk13.queue_free()
+
+	# ---- #14 A-06 连投 20 颗 → 场上 == 12（硬判据，不是 ≤12 的软判据）----
+	# 🔴 变异刀 K6（把 `LING_FIELD_CAP` 拍到 20）实测暴露本条是**常量自比较**（AGENTS §5 第三类）：
+	#    原先写 `n14 == LING_FIELD_CAP`，改常量把两侧一起搬走 → 20==20 恒绿，尺子是死的。
+	#    V-08 的基准值是**设计常量 12**，⛔ 跟着被测字段走 ⇒ 这里钉死字面量 12。
+	_clear_ling_field()
+	var far := Vector2(30.0, 30.0)   # 远离主角：⛔ 让吸附在本条期间吃掉计数
+	for _k in 20:
+		drop_ling(far)
+	var n14 := ling_field_count()
+	_la(n14 == 12 and LING_FIELD_CAP == 12, "A-06 连投 20 颗场上=上限 12", n14, 12)
+
+	# ---- #15 B-10 边缘投放不出界（落点在竞技场围栏内）----
+	drop_ling(Vector2(99999.0, 99999.0))
+	var last: Node2D = _ling_pickups[_ling_pickups.size() - 1]
+	var inb: bool = last.global_position.x >= 24.0 and last.global_position.y >= 24.0 \
+		and last.global_position.x <= ARENA_W * TILE - 24.0 and last.global_position.y <= ARENA_H * TILE - 24.0
+	_la(inb, "B-10 屏幕边缘投放不出界", str(last.global_position),
+		"[24, %s] 内" % str([ARENA_W * TILE - 24.0, ARENA_H * TILE - 24.0]))
+	_clear_ling_field()
+
+	# ---- #16 A-03' 近战路径 `_swing()` 前后蓝量变化 = 0 ----
+	give_player_weapon("ml_cleaver")
+	player.slot_mags["ml_cleaver"] = 5
+	player._reload_t = 0.0
+	player.mana = 70.0
+	var sw0: int = Player.melee_swings
+	player._swing()
+	_la(player.mana == 70.0 and Player.melee_swings == sw0 + 1, "A-03' 近战 swing 蓝量变化=0",
+		"mana=%s swings_delta=%d" % [player.mana, Player.melee_swings - sw0], "70.0 / +1")
+
+	# ---- #17 B-02 蓝量 = 0 时近战照常出手（压力链兜底）----
+	player.mana = 0.0
+	player.slot_mags["ml_cleaver"] = 5
+	player._reload_t = 0.0
+	var sw1: int = Player.melee_swings
+	player._swing()
+	_la(player.mana == 0.0 and Player.melee_swings == sw1 + 1, "B-02 蓝量 0 近战照常出手",
+		"mana=%s swings_delta=%d" % [player.mana, Player.melee_swings - sw1], "0.0 / +1")
+
+	# ---- #18 V-01 HUD 蓝条存在且跟手 ----
+	player.mana = 33.0
+	await get_tree().physics_frame
+	_la(is_instance_valid(hud._mana_bar) \
+		and is_equal_approx(hud._mana_bar.value, 33.0) and is_equal_approx(hud._mana_bar.max_value, 100.0),
+		"V-01 HUD 蓝条存在且与玩家值同步", "valid=%s value=%s max=%s" % [
+		str(is_instance_valid(hud._mana_bar)), hud._mana_bar.value, hud._mana_bar.max_value], "true / 33.0 / 100.0")
+	# 「半」专门拍 50%（上面 33.0 那条断言不动，这里只是取图口径对齐 V-01 的"满／半／空"）
+	player.mana = 50.0
+	await get_tree().physics_frame
+	await _ling_shot("half")
+
+	# ---- #19 B-03 蓝量 = 0：静置仍为 0，HUD 空条不隐藏不崩溃 ----
+	# 隔离口径补齐到 #02 同款三件套（⛔ 出怪 / ⛔ 场上灵光 / ⛔ 自机开火）。首轮双跑本条
+	# 第 2 次红（mana 0.0→8.0）：只清灵光、不冻出怪，窗口里前段残留弹幕打死人 →
+	# `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(8)`，那是**掉落回蓝**，
+	# 不是本条要证的**不会随时间自己涨**。⚠️ 判据自 裁-185 起加了「隔离面零击杀」（`mana == 0.0` 那半逐字未动）。
+	var s_spawn_cd19 := _spawn_cd
+	_spawn_cd = 1.0e9
+	var bul19 := _clear_friendly_bullets()
+	# 🔴 入窗隔离架（收尾轮，口径与 #02 同构；成因复盘见 #02 入窗处那组注）：⛔ 判据 `mana == 0.0` 逐字未动。
+	var b03_entry_ling := _ling_all_count()   # 🔴 取在清场**之前**：d5 实测这里=1，就是漏进断言的那颗
+	_clear_ling_field()
+	player.mana = 0.0
+	var kills19_0 := Game.kills   # 🔴 取在 settle **之前**：settle 期间死人也计进 `kills+N`（⛔ 不缩窗口）
+	var b03_settle := 0   # 在途回蓝落地次数（实测 d5：入窗 1 颗 → 第 0 帧 mana=8.0 且场上 0 颗）
+	for _s in 3:
+		await get_tree().physics_frame
+		if _ling_all_count() > 0:
+			_clear_ling_field()
+		if player.mana != 0.0:
+			b03_settle += 1   # ⛔ 不静默吞：放干后重新钉 0，次数进本条 measured 串
+			player.mana = 0.0
+	# 🔴 裁-184：本窗口同样 ⛔ 不再打印「清灵光N帧」（两遍 20 跑次恒 0＝恒绿尺，理由见 #02 入窗处注），清场动作照做。
+	for _k in 120:
+		await get_tree().physics_frame
+		# 同 #02 的隔离口径：窗口里若被残留灵光回蓝，量到的就是"回蓝"而不是"空条不崩"
+		# 🔴 收尾轮改口径：查场用 `_ling_all_count()`——`ling_field_count()` 只数 `_ling_pickups`，
+		#    ⛔ 看不见 `_ling_spawn()`（它刻意绕开 `drop_ling`）造的未登记件。
+		if _ling_all_count() > 0:
+			_clear_ling_field()
+	_spawn_cd = s_spawn_cd19
+	_la(player.mana == 0.0 and hud._mana_bar.visible and hud._mana_bar.value == 0.0 and Game.kills == kills19_0,
+		"B-03 蓝量 0 静置仍 0 且 HUD 空条不隐藏 且隔离面零击杀", "mana=%s visible=%s value=%s ‖ 隔离面 kills+%d 弹幕清%d发 入窗%d颗 在途%d次" % [
+		player.mana, str(hud._mana_bar.visible), hud._mana_bar.value, Game.kills - kills19_0, bul19, b03_entry_ling, b03_settle],
+		"0.0 / true / 0.0 / kills=0")   # 🔴 裁-185：`Game.kills == kills19_0` 升硬判据（口径同 裁-182 的 #03）⇒ 本条变混合型（验效果 + 前提守卫），⛔ 条数不变
+	await _ling_shot("empty")
+
+	# ---- #20 V-11 打到蓝空不触转换弹（`_reload_t` 未被弹幕侧拉起）----
+	give_player_weapon("zhushan")
+	player.mana = 3.0
+	player._reload_t = 0.0
+	var rt0: float = player._reload_t
+	for _k in 6:
+		player._fire()
+	_la(player._reload_t == rt0 and player.mana == 1.0,
+		"V-11 打到蓝空不触转换弹（_reload_t 不动）", "reload_t=%s mana=%s" % [player._reload_t, player.mana],
+		"0.0 / 1.0")
+
+	# ---- #21 B-01p 前提守卫型（裁-178）：#05 当时确实处在非技能期 ----
+	# 判据取 #05 段头捕获的 `b01_skill_active`，⛔ 取现值——#06 起技能态合法地变过，现值证不了
+	#    #05 那一次的前提。红了说明 B-01 那次判定落在技能窗口里，属**探针隔离失效**
+	#    （与 #03 同罪口径），⛔ 不是产品行为红；此时若 #05 同时红，先看本条再看 #05。
+	_la(not b01_skill_active, "B-01p 前提守卫：B-01 判定时非技能期（技能期免蓝 ⇒ B-01 不适用）",
+		"skill_active@B01=%s ‖ 现值=%s skill_t=%s" % [str(b01_skill_active), str(player.skill_active()), player.skill_t],
+		"false")
+	# ---- 出口：还原现场 ----
+	# 🔴 首轮崩后复盘（`SCRIPT ERROR ... cur_def player.gd:305` ×4246）：⛔ 出口用
+	#    `give_player_weapon(s_weapon)` 还原——`give_weapon`（`player.gd:360`）在槽位有空格时
+	#    会写 `weapon_slots[1]` **并把 `slot` 改成 1**。本探针把 zhushan／ml_cleaver 灌进槽后，
+	#    该调用只回填数组、`slot` 却停在 1，而快照数组的槽 1 是 `""` ⇒ `cur_weapon()==""`
+	#    ⇒ `DEFS[""]` KeyError，autopilot 每帧复现。正确做法：数组与索引**成对**还原，
+	#    再照 `_tr`／`_ml` 的既有写法自己 emit 一次信号刷新 HUD，⛔ 走 give_weapon。
+	_clear_ling_field()
+	player.weapon_slots = s_slots
+	player.slot = s_slot
+	player.slot_mags = s_mags
+	player.slot_shots = s_shots
+	player._reload_t = s_reload_t
+	player.mag_bonus = s_mag_bonus
+	player.crit_chance = s_crit
+	player.skill_t = s_skill_t
+	player.mana = s_mana
+	player.autopilot = s_autopilot
+	ling_mult = s_ling_mult
+	Game.diamonds = s_diamonds
+	Game.score = s_score
+	player.weapon_changed.emit(player.weapon_slots, player.slot)   # 刷新 HUD 武器名（口径同 `_tr_assert` 段）
+	# 还原卫生自检：⛔ 记进 21 条断言分母（那是被测规则），这条测的是**探针自己**有没有把在局态弄坏。
+	# 坏了必须响——静默还原失败会让后续帧崩在 `cur_def()`，污染同一进程里其它门控的 [ERR] 计数面。
+	if not Weapons.DEFS.has(String(player.cur_weapon())):
+		Dev.err("ling", "出口还原后 `cur_weapon()` 不在 DEFS 里：%s（slots=%s slot=%d 快照 weapon=%s）" % [
+			String(player.cur_weapon()), str(player.weapon_slots), int(player.slot), s_weapon])
+	Dev.check(_ling_checked == _LING_DECLARED, "ling",
+		"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_ling_checked, _LING_DECLARED])
+	print("[SMOKE-LING] done checked=%d declared=%d idle_frames=%d d_physics=%d d_process=%d" % [
+		_ling_checked, _LING_DECLARED, _LING_IDLE_FRAMES, idle_dx, idle_dp])
+	# ================= SPR44 单C · HUD 血条防复发断言（A-H1～A-H4）=================
+	# 🔴 挂在 `[SMOKE-LING] done` **之后**：本块要动 `player.hp / max_hp / shield_charges / autopilot`，
+	#    放前面会污染 #01～#21 里以生存态与蓝量窗口为前提的判据。⛔ 不计进 `_LING_DECLARED`（那是被测
+	#    规则的分母），本块自带 checked/declared 自校验。修复本体见 `hud.gd:810-812` 的轮询三行（方案乙）。
+	# 🔴 A-H1 是防复发的关键：只验「血条显示 3/3」是假绿——接错信号期间它**一直**是 3/3（实施单 §二）。
+	var hp_snap_hp: int = player.hp
+	var hp_snap_max: int = player.max_hp
+	var hp_snap_shield: int = player.shield_charges
+	var hp_snap_invuln: float = player._invuln_t
+	var hp_snap_imm: bool = player._immortal          # 冒烟默认 true（:338），不解除则 A-H1 恒不落地
+	var hp_snap_lock: bool = player.control_locked    # :337 控制器态下为 true，同样整口挡（player.gd:2826）
+	var hp_snap_ward: bool = player.sigil_ward        # Boss 房整口免伤（player.gd:2834）
+	var hp_snap_auto: bool = player.autopilot
+	player.autopilot = false   # 静置：⛔ 让自机在断言窗口里走动开火（口径同 A-02 静置窗口）
+	# 保证受伤窗口不致死（`take_damage` 打到 0 会走 `_die()`，player.gd:2864）——⛔ 探针不许把主角打死
+	player.max_hp = maxi(3, player.max_hp)
+	player.hp = player.max_hp
+	var hpc := [0, 4]   # [checked, declared]——数组装计数：⛔ 不用成员计数器（那要在 9529 附近加 var，
+	                    #   会把它下面所有 `game_main.gd:9935/9939/9985` 一类指针顶偏）⇒ 见文件末尾 `_hp_assert`
+	if not is_instance_valid(hud._hp_bar) or not is_instance_valid(hud._hp_label):
+		Dev.err("hpbar", "HUD 血条节点不在：_hp_bar=%s _hp_label=%s ⇒ 四条整段未跑（⛔ 记 PASS）" % [
+			str(is_instance_valid(hud._hp_bar)), str(is_instance_valid(hud._hp_label))])
+	else:
+		# 轮询面要先真跑过一拍：time_scale=2.0 下物理拍是渲染帧的 2 倍，只等 physics_frame 不保证跟手（同文件 :10035 首轮踩过）
+		for _ha in 2:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		# ---- A-H1 受伤：走真入口 `take_damage`（player.gd:2825），先清掉会整口挡掉它的无敌帧/护盾（:2826/:2839）----
+		# 冒烟默认无敌（`game_main.gd:338`：`player._immortal = SMOKE_DEATH == ""`）=> `take_damage`
+		#   会在 player.gd:2828 整口 return。只在本块窗口内解除，出口逐样还原（口径同 :1942 / :9418）。
+		player._immortal = false
+		player.control_locked = false
+		player.sigil_ward = false
+		player._invuln_t = 0.0
+		player.shield_charges = 0
+		var hb1: float = hud._hp_bar.value
+		var hh1: int = player.hp
+		player.take_damage(1, player.global_position + Vector2.RIGHT)
+		for _hb in 2:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		_hp_assert(hpc, hud._hp_bar.value < hb1 and hud._hp_bar.value == float(player.hp),
+			"A-H1 受伤后 _hp_bar.value 真下降",
+			"hp %d→%d ‖ bar %s→%s" % [hh1, player.hp, str(hb1), str(hud._hp_bar.value)],
+			"bar_after < bar_before 且 == player.hp")
+		# ---- A-H2 回血：`heal`（player.gd:2913）真路径；上一步 take_damage 自带 0.9s 无敌窗口 ⇒ 期间无杂伤 ----
+		var hb2: float = hud._hp_bar.value
+		var hh2: int = player.hp
+		player.heal(1)
+		for _hc in 2:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		_hp_assert(hpc, hud._hp_bar.value > hb2 and hud._hp_bar.value == float(player.hp),
+			"A-H2 回血后 _hp_bar.value 真上升",
+			"hp %d→%d ‖ bar %s→%s" % [hh2, player.hp, str(hb2), str(hud._hp_bar.value)],
+			"bar_after > bar_before 且 == player.hp")
+		# ---- A-H3 文本逐字一致（⛔ 只比数字相等——「生命 %d/%d」这个格式串本身也是被测面）----
+		_hp_assert(hpc, hud._hp_label.text == "生命 %d/%d" % [player.hp, player.max_hp],
+			"A-H3 _hp_label.text 与实际 hp/max_hp 逐字一致",
+			"label=%s ‖ hp=%d max=%d" % [hud._hp_label.text, player.hp, player.max_hp],
+			"生命 %d/%d" % [player.hp, player.max_hp])
+		# ---- A-H4 上限变化同步（灾祸「虚弱」正是这条路径：:2060 改 max_hp → :2063 emit）----
+		var hb4: float = hud._hp_bar.max_value
+		player.max_hp = hp_snap_max + 2
+		player.hp = mini(player.hp, player.max_hp)
+		player.hp_changed.emit(player.hp, player.max_hp)
+		for _hd in 2:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		_hp_assert(hpc, hud._hp_bar.max_value != hb4 and hud._hp_bar.max_value == float(player.max_hp),
+			"A-H4 max_hp 变化时 _hp_bar.max_value 同步",
+			"max_hp %d→%d ‖ max_value %s→%s" % [hp_snap_max, player.max_hp, str(hb4), str(hud._hp_bar.max_value)],
+			"max_value == 新 max_hp")
+		# ---- 出口还原（⛔ 不计进四条分母；口径同上面 cur_weapon() 的还原卫生自检）----
+		player.max_hp = hp_snap_max
+		player.hp = mini(hp_snap_hp, hp_snap_max)
+		player.shield_charges = hp_snap_shield
+		player._invuln_t = hp_snap_invuln
+		player._immortal = hp_snap_imm
+		player.control_locked = hp_snap_lock
+		player.sigil_ward = hp_snap_ward
+		player.hp_changed.emit(player.hp, player.max_hp)
+		player.autopilot = hp_snap_auto
+		for _he in 2:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		if hud._hp_bar.value != float(player.hp) or hud._hp_bar.max_value != float(player.max_hp) \
+				or hud._hp_label.text != "生命 %d/%d" % [player.hp, player.max_hp]:
+			Dev.err("hpbar", "出口还原后 HUD 血条没跟上：bar=%s max_value=%s label=%s 而 hp=%d/%d" % [
+				str(hud._hp_bar.value), str(hud._hp_bar.max_value), hud._hp_label.text, player.hp, player.max_hp])
+	if hpc[0] != hpc[1]:
+		Dev.err("hpbar", "自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [hpc[0], hpc[1]])
+	print("[SMOKE-HP] done checked=%d declared=%d hp=%d max=%d" % [hpc[0], hpc[1], player.hp, player.max_hp])
+
+
+## V-01 证伪件：三张 HUD 蓝条截图（满／半／空），肉眼可判。
+## 只在 `SMOKE_LING_SHOTS` 非空时落盘；⛔ 无头模式拍不出图（`--headless` 不渲染，
+## `get_viewport().get_texture().get_image()` 回空图）⇒ 本件必须窗口模式起 Godot。
+## 不新增断言（`_LING_DECLARED` 仍是 21），只多一次 `frame_post_draw` 等待。
+func _ling_shot(tag: String) -> void:
+	if OS.get_environment("SMOKE_LING_SHOTS") == "":
+		return
+	# 🔴 必须先让 `hud._process`（蓝条是轮询刷新，hud.gd:796/804）跑过一拍再拍：
+	# 冒烟下 `Engine.time_scale=2.0` ⇒ 物理帧率是渲染帧率的 2 倍，只等 1 个 physics_frame
+	# 不保证 `_process` 真跑过 ⇒ 首轮实测 tag=full 时 `player.mana=100.0` 而 `bar=56.0`（条没跟上）。
+	for _k in 3:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img: Image = get_viewport().get_texture().get_image()
+	var dir := "D:/Create/Game/test-1/production/sprint-44/shots"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := "%s/spr44_mana_%s_20261205.png" % [dir, tag]
+	var e := img.save_png(path)
+	print("[SMOKE-LING-SHOT] tag=%s mana=%s bar=%s save_err=%d size=%dx%d -> %s" % [
+		tag, str(player.mana), str(hud._mana_bar.value), e, img.get_width(), img.get_height(), path])
+
+
+## 清掉场上灵光（本件多条要"场上无残留"起量）
+func _clear_ling_field() -> void:
+	# 🔴 SPR44 收尾轮（实测驱动）：`queue_free()` 只保证**帧末**删除，同一物理拍里
+	#    `Area2D.body_entered` 照样能触发 → `pickup.gd:137` 的 `_apply.call_deferred()`
+	#    仍然回蓝，于是"每帧清场"隔不干净。实测 #19 B-03 双跑第 2 次跑出 mana=8.0
+	#    （＝恰好 1 颗 `LING_GAIN`，`pickup.gd:23`），隔离态漏进断言。
+	#    先置 `_claimed = true` 让拾取回调（`pickup.gd:138` 首行判 `_claimed`）当拍短路，
+	#    清除才真的当拍生效。⛔ 这是探针侧隔离件，不改 `pickup.gd` 的拾取规则。
+	for p in _ling_pickups:
+		if is_instance_valid(p):
+			p._claimed = true
+			p.queue_free()
+	_ling_pickups.clear()
+	for c in entities.get_children():
+		if c is Pickup and String((c as Pickup).kind) == "ling":
+			(c as Pickup)._claimed = true
+			c.queue_free()
+
+
+## 隔离件：收走场上**自机**在飞弹幕（`friendly=true`），返回发数。⛔ 不动敌弹（敌弹不打自己人）。
+## 为什么"每帧清灵光"还不够（实测，非推论）：A-02 的 1800 帧窗口跑出 `隔离面 kills+2 清灵光2帧`（🔴 引的是 裁-184 停打该字段**之前**的历史串）
+## 却仍涨 1 颗蓝（`_tmp/spr44_b03fix/ling_s12345_r3.log:154`，measured=48.0）。那 2 次击杀来自
+## **探针起跑前 autopilot 已经打出去的弹幕**：命中 → `on_slug_killed` → `drop_ling` → 48px 吸附。
+## 灵光一旦在某一物理拍触发 `pickup.gd:137 _on_body_entered`，`_apply` 已经 `call_deferred` 排进
+## 队列，同拍之后的 `_claimed=true` / `queue_free()` 都拦不住它 ⇒ 只能从击杀源头断。
+## 伤害入口全仓只有 `bullet.gd:118/154/179/195/220` 五处（`Explosion` 是纯特效，`explosion.gd:1-30`
+## 无任何 `take_damage`），所以清掉在飞自机弹＝窗口内零击杀＝零掉落回蓝。
+func _clear_friendly_bullets() -> int:
+	var n := 0
+	for c in entities.get_children():
+		if c is Bullet and (c as Bullet).friendly:
+			(c as Bullet).monitoring = false   # 当拍生效，⛔ 等帧末
+			c.queue_free()
+			n += 1
+	return n
+
+
+## SPR44 单C · 血条断言的打印/计数件（⛔ 不复用 `_la`：那会计进 `_LING_DECLARED` 的 21 条分母）。
+## 计数走调用方传进来的数组（`hpc`），本函数**追加在文件末尾** ⇒ 它上面所有既有行号指针零漂移。
+func _hp_assert(box: Array, ok: bool, nn: String, measured, expect) -> void:
+	box[0] += 1
+	Dev.check(ok, "hpbar", "%s | measured=%s expect=%s" % [nn, str(measured), str(expect)])
+	print("[SMOKE-HP] #%02d %s measured=%s expect=%s" % [box[0], nn, str(measured), str(expect)])
+## SPR43 真八向只读探针（实施单 §1-3／验证口径 A1–A5・B1–B5・C1–C5）。
+## 🔴 只增不改：⛔ 改任何既有断言；探针内对 player 的一切状态改动都在收尾段还原。
+## 末行格式：[SMOKE-FACING8] done checked=N declared=N
+func _smoke_facing8_probe() -> void:
+	const F8_DECLARED := 21
+	var f8_checked := 0
+	var f8_failed := 0
+	var f8: SpriteFrames = Assets.hero_frames()
+	var f8_page: Image = Assets._hero_placeholder_tex(true).get_image()
+	var f8_facs := ["down", "downright", "right", "upright", "up"]
+	var f8_fams := ["idle", "walk", "attack", "die"]
+
+	# ---- B1：20 槽齐备且帧数钉死；左侧三向零槽 ----
+	var f8_b1: bool = f8 != null and f8.get_animation_names().size() == 20
+	for f8_f in f8_facs:
+		for f8_m in f8_fams:
+			var f8_n := "%s_%s" % [f8_m, f8_f]
+			var f8_w := 2 if f8_m == "idle" else 4
+			if not f8.has_animation(f8_n) or f8.get_frame_count(f8_n) != f8_w:
+				f8_b1 = false
+	for f8_lf in ["left", "downleft", "upleft"]:
+		for f8_lm in f8_fams:
+			if f8.has_animation("%s_%s" % [f8_lm, f8_lf]):
+				f8_b1 = false
+	f8_checked += 1
+	if not Dev.check(f8_b1, "facing8", "B1 恰 20 槽／帧数 idle2·walk4·attack4·die4／左侧三向零槽（实测槽数=%d）" % (f8.get_animation_names().size() if f8 != null else -1)):
+		f8_failed += 1
+
+	# ---- B2：fps／loop 逐项不变 ----
+	var f8_b2 := true
+	for f8_f2 in f8_facs:
+		if not is_equal_approx(f8.get_animation_speed("idle_" + f8_f2), 3.0) or not f8.get_animation_loop("idle_" + f8_f2):
+			f8_b2 = false
+		if not is_equal_approx(f8.get_animation_speed("walk_" + f8_f2), 12.0) or not f8.get_animation_loop("walk_" + f8_f2):
+			f8_b2 = false
+		if not is_equal_approx(f8.get_animation_speed("attack_" + f8_f2), 12.0) or f8.get_animation_loop("attack_" + f8_f2):
+			f8_b2 = false
+		if not is_equal_approx(f8.get_animation_speed("die_" + f8_f2), 6.0) or f8.get_animation_loop("die_" + f8_f2):
+			f8_b2 = false
+	f8_checked += 1
+	if not Dev.check(f8_b2, "facing8", "B2 fps／loop 逐项同值（idle 3.0/true・walk 12.0/true・attack 12.0/false・die 6.0/false）"):
+		f8_failed += 1
+
+	# ---- B5：借命三档同对象 ----
+	var f8_b5 := Assets.hero_frames("youth") == Assets.hero_frames("middle") and Assets.hero_frames("middle") == Assets.hero_frames("old")
+	f8_checked += 1
+	if not Dev.check(f8_b5, "facing8", "B5 hero_frames 三档返回同一 SpriteFrames 对象（引用相等）"):
+		f8_failed += 1
+
+	# ---- C1：128×640／70 格有内容／10 格全透明 ----
+	var f8_filled := 0
+	var f8_empty := 0
+	for f8_r in 20:
+		for f8_c in 4:
+			var f8_has := false
+			for f8_y in 32:
+				for f8_x in 32:
+					if f8_page.get_pixel(f8_c * 32 + f8_x, f8_r * 32 + f8_y).a > 0.0:
+						f8_has = true
+						break
+				if f8_has:
+					break
+			if f8_has:
+				f8_filled += 1
+			else:
+				f8_empty += 1
+	var f8_b1c := f8_page.get_width() == 128 and f8_page.get_height() == 640 and f8_filled == 70 and f8_empty == 10
+	f8_checked += 1
+	if not Dev.check(f8_b1c, "facing8", "C1 占位页 128×640・80 格中 70 有内容／10 全透明（实测 %d×%d 有内容=%d 全透明=%d）" % [f8_page.get_width(), f8_page.get_height(), f8_filled, f8_empty]):
+		f8_failed += 1
+
+	# ---- C4：色数 ≤10（含透明）・alpha 只 0/255 ----
+	var f8_cols := {}
+	var f8_bad_a := 0
+	for f8_y2 in 640:
+		for f8_x2 in 128:
+			var f8_p := f8_page.get_pixel(f8_x2, f8_y2)
+			if f8_p.a != 0.0 and f8_p.a != 1.0:
+				f8_bad_a += 1
+			f8_cols[f8_p.to_rgba32()] = true
+	var f8_b4c := f8_cols.size() <= 10 and f8_bad_a == 0
+	f8_checked += 1
+	if not Dev.check(f8_b4c, "facing8", "C4 用色集合（含透明）≤10 且无半透明（实测色数=%d・非 0/255 alpha 像素=%d）" % [f8_cols.size(), f8_bad_a]):
+		f8_failed += 1
+
+	# ---- C5：连续两次生成逐像素全等 ----
+	var f8_page2: Image = Assets._hero_placeholder_tex(true).get_image()
+	var f8_b5c := f8_page.get_data() == f8_page2.get_data()
+	f8_checked += 1
+	if not Dev.check(f8_b5c, "facing8", "C5 两次生成占位页逐像素全等（diff=0）"):
+		f8_failed += 1
+
+	# ---- C2a：五个真朝向 idle 首帧两两逐像素不同 ----
+	var f8_b2c := true
+	for f8_i in f8_facs.size():
+		for f8_j in range(f8_i + 1, f8_facs.size()):
+			var f8_ca := f8_page.get_region(Rect2i(0, f8_i * 128, 32, 32))
+			var f8_cb := f8_page.get_region(Rect2i(0, f8_j * 128, 32, 32))
+			if f8_ca.get_data() == f8_cb.get_data():
+				f8_b2c = false
+	f8_checked += 1
+	if not Dev.check(f8_b2c, "facing8", "C2a 五个真朝向 idle 首帧两两逐像素不同（像素差 >0）"):
+		f8_failed += 1
+
+	# ---- C2b：同朝向四族首帧「只差位移」——标记形状相同、位移互不相同 ----
+	var f8_b2d := true
+	for f8_i2 in f8_facs.size():
+		var f8_shapes := {}
+		var f8_origins := {}
+		for f8_m2 in f8_fams.size():
+			var f8_cell := f8_page.get_region(Rect2i(0, f8_i2 * 128 + f8_m2 * 32, 32, 32))
+			var f8_pts := []
+				# 99＝min 归约初值・非未命中哨兵（禁止事项那条哨兵指「扫到未命中」的占位值）・取不到标记当场由下方 f8_shapes.size() != 1 破・第二道兜底＝f8_origins.size() != 4
+			var f8_min := Vector2i(99, 99)
+			for f8_yy in 32:
+				for f8_xx in 32:
+					if f8_xx > 0 and f8_xx < 31 and f8_yy > 0 and f8_yy < 31:
+						var f8_q := f8_cell.get_pixel(f8_xx, f8_yy)
+						if f8_q.is_equal_approx(Assets.HERO_EDGE):
+							f8_pts.append(Vector2i(f8_xx, f8_yy))
+							f8_min.x = mini(f8_min.x, f8_xx)
+							f8_min.y = mini(f8_min.y, f8_yy)
+			var f8_rel := []
+			for f8_pt in f8_pts:
+				f8_rel.append(f8_pt - f8_min)
+			f8_shapes[str(f8_rel)] = true
+			f8_origins[str(f8_min)] = true
+		if f8_shapes.size() != 1 or f8_origins.size() != 4:
+			f8_b2d = false
+	f8_checked += 1
+	if not Dev.check(f8_b2d, "facing8", "C2b 同朝向四族首帧：标记形状全同、位移四者互不相同（只差位移）"):
+		f8_failed += 1
+
+	# ---- C3：🔴 拆成两腿量两件事（主理人 台账 §四十六 裁定・原 SPR45 v3 §三-1 那份单已物理删除）・仍只计 1 条（F8_DECLARED 不变）----
+	# C3-a 占位页腿＝回退路径的镜像轴（口径与旧文一字不动：32×32・%32 对齐・轴 16px・70 对）
+	# C3-b 图集腿＝`hero_frames()` 实际帧的几何（region 128×128・%128 对齐・轴 64px・r3/r4 八格互不相同）
+	#      ⛔ 断任何 `left*`／`downleft`／`upleft` 动画名——生产里不存在（现依 **v4 §一·五** 的 flip_h 口径・我 台账 §四十六 那句已作废）
+	var f8_pairs := 0
+	var f8_ok3a := true
+	for f8_i3 in f8_facs.size():
+		for f8_m3 in f8_fams.size():
+			var f8_row := f8_i3 * f8_fams.size() + f8_m3
+			var f8_fm: String = f8_fams[f8_m3]
+			var f8_nc := 2 if f8_fm == "idle" else 4
+			for f8_k in f8_nc:
+				var f8_rx := f8_k * 32
+				var f8_ry := f8_row * 32
+				if f8_rx % 32 != 0 or f8_ry % 32 != 0:
+					f8_ok3a = false
+				var f8_reg := f8_page.get_region(Rect2i(f8_rx, f8_ry, 32, 32))
+				var f8_m16 := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+				var f8_mr := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+				for f8_ya in 32:
+					for f8_xa in 32:
+						f8_m16.set_pixel(31 - f8_xa, f8_ya, f8_reg.get_pixel(f8_xa, f8_ya))
+						var f8_src := 2 * f8_rx + 31 - (f8_rx + f8_xa)
+						f8_mr.set_pixel(f8_xa, f8_ya, f8_page.get_pixel(f8_src, f8_ry + f8_ya))
+				if f8_m16.get_data() != f8_mr.get_data():
+					f8_ok3a = false
+				f8_pairs += 1
+	var f8_ok3b := true
+	var f8_frames_b := 0
+	var f8_axis_ok := true
+	var f8_cells := {}
+	var f8_atlas_tex: Texture2D = Assets._hero_atlas_tex()
+	var f8_apage: Image = f8_atlas_tex.get_image() if f8_atlas_tex != null else null
+	for f8_f3 in f8_facs:
+		for f8_m3b in f8_fams:
+			var f8_an := "%s_%s" % [f8_m3b, f8_f3]
+			for f8_kb in f8.get_frame_count(f8_an):
+				var f8_at: AtlasTexture = f8.get_frame_texture(f8_an, f8_kb) as AtlasTexture
+				f8_frames_b += 1
+				if f8_at == null or f8_at.region.size != Vector2(128, 128) \
+						or int(f8_at.region.position.x) % 128 != 0 or int(f8_at.region.position.y) % 128 != 0:
+					f8_ok3b = false
+					continue
+				if int(f8_at.region.size.x) / 2 != 64:
+					f8_axis_ok = false
+				var f8_cr := Vector2i(int(f8_at.region.position.x) / 128, int(f8_at.region.position.y) / 128)
+				if f8_cr.x > 3 or f8_cr.y > 5:
+					f8_ok3b = false
+				if (f8_cr.y == 3 or f8_cr.y == 4) and not f8_cells.has(f8_cr):
+					f8_cells[f8_cr] = f8_apage.get_region(Rect2i(f8_cr.x * 128, f8_cr.y * 128, 128, 128)) \
+							if f8_apage != null else null
+	# r3／r4 用掉的格必须**两两逐像素不同**＝图集里不存在镜像复制格（左侧靠运行时 flip_h・⛔ 另有左格）
+	var f8_ckeys := f8_cells.keys()
+	for f8_ci in f8_ckeys.size():
+		for f8_cj in range(f8_ci + 1, f8_ckeys.size()):
+			var f8_ia: Image = f8_cells[f8_ckeys[f8_ci]]
+			var f8_ib: Image = f8_cells[f8_ckeys[f8_cj]]
+			if f8_ia == null or f8_ib == null or f8_ia.get_data() == f8_ib.get_data():
+				f8_ok3b = false
+	f8_checked += 1
+	if not Dev.check(f8_ok3a and f8_pairs == 70 and f8_ok3b and f8_axis_ok and f8_frames_b == 70, "facing8",
+			"C3 本件量两件事・C3-a 占位页腿（回退路径）＝70 对 32×32 格对齐・格心镜像轴 16px 逐像素全等（实测对数=%d・%s）・C3-b 图集腿＝70 帧 region 128×128・%%128 对齐・轴 64px・r3/r4 用格 %d 枚两两不同（实测帧=%d・几何=%s・轴=%s）" % [
+				f8_pairs, "ok" if f8_ok3a else "RED", f8_cells.size(), f8_frames_b,
+				"ok" if f8_ok3b else "RED", "ok" if f8_axis_ok else "RED"]):
+		f8_failed += 1
+
+	# ---- C3b：左三向槽名映射到右三向（flip_h 复用） ----
+	var f8_map_ok := true
+	for f8_lf2 in ["left", "downleft", "upleft"]:
+		player._facing = f8_lf2
+		var f8_want3: String = {"left": "right", "downleft": "downright", "upleft": "upright"}[f8_lf2]
+		if player._hero_anim("walk") != "walk_" + f8_want3 or player._hero_anim("attack") != "attack_" + f8_want3:
+			f8_map_ok = false
+	player._facing = "down"
+	f8_checked += 1
+	if not Dev.check(f8_map_ok, "facing8", "C3b 左三向槽名复用右三向（left→right／downleft→downright／upleft→upright）"):
+		f8_failed += 1
+
+	# ---- A1：8 个代表向量 → 8 个互不相同的正确朝向 ----
+	var f8_a1 := true
+	var f8_seen := {}
+	var f8_expect := ["right", "downright", "down", "downleft", "left", "upleft", "up", "upright"]
+	for f8_a in 8:
+		var f8_v := Vector2(cos(deg_to_rad(45.0 * f8_a)), sin(deg_to_rad(45.0 * f8_a)))
+		var f8_got: String = player._dir_to_facing(f8_v)
+		f8_seen[f8_got] = true
+		if f8_got != f8_expect[f8_a]:
+			f8_a1 = false
+	if f8_seen.size() != 8:
+		f8_a1 = false
+	f8_checked += 1
+	if not Dev.check(f8_a1, "facing8", "A1 八扇区映射：0/45/…/315° → right/downright/down/downleft/left/upleft/up/upright，8/8 命中且互不相同"):
+		f8_failed += 1
+
+	# ---- A1b：8 条边界向量 ⇒ 归属确定（两次同结果）且落在该边界两侧扇区之一 ----
+	# 🔴 Vector2 分量是 float32：tan22.5° 取不到与 `_TAN225`（float64）逐位相等的值 ⇒「恰在边界上」这一态经
+	#    Vector2 不可达，开闭由舍入决定；故 A1b 只判「确定 ＋ 归属落在相邻两扇区内」，开闭方向由 A1d 验。
+	var f8_a1b := true
+	for f8_b in 8:
+		var f8_bv := Vector2(cos(deg_to_rad(22.5 + 45.0 * f8_b)), sin(deg_to_rad(22.5 + 45.0 * f8_b)))
+		var f8_g1: String = player._dir_to_facing(f8_bv)
+		var f8_g2: String = player._dir_to_facing(f8_bv)
+		if f8_g1 != f8_g2:
+			f8_a1b = false
+		if f8_g1 != f8_expect[f8_b] and f8_g1 != f8_expect[(f8_b + 1) % 8]:
+			f8_a1b = false
+	f8_checked += 1
+	if not Dev.check(f8_a1b, "facing8", "A1b 22.5°/67.5°/…/337.5° 边界向量：两次调用同结果且归属落在该边界两侧扇区之一"):
+		f8_failed += 1
+
+	# ---- A1d：边界两侧各偏 0.001°（＝1.745e-5 rad）⇒ 顺时针侧＝下一扇区、逆时针侧＝上一扇区 ----
+	var f8_a1d := true
+	for f8_bd in 8:
+		var f8_bv2 := Vector2(cos(deg_to_rad(22.5 + 45.0 * f8_bd)), sin(deg_to_rad(22.5 + 45.0 * f8_bd)))
+		if player._dir_to_facing(f8_bv2.rotated(deg_to_rad(1e-3))) != f8_expect[(f8_bd + 1) % 8]:
+			f8_a1d = false
+		if player._dir_to_facing(f8_bv2.rotated(deg_to_rad(-1e-3))) != f8_expect[f8_bd]:
+			f8_a1d = false
+	f8_checked += 1
+	if not Dev.check(f8_a1d, "facing8", "A1d 边界两侧各偏 0.001°（＝1.745e-5 rad）：顺时针侧＝顺时针下一扇区、逆时针侧＝上一扇区（8/8）"):
+		f8_failed += 1
+
+	# ---- A1c：同一输入两次调用同结果（无状态） ----
+	var f8_a1c := true
+	for f8_c2 in 8:
+		var f8_v2 := Vector2(cos(deg_to_rad(45.0 * f8_c2 + 7.0)), sin(deg_to_rad(45.0 * f8_c2 + 7.0)))
+		if player._dir_to_facing(f8_v2) != player._dir_to_facing(f8_v2):
+			f8_a1c = false
+	f8_checked += 1
+	if not Dev.check(f8_a1c, "facing8", "A1c 同一输入两次调用同结果（`_dir_to_facing` 无状态）"):
+		f8_failed += 1
+
+	# ---- A4：翻转只由朝向决定；停步与移动两来源同判 ----
+	var f8_a4 := true
+	var f8_save_facing: String = player._facing
+	var f8_save_last: String = player._last_facing
+	var f8_save_aim: Vector2 = player._aim
+	var f8_save_vel := player.velocity
+	var f8_save_anim: String = player.sprite.animation
+	var f8_save_flip: bool = player.sprite.flip_h
+	for f8_d in 8:
+		var f8_dv := Vector2(cos(deg_to_rad(45.0 * f8_d)), sin(deg_to_rad(45.0 * f8_d)))
+		var f8_want_flip: bool = f8_expect[f8_d] in ["left", "downleft", "upleft"]
+		player.velocity = Vector2.ZERO
+		player._aim = f8_dv
+		player._update_anim(Game.FIXED_DT)
+		if player.sprite.flip_h != f8_want_flip:
+			f8_a4 = false
+		player.velocity = f8_dv * 100.0
+		player._update_anim(Game.FIXED_DT)
+		if player.sprite.flip_h != f8_want_flip or player._facing != f8_expect[f8_d]:
+			f8_a4 = false
+	f8_checked += 1
+	if not Dev.check(f8_a4, "facing8", "A4 翻转只由朝向决定（左三向 true）・停步与移动两来源同判 8/8"):
+		f8_failed += 1
+
+	# ---- A3：停步按准星——左下 135° ⇒ downleft ＋ flip_h=true；225° ⇒ upleft ＋ flip_h=true ----
+	player.velocity = Vector2.ZERO
+	player._aim = Vector2(cos(deg_to_rad(135.0)), sin(deg_to_rad(135.0)))
+	player._update_anim(Game.FIXED_DT)
+	var f8_a3: bool = player._facing == "downleft" and player.sprite.flip_h
+	player._aim = Vector2(cos(deg_to_rad(225.0)), sin(deg_to_rad(225.0)))
+	player._update_anim(Game.FIXED_DT)
+	if player._facing != "upleft" or not player.sprite.flip_h:
+		f8_a3 = false
+	f8_checked += 1
+	if not Dev.check(f8_a3, "facing8", "A3 速度=0＋准星 135°（左下）⇒ downleft ＋ flip_h=true；225° ⇒ upleft ＋ flip_h=true"):
+		f8_failed += 1
+
+	# ---- A3b：准星 (0,0) ⇒ 朝向保持上一次 ----
+	player._facing = "upright"
+	player._last_facing = "upright"
+	player.velocity = Vector2.ZERO
+	player._aim = Vector2.ZERO
+	player._update_anim(Game.FIXED_DT)
+	var f8_a3b: bool = player._facing == "upright"
+	f8_checked += 1
+	if not Dev.check(f8_a3b, "facing8", "A3b 速度=0 且准星 (0,0) ⇒ 朝向保持上一次（⛔ 归零或回落 down）"):
+		f8_failed += 1
+
+	# ---- B3：帧数工具同值 ----
+	player._facing = "down"
+	var f8_b3: bool = is_equal_approx(player._attack_anim_len(), 4.0 / 12.0) and player._attack_last_cell() == 3
+	player.sprite.animation = player._hero_anim("walk")
+	f8_b3 = f8_b3 and is_equal_approx(player._walk_cycle_len(), 4.0 / 12.0)
+	f8_checked += 1
+	if not Dev.check(f8_b3, "facing8", "B3 帧数工具同值：attack 时长=4/12・末帧=3・walk 周期=4/12"):
+		f8_failed += 1
+
+	# ---- A2：边界 ±3° 往返 20 次 ⇒ 朝向变化次数 ≤2（跨物理帧・走 `_update_anim` 状态机） ----
+	var f8_a2 := false
+	var f8_changes := 0
+	if player != null and not player.dead:
+		player.set_physics_process(false)
+		player._last_facing = "right"
+		player._facing = "right"
+		player.velocity = Vector2.ZERO
+		var f8_prev := "right"
+		var f8_base := Vector2(cos(deg_to_rad(22.5)), sin(deg_to_rad(22.5)))
+		for f8_s in 40:
+			player._aim = f8_base.rotated(deg_to_rad(-3.0 if f8_s % 2 == 0 else 3.0))
+			await get_tree().physics_frame
+			player._update_anim(Game.FIXED_DT)
+			if player._facing != f8_prev:
+				f8_changes += 1
+				f8_prev = player._facing
+		player.set_physics_process(true)
+		f8_a2 = f8_changes <= 2
+	f8_checked += 1
+	if not Dev.check(f8_a2, "facing8", "A2 22.5° 边界 ±3° 往返 20 次（跨物理帧喂向量序列）⇒ 朝向变化次数 ≤2（实测=%d）" % f8_changes):
+		f8_failed += 1
+	# ---- A2b：移动态（|v|＝100・> 阈值 8.0）22.5° 边界 ±3° 往返 20 次 ⇒ `_facing` 与 `sprite.flip_h` 各自变化 ≤2 ----
+	var f8_a2b := false
+	var f8_changes_b := 0
+	var f8_flip_changes := 0
+	var f8_walk_hits := 0
+	if player != null and not player.dead:
+		player.set_physics_process(false)
+		player._last_facing = "right"
+		player._facing = "right"
+		var f8_prev_b := "right"
+		var f8_prev_flip: bool = player.sprite.flip_h
+		var f8_base_b := Vector2(cos(deg_to_rad(22.5)), sin(deg_to_rad(22.5)))
+		for f8_sb in 40:
+			var f8_vb: Vector2 = f8_base_b.rotated(deg_to_rad(-3.0 if f8_sb % 2 == 0 else 3.0)) * 100.0
+			player.velocity = f8_vb
+			player._aim = f8_vb
+			await get_tree().physics_frame
+			player._update_anim(Game.FIXED_DT)
+			if player.sprite.animation.begins_with("walk_"):
+				f8_walk_hits += 1
+			if player._facing != f8_prev_b:
+				f8_changes_b += 1
+				f8_prev_b = player._facing
+			if player.sprite.flip_h != f8_prev_flip:
+				f8_flip_changes += 1
+				f8_prev_flip = player.sprite.flip_h
+		player.set_physics_process(true)
+		f8_a2b = f8_changes_b <= 2 and f8_flip_changes <= 2 and f8_walk_hits > 0
+	f8_checked += 1
+	if not Dev.check(f8_a2b, "facing8", "A2b 移动态 |v|=100・22.5° 边界 ±3° 往返 20 次（跨物理帧）⇒ `_facing` 变化 ≤2 且 `sprite.flip_h` 变化 ≤2 且 walk 槽命中帧 >0（实测 %d/%d/%d）" % [f8_changes_b, f8_flip_changes, f8_walk_hits]):
+		f8_failed += 1
+
+	# ---- B4：attack 窗口内持续给移动输入 ⇒ 动画保持 attack_<朝向> 且 _sp_blocks_walk > 0 ----
+	var f8_b4 := false
+	if player != null and not player.dead:
+		var f8_save_probe: bool = player._stance_probe
+		var f8_save_blocks: int = player._sp_blocks_walk
+		var f8_save_st: float = player._stance_t
+		var f8_save_an2: String = player.sprite.animation
+		player._stance_probe = true
+		player._facing = "down"
+		player._stance_open()
+		player.sprite.play(player._hero_anim("attack"))
+		player.sprite.pause()
+		player.velocity = Vector2(0, 100)
+		player._update_anim(Game.FIXED_DT)
+		player._update_anim(Game.FIXED_DT)
+		f8_b4 = player.sprite.animation.begins_with("attack") and player._sp_blocks_walk > f8_save_blocks
+		player._stance_probe = f8_save_probe
+		player._sp_blocks_walk = f8_save_blocks
+		player._stance_t = f8_save_st
+		player.sprite.animation = f8_save_an2
+	f8_checked += 1
+	if not Dev.check(f8_b4, "facing8", "B4 架式窗口内喂移动输入 ⇒ 动画仍 attack_<朝向> 且 `_sp_blocks_walk` 计数增加"):
+		f8_failed += 1
+
+	# ---- 还原 ----
+	player._facing = f8_save_facing
+	player._last_facing = f8_save_last
+	player._aim = f8_save_aim
+	player.velocity = f8_save_vel
+	player.sprite.animation = f8_save_anim
+	player.sprite.flip_h = f8_save_flip
+
+	Dev.check(f8_checked == F8_DECLARED, "facing8", "自校验失败: checked(%d) != declared(%d)" % [f8_checked, F8_DECLARED])
+	print("[SMOKE-FACING8] done checked=%d declared=%d failed=%d a2_changes=%d" % [
+		f8_checked, F8_DECLARED, f8_failed, f8_changes])
+
+
+## SPR45 **v4 §四**・hero128 图集接线探针（不与 facing8 混计・自有 declared/done 行）・原 v3 §三-3 那份单已物理删除
+## 五条判据来源：§4-1 S1 在册＋512×768／S2 帧数 70＋回退在册・§4-2 S3 两类分级（**v5 §二 换档＝真 13／静 7**・
+##                **S47-R 件二 换档＝真 15／静 5**・静帧逐字点名）
+##                §4-3 S4 名单制退化判红・§4-4 S5 尺自检（活体对照 R-45-65）・§4-0 无条件调用（⛔ 静默无覆盖）
+const _HA_DECLARED := 5
+# 🔴 v4 §4-3・名单写死（⛔ 运行时从 `HERO_ATLAS_ROW` 反推：反推会让映射表的改动悄悄把红变成绿）
+#    v5 §二（`0bd9acc6`）＝图集置换 v3b 后 die 行改逐格 c0→c3 ⇒ die 5 槽从静帧名单移入真逐帧名单
+#    🔴 S47-R 件二（12-12）＝图集再置换为 v3 靴色版（md5-8 `852447ea`）・`HERO_ATLAS_SPREAD_ROWS` 加 r1／r2
+#    ⇒ walk_down／walk_up 从静帧名单移入真逐帧名单（盘上依据＝assets.gd 台账行的 r1／r2 逐格 md5 四格互异）
+const _HA_REAL_SLOTS := ["attack_down", "attack_downright", "attack_right", "attack_up", "attack_upright",
+		"walk_down", "walk_downright", "walk_right", "walk_up", "walk_upright",
+		"die_down", "die_downright", "die_right", "die_up", "die_upright"]
+const _HA_STATIC_SLOTS := ["idle_down", "idle_downright", "idle_right", "idle_up", "idle_upright"]
+var _ha_checked := 0
+var _ha_failed := 0
+
+func _smoke_hero_atlas_probe() -> void:
+	_ha_checked = 0
+	_ha_failed = 0
+	var facs := ["down", "downright", "right", "upright", "up"]
+	var fams := ["idle", "walk", "attack", "die"]
+	var f: SpriteFrames = Assets.hero_frames()
+	var atlas: Texture2D = Assets._hero_atlas_tex()
+	var on_disk := ResourceLoader.exists(Assets.HERO_ATLAS_PATH)
+
+	# S1 图集在册＋尺寸＋格对齐
+	var s1 := on_disk and atlas != null
+	var a_img: Image = null
+	if s1:
+		a_img = atlas.get_image()
+		s1 = a_img != null and a_img.get_width() == 512 and a_img.get_height() == 768
+	_ha_checked += 1
+	if not Dev.check(s1, "hero-atlas",
+			"S1 图集在册＝%s・取到=%s・IHDR=%s（应为 512×768・来源 %s）" % [
+				on_disk, atlas != null,
+				"%dx%d" % [a_img.get_width(), a_img.get_height()] if a_img != null else "NULL",
+				Assets.HERO_ATLAS_PATH]):
+		_ha_failed += 1
+
+	# S2 取图失败不静默：在册却仍拿到 32px 占位帧 ⇒ 红；不在册时本条必红（⛔ 拿回退路径充绿）
+	var s2 := atlas != null
+	var n_frame := 0
+	var n_128 := 0
+	var frames_by_anim := {}
+	for fa in facs:
+		for fm in fams:
+			var an := "%s_%s" % [fm, fa]
+			var arr: Array = []
+			for k in f.get_frame_count(an):
+				var at2: AtlasTexture = f.get_frame_texture(an, k) as AtlasTexture
+				n_frame += 1
+				if at2 != null and at2.region.size == Vector2(128, 128):
+					n_128 += 1
+				arr.append(at2)
+			frames_by_anim[an] = arr
+	s2 = s2 and n_frame == 70 and n_128 == 70 and Assets._cache.has("hero_ph")
+	_ha_checked += 1
+	if not Dev.check(s2, "hero-atlas",
+			"S2 帧源＝图集（非占位回退）・70 帧全为 128×128 region・且已缓存＝%s（实测帧=%d・128 帧=%d）・取图失败时本条判红不退回" % [
+				Assets._cache.has("hero_ph"), n_frame, n_128]):
+		_ha_failed += 1
+
+	# S3 两类分级（v4 §4-2・判据＝相邻帧 region）・静帧 5 条槽名**逐字点名**（＝「如实标注」的落盘形态）
+	#    v5 §二：die 行在 v3b 里 c0→c3 已是四张不同图 ⇒ 分级从「真 8／静 12」换成「**真 13／静 7**」
+	#    🔴 S47-R 件二（12-12）：图集换 v3 靴色版＋`HERO_ATLAS_SPREAD_ROWS` 加 r1／r2 ⇒ walk_down／walk_up 转真逐帧
+	#       ⇒ 分级换成「**真 15／静 5**」（＝主理人裁定书 §裁定-2 的预测值・实测不等则本条判红、⛔ 迁就数字）
+	var n_real := 0
+	var n_static := 0
+	var static_names: Array[String] = []
+	for an3 in frames_by_anim.keys():
+		var fr: Array = frames_by_anim[an3]
+		var has_real := false
+		var all_same := true
+		for i3 in fr.size() - 1:
+			var b0: AtlasTexture = fr[i3]
+			var b1: AtlasTexture = fr[i3 + 1]
+			if b0 == null or b1 == null:
+				all_same = false
+			elif b0.region != b1.region:
+				has_real = true
+				all_same = false
+		if has_real:
+			n_real += 1
+		elif all_same and fr.size() >= 2:
+			n_static += 1
+			static_names.append(String(an3))
+	static_names.sort()
+	var s3 := n_real == 15 and n_static == 5 and n_real + n_static == 20
+	_ha_checked += 1
+	if not Dev.check(s3, "hero-atlas",
+			"S3 两类分级＝真逐帧 %d（r1／r2／r3／r4／r5 系）・静帧 %d（**如实登记、不计入绿**）＝%s" % [
+				n_real, n_static, ", ".join(static_names)]):
+		_ha_failed += 1
+
+	# S4 退化判红（v4 §4-3・名单**写死**・⛔ 从 HERO_ATLAS_ROW 运行时反推——反推会让映射改动把红变成绿）
+	var degenerate: Array[String] = []
+	for dr in _HA_REAL_SLOTS:
+		var frd: Array = frames_by_anim.get(dr, [])
+		for i4 in frd.size() - 1:
+			var d0: AtlasTexture = frd[i4]
+			var d1: AtlasTexture = frd[i4 + 1]
+			if d0 != null and d1 != null and d0.region == d1.region:
+				degenerate.append("%s f%d→f%d 真动画退化成同 region" % [dr, i4, i4 + 1])
+	for ds in _HA_STATIC_SLOTS:
+		var frs: Array = frames_by_anim.get(ds, [])
+		for i5 in frs.size() - 1:
+			var e0: AtlasTexture = frs[i5]
+			var e1: AtlasTexture = frs[i5 + 1]
+			if e0 != null and e1 != null and e0.region != e1.region:
+				degenerate.append("%s f%d→f%d 静帧槽出现异 region（映射表被改）" % [ds, i5, i5 + 1])
+	_ha_checked += 1
+	if not Dev.check(degenerate.is_empty(), "hero-atlas",
+			"S4 名单制退化判红＝%d 条（真 15 槽须相邻异 region・静 5 槽须相邻同 region）・静帧行同 region **不判红**（素材现状・由 S3 点名）%s" % [
+				degenerate.size(), "" if degenerate.is_empty() else " → " + " | ".join(degenerate)]):
+		_ha_failed += 1
+
+	# S5 尺自检・活体对照（R-45-65）：已知「同图」对照物 vs 已知「真逐帧」对照物
+	var r0: Array = frames_by_anim["idle_down"]
+	var r3: Array = frames_by_anim["walk_right"]
+	var ctl_same := r0.size() >= 2 and r0[0] != null and r0[1] != null \
+			and (r0[0] as AtlasTexture).region == (r0[1] as AtlasTexture).region
+	var ctl_diff := r3.size() >= 4 and r3[0] != null and r3[1] != null \
+			and (r3[0] as AtlasTexture).region != (r3[1] as AtlasTexture).region
+	var s5 := ctl_same and ctl_diff
+	_ha_checked += 1
+	if not Dev.check(s5, "hero-atlas",
+			"S5 尺自检（活体对照）・同图对照物 idle_down c0/c1 同 region＝%s・真逐帧对照物 walk_right c0/c1 异 region＝%s（两者必须一真一假，否则尺失效）" % [
+				ctl_same, ctl_diff]):
+		_ha_failed += 1
+
+	Dev.check(_ha_checked == _HA_DECLARED, "hero-atlas", "自校验失败: checked(%d) != declared(%d)" % [_ha_checked, _HA_DECLARED])
+	print("[SMOKE-HERO-ATLAS] done checked=%d declared=%d failed=%d real=%d static=%d degenerate=%d static_names=%s" % [
+		_ha_checked, _HA_DECLARED, _ha_failed, n_real, n_static, degenerate.size(), ",".join(static_names)])
+

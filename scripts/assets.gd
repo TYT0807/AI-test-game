@@ -5,6 +5,7 @@ extends Node
 const T_JIE_SHOU_OVERLAY := preload("res://resources/texture/jie_shou_overlay.png")
 const T_SLUG := preload("res://resources/texture/wraithswarm.png")
 const T_TURRET := preload("res://resources/texture/浮游炮.png")
+const T_BELL_GHOST := preload("res://resources/texture/bell_ghost_B.png")
 const T_BOOM := preload("res://resources/texture/爆炸特效.png")
 const T_TILES := preload("res://resources/texture/瓦片.png")
 const T_DYN := preload("res://resources/texture/动态瓦片.png")
@@ -106,6 +107,10 @@ const MONSTER_NAMES := [
 	"skeleton_king", "demon", "dragon", "shadow",
 ]
 
+const MONSTER_TEX_DIR := "res://resources/texture/monsters/"
+const MONSTER_WALK_CELL := 32
+const MONSTER_WALK_FPS := 8.0
+
 const GEN_NAMES := [
 	"wpn_zhushan", "wpn_liechi", "wpn_guanglei", "wpn_fushe",
 	"door_closed", "door_open", "stairs", "chest_closed", "chest_open", "pedestal",
@@ -113,6 +118,8 @@ const GEN_NAMES := [
 	"relic_mag", "relic_eye", "relic_radar", "relic_drone", "relic_heart",
 	# 第二轮扩展：道具 / 商人皮肤 / 图标
 	"prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike", "prop_pillar", "secret_wall",
+	# S46 补登记：`prop.gd:40` 一直在取 `prop_ + kind`、盘上 `prop_vine.png` 早有，漏登记＝隐形碰撞墙。
+	"prop_vine",
 	"merchant_0", "merchant_1", "merchant_2",
 	"icon_chain", "icon_guard", "icon_dice", "icon_venom",
 	# Sprint 4：挑战因子 / 残响共鸣 / 词缀头顶标记
@@ -166,7 +173,17 @@ func monster(name: String) -> Texture2D:
 	return monsters.get(name)
 
 
-## 单帧怪物动画：walk/die 各一帧（Bob 由代码做），保持与游魂聚合体接口一致
+## 可选附件：`monsters/<名>_walk.png`／`<名>_idle.png`。缺位返回 null，调用方即走单帧老行为。
+func _monster_attach(name: String, suffix: String) -> Texture2D:
+	var p := MONSTER_TEX_DIR + name + "_" + suffix + ".png"
+	if not ResourceLoader.exists(p):
+		return null
+	return load(p) as Texture2D
+
+
+## 怪物动画：默认 walk/die 各一帧（Bob 由代码做），保持与游魂聚合体接口一致。
+## 挂了 `_walk.png` 横条的怪 ⇒ walk 按 32px 切成多帧、8fps；挂了 `_idle.png` 的怪 ⇒ 多一档 idle，
+## 且 die 取 idle 那一帧（⛔ die 落回旧单帧＝怪一死就换成另一只）。
 func monster_frames(name: String) -> SpriteFrames:
 	var key := "mon_" + name
 	if _cache.has(key):
@@ -176,10 +193,21 @@ func monster_frames(name: String) -> SpriteFrames:
 	var tex: Texture2D = monster(name)
 	if tex == null:
 		tex = white_tex
-	f.add_animation("walk")
-	f.add_frame("walk", tex)
+	var strip: Texture2D = _monster_attach(name, "walk")
+	var idle: Texture2D = _monster_attach(name, "idle")
+	if strip != null:
+		var rects: Array = []
+		for i in maxi(1, int(strip.get_width()) / MONSTER_WALK_CELL):
+			rects.append(Rect2(float(i * MONSTER_WALK_CELL), 0.0, float(MONSTER_WALK_CELL), float(strip.get_height())))
+		_add_anim(f, strip, "walk", rects, MONSTER_WALK_FPS, true)
+	else:
+		f.add_animation("walk")
+		f.add_frame("walk", tex)
+	if idle != null:
+		f.add_animation("idle")
+		f.add_frame("idle", idle)
 	f.add_animation("die")
-	f.add_frame("die", tex)
+	f.add_frame("die", idle if idle != null else tex)
 	_cache[key] = f
 	return f
 
@@ -221,20 +249,149 @@ func slug_rect(col: int, row: int) -> Rect2:
 const HERO_CELL := 32
 const HERO_FILL := Color8(220, 213, 196, 255)
 const HERO_EDGE := Color8(26, 26, 31, 255)
+## 真八向占位页（SPR43 §4）：4 列 × 20 行 @32px ＝ 128×640。行序＝朝向序 × 族序（设计实稿 §3 表）。
+## ⛔ 落盘（⛔ save_png 到任何目录）・⛔ 新造颜色（只用 HERO_FILL／HERO_EDGE ＋ 透明底）
+## ⛔ 抗锯齿／半透明（alpha 只允许 0 或 255）・⛔ 时间源／随机源（幂等可重渲 C5）。
+const HERO_COLS := 4
+const HERO_ROWS := 20
+const HERO_FACINGS := ["down", "downright", "right", "upright", "up"]
+const HERO_FAMS := ["idle", "walk", "attack", "die"]
+## 方向标记（7×7 硬边位图，`#` ＝ HERO_EDGE）。同朝向四族**共用同一张**，族间只差位移（C2）。
+const _HERO_MARK := {
+	"down": [".......", ".......", ".......", "#######", ".#####.", "..###..", "...#..."],
+	"downright": ["#......", "##.....", "###....", "####...", "#####..", "######.", "#######"],
+	"right": ["...#...", "...##..", "#######", "#######", "#######", "...##..", "...#..."],
+	"upright": ["#######", "######.", "#####..", "####...", "###....", "##.....", "#......"],
+	"up": ["...#...", "..###..", ".#####.", "#######", ".......", ".......", "......."],
+}
 
 
-func _hero_placeholder_tex() -> ImageTexture:
-	if _cache.has("hero_ph_tex"):
+## ── hero128 图集接线（SPR45 **v5 单**＝在 v4 之上只加两刀）・唯一权威＝
+## `production/sprint-45/SPR45_实施单_编程侧_hero128接线v5.md`（md5-8 0bd9acc6）＋其前置
+## `SPR45_实施单_编程侧_hero128接线v4.md`（md5-8 f63fe5cb）・其余一律沿用 v4
+## 20 槽映射契约见 **v4 §一·五**（自含表）・v2／v3 两份施工单已由主理人 `rm`＝当作从来没有，⛔ 引旧号旧章
+## 盘上事实（刀＝`_tools/s47_r2/atlas_census_r1.py`（12-12 逐格现读）・更早＝
+## `_tools/spr44_scene/logs/_s45r67_v3b_check_v1.py` 与 12-08 那把 `_s45r47_silent_gate_v1.py`・
+## 尺＝逐格 128×128 RGBA 区域字节 md5）：
+## 🔴 **S47-R5**（12-12）现图集＝**腿脚铜锈＋新攻击行版**（md5-8 `ce6f7409`／85 459 B・来源＝`_tools/s47_r5/paste_atlas_r5.py` 把 18 枚已判收源件逐枚贴进件二那版・⛔ 缩放 ⛔ 改色）・其上一代＝**S47-R 件二**（12-12）**v3 靴色版**（md5-8 `852447ea`／89 189 B・来源
+## `_tools/spr47_art/s47_walk_v3/walk_h1_boots_v3_atlas.png`・由 v3b 只改 r1／r2 脚部带 y110..117 的靴像素而来）・
+## r1（正面 walk）／r2（背面 walk）／r3（侧身 walk）／r4（attack）／**r5（die）** 五行真逐帧・
+## r0＝idle 单格（`cc3e6b0b` 两遍＋c2／c3 全透 `fcd6bcb5`＝设计）・⇒ 全图唯一帧 **21** 枚（剔全透＝20・旧 v3b 是 14／13）。
+## 🔴 **S47-R5 换 18 格**＝r0c0／r0c1・r2 全行（c0..c3）・r3 全行・r4 全行・r5 全行（r1 整行与 r0c2／c3 ⛔ 动・现读逐格 hash 未变）・⛔ 把下行当现盘事实（下行＝**件二那一代**的逐格 hash・本轮 r2 已换）・
+## r1＝`7200ba97／73bc9b2e／cdf81d47／0177f669`・r2＝`ced39867／e5879ccc／57032833／95916876`（各四格互异）。
+## （🔴 **本轮回退路径＝`_tools/s47_r5/hero128_atlas_PRE_852447ea.png`**（＝件二版逐字节备份・`852447ea`／89 189 B）・更早一代 v3b＝md5-8 `c8e6dc5f`／49 317 B・12-12 前的落点・备份在 `_tools/s47_r2/hero128_atlas_PRE_c8e6dc5f.png`＝**更早一代・⛔ 当本轮回退路径）・
+##  ⚠️ 本图集**不在 git 版本控制内**（`git status` 显 `??`）・上面那份 R5 备份才是唯一回退路径。上一代 v2 图集＝唯一帧 10 枚）
+## ⇒ `AtlasTexture` **没有 `offset`**（4.7.2 自有属性只有 `atlas`／`region`／`margin`／`filter_clip`）・
+##    所以**图集侧不存在逐帧位移机制**：静帧行（自 S47-R 件二起只剩 **r0＝idle**）就**如实静止**、由探针 S3 逐槽点名登记，
+##    ⛔ 拿位移假装动画。将来若真有位移，只可能来自**图集格内烘好的像素**（拼装侧・v5 钩子），不来自代码。
+##    🔴 r5（die）自 **v5 §二**（图集置换为 v3b）起改逐格 c0→c3＝真逐帧・不再属静帧行。
+## ⛔ 生成位移过的像素副本・⛔ 碰 `HERO_CELL`／`_hero_placeholder_tex()`／`_hero_disp()`（回退路径要原样活着）。
+const HERO_ATLAS_CELL := 128
+const HERO_ATLAS_PATH := "res://resources/texture/hero128_atlas.png"
+## 族×朝向 → 图集行。🔴 斜向一律借 r3（唯一带腿动的 walk 行）：借它＝3 槽有真动画，
+## 按视角忠实映射到 r1/r2 会让斜向退化成静帧。代价（明写）＝3/4 视角看着像纯侧身＝素材现状。
+const HERO_ATLAS_ROW := {
+	"idle": {"_": 0},
+	"walk": {"down": 1, "up": 2, "downright": 3, "right": 3, "upright": 3},
+	"attack": {"_": 4},
+	"die": {"_": 5},
+}
+## 真逐帧行＝逐格取 c0..c3；其余行的各帧共用 c0（同 region＝同一张图・如实静止）。
+## 🔴 v5 §二（单 md5-8 `0bd9acc6`）把 r5 加入＝die 行在 v3b 里 c0→c3 已非同一张图（盘上依据＝逐格 region
+##    字节 md5 `3090de68／d5a5cb42／3607d55f／3607d55f`・c2→c3 是主理人允许的**定格重复**）。
+##    ⛔ 本表若回退成 [3, 4]，探针 S3 的 real=13／static=7 立即不可达（die 恒 c0＝四帧同 region）。
+## 🔴 **S47-R 件二**（12-12）把 r1／r2 加入＝图集换成 v3 靴色版后・正面／背面 walk 行各自 c0→c3 已是四张不同图
+##    （盘上依据＝上行 r1／r2 的逐格 md5・⛔ 与旧图集「r0＝r1 同一张图／r2 复制四遍」的形态已不同）。
+##    连带＝`_HA_REAL_SLOTS`／`_HA_STATIC_SLOTS` 换档・探针 S3 断言由「真 13／静 7」改「**真 15／静 5**」・
+##    ⛔ 本表若回退成 [3, 4, 5]，walk_down／walk_up 恒 c0＝四帧同 region＝S4 名单制会当场判退化红。
+const HERO_ATLAS_SPREAD_ROWS := [1, 2, 3, 4, 5]
+
+
+func _hero_atlas_row(fam: String, facing: String) -> int:
+	var m: Dictionary = HERO_ATLAS_ROW[fam]
+	return int(m.get(facing, m.get("_", 0)))
+
+
+## 取图集本体。拿不到 ⇒ **返回 null 并让调用方判红**（⛔ 静默退回占位块拿绿・见探针 S2）。
+func _hero_atlas_tex() -> Texture2D:
+	if _cache.has("hero_atlas_tex"):
+		return _cache["hero_atlas_tex"] as Texture2D
+	var t: Texture2D = null
+	if ResourceLoader.exists(HERO_ATLAS_PATH):
+		t = load(HERO_ATLAS_PATH) as Texture2D
+	if t == null:
+		push_error("assets・图集取不到＝%s（hero_frames 将退回 32px 占位页・新探针须判红）" % HERO_ATLAS_PATH)
+	_cache["hero_atlas_tex"] = t
+	return t
+
+
+## 一帧＝一张 `AtlasTexture`（**只有 `atlas`＋`region`**）・⛔ 复制像素・⛔ 拿 margin／负 region 冒充位移。
+func _hero_atlas_frames(tex: Texture2D, fam: String, facing: String, n: int) -> Array:
+	var row := _hero_atlas_row(fam, facing)
+	var spread: bool = row in HERO_ATLAS_SPREAD_ROWS
+	var out: Array = []
+	for col in n:
+		var c: int = col if spread else 0
+		var a := AtlasTexture.new()
+		a.atlas = tex
+		a.region = Rect2(c * HERO_ATLAS_CELL, row * HERO_ATLAS_CELL, HERO_ATLAS_CELL, HERO_ATLAS_CELL)
+		out.append(a)
+	return out
+
+
+func _hero_dir(facing: String) -> Vector2i:
+	match facing:
+		"down": return Vector2i(0, 1)
+		"downright": return Vector2i(1, 1)
+		"right": return Vector2i(1, 0)
+		"upright": return Vector2i(1, -1)
+		"up": return Vector2i(0, -1)
+	return Vector2i(0, 1)
+
+
+## 族内逐帧位移（像素）。四族**首帧**位移互不相同 ⇒ 同朝向四族首帧「只差位移」且两两可分（C2）。
+## idle 2 帧／walk 4 帧／attack 4 帧（横向突进）／die 4 帧（下坠）。
+func _hero_disp(fam: int, col: int) -> Vector2i:
+	match fam:
+		0: return Vector2i(0, col)
+		1: return Vector2i(0, -1 if col == 0 else col - 1)
+		2: return Vector2i(-2 + col, 0)
+		3: return Vector2i(0, 1 + col * 2)
+	return Vector2i.ZERO
+
+
+func _hero_cell(img: Image, ox: int, oy: int, facing: String, fam: int, col: int) -> void:
+	img.fill_rect(Rect2i(ox, oy, HERO_CELL, HERO_CELL), HERO_FILL)
+	img.fill_rect(Rect2i(ox, oy, HERO_CELL, 1), HERO_EDGE)
+	img.fill_rect(Rect2i(ox, oy + HERO_CELL - 1, HERO_CELL, 1), HERO_EDGE)
+	img.fill_rect(Rect2i(ox, oy, 1, HERO_CELL), HERO_EDGE)
+	img.fill_rect(Rect2i(ox + HERO_CELL - 1, oy, 1, HERO_CELL), HERO_EDGE)
+	var d := _hero_dir(facing)
+	var off := _hero_disp(fam, col)
+	var cx := ox + HERO_CELL / 2 + d.x * 4 + off.x - 3
+	var cy := oy + HERO_CELL / 2 + d.y * 4 + off.y - 3
+	var rows: Array = _HERO_MARK[facing]
+	for my in 7:
+		var line: String = rows[my]
+		for mx in 7:
+			if line[mx] == "#":
+				img.set_pixel(cx + mx, cy + my, HERO_EDGE)
+
+
+func _hero_placeholder_tex(force := false) -> ImageTexture:
+	if not force and _cache.has("hero_ph_tex"):
 		return _cache["hero_ph_tex"]
-	var img := Image.create(HERO_CELL, HERO_CELL, false, Image.FORMAT_RGBA8)
-	img.fill(HERO_FILL)
-	for i in HERO_CELL:
-		img.set_pixel(i, 0, HERO_EDGE)
-		img.set_pixel(i, HERO_CELL - 1, HERO_EDGE)
-		img.set_pixel(0, i, HERO_EDGE)
-		img.set_pixel(HERO_CELL - 1, i, HERO_EDGE)
+	var img := Image.create(HERO_CELL * HERO_COLS, HERO_CELL * HERO_ROWS, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for fi in HERO_FACINGS.size():
+		for mi in HERO_FAMS.size():
+			var row: int = fi * HERO_FAMS.size() + mi
+			var cols: int = 2 if HERO_FAMS[mi] == "idle" else HERO_COLS
+			for col in cols:
+				_hero_cell(img, col * HERO_CELL, row * HERO_CELL, HERO_FACINGS[fi], mi, col)
 	var t := ImageTexture.create_from_image(img)
-	_cache["hero_ph_tex"] = t
+	if not force:
+		_cache["hero_ph_tex"] = t
 	return t
 
 
@@ -243,16 +400,35 @@ func _hero_placeholder_tex() -> ImageTexture:
 func hero_frames(_stage := "youth") -> SpriteFrames:
 	if _cache.has("hero_ph"):
 		return _cache["hero_ph"]
-	var one: Rect2 = Rect2(0, 0, HERO_CELL, HERO_CELL)
+	var atlas: Texture2D = _hero_atlas_tex()
+	var use_atlas: bool = atlas != null
+	var tex: Texture2D = atlas if use_atlas else _hero_placeholder_tex()
 	var f := SpriteFrames.new()
 	f.remove_animation("default")
-	_add_anim(f, _hero_placeholder_tex(), "idle", [one, one], 3.0, true)
-	_add_anim(f, _hero_placeholder_tex(), "walk_down", [one, one, one, one], 12.0, true)
-	_add_anim(f, _hero_placeholder_tex(), "walk_up", [one, one, one, one], 12.0, true)
-	_add_anim(f, _hero_placeholder_tex(), "walk_side", [one, one, one, one], 12.0, true)
-	_add_anim(f, _hero_placeholder_tex(), "attack", [one, one, one, one], 12.0, false)
-	_add_anim(f, _hero_placeholder_tex(), "die", [one, one, one, one], 6.0, false)
-	_cache["hero_ph"] = f
+	for fi in HERO_FACINGS.size():
+		for mi in HERO_FAMS.size():
+			var fam: String = HERO_FAMS[mi]
+			var row: int = fi * HERO_FAMS.size() + mi
+			var cols: int = 2 if fam == "idle" else HERO_COLS
+			var rects: Array = []
+			if use_atlas:
+				rects = _hero_atlas_frames(tex, fam, HERO_FACINGS[fi], cols)
+			else:
+				for col in cols:
+					rects.append(Rect2(col * HERO_CELL, row * HERO_CELL, HERO_CELL, HERO_CELL))
+			var fps := 3.0
+			var looped := true
+			if fam == "walk":
+				fps = 12.0
+			elif fam == "attack":
+				fps = 12.0
+				looped = false
+			elif fam == "die":
+				fps = 6.0
+				looped = false
+			_add_anim(f, tex, "%s_%s" % [fam, HERO_FACINGS[fi]], rects, fps, looped)
+	if use_atlas:
+		_cache["hero_ph"] = f
 	return f
 
 
@@ -290,6 +466,7 @@ func xicon(key: String) -> Texture2D:
 	if t:
 		return t
 	if ICON_RECTS.has(key):
+		push_warning("[S47-XICON-FALLBACK] key=%s 落回旧图集（generated/icon_%s.png 缺失）" % [key, key])
 		return icon(key)
 	push_warning("[assets] 图标缺失：%s" % key)
 	return white_tex
@@ -316,7 +493,9 @@ func turret_frames() -> SpriteFrames:
 		return _cache["turret"]
 	var f := SpriteFrames.new()
 	f.remove_animation("default")
-	_add_anim(f, T_TURRET, "hover", [TURRET_FRAME_A, TURRET_FRAME_A2], 5.0, true)
+	# §裁定-5：世界里的悬铃＝虚化铃 B（12x30 整张・⛔ 切旧立牌帧区・α 走 turret.gd 的 modulate）。
+	# 旧 `浮游炮.png` 仍供升级面板图标（upgrade_panel.gd:230）与弹幕贴图（bullet.gd:75）用・⛔ 动其帧区常量。
+	_add_anim(f, T_BELL_GHOST, "hover", [T_BELL_GHOST], 5.0, true)
 	_cache["turret"] = f
 	return f
 

@@ -6,6 +6,8 @@ extends CanvasLayer
 const Meta := preload("res://scripts/meta.gd")
 ## 遗物池（图鉴 relics 总数与名称）
 const RelicsRef := preload("res://scripts/relics.gd")
+## S47 器选页：法器表与它的既有静态函数（DEFS/kind/ling_cost/surpass_note/icon/unlocked_ids）
+const WeaponsRef := preload("res://scripts/weapons.gd")
 
 var _root: Control
 var _shade: ColorRect
@@ -171,6 +173,8 @@ func _build_main_page() -> void:
 	if _ab != null:
 		_ab.disabled = not _abyss_unlocked
 	_add_main_button(right, "印记", "icon_suffix", func() -> void: show_page("sigils", "main"), false)
+	# S47 器选页：图标直接取起始法器的既有图标键（同一张图，⛔ 新增素材）
+	_add_main_button(right, "器选", "wpn_zhushan", func() -> void: show_page("weapon_pick", "main"), false)
 	_add_main_button(right, "解锁", "icon_pierce", func() -> void: show_page("unlocks", "main"), false)
 	_add_main_button(right, "图鉴", "icon_codex", func() -> void: show_page("codex", "main"), false)
 	_add_main_button(right, "设置", "icon_guard", func() -> void: show_page("settings", "main"), false)
@@ -316,6 +320,8 @@ func show_page(page: String, back := "") -> void:
 	_close_confirm()
 	_capturing_action = ""   # 切页放弃未完成的按键捕获
 	_page = page
+	# 切页先把 hud 的构筑详情块收回它的隐形抽屉：只有 pause 页借它，⛔ 渗到设置／主菜单等其它页
+	_hud_build(false)
 	if back != "":
 		_back_page = back
 	for c in _rows.get_children():
@@ -352,6 +358,10 @@ func show_page(page: String, back := "") -> void:
 			_add_button("返回", func() -> void: show_page(_back_page))
 		"pause":
 			_title.text = "暂停"
+			# HUD B（作者 12-11 点单）：构筑详情进**本页**，⛔ 新增入口、⛔ 受击弹出。
+			# 挂在 `_center` 而非 `_rows`：`_rows` 每次切页被 `queue_free`（见上面清场注释），
+			# 块体是 hud 建并持有的（`Game.main.hud._xxx` 是探针读数口），跟着死就断闸。
+			_hud_build(true)
 			_add_button("继续", func() -> void: Game.main.toggle_pause())
 			_add_button("设置", func() -> void: show_page("settings", "pause"))
 			_add_button("回主菜单", func() -> void: show_page("quit_confirm", "pause"))
@@ -382,8 +392,29 @@ func show_page(page: String, back := "") -> void:
 			_title.text = "深渊档"
 			_build_abyss()
 			_add_button("返回", func() -> void: show_page(_back_page))
+		"weapon_pick":
+			_title.text = "器选"
+			_build_weapon_pick()
+			_add_button("返回", func() -> void: show_page(_back_page))
 		_:
 			_title.text = ""
+
+
+## HUD B（作者 12-11 点单）：把 hud 的「构筑详情」块借到暂停页，成对搬回不复制。
+## `hud` 在 game_main.gd:94 声明为 CanvasLayer，跨脚本取不到它的静态类型 ⇒ 走 has_method 动态调；
+## 局未开（hud 还没建）或块已随局释放 ⇒ 静默跳过，⛔ 让暂停页因此报错。
+## 落点＝`_center` 索引 1（标题之下、按钮列之上）：`_rows` 每次切页被 queue_free，块体是 hud 持有的。
+func _hud_build(on: bool) -> void:
+	if Game.main == null or not is_instance_valid(Game.main):
+		return
+	var h: Variant = Game.main.hud
+	if h == null or not is_instance_valid(h):
+		return
+	if on:
+		if h.has_method("attach_build_details"):
+			h.attach_build_details(_center, 1)
+	elif h.has_method("detach_build_details"):
+		h.detach_build_details()
 
 
 ## Sprint 13 C：地窖图鉴页——只读沉淀（已遇/已发现/已击败 + 上局复盘）。
@@ -1090,6 +1121,112 @@ func _set_setting(key: String, v) -> void:
 	Game.settings[key] = v
 	Game.apply_settings()
 	Game.save_settings()
+
+
+## ---------------- S47 器选页（起始武器配装） ----------------
+
+## 三层照实施单 §一.4：列表层＝DEFS 序全法器（与图鉴同序）；详情层＝kind/dmg/interval/
+## ling_cost/BOSS_WEAPON 归属/surpass_note（全是既有静态函数与既有表字段・零新数据）；
+## 动作＝「设为起手」仅已解锁件可点，只经 Game.set_start_weapon 落盘，⛔ 直写文件。
+## 🔴 解锁态只认 WeaponsRef.unlocked_ids() 一条（validate §一.5① 守这条），
+##    本页⛔ meta_content_unlocked / meta_is_unlocked / Meta.is_unlocked 之类判断。
+## 器纹（裁②）＝只有存档字段位，本页零视觉零呈现。
+func _build_weapon_pick() -> void:
+	var cur := Game.get_start_weapon()
+	var head := Label.new()
+	head.text = "起手法器：%s（下一局生效）" % String(WeaponsRef.DEFS[cur].get("name", cur))
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 20)
+	head.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+	_rows.add_child(head)
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(600, 330)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_rows.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+
+	# 已解锁集合整页取一次，下面只查成员；⛔ 逐行再判一次（＝把单源拆成 N 处）
+	var usable: Array = WeaponsRef.unlocked_ids()
+	var total := 0
+	for id in WeaponsRef.DEFS:
+		_add_weapon_pick_row(list, String(id), usable.has(String(id)), String(id) == cur)
+		total += 1
+	# 两条白屏闸：DEFS 空表或全被锁 ⇒ 页面只剩标题，玩家看不到也点不动，⛔ 靠肉眼发现
+	Dev.check(total > 0, "weapon", "器选页零行：Weapons.DEFS 读出 %d 条" % total)
+	Dev.check(usable.size() > 0, "weapon", "器选页无可设件：unlocked_ids() 返回 %d 条" % usable.size())
+	if OS.get_environment("SMOKE") != "":
+		print("[SMOKE-WPICK] page rows=%d usable=%d current=%s" % [total, usable.size(), cur])
+
+
+## 一行法器：图标（锁定件暗化成剪影）／名称／详情／状态／「设为起手」。
+## 裁③：锁定件显名＋剪影＋无动作 ⇒ 按钮 disabled（可见但点不动），⛔ 隐藏、⛔ 预产剪影素材。
+func _add_weapon_pick_row(parent: Node, id: String, usable: bool, is_cur: bool) -> void:
+	var d: Dictionary = WeaponsRef.DEFS[id]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	var tex := WeaponsRef.icon(id)
+	var icon_rect := TextureRect.new()
+	icon_rect.texture = tex if tex != null else Assets.white_tex
+	# 剪影＝同一张既有图标整体压暗（批 9 锁档未定 ⇒ ⛔ 任何新图／新形状）
+	if not usable:
+		icon_rect.modulate = Color(0.34, 0.34, 0.40, 1.0)
+	icon_rect.custom_minimum_size = Vector2(32, 32)
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon_rect)
+
+	var name_l := Label.new()
+	name_l.text = ("★ " if is_cur else "") + String(d.get("name", id))
+	name_l.custom_minimum_size = Vector2(96, 0)
+	name_l.add_theme_font_size_override("font_size", 16)
+	row.add_child(name_l)
+
+	var boss := String(WeaponsRef.BOSS_WEAPON.get(id, ""))
+	var info := "伤害 %.1f · 间隔 %.2fs · 耗灵 %d" % [
+		float(d.get("dmg", 0.0)), float(d.get("interval", 0.0)), WeaponsRef.ling_cost(id)]
+	if boss != "":
+		info += " · %s 专属" % String(Data.CODEX_BOSS_NAMES.get(boss, boss))
+	var note := WeaponsRef.surpass_note(id)
+	if note != "":
+		info += "（" + note + "）"
+	var desc_l := Label.new()
+	desc_l.text = "%s · %s" % [WeaponsRef.kind(id), info]
+	desc_l.custom_minimum_size = Vector2(280, 0)
+	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_l.add_theme_font_size_override("font_size", 12)
+	desc_l.add_theme_color_override("font_color", Color(0.78, 0.78, 0.84))
+	row.add_child(desc_l)
+
+	var state := Label.new()
+	state.text = "起手" if is_cur else ("已解锁" if usable else "未解锁")
+	state.custom_minimum_size = Vector2(60, 0)
+	state.add_theme_font_size_override("font_size", 13)
+	state.add_theme_color_override("font_color",
+		Color(1.0, 0.85, 0.45) if is_cur else (Color(0.55, 0.95, 0.6) if usable else Color(0.6, 0.6, 0.65)))
+	row.add_child(state)
+
+	var btn := Button.new()
+	btn.text = "已是起手" if is_cur else "设为起手"
+	btn.disabled = not usable or is_cur
+	btn.custom_minimum_size = Vector2(86, 32)
+	btn.add_theme_font_size_override("font_size", 15)
+	btn.pressed.connect(func() -> void: _pick_start_weapon(id))
+	row.add_child(btn)
+
+
+## 「设为起手」：写档与核验都在 Game 那一侧（单源），本页只负责呈现结果。
+## 拒绝／落盘失败 ⇒ 页面标记不动（⛔ 假装改成），并留一条可查的 warn。
+func _pick_start_weapon(id: String) -> void:
+	if Game.set_start_weapon(id):
+		show_page("weapon_pick")
+	else:
+		Dev.warn("weapon", "设为起手未生效：%s（页面标记保持原样）" % id)
 
 
 ## 开始游戏：收起菜单、解除暂停并重开一局

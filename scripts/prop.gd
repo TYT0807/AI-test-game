@@ -72,7 +72,7 @@ func crate_take_damage(amount: float) -> void:
 	if kind == "barrel":
 		_sprite.texture = Assets.g("prop_barrel_hit")
 	_sprite.modulate = Color(2.4, 1.8, 1.6)
-	get_tree().create_timer(0.08).timeout.connect(func() -> void:
+	get_tree().create_timer(0.08, false, true).timeout.connect(func() -> void:
 		if is_instance_valid(_sprite) and not _broken:
 			_sprite.modulate = Color.WHITE)
 	if hp <= 0:

@@ -12,6 +12,16 @@ const TEX_KEY := {
 	"clock": "clock",
 }
 
+## SPR44 裁-129／V-07：灵光吸附半径 **固定 48 像素**。
+## 🔴 裁-172 的**设计理由**（不是为了让 B-06 变绿——B-06 是判据，不是设计）：
+## 灵光吸附半径必须**固定**，「蓝条压力」才是可预测的量。若让它随磁力升级变大
+## （`player.gd:111` 基线 60、`upgrades.gd:129` 每层 ×1.5 且无上限 ⇒ 48 会变 72、96…），
+## 等于把回蓝的**有效收集范围**交给一条与蓝条无关的升级卡，**变相提高蓝条上限**，
+## 直接绕过裁-128 的数值标定。所以灵光走自己的常量，⛔ 不读 `_player.magnet_radius`。
+const LING_MAGNET_RADIUS := 48.0
+## SPR44 V-06：每颗灵光回蓝 8（灾祸 `scarce_ling` 生效时 ×0.7 = 5.6，见 game_main.ling_mult）
+const LING_GAIN := 8.0
+
 var kind := "diamond"
 var value := 1
 var payload := ""  # weapon id / relic id / suffix id
@@ -68,6 +78,15 @@ func _ready() -> void:
 			_sprite = Sprite2D.new()
 			_sprite.texture = Assets.at(Assets.T_BOOM, Rect2(Assets.BOOM_FRAME * 4, 0, Assets.BOOM_FRAME, Assets.BOOM_FRAME))
 			_sprite.scale = Vector2(0.6, 0.6)
+		"ling":
+			# SPR44 灵光：⛔ 不超时消失（寿命由 game_main 的场上上限 12 颗管），
+			# ⛔ 不用通用磁吸（走下面自己的 48px 判定）。
+			_expires = false
+			_magnetic = false
+			_sprite = Sprite2D.new()
+			_sprite.texture = Assets.icon("diamond")
+			_sprite.modulate = Color(0.35, 0.75, 1.0)   # 蓝，与钻石（钱）区分开
+			_sprite.scale = Vector2(0.75, 0.75)
 		_:
 			_sprite = Sprite2D.new()
 			_sprite.texture = Assets.icon(TEX_KEY.get(kind, "diamond"))
@@ -83,6 +102,17 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	if kind == "ling":
+		# SPR44 V-07：灵光自带 48px 吸附（⛔ 不走通用 magnet_radius，理由见 LING_MAGNET_RADIUS）。
+		if _player == null or not is_instance_valid(_player):
+			_player = Game.main.player if Game.main else null
+			return
+		if _player.dead:
+			return
+		var dl := global_position.distance_to(_player.global_position)
+		if dl < LING_MAGNET_RADIUS:
+			global_position = global_position.move_toward(_player.global_position, (170.0 + (60.0 - dl) * 4.0) * delta)
+		return
 	if _expires:
 		_sprite.position.y = sin(_t * 3.0) * 2.0
 		_life -= delta
@@ -115,6 +145,15 @@ func _on_body_entered(body: Node) -> void:
 
 func _apply(player: Node) -> void:
 	match kind:
+		"ling":
+			# SPR44 V-06：拾取 1 颗 +8；灾祸 scarce_ling 生效时 ×0.7 = 5.6（V-14／A-07）。
+			# 满蓝时灵光**直接消失**、蓝量不溢出——`_on_body_entered` 已无条件 queue_free，
+			# `add_mana` 内部封顶（边界态 A/B：100→100、95→100 而非 103）。
+			var mult := 1.0
+			if Game.main != null and is_instance_valid(Game.main):
+				mult = float(Game.main.ling_mult)
+			player.add_mana(LING_GAIN * mult)
+			Game.sfx("pickup", Game.fx_rng.randf_range(1.4, 1.7), -14.0)
 		"diamond":
 			Game.add_xp(value)
 			Game.add_diamonds(value)
