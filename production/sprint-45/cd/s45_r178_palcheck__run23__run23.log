@@ -1,0 +1,48 @@
+== A. 主角 128 现链 vs 口径写的「10 色索引、无抗锯齿」==
+  resources/texture/hero128_atlas.png                   512x768  bit8 RGBA   色= 292  半透明=    0 (0.0%)  不透明= 58936
+
+== B. 同口径下的对照组（程序化产物）==
+  resources/texture/wraithswarm.png                      96x192  bit8 RGBA   色=   5  半透明=  490 (2.7%)  不透明=  1885
+  resources/texture/动态瓦片.png                             64x96   bit8 RGBA   色=  23  半透明=  376 (6.1%)  不透明=  4472
+  resources/texture/浮游炮.png                             384x32   bit8 RGBA   色=   6  半透明=    0 (0.0%)  不透明=   460
+  resources/texture/爆炸特效.png                            240x48   bit8 RGBA   色=   9  半透明=    0 (0.0%)  不透明=  1371
+  resources/texture/瓦片.png                               64x64   bit8 RGBA   色=  19  半透明=    0 (0.0%)  不透明=  3072
+  resources/texture/道具ui.png                             64x80   bit8 RGBA   色=  87  半透明=  994 (19.4%)  不透明=  1607
+  resources/texture/jie_shou_overlay.png                 32x32   bit8 RGBA   色=   5  半透明=    0 (0.0%)  不透明=    80
+
+== C. generated/ 里取 12 枚打样 ==
+  resources/texture/generated/boss_prism_core.png        24x32   bit8 RGBA   色=   6  半透明=    0 (0.0%)  不透明=   500
+  resources/texture/generated/boss_prism_death_shard.png   16x16   bit8 RGBA   色=   5  半透明=    0 (0.0%)  不透明=   117
+  resources/texture/generated/boss_prism_shard.png       12x12   bit8 RGBA   色=   4  半透明=    0 (0.0%)  不透明=    80
+  resources/texture/generated/cellar_bg.png             320x180  bit8 PAL    色=  10  半透明=    0 (0.0%)  不透明= 57600
+  resources/texture/generated/chest_closed.png           20x16   bit8 RGBA   色=   6  半透明=    0 (0.0%)  不透明=   316
+  resources/texture/generated/chest_open.png             20x16   bit8 RGBA   色=   6  半透明=    0 (0.0%)  不透明=   296
+  resources/texture/generated/door_closed.png            32x28   bit8 RGBA   色=   6  半透明=    0 (0.0%)  不透明=   840
+  resources/texture/generated/door_open.png              32x28   bit8 RGBA   色=   8  半透明=    0 (0.0%)  不透明=   840
+  resources/texture/generated/icon_affix_armor.png       16x16   bit8 RGBA   色=   3  半透明=    0 (0.0%)  不透明=    86
+  resources/texture/generated/icon_affix_boom.png        16x16   bit8 RGBA   色=   4  半透明=    0 (0.0%)  不透明=   100
+  resources/texture/generated/icon_affix_death.png       16x16   bit8 RGBA   色=   2  半透明=    0 (0.0%)  不透明=   108
+  resources/texture/generated/icon_affix_mender.png      16x16   bit8 RGBA   色=   3  半透明=    0 (0.0%)  不透明=   130
+
+== D. monsters/ 全 21 枚（CC0 族）==
+  resources/texture/monsters/beholder.png                32x32   bit8 RGBA   色=   8  半透明=    0 (0.0%)  不透明=   868
+  resources/texture/monsters/demon.png                   32x32   bit8 RGBA   色=   4  半透明=    0 (0.0%)  不透明=   908
+  resources/texture/monsters/dragon.png                  32x32   bit8 RGBA   色=   5  半透明=    0 (0.0%)  不透明=   836
+  resources/texture/monsters/faerie.png                  32x32   bit8 RGBA   色=   7  半透明=    0 (0.0%)  不透明=   912
+  resources/texture/monsters/flameskull.png              32x32   bit8 RGBA   色=   7  半透明=    0 (0.0%)  不透明=   876
+  resources/texture/monsters/goblin.png                  32x32   bit8 RGBA   色=   9  半透明=    0 (0.0%)  不透明=   856
+  resources/texture/monsters/imp.png                     32x32   bit8 RGBA   色=   5  半透明=    0 (0.0%)  不透明=   576
+  resources/texture/monsters/knight.png                  32x32   bit8 RGBA   色=   7  半透明=    0 (0.0%)  不透明=   876
+  resources/texture/monsters/minotaur.png                32x32   bit8 RGBA   色=   6  半透明=    0 (0.0%)  不透明=   920
+  resources/texture/monsters/mush.png                    32x32   bit8 RGBA   色=   7  半透明=    0 (0.0%)  不透明=   744
+  resources/texture/monsters/ogre.png                    32x32   bit8 RGBA   色=   4  半透明=    0 (0.0%)  不透明=   896
+  resources/texture/monsters/orc.png                     32x32   bit8 RGBA   色=   7  半透明=    0 (0.0%)  不透明=   752
+  resources/texture/monsters/plant.png                   32x32   bit8 RGBA   色=   8  半透明=    0 (0.0%)  不透明=   952
+  resources/texture/monsters/shadow.png                  20x8    bit8 RGBA   色=   1  半透明=  112 (70.0%)  不透明=   112
+  resources/texture/monsters/skeleton.png                32x32   bit8 RGBA   色=   4  半透明=    0 (0.0%)  不透明=   784
+  resources/texture/monsters/skeleton_king.png           32x32   bit8 RGBA   色=   6  半透明=    0 (0.0%)  不透明=   848
+  resources/texture/monsters/slime.png                   32x32   bit8 RGBA   色=   4  半透明=    0 (0.0%)  不透明=   796
+  resources/texture/monsters/vampire.png                 32x32   bit8 RGBA   色=   9  半透明=    0 (0.0%)  不透明=   908
+  resources/texture/monsters/wolf.png                    32x32   bit8 RGBA   色=   5  半透明=    0 (0.0%)  不透明=   888
+  resources/texture/monsters/wraith.png                  32x32   bit8 RGBA   色=   3  半透明=    0 (0.0%)  不透明=   776
+  resources/texture/monsters/zombie.png                  32x32   bit8 RGBA   色=   7  半透明=    0 (0.0%)  不透明=   728

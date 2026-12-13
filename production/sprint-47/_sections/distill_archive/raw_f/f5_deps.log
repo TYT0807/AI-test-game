@@ -1,0 +1,11 @@
+[unithash 200 tex] 7s err=0
+[unithash 400 tex] 14s err=0
+mode=unithash rows=541 err=0 truncated=False in 18s
+[index 1000] 0s err=0
+[index 2000] 0s err=0
+[index 3000] 0s err=0
+[index 4000] 0s err=0
+[index 5000] 0s err=0
+[index 6000] 0s err=0
+[index 7000] 1s err=0
+index bundles=7056 err=0 in 1s -> C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\f5_cabindex.jsonl

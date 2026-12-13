@@ -1,0 +1,19 @@
+# t13_指纹台账.txt — S47 T13/T14/T9 交付物六字段指纹台账（append-only・⛔ 回改既录行）
+
+体例：路径|bytes|md5-8|sha256-8|LF|TAB|CR（文本件；二进制件按 S47-C2_指纹_v3＝N/A・bin 体例，见 t6 两件自身 MANIFEST）。
+
+FP|t13/t13_census.md|7982B|1844dfca|c253200d|LF=53|TAB=0|CR=0
+FP|t14/t14_mapping.md|7578B|8129f60b|3f6c348e|LF=68|TAB=0|CR=0
+FP|t9/t9_audit.md|5566B|3c9f7513|18b2ec30|LF=56|TAB=0|CR=0
+
+## 既录在案件（第一次回报判收链・此处仅索引不重录指纹，原件指纹见 distill_facts_指纹.txt 及各件 MANIFEST）
+
+IDX|distill_facts.md|17013B|660d02cf（主理人独立核验一致）
+IDX|phase3/phase3_facts.md|5851B|f3e5760d
+IDX|t6/t6_pixel_baseline.txt|49573B|066c1686（117 件）
+IDX|t6/t6_patch_bd4.txt|625B|ff235106（1 件・裁⑤）
+IDX|skill_audit/audit_sheet.md|38434B|f1a7a993
+IDX|skill_audit/install_manifest.txt|11050B|42f680ef（装 62 件）
+IDX|T6 全覆盖＝118/118（066c1686 117＋ff235106 1）
+
+MANIFEST|件=t13_指纹台账.txt|立账刻=2026-12-13|本台账覆盖=T13/T14/T9 三件＋既录七件索引|指纹自指不适用（台账体例）

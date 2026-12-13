@@ -1,0 +1,9165 @@
+{
+ "src_scripts": [
+  "an_f5_groups.py",
+  "an_f5_scan.py",
+  "an_f5_tex.py",
+  "an_f5_class.py",
+  "an_f5_mono.py",
+  "an_f5_deps.py",
+  "an_f5_pix.py",
+  "an_f5_graph.py",
+  "an_f5_owner.py",
+  "an_f5_frames.py"
+ ],
+ "mount": {
+  "fx_to_spriteasset_edges": 0,
+  "fx_bundles_scanned": 3943,
+  "spriteasset_bundles": 617,
+  "unitsprites_bundles": 15,
+  "fx_to_unitsprites_by_group": {
+   "graphiceffectgroup": 5,
+   "skillreleasegroup": 8,
+   "buffprefabgroup": 2
+  },
+  "spriteasset_in_fanin": null,
+  "graphic_effect_name_nz_uniq": 42,
+  "graphic_effect_name_nz_n": 43,
+  "num_tags_all": [
+   [
+    "v1",
+    17110
+   ],
+   [
+    "v4",
+    11864
+   ]
+  ],
+  "graphic_effect_objs": 2472
+ },
+ "entry": {
+  "groups_total": 39,
+  "bundles_total": 7056,
+  "fx_groups": 9,
+  "fx_bundles": 3943,
+  "fx_mb": 353.4,
+  "fx_share_pct": 55.9,
+  "rows": [
+   {
+    "group": "graphiceffectgroup",
+    "bundles": 2814,
+    "mb": 277.8,
+    "fx": true
+   },
+   {
+    "group": "skillreleasegroup",
+    "bundles": 569,
+    "mb": 40.0,
+    "fx": true
+   },
+   {
+    "group": "graphiceffecttextureseparatelygroup",
+    "bundles": 252,
+    "mb": 28.1,
+    "fx": true
+   },
+   {
+    "group": "charactereffectgroup",
+    "bundles": 156,
+    "mb": 2.8,
+    "fx": true
+   },
+   {
+    "group": "buffprefabgroup",
+    "bundles": 148,
+    "mb": 4.6,
+    "fx": true
+   },
+   {
+    "group": "battletexteffectgroup",
+    "bundles": 1,
+    "mb": 0.1,
+    "fx": true
+   },
+   {
+    "group": "commoneffectspritesgroup",
+    "bundles": 1,
+    "mb": 0.1,
+    "fx": true
+   },
+   {
+    "group": "curseprefabgroup",
+    "bundles": 1,
+    "mb": 0.0,
+    "fx": true
+   },
+   {
+    "group": "meleffectprefabgroup",
+    "bundles": 1,
+    "mb": 0.0,
+    "fx": true
+   },
+   {
+    "group": "materialsgroup",
+    "bundles": 847,
+    "mb": 18.2,
+    "fx": false
+   },
+   {
+    "group": "meshgroup",
+    "bundles": 799,
+    "mb": 3.4,
+    "fx": false
+   },
+   {
+    "group": "spriteassetgroup",
+    "bundles": 617,
+    "mb": 74.8,
+    "fx": false
+   },
+   {
+    "group": "shadergroup",
+    "bundles": 56,
+    "mb": 1.1,
+    "fx": false
+   },
+   {
+    "group": "unitspritesgroup",
+    "bundles": 15,
+    "mb": 1.8,
+    "fx": false
+   },
+   {
+    "group": "colorrampgroup",
+    "bundles": 1,
+    "mb": 0.1,
+    "fx": false
+   }
+  ],
+  "top_nonfx": [
+   {
+    "group": "materialsgroup",
+    "bundles": 847,
+    "mb": 18.2
+   },
+   {
+    "group": "meshgroup",
+    "bundles": 799,
+    "mb": 3.4
+   },
+   {
+    "group": "spriteassetgroup",
+    "bundles": 617,
+    "mb": 74.8
+   },
+   {
+    "group": "roominscene",
+    "bundles": 210,
+    "mb": 20.5
+   },
+   {
+    "group": "uiprefabgroup",
+    "bundles": 148,
+    "mb": 38.3
+   },
+   {
+    "group": "separateprefabgroup",
+    "bundles": 102,
+    "mb": 8.1
+   },
+   {
+    "group": "bgmgroup",
+    "bundles": 77,
+    "mb": 82.4
+   },
+   {
+    "group": "scriptableobjectgroup",
+    "bundles": 71,
+    "mb": 14.4
+   },
+   {
+    "group": "shadergroup",
+    "bundles": 56,
+    "mb": 1.1
+   },
+   {
+    "group": "scenestuffpackagegroup",
+    "bundles": 38,
+    "mb": 20.0
+   }
+  ]
+ },
+ "coverage": {
+  "bundles": 3943,
+  "particle": 3082,
+  "sprite_obj": 1305,
+  "any_driver": 2742,
+  "neither_ps_nor_spr": 500,
+  "drv_only_no_ps_no_spr": 168,
+  "pct_particle": 78.2,
+  "pct_sprite_obj": 33.1,
+  "pct_any_driver": 69.5
+ },
+ "driver_bundle_hist": [
+  [
+   "GraphicEffect",
+   2415
+  ],
+  [
+   "LevelRootScaleTool",
+   803
+  ],
+  [
+   "SpriteFrameAnim",
+   210
+  ],
+  [
+   "RandomPickGameObject",
+   150
+  ],
+  [
+   "GrabOpaqueTexture",
+   121
+  ],
+  [
+   "CompositeGraphicEffect",
+   39
+  ],
+  [
+   "TransformShadow",
+   28
+  ],
+  [
+   "NetworkSprite",
+   25
+  ],
+  [
+   "LineRendererGraphicEffect",
+   17
+  ],
+  [
+   "ParticleEx_Audio",
+   17
+  ]
+ ],
+ "class_mix": {
+  "graphiceffectgroup": {
+   "bundles": 2814,
+   "mb": 277.8,
+   "objs": 159929,
+   "has_particle": 2561,
+   "pct_particle": 91.0,
+   "n_particle": 11388,
+   "has_sprite": 799,
+   "pct_sprite": 28.4,
+   "n_sprite": 89552,
+   "has_spriteRenderer": 233,
+   "pct_spriteRenderer": 8.3,
+   "n_spriteRenderer": 499,
+   "has_texture": 1004,
+   "pct_texture": 35.7,
+   "n_texture": 1270,
+   "has_material": 1532,
+   "pct_material": 54.4,
+   "n_material": 1960,
+   "has_shader": 164,
+   "pct_shader": 5.8,
+   "n_shader": 240,
+   "has_mesh": 86,
+   "pct_mesh": 3.1,
+   "n_mesh": 93,
+   "has_meshFilter": 62,
+   "pct_meshFilter": 2.2,
+   "n_meshFilter": 80,
+   "has_meshRenderer": 62,
+   "pct_meshRenderer": 2.2,
+   "n_meshRenderer": 80,
+   "has_spriteAtlas": 531,
+   "pct_spriteAtlas": 18.9,
+   "n_spriteAtlas": 543,
+   "has_monoBehaviour": 2702,
+   "pct_monoBehaviour": 96.0,
+   "n_monoBehaviour": 4147,
+   "scripts_uniq": 172,
+   "scripts_top": [
+    [
+     "GraphicEffect|GameLogic",
+     2390
+    ],
+    [
+     "LevelRootScaleTool|GameLogic",
+     742
+    ],
+    [
+     "RandomPickGameObject|GameLogic",
+     141
+    ],
+    [
+     "GrabOpaqueTexture|GameLogic",
+     108
+    ],
+    [
+     "SpriteFrameAnim|GameLogic",
+     97
+    ],
+    [
+     "LevelRootPosTool|GameLogic",
+     40
+    ],
+    [
+     "CompositeGraphicEffect|GameLogic",
+     39
+    ],
+    [
+     "LineRendererGraphicEffect|GameLogic",
+     17
+    ],
+    [
+     "ParticleEx_Audio|GameLogic",
+     17
+    ],
+    [
+     "HilldingWarriorRageSwitchingGraphicEffect|GameLogic",
+     14
+    ],
+    [
+     "RandomRotation|GameLogic",
+     13
+    ],
+    [
+     "FeiyuComboMoveAlongPointsVFX|GameLogic",
+     10
+    ],
+    [
+     "AttackAlertEffect|GameLogic",
+     9
+    ],
+    [
+     "MagicBossDemonFormCollectEnergiaVFX|GameLogic",
+     9
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 147,
+    "max": 543,
+    "ge2_bundles": 699,
+    "ge2_pct": 24.8
+   },
+   "ps_per_bundle": {
+    "p50": 3,
+    "p90": 9,
+    "max": 107
+   }
+  },
+  "skillreleasegroup": {
+   "bundles": 569,
+   "mb": 40.0,
+   "objs": 28333,
+   "has_particle": 385,
+   "pct_particle": 67.7,
+   "n_particle": 1610,
+   "has_sprite": 208,
+   "pct_sprite": 36.6,
+   "n_sprite": 13519,
+   "has_spriteRenderer": 284,
+   "pct_spriteRenderer": 49.9,
+   "n_spriteRenderer": 550,
+   "has_texture": 257,
+   "pct_texture": 45.2,
+   "n_texture": 414,
+   "has_material": 370,
+   "pct_material": 65.0,
+   "n_material": 640,
+   "has_shader": 71,
+   "pct_shader": 12.5,
+   "n_shader": 111,
+   "has_mesh": 11,
+   "pct_mesh": 1.9,
+   "n_mesh": 11,
+   "has_meshFilter": 50,
+   "pct_meshFilter": 8.8,
+   "n_meshFilter": 72,
+   "has_meshRenderer": 51,
+   "pct_meshRenderer": 9.0,
+   "n_meshRenderer": 73,
+   "has_spriteAtlas": 69,
+   "pct_spriteAtlas": 12.1,
+   "n_spriteAtlas": 70,
+   "has_monoBehaviour": 559,
+   "pct_monoBehaviour": 98.2,
+   "n_monoBehaviour": 885,
+   "scripts_uniq": 351,
+   "scripts_top": [
+    [
+     "SpriteFrameAnim|GameLogic",
+     86
+    ],
+    [
+     "LevelRootScaleTool|GameLogic",
+     58
+    ],
+    [
+     "DefaultArrowRelease|GameLogic",
+     34
+    ],
+    [
+     "DefaultBulletRelease|GameLogic",
+     23
+    ],
+    [
+     "GraphicEffect|GameLogic",
+     22
+    ],
+    [
+     "KatherineFireBallRelease|GameLogic",
+     19
+    ],
+    [
+     "TransformShadow|GameLogic",
+     17
+    ],
+    [
+     "GrabOpaqueTexture|GameLogic",
+     12
+    ],
+    [
+     "RandomPickGameObject|GameLogic",
+     8
+    ],
+    [
+     "DrillingMonkeyRelease|GameLogic",
+     8
+    ],
+    [
+     "QuanhuyingLeicha2Release|GameLogic",
+     7
+    ],
+    [
+     "AsuraShouDaoWindBladeRelease|GameLogic",
+     6
+    ],
+    [
+     "HannahRevolverBulletRelease|GameLogic",
+     6
+    ],
+    [
+     "ObjectShake|GameLogic",
+     6
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 118,
+    "max": 333,
+    "ge2_bundles": 125,
+    "ge2_pct": 22.0
+   },
+   "ps_per_bundle": {
+    "p50": 1,
+    "p90": 8,
+    "max": 26
+   }
+  },
+  "graphiceffecttextureseparatelygroup": {
+   "bundles": 252,
+   "mb": 28.1,
+   "objs": 17017,
+   "has_particle": 0,
+   "pct_particle": 0.0,
+   "n_particle": 0,
+   "has_sprite": 220,
+   "pct_sprite": 87.3,
+   "n_sprite": 16401,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 248,
+   "pct_texture": 98.4,
+   "n_texture": 251,
+   "has_material": 2,
+   "pct_material": 0.8,
+   "n_material": 2,
+   "has_shader": 2,
+   "pct_shader": 0.8,
+   "n_shader": 2,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 109,
+   "pct_spriteAtlas": 43.3,
+   "n_spriteAtlas": 109,
+   "has_monoBehaviour": 0,
+   "pct_monoBehaviour": 0.0,
+   "n_monoBehaviour": 0,
+   "scripts_uniq": 0,
+   "scripts_top": [],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 14,
+    "p90": 183,
+    "max": 2176,
+    "ge2_bundles": 166,
+    "ge2_pct": 65.9
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+   }
+  },
+  "charactereffectgroup": {
+   "bundles": 156,
+   "mb": 2.8,
+   "objs": 2997,
+   "has_particle": 63,
+   "pct_particle": 40.4,
+   "n_particle": 249,
+   "has_sprite": 34,
+   "pct_sprite": 21.8,
+   "n_sprite": 352,
+   "has_spriteRenderer": 71,
+   "pct_spriteRenderer": 45.5,
+   "n_spriteRenderer": 230,
+   "has_texture": 38,
+   "pct_texture": 24.4,
+   "n_texture": 43,
+   "has_material": 75,
+   "pct_material": 48.1,
+   "n_material": 78,
+   "has_shader": 2,
+   "pct_shader": 1.3,
+   "n_shader": 2,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 5,
+   "pct_meshFilter": 3.2,
+   "n_meshFilter": 6,
+   "has_meshRenderer": 5,
+   "pct_meshRenderer": 3.2,
+   "n_meshRenderer": 6,
+   "has_spriteAtlas": 1,
+   "pct_spriteAtlas": 0.6,
+   "n_spriteAtlas": 1,
+   "has_monoBehaviour": 151,
+   "pct_monoBehaviour": 96.8,
+   "n_monoBehaviour": 224,
+   "scripts_uniq": 153,
+   "scripts_top": [
+    [
+     "NetworkSprite|GameLogic",
+     24
+    ],
+    [
+     "SpriteFrameAnim|GameLogic",
+     21
+    ],
+    [
+     "TransformShadow|GameLogic",
+     11
+    ],
+    [
+     "YamatoJadeGhost|GameLogic",
+     3
+    ],
+    [
+     "SelfRotation|GameLogic",
+     2
+    ],
+    [
+     "CE_ZeroElement|GameLogic",
+     2
+    ],
+    [
+     "Tengo2TengoStoneRelease|GameLogic",
+     2
+    ],
+    [
+     "CE_Amber|GameLogic",
+     1
+    ],
+    [
+     "CE_AncientSpiritStone|GameLogic",
+     1
+    ],
+    [
+     "CE_AngryPufferFish|GameLogic",
+     1
+    ],
+    [
+     "CE_ArcaneSledgeHammer|GameLogic",
+     1
+    ],
+    [
+     "CE_AttributePrism|GameLogic",
+     1
+    ],
+    [
+     "CE_ConsumeCell|GameLogic",
+     1
+    ],
+    [
+     "CE_DoNotMerge|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 10,
+    "max": 58,
+    "ge2_bundles": 28,
+    "ge2_pct": 17.9
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 8,
+    "max": 8
+   }
+  },
+  "buffprefabgroup": {
+   "bundles": 148,
+   "mb": 4.6,
+   "objs": 3015,
+   "has_particle": 71,
+   "pct_particle": 48.0,
+   "n_particle": 155,
+   "has_sprite": 42,
+   "pct_sprite": 28.4,
+   "n_sprite": 1171,
+   "has_spriteRenderer": 27,
+   "pct_spriteRenderer": 18.2,
+   "n_spriteRenderer": 64,
+   "has_texture": 45,
+   "pct_texture": 30.4,
+   "n_texture": 56,
+   "has_material": 56,
+   "pct_material": 37.8,
+   "n_material": 67,
+   "has_shader": 4,
+   "pct_shader": 2.7,
+   "n_shader": 6,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 1,
+   "pct_meshFilter": 0.7,
+   "n_meshFilter": 2,
+   "has_meshRenderer": 2,
+   "pct_meshRenderer": 1.4,
+   "n_meshRenderer": 5,
+   "has_spriteAtlas": 8,
+   "pct_spriteAtlas": 5.4,
+   "n_spriteAtlas": 8,
+   "has_monoBehaviour": 145,
+   "pct_monoBehaviour": 98.0,
+   "n_monoBehaviour": 180,
+   "scripts_uniq": 155,
+   "scripts_top": [
+    [
+     "SpriteFrameAnim|GameLogic",
+     6
+    ],
+    [
+     "LevelRootScaleTool|GameLogic",
+     3
+    ],
+    [
+     "BaseDamageUpDebuff|GameLogic",
+     3
+    ],
+    [
+     "StoneEyeMoonArrayBuff|GameLogic",
+     2
+    ],
+    [
+     "GraphicEffect|GameLogic",
+     2
+    ],
+    [
+     "PenhaligonDeBuff|GameLogic",
+     2
+    ],
+    [
+     "AccumulateConfusedDebuff|GameLogic",
+     1
+    ],
+    [
+     "AdiraAlwaysPowerAttackBuff|GameLogic",
+     1
+    ],
+    [
+     "GrabOpaqueTexture|GameLogic",
+     1
+    ],
+    [
+     "RandomPickGameObject|GameLogic",
+     1
+    ],
+    [
+     "AdiraSunMarkDebuff|GameLogic",
+     1
+    ],
+    [
+     "AirKissDebuff|GameLogic",
+     1
+    ],
+    [
+     "AkaishaTrapElementalDebuff|GameLogic",
+     1
+    ],
+    [
+     "AkaishaTrapEnhancedBuff|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 8,
+    "max": 291,
+    "ge2_bundles": 22,
+    "ge2_pct": 14.9
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 3,
+    "max": 17
+   }
+  },
+  "battletexteffectgroup": {
+   "bundles": 1,
+   "mb": 0.1,
+   "objs": 126,
+   "has_particle": 1,
+   "pct_particle": 100.0,
+   "n_particle": 2,
+   "has_sprite": 0,
+   "pct_sprite": 0.0,
+   "n_sprite": 0,
+   "has_spriteRenderer": 1,
+   "pct_spriteRenderer": 100.0,
+   "n_spriteRenderer": 7,
+   "has_texture": 0,
+   "pct_texture": 0.0,
+   "n_texture": 0,
+   "has_material": 1,
+   "pct_material": 100.0,
+   "n_material": 2,
+   "has_shader": 1,
+   "pct_shader": 100.0,
+   "n_shader": 1,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 0,
+   "pct_spriteAtlas": 0.0,
+   "n_spriteAtlas": 0,
+   "has_monoBehaviour": 1,
+   "pct_monoBehaviour": 100.0,
+   "n_monoBehaviour": 28,
+   "scripts_uniq": 13,
+   "scripts_top": [
+    [
+     "Conduction_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "LeftSprite_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "PileHeal_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Heal_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "PlumBlossom_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "HolyLight_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Crit_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Burn_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Poison_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "BillboardShaderScaleSetter|GameLogic",
+     1
+    ],
+    [
+     "ChargingJar_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "PoisonMidBattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Chill_BattleTextEffect|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0,
+    "ge2_bundles": 0,
+    "ge2_pct": 0.0
+   },
+   "ps_per_bundle": {
+    "p50": 2,
+    "p90": 2,
+    "max": 2
+   }
+  },
+  "commoneffectspritesgroup": {
+   "bundles": 1,
+   "mb": 0.1,
+   "objs": 133,
+   "has_particle": 0,
+   "pct_particle": 0.0,
+   "n_particle": 0,
+   "has_sprite": 1,
+   "pct_sprite": 100.0,
+   "n_sprite": 114,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 1,
+   "pct_texture": 100.0,
+   "n_texture": 17,
+   "has_material": 0,
+   "pct_material": 0.0,
+   "n_material": 0,
+   "has_shader": 0,
+   "pct_shader": 0.0,
+   "n_shader": 0,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 1,
+   "pct_spriteAtlas": 100.0,
+   "n_spriteAtlas": 1,
+   "has_monoBehaviour": 0,
+   "pct_monoBehaviour": 0.0,
+   "n_monoBehaviour": 0,
+   "scripts_uniq": 0,
+   "scripts_top": [],
+   "sprite_per_bundle": {
+    "p10": 114,
+    "p50": 114,
+    "p90": 114,
+    "max": 114,
+    "ge2_bundles": 1,
+    "ge2_pct": 100.0
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+   }
+  },
+  "curseprefabgroup": {
+   "bundles": 1,
+   "mb": 0.0,
+   "objs": 25,
+   "has_particle": 0,
+   "pct_particle": 0.0,
+   "n_particle": 0,
+   "has_sprite": 0,
+   "pct_sprite": 0.0,
+   "n_sprite": 0,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 0,
+   "pct_texture": 0.0,
+   "n_texture": 0,
+   "has_material": 0,
+   "pct_material": 0.0,
+   "n_material": 0,
+   "has_shader": 0,
+   "pct_shader": 0.0,
+   "n_shader": 0,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 0,
+   "pct_spriteAtlas": 0.0,
+   "n_spriteAtlas": 0,
+   "has_monoBehaviour": 1,
+   "pct_monoBehaviour": 100.0,
+   "n_monoBehaviour": 6,
+   "scripts_uniq": 6,
+   "scripts_top": [
+    [
+     "CurseHeartthrob|GameLogic",
+     1
+    ],
+    [
+     "CurseBlind|GameLogic",
+     1
+    ],
+    [
+     "CurseTransform|GameLogic",
+     1
+    ],
+    [
+     "CurseScourge|GameLogic",
+     1
+    ],
+    [
+     "CurseTimeAcceleration|GameLogic",
+     1
+    ],
+    [
+     "CurseVulnerability|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0,
+    "ge2_bundles": 0,
+    "ge2_pct": 0.0
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+   }
+  },
+  "meleffectprefabgroup": {
+   "bundles": 1,
+   "mb": 0.0,
+   "objs": 76,
+   "has_particle": 1,
+   "pct_particle": 100.0,
+   "n_particle": 1,
+   "has_sprite": 1,
+   "pct_sprite": 100.0,
+   "n_sprite": 1,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 1,
+   "pct_texture": 100.0,
+   "n_texture": 1,
+   "has_material": 1,
+   "pct_material": 100.0,
+   "n_material": 1,
+   "has_shader": 0,
+   "pct_shader": 0.0,
+   "n_shader": 0,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 0,
+   "pct_spriteAtlas": 0.0,
+   "n_spriteAtlas": 0,
+   "has_monoBehaviour": 1,
+   "pct_monoBehaviour": 100.0,
+   "n_monoBehaviour": 17,
+   "scripts_uniq": 17,
+   "scripts_top": [
+    [
+     "MelLowestTraitRequireLess|GameLogic",
+     1
+    ],
+    [
+     "Trail_Disciple|GameLogic",
+     1
+    ],
+    [
+     "MelCharacterEffectLoseEffect|GameLogic",
+     1
+    ],
+    [
+     "MelGivesTrait|GameLogic",
+     1
+    ],
+    [
+     "Trail_Dwarf|GameLogic",
+     1
+    ],
+    [
+     "Trail_FireIce|GameLogic",
+     1
+    ],
+    [
+     "MelUpgradeAllEquipedItem|GameLogic",
+     1
+    ],
+    [
+     "Trail_Gold|GameLogic",
+     1
+    ],
+    [
+     "MelMergeItemAlwaysSuccess|GameLogic",
+     1
+    ],
+    [
+     "MelGivesExtraTrait|GameLogic",
+     1
+    ],
+    [
+     "Trail_Titan|GameLogic",
+     1
+    ],
+    [
+     "Trail_Rage|GameLogic",
+     1
+    ],
+    [
+     "MelHighestTraitRequireLess|GameLogic",
+     1
+    ],
+    [
+     "Trail_Venom|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 1,
+    "p50": 1,
+    "p90": 1,
+    "max": 1,
+    "ge2_bundles": 0,
+    "ge2_pct": 0.0
+   },
+   "ps_per_bundle": {
+    "p50": 1,
+    "p90": 1,
+    "max": 1
+   }
+  }
+ },
+ "classes_all": [
+  [
+   "213|Sprite",
+   121110
+  ],
+  [
+   "1|#1",
+   20019
+  ],
+  [
+   "4|#4",
+   19988
+  ],
+  [
+   "199|ParticleSystemRenderer",
+   13410
+  ],
+  [
+   "198|ParticleSystem",
+   13405
+  ],
+  [
+   "114|#114",
+   5487
+  ],
+  [
+   "115|#115",
+   5127
+  ],
+  [
+   "142|AssetBundle",
+   3943
+  ],
+  [
+   "21|Material",
+   2750
+  ],
+  [
+   "28|#28",
+   2052
+  ],
+  [
+   "212|SpriteRenderer",
+   1350
+  ],
+  [
+   "687078895|SpriteAtlas",
+   732
+  ],
+  [
+   "54|Rigidbody",
+   456
+  ],
+  [
+   "48|Shader",
+   362
+  ],
+  [
+   "75|ConstantForce",
+   213
+  ],
+  [
+   "65|BoxCollider",
+   172
+  ],
+  [
+   "96|TrailRenderer",
+   166
+  ],
+  [
+   "23|MeshRenderer",
+   164
+  ],
+  [
+   "33|MeshFilter",
+   160
+  ],
+  [
+   "135|SphereCollider",
+   146
+  ],
+  [
+   "43|Mesh",
+   104
+  ],
+  [
+   "120|LineRenderer",
+   67
+  ]
+ ],
+ "deps": {
+  "per_group": {
+   "graphiceffectgroup": {
+    "bundles": 2814,
+    "zero_dep": 87,
+    "avg_dep": 3.01,
+    "assets_total": 2814,
+    "assets_named": 2814,
+    "dep_to_unit_sprite": 5,
+    "dep_to_sprite_asset": 0
+   },
+   "skillreleasegroup": {
+    "bundles": 569,
+    "zero_dep": 51,
+    "avg_dep": 3.29,
+    "assets_total": 569,
+    "assets_named": 569,
+    "dep_to_unit_sprite": 8,
+    "dep_to_sprite_asset": 0
+   },
+   "unit-family": {
+    "bundles": 533,
+    "zero_dep": 495,
+    "avg_dep": 0.18,
+    "assets_total": 1985,
+    "assets_named": 1985,
+    "dep_to_unit_sprite": 15,
+    "dep_to_sprite_asset": 0
+   },
+   "graphiceffecttextureseparatelygroup": {
+    "bundles": 252,
+    "zero_dep": 242,
+    "avg_dep": 0.06,
+    "assets_total": 1406,
+    "assets_named": 1406,
+    "dep_to_unit_sprite": 0,
+    "dep_to_sprite_asset": 0
+   },
+   "charactereffectgroup": {
+    "bundles": 156,
+    "zero_dep": 45,
+    "avg_dep": 1.88,
+    "assets_total": 156,
+    "assets_named": 156,
+    "dep_to_unit_sprite": 0,
+    "dep_to_sprite_asset": 0
+   },
+   "buffprefabgroup": {
+    "bundles": 148,
+    "zero_dep": 59,
+    "avg_dep": 1.5,
+    "assets_total": 148,
+    "assets_named": 148,
+    "dep_to_unit_sprite": 2,
+    "dep_to_sprite_asset": 0
+   },
+   "battletexteffectgroup": {
+    "bundles": 1,
+    "zero_dep": 0,
+    "avg_dep": 4.0,
+    "assets_total": 26,
+    "assets_named": 26,
+    "dep_to_unit_sprite": 0,
+    "dep_to_sprite_asset": 0
+   },
+   "commoneffectspritesgroup": {
+    "bundles": 1,
+    "zero_dep": 1,
+    "avg_dep": 0.0,
+    "assets_total": 71,
+    "assets_named": 71,
+    "dep_to_unit_sprite": 0,
+    "dep_to_sprite_asset": 0
+   },
+   "curseprefabgroup": {
+    "bundles": 1,
+    "zero_dep": 1,
+    "avg_dep": 0.0,
+    "assets_total": 6,
+    "assets_named": 6,
+    "dep_to_unit_sprite": 0,
+    "dep_to_sprite_asset": 0
+   },
+   "meleffectprefabgroup": {
+    "bundles": 1,
+    "zero_dep": 0,
+    "avg_dep": 1.0,
+    "assets_total": 17,
+    "assets_named": 17,
+    "dep_to_unit_sprite": 0,
+    "dep_to_sprite_asset": 0
+   }
+  },
+  "fx_to_unit_groups": {
+   "graphiceffectgroup": {
+    "unitspritesgroup": 5
+   },
+   "skillreleasegroup": {
+    "unitspritesgroup": 8
+   },
+   "charactereffectgroup": {},
+   "buffprefabgroup": {
+    "unitspritesgroup": 2
+   },
+   "graphiceffecttextureseparatelygroup": {}
+  },
+  "unit_to_fx": {
+   "graphiceffecttextureseparatelygroup": 36,
+   "materialsgroup": 29,
+   "unitspritesgroup": 15,
+   "shadergroup": 11,
+   "(flat)": 3,
+   "commoneffectspritesgroup": 1
+  },
+  "fanin": [
+   [
+    "materialsgroup",
+    4177
+   ],
+   [
+    "graphiceffecttextureseparatelygroup",
+    2623
+   ],
+   [
+    "(flat)",
+    1631
+   ],
+   [
+    "commonmaterialsgroup",
+    766
+   ],
+   [
+    "meshgroup",
+    655
+   ],
+   [
+    "shadergroup",
+    599
+   ],
+   [
+    "commoneffectspritesgroup",
+    170
+   ],
+   [
+    "colorrampgroup",
+    168
+   ],
+   [
+    "commonatlasspritegroup",
+    117
+   ],
+   [
+    "unitspritesgroup",
+    30
+   ],
+   [
+    "modelgroup",
+    16
+   ],
+   [
+    "animationcontollergroup",
+    15
+   ],
+   [
+    "scenedestroyprefabgroup",
+    4
+   ],
+   [
+    "uispritesgroup",
+    3
+   ],
+   [
+    "fontgroup",
+    1
+   ],
+   [
+    "scriptableobjectgroup",
+    1
+   ]
+  ],
+  "fanin_top_bundles": [
+   {
+    "path": "assets/aa/Android/6e011a79bce6288486edf5075f11b578_unitybuiltinshaders_42348e6d6e10c798758b4f4915898703.bundle",
+    "n": 1631
+   },
+   {
+    "path": "assets/aa/Android/commonmaterialsgroup_assets_all.bundle",
+    "n": 766
+   },
+   {
+    "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spritecutout.mat_9fb4f8d878704900cf27e8a6c201e93f.bundle",
+    "n": 701
+   },
+   {
+    "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spriteoneone.mat_2903a3f04ff06e67863c5813aa74f7d9.bundle",
+    "n": 588
+   },
+   {
+    "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spritecutoutwithambientcolor.mat_cb7e72510421050af756e5bf61565b02.bundle",
+    "n": 287
+   },
+   {
+    "path": "assets/aa/Android/graphiceffecttextureseparatelygroup_assets_assets/sprites/uniteffect_3.spriteatlas_527a1a4d2d24be0746ab0b31168bea57.bundle",
+    "n": 211
+   },
+   {
+    "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/emissivecolor.mat_8598f1335d765389bc45ce71ad23f11e.bundle",
+    "n": 179
+   },
+   {
+    "path": "assets/aa/Android/commoneffectspritesgroup_assets_all_48c7b42c4696fc5a5b3a96a579d45bcc.bundle",
+    "n": 170
+   },
+   {
+    "path": "assets/aa/Android/colorrampgroup_assets_all.bundle",
+    "n": 168
+   },
+   {
+    "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/additiveemissivecolor.mat_681b99e7ecac017b10cf54e392ae923c.bundle",
+    "n": 152
+   },
+   {
+    "path": "assets/aa/Android/meshgroup_assets_assets/mesh/mathmesh/cylinder.asset_10d4e9e97dd285b18aa5c81b3c81ea70.bundle",
+    "n": 139
+   },
+   {
+    "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spritedefaultwithambientcolor.mat_3bc79edd552f1a139393a75df50a8b31.bundle",
+    "n": 132
+   }
+  ]
+ },
+ "owner": {
+  "unit_bases": 513,
+  "fx_rows_total": 3943,
+  "owner_hit_pct": 72.9,
+  "owners_total_bundles": 2876,
+  "owners_uniq": 215,
+  "units_with_fx": 215,
+  "units_zero_fx": 298,
+  "dir_uniq": 196,
+  "dir_is_unit": 50,
+  "dir_top": [
+   [
+    "graphiceffects",
+    1300
+   ],
+   [
+    "skillreleaseprefabs",
+    558
+   ],
+   [
+    "buffprefabs",
+    148
+   ],
+   [
+    "charactereffects",
+    139
+   ],
+   [
+    "hero_adira",
+    102
+   ],
+   [
+    "hero_seebee",
+    80
+   ],
+   [
+    "hero_hayfa",
+    71
+   ],
+   [
+    "hero_feiyu",
+    68
+   ],
+   [
+    "hero_alessia",
+    66
+   ],
+   [
+    "hero_hannah",
+    64
+   ],
+   [
+    "hero_quanhuying",
+    56
+   ],
+   [
+    "hero_katherine",
+    53
+   ],
+   [
+    "hero_linxiao",
+    46
+   ],
+   [
+    "hero_gangdan",
+    44
+   ],
+   [
+    "hero_lionknight",
+    44
+   ],
+   [
+    "hero_youzi",
+    43
+   ],
+   [
+    "hero_yoiko",
+    42
+   ],
+   [
+    "hero_vesper",
+    40
+   ],
+   [
+    "hero_akaisha",
+    38
+   ],
+   [
+    "hero_bunny",
+    38
+   ],
+   [
+    "hero_yangkyi",
+    38
+   ],
+   [
+    "hero_ruthven",
+    37
+   ],
+   [
+    "hero_erdene",
+    33
+   ],
+   [
+    "hero_yufeng",
+    33
+   ],
+   [
+    "hero_brunhild",
+    29
+   ],
+   [
+    "hero_hualing",
+    28
+   ],
+   [
+    "hero_licco",
+    28
+   ],
+   [
+    "relicsbond",
+    28
+   ],
+   [
+    "hero_adeline",
+    27
+   ],
+   [
+    "hero_uliana",
+    26
+   ]
+  ],
+  "dir_nonunit_top": [
+   [
+    "graphiceffects",
+    1300
+   ],
+   [
+    "skillreleaseprefabs",
+    558
+   ],
+   [
+    "buffprefabs",
+    148
+   ],
+   [
+    "charactereffects",
+    139
+   ],
+   [
+    "relicsbond",
+    28
+   ],
+   [
+    "effectseparateuse",
+    19
+   ],
+   [
+    "autochesscharactereffects",
+    18
+   ],
+   [
+    "_particletextureresources",
+    15
+   ],
+   [
+    "effects_textures",
+    14
+   ],
+   [
+    "sprites",
+    13
+   ],
+   [
+    "effect",
+    13
+   ],
+   [
+    "train",
+    11
+   ],
+   [
+    "other",
+    10
+   ],
+   [
+    "unit_character_effect",
+    7
+   ],
+   [
+    "unit_jpn_tengo1_effect",
+    6
+   ],
+   [
+    "perlin",
+    5
+   ],
+   [
+    "effects_aimi",
+    3
+   ],
+   [
+    "effects_gangdan",
+    3
+   ],
+   [
+    "effects_ruthven",
+    3
+   ],
+   [
+    "clara",
+    2
+   ],
+   [
+    "ger_unit_effect",
+    2
+   ],
+   [
+    "material",
+    2
+   ],
+   [
+    "singlepieces",
+    2
+   ],
+   [
+    "katherine_assistant",
+    2
+   ],
+   [
+    "katherine_pusa",
+    2
+   ],
+   [
+    "shockwave",
+    2
+   ],
+   [
+    "eu1",
+    2
+   ],
+   [
+    "forest0",
+    2
+   ],
+   [
+    "jpn2",
+    2
+   ],
+   [
+    "rlstuff",
+    2
+   ]
+  ],
+  "dir_tier_bundles": 1486,
+  "dir_tier_uniq": 50,
+  "dir_tier_faction": [
+   [
+    "hero",
+    46
+   ],
+   [
+    "moye",
+    4
+   ]
+  ],
+  "dir_tier_top": [
+   [
+    "hero_adira",
+    102
+   ],
+   [
+    "hero_seebee",
+    80
+   ],
+   [
+    "hero_hayfa",
+    71
+   ],
+   [
+    "hero_feiyu",
+    68
+   ],
+   [
+    "hero_alessia",
+    66
+   ],
+   [
+    "hero_hannah",
+    64
+   ],
+   [
+    "hero_quanhuying",
+    56
+   ],
+   [
+    "hero_katherine",
+    53
+   ],
+   [
+    "hero_linxiao",
+    46
+   ],
+   [
+    "hero_gangdan",
+    44
+   ],
+   [
+    "hero_lionknight",
+    44
+   ],
+   [
+    "hero_youzi",
+    43
+   ],
+   [
+    "hero_yoiko",
+    42
+   ],
+   [
+    "hero_vesper",
+    40
+   ],
+   [
+    "hero_akaisha",
+    38
+   ],
+   [
+    "hero_bunny",
+    38
+   ],
+   [
+    "hero_yangkyi",
+    38
+   ],
+   [
+    "hero_ruthven",
+    37
+   ],
+   [
+    "hero_erdene",
+    33
+   ],
+   [
+    "hero_yufeng",
+    33
+   ]
+  ],
+  "owners_top": [
+   [
+    "hero_adira",
+    105
+   ],
+   [
+    "hero_seebee",
+    102
+   ],
+   [
+    "hero_quanhuying",
+    87
+   ],
+   [
+    "hero_hayfa",
+    77
+   ],
+   [
+    "hero_feiyu",
+    76
+   ],
+   [
+    "hero_katherine",
+    76
+   ],
+   [
+    "hero_gangdan",
+    72
+   ],
+   [
+    "hero_alessia",
+    68
+   ],
+   [
+    "hero_hannah",
+    64
+   ],
+   [
+    "hero_uliana",
+    56
+   ],
+   [
+    "hero_linxiao",
+    54
+   ],
+   [
+    "hero_youzi",
+    53
+   ],
+   [
+    "hero_lionknight",
+    52
+   ],
+   [
+    "hero_yoiko",
+    51
+   ],
+   [
+    "hero_akaisha",
+    50
+   ],
+   [
+    "hero_ruthven",
+    50
+   ],
+   [
+    "hero_oliviatransformed_defaultdeatheffect_christmas",
+    48
+   ],
+   [
+    "hero_yangkyi",
+    47
+   ],
+   [
+    "hero_vesper",
+    46
+   ],
+   [
+    "hero_hillding",
+    45
+   ]
+  ],
+  "owner_faction": [
+   [
+    "hero",
+    112
+   ],
+   [
+    "jpn",
+    14
+   ],
+   [
+    "forest",
+    11
+   ],
+   [
+    "pet",
+    10
+   ],
+   [
+    "rl",
+    9
+   ],
+   [
+    "magic",
+    8
+   ],
+   [
+    "west",
+    8
+   ],
+   [
+    "asura",
+    6
+   ],
+   [
+    "moye",
+    6
+   ],
+   [
+    "firedance",
+    5
+   ],
+   [
+    "arab",
+    5
+   ],
+   [
+    "nordic",
+    4
+   ],
+   [
+    "nw",
+    3
+   ],
+   [
+    "ger",
+    3
+   ],
+   [
+    "bat",
+    2
+   ],
+   [
+    "final",
+    2
+   ],
+   [
+    "machine",
+    2
+   ],
+   [
+    "knight",
+    1
+   ],
+   [
+    "twins",
+    1
+   ],
+   [
+    "grandknight",
+    1
+   ],
+   [
+    "evil",
+    1
+   ],
+   [
+    "blackgrandknight",
+    1
+   ]
+  ],
+  "roots_uniq": 2910,
+  "roots_shared_by_owner": 169,
+  "roots_shared_top": [
+   [
+    "default",
+    16,
+    16
+   ],
+   [
+    "cut",
+    6,
+    9
+   ],
+   [
+    "firejet",
+    6,
+    8
+   ],
+   [
+    "unit_pet",
+    6,
+    7
+   ],
+   [
+    "bulletrelease",
+    5,
+    11
+   ],
+   [
+    "holyenergyhit",
+    5,
+    7
+   ],
+   [
+    "blinkdust",
+    5,
+    6
+   ],
+   [
+    "drillingmonkeyrelease",
+    5,
+    6
+   ],
+   [
+    "seebee_oneslash",
+    5,
+    5
+   ],
+   [
+    "shockwave",
+    4,
+    8
+   ],
+   [
+    "arrowrelease",
+    4,
+    8
+   ],
+   [
+    "slashlight",
+    4,
+    7
+   ],
+   [
+    "grenadesrelease",
+    4,
+    6
+   ],
+   [
+    "needlerelease",
+    4,
+    6
+   ],
+   [
+    "bigneedlerotatecut",
+    4,
+    5
+   ],
+   [
+    "plumblossomboom",
+    4,
+    5
+   ],
+   [
+    "bigneedlerelease",
+    4,
+    5
+   ],
+   [
+    "defaultbulletrelease",
+    4,
+    5
+   ],
+   [
+    "annicecomboeffect0",
+    4,
+    4
+   ],
+   [
+    "annicecomboeffect1",
+    4,
+    4
+   ]
+  ],
+  "suffix_ge3": [
+   [
+    "christmas",
+    159
+   ],
+   [
+    "batch",
+    69
+   ],
+   [
+    "springfestival",
+    41
+   ],
+   [
+    "effect",
+    41
+   ],
+   [
+    "zombie",
+    39
+   ],
+   [
+    "xiangliu",
+    36
+   ],
+   [
+    "queen",
+    33
+   ],
+   [
+    "magician",
+    32
+   ],
+   [
+    "god",
+    29
+   ],
+   [
+    "wolf",
+    27
+   ],
+   [
+    "asura",
+    27
+   ],
+   [
+    "omega",
+    27
+   ],
+   [
+    "fireknight",
+    24
+   ],
+   [
+    "ninja",
+    24
+   ],
+   [
+    "rabbit",
+    23
+   ],
+   [
+    "glacier",
+    23
+   ],
+   [
+    "cat",
+    21
+   ],
+   [
+    "exorcist",
+    20
+   ],
+   [
+    "android",
+    20
+   ],
+   [
+    "captain",
+    20
+   ],
+   [
+    "texture",
+    20
+   ],
+   [
+    "protector",
+    18
+   ],
+   [
+    "dragon",
+    18
+   ],
+   [
+    "dragonarmor",
+    17
+   ],
+   [
+    "cowgirl",
+    17
+   ],
+   [
+    "skull",
+    17
+   ],
+   [
+    "blacksteel",
+    17
+   ],
+   [
+    "superboss",
+    17
+   ],
+   [
+    "springfes",
+    16
+   ],
+   [
+    "musketeer",
+    16
+   ],
+   [
+    "1",
+    16
+   ],
+   [
+    "joker",
+    16
+   ],
+   [
+    "rock",
+    16
+   ],
+   [
+    "tennis",
+    16
+   ],
+   [
+    "relics",
+    15
+   ],
+   [
+    "purple",
+    15
+   ],
+   [
+    "princess",
+    15
+   ],
+   [
+    "swimsuits",
+    15
+   ],
+   [
+    "professor",
+    14
+   ],
+   [
+    "2",
+    14
+   ]
+  ]
+ },
+ "pix": {
+  "fx_tex": {
+   "rows": 1782,
+   "uniq_md5": 574,
+   "reuse_ratio_pct": 67.8,
+   "dup_ge2": 236,
+   "max_dup": 55,
+   "span_multi_group": 67
+  },
+  "unit_tex": {
+   "rows": 541,
+   "uniq_md5": 524,
+   "reuse_ratio_pct": 3.1,
+   "max_dup": 4
+  },
+  "fx_vs_unit_shared_md5": 19,
+  "fx_vs_unit_shared_bytes": 13407056,
+  "fx_size": {
+   "area_px": {
+    "n": 1782,
+    "p10": 294,
+    "p50": 21328,
+    "p90": 1048576,
+    "max": 4194304,
+    "min": 6
+   },
+   "w": {
+    "n": 1782,
+    "p10": 32,
+    "p50": 210,
+    "p90": 1024,
+    "max": 2048,
+    "min": 3
+   },
+   "h": {
+    "n": 1782,
+    "p10": 10,
+    "p50": 128,
+    "p90": 1024,
+    "max": 2192,
+    "min": 1
+   }
+  },
+  "unit_size": {
+   "area_px": {
+    "n": 541,
+    "p10": 28560,
+    "p50": 307200,
+    "p90": 1048761,
+    "max": 4538880,
+    "min": 77
+   },
+   "w": {
+    "n": 541,
+    "p10": 230,
+    "p50": 480,
+    "p90": 950,
+    "max": 2004,
+    "min": 7
+   },
+   "h": {
+    "n": 541,
+    "p10": 153,
+    "p50": 648,
+    "p90": 1240,
+    "max": 3152,
+    "min": 10
+   }
+  },
+  "fx_fmt": [
+   [
+    "ASTC4x4",
+    1227
+   ],
+   [
+    "RGBA32",
+    251
+   ],
+   [
+    "ASTC6x6",
+    242
+   ],
+   [
+    3,
+    57
+   ],
+   [
+    63,
+    4
+   ],
+   [
+    1,
+    1
+   ]
+  ],
+  "unit_fmt": [
+   [
+    "ASTC4x4",
+    480
+   ],
+   [
+    "RGBA32",
+    46
+   ],
+   [
+    "ASTC6x6",
+    14
+   ],
+   [
+    "ASTC8x8",
+    1
+   ]
+  ],
+  "fx_dbytes": {
+   "n": 1782,
+   "p10": 512,
+   "p50": 26432,
+   "p90": 1048576,
+   "max": 6290064,
+   "min": 16
+  },
+  "unit_dbytes": {
+   "n": 541,
+   "p10": 30832,
+   "p50": 308224,
+   "p90": 1489296,
+   "max": 12800000,
+   "min": 64
+  },
+  "pix_fx": {
+   "rows": 268,
+   "rgb_per_1k": {
+    "n": 249,
+    "p10": 4.81,
+    "p50": 61.28,
+    "p90": 328.89,
+    "max": 785.71,
+    "min": 0.28
+   },
+   "warm_frac": {
+    "n": 166,
+    "p10": 0.443,
+    "p50": 0.617,
+    "p90": 0.89,
+    "max": 1.0,
+    "min": 0.0
+   },
+   "opaque_frac": null,
+   "achro_pct": 39.2,
+   "fam_pct": [
+    31.0,
+    7.7,
+    6.7,
+    7.2,
+    7.3,
+    4.8,
+    8.3,
+    5.1,
+    6.9,
+    5.6,
+    6.3,
+    3.4
+   ],
+   "val_pct": [
+    24.6,
+    11.6,
+    9.8,
+    9.9,
+    7.5,
+    7.2,
+    7.6,
+    21.8
+   ]
+  },
+  "pix_unit": {
+   "rows": 541,
+   "rgb_per_1k": {
+    "n": 541,
+    "p10": 11.54,
+    "p50": 85.73,
+    "p90": 206.83,
+    "max": 682.93,
+    "min": 0.14
+   },
+   "warm_frac": {
+    "n": 534,
+    "p10": 0.43,
+    "p50": 0.597,
+    "p90": 0.772,
+    "max": 1.0,
+    "min": 0.153
+   },
+   "opaque_frac": null,
+   "achro_pct": 23.6,
+   "fam_pct": [
+    26.5,
+    7.5,
+    7.0,
+    7.3,
+    8.0,
+    6.0,
+    7.8,
+    5.2,
+    7.1,
+    6.4,
+    7.3,
+    3.8
+   ],
+   "val_pct": [
+    8.6,
+    15.2,
+    13.8,
+    12.2,
+    10.0,
+    11.7,
+    11.0,
+    17.5
+   ]
+  },
+  "fx_frame_side_px": {
+   "n": 1087,
+   "p10": 13.6,
+   "p50": 61.6,
+   "p90": 128.5,
+   "max": 406.6,
+   "min": 4.3
+  },
+  "by_group": {
+   "graphiceffectgroup": {
+    "tex": 1270,
+    "kb": 620279.3,
+    "uniq_md5": 412,
+    "kb_per_uniq": 1505.5
+   },
+   "skillreleasegroup": {
+    "tex": 414,
+    "kb": 81873.0,
+    "uniq_md5": 179,
+    "kb_per_uniq": 457.4
+   },
+   "buffprefabgroup": {
+    "tex": 54,
+    "kb": 6608.1,
+    "uniq_md5": 36,
+    "kb_per_uniq": 183.6
+   },
+   "charactereffectgroup": {
+    "tex": 43,
+    "kb": 2138.1,
+    "uniq_md5": 24,
+    "kb_per_uniq": 89.1
+   },
+   "meleffectprefabgroup": {
+    "tex": 1,
+    "kb": 0.2,
+    "uniq_md5": 1,
+    "kb_per_uniq": 0.2
+   }
+  }
+ },
+ "mono": {
+  "RandomPickGameObject": {
+   "objs": 197,
+   "fields": 7,
+   "array_len": {
+    "objects__len": {
+     "n": 197,
+     "p10": 2,
+     "p50": 2,
+     "p90": 4,
+     "max": 8,
+     "min": 1,
+     "uniq": 6,
+     "hist": [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       98
+      ],
+      [
+       3,
+       54
+      ],
+      [
+       4,
+       26
+      ],
+      [
+       6,
+       13
+      ],
+      [
+       8,
+       5
+      ]
+     ]
+    },
+    "odds__len": {
+     "n": 197,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 3,
+     "min": 0,
+     "uniq": 2,
+     "hist": [
+      [
+       0,
+       196
+      ],
+      [
+       3,
+       1
+      ]
+     ]
+    }
+   },
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       197
+      ]
+     ],
+     "sel": {
+      "n": 197,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 197,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        197
+       ]
+      ]
+     },
+     "int": {
+      "n": 197,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 197,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        197
+       ]
+      ]
+     },
+     "float": null
+    },
+    "type": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       197
+      ]
+     ],
+     "sel": {
+      "n": 197,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        197
+       ]
+      ]
+     },
+     "int": {
+      "n": 197,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        197
+       ]
+      ]
+     },
+     "float": {
+      "n": 197,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        197
+       ]
+      ]
+     }
+    }
+   }
+  },
+  "GrabOpaqueTexture": {
+   "objs": 130,
+   "fields": 4,
+   "array_len": {},
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       130
+      ]
+     ],
+     "sel": {
+      "n": 130,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 130,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        130
+       ]
+      ]
+     },
+     "int": {
+      "n": 130,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 130,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        130
+       ]
+      ]
+     },
+     "float": null
+    }
+   }
+  },
+  "LevelRootScaleTool": {
+   "objs": 859,
+   "fields": 12,
+   "array_len": {},
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 857,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        857
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 857,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        857
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     "float": null
+    },
+    "changeX": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 83,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        776
+       ],
+       [
+        1,
+        83
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 83,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        776
+       ],
+       [
+        1,
+        83
+       ]
+      ]
+     },
+     "float": null
+    },
+    "changeY": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 0,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 766,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        766
+       ],
+       [
+        0,
+        93
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 0,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 766,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        766
+       ],
+       [
+        0,
+        93
+       ]
+      ]
+     },
+     "float": null
+    },
+    "changeZ": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 0,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 711,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        711
+       ],
+       [
+        0,
+        148
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 0,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 711,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        711
+       ],
+       [
+        0,
+        148
+       ]
+      ]
+     },
+     "float": null
+    },
+    "inverse": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 55,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        804
+       ],
+       [
+        1,
+        55
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 55,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        804
+       ],
+       [
+        1,
+        55
+       ]
+      ]
+     },
+     "float": null
+    },
+    "scale.x": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 1063675495,
+      "p50": 1065353216,
+      "p90": 1065353216,
+      "min": -1082130432,
+      "max": 1079334229,
+      "uniq": 35,
+      "nz_n": 858,
+      "nz_uniq": 34,
+      "top": [
+       [
+        1065353216,
+        728
+       ],
+       [
+        1060437492,
+        24
+       ],
+       [
+        1056964608,
+        14
+       ],
+       [
+        1067030938,
+        10
+       ],
+       [
+        1067450368,
+        9
+       ],
+       [
+        1073741824,
+        8
+       ],
+       [
+        1061997773,
+        6
+       ],
+       [
+        1058642330,
+        5
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 1063675495,
+      "p50": 1065353216,
+      "p90": 1065353216,
+      "min": -1082130432,
+      "max": 1079334229,
+      "uniq": 35,
+      "nz_n": 858,
+      "nz_uniq": 34,
+      "top": [
+       [
+        1065353216,
+        728
+       ],
+       [
+        1060437492,
+        24
+       ],
+       [
+        1056964608,
+        14
+       ],
+       [
+        1067030938,
+        10
+       ],
+       [
+        1067450368,
+        9
+       ],
+       [
+        1073741824,
+        8
+       ],
+       [
+        1061997773,
+        6
+       ],
+       [
+        1058642330,
+        5
+       ]
+      ]
+     },
+     "float": {
+      "n": 859,
+      "p10": 0.9000000357627869,
+      "p50": 1.0,
+      "p90": 1.0,
+      "min": -1.0,
+      "max": 3.3333332538604736,
+      "uniq": 35,
+      "nz_n": 858,
+      "nz_uniq": 34,
+      "top": [
+       [
+        1.0,
+        728
+       ],
+       [
+        0.7070000171661377,
+        24
+       ],
+       [
+        0.5,
+        14
+       ],
+       [
+        1.2000000476837158,
+        10
+       ],
+       [
+        1.25,
+        9
+       ],
+       [
+        2.0,
+        8
+       ],
+       [
+        0.800000011920929,
+        6
+       ],
+       [
+        0.6000000238418579,
+        5
+       ]
+      ]
+     }
+    },
+    "scale.y": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 1065353216,
+      "p50": 1065353216,
+      "p90": 1065353216,
+      "min": 0,
+      "max": 1079334229,
+      "uniq": 34,
+      "nz_n": 858,
+      "nz_uniq": 33,
+      "top": [
+       [
+        1065353216,
+        730
+       ],
+       [
+        1060437492,
+        24
+       ],
+       [
+        1056964608,
+        14
+       ],
+       [
+        1067030938,
+        10
+       ],
+       [
+        1067450368,
+        9
+       ],
+       [
+        1073741824,
+        8
+       ],
+       [
+        1058642330,
+        5
+       ],
+       [
+        1060320051,
+        5
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 1065353216,
+      "p50": 1065353216,
+      "p90": 1065353216,
+      "min": 0,
+      "max": 1079334229,
+      "uniq": 34,
+      "nz_n": 858,
+      "nz_uniq": 33,
+      "top": [
+       [
+        1065353216,
+        730
+       ],
+       [
+        1060437492,
+        24
+       ],
+       [
+        1056964608,
+        14
+       ],
+       [
+        1067030938,
+        10
+       ],
+       [
+        1067450368,
+        9
+       ],
+       [
+        1073741824,
+        8
+       ],
+       [
+        1058642330,
+        5
+       ],
+       [
+        1060320051,
+        5
+       ]
+      ]
+     },
+     "float": {
+      "n": 859,
+      "p10": 1.0,
+      "p50": 1.0,
+      "p90": 1.0,
+      "min": 0.0,
+      "max": 3.3333332538604736,
+      "uniq": 34,
+      "nz_n": 858,
+      "nz_uniq": 33,
+      "top": [
+       [
+        1.0,
+        730
+       ],
+       [
+        0.7070000171661377,
+        24
+       ],
+       [
+        0.5,
+        14
+       ],
+       [
+        1.2000000476837158,
+        10
+       ],
+       [
+        1.25,
+        9
+       ],
+       [
+        2.0,
+        8
+       ],
+       [
+        0.6000000238418579,
+        5
+       ],
+       [
+        0.699999988079071,
+        5
+       ]
+      ]
+     }
+    },
+    "scale.z": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       859
+      ]
+     ],
+     "sel": {
+      "n": 859,
+      "p10": 1063675495,
+      "p50": 1065353216,
+      "p90": 1065353216,
+      "min": 0,
+      "max": 1079334229,
+      "uniq": 34,
+      "nz_n": 857,
+      "nz_uniq": 33,
+      "top": [
+       [
+        1065353216,
+        727
+       ],
+       [
+        1060437492,
+        22
+       ],
+       [
+        1056964608,
+        14
+       ],
+       [
+        1060320051,
+        9
+       ],
+       [
+        1067450368,
+        9
+       ],
+       [
+        1067030938,
+        9
+       ],
+       [
+        1073741824,
+        8
+       ],
+       [
+        1058642330,
+        5
+       ]
+      ]
+     },
+     "int": {
+      "n": 859,
+      "p10": 1063675495,
+      "p50": 1065353216,
+      "p90": 1065353216,
+      "min": 0,
+      "max": 1079334229,
+      "uniq": 34,
+      "nz_n": 857,
+      "nz_uniq": 33,
+      "top": [
+       [
+        1065353216,
+        727
+       ],
+       [
+        1060437492,
+        22
+       ],
+       [
+        1056964608,
+        14
+       ],
+       [
+        1060320051,
+        9
+       ],
+       [
+        1067450368,
+        9
+       ],
+       [
+        1067030938,
+        9
+       ],
+       [
+        1073741824,
+        8
+       ],
+       [
+        1058642330,
+        5
+       ]
+      ]
+     },
+     "float": {
+      "n": 859,
+      "p10": 0.9000000357627869,
+      "p50": 1.0,
+      "p90": 1.0,
+      "min": 0.0,
+      "max": 3.3333332538604736,
+      "uniq": 34,
+      "nz_n": 857,
+      "nz_uniq": 33,
+      "top": [
+       [
+        1.0,
+        727
+       ],
+       [
+        0.7070000171661377,
+        22
+       ],
+       [
+        0.5,
+        14
+       ],
+       [
+        0.699999988079071,
+        9
+       ],
+       [
+        1.25,
+        9
+       ],
+       [
+        1.2000000476837158,
+        9
+       ],
+       [
+        2.0,
+        8
+       ],
+       [
+        0.6000000238418579,
+        5
+       ]
+      ]
+     }
+    }
+   }
+  },
+  "GraphicEffect": {
+   "objs": 2472,
+   "fields": 17,
+   "array_len": {
+    "ManualControlPS__len": {
+     "n": 2472,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 5,
+     "min": 0,
+     "uniq": 6,
+     "hist": [
+      [
+       0,
+       2410
+      ],
+      [
+       1,
+       41
+      ],
+      [
+       2,
+       13
+      ],
+      [
+       3,
+       5
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       2
+      ]
+     ]
+    },
+    "ManualControlSpriteFrameAnims__len": {
+     "n": 2472,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 4,
+     "min": 0,
+     "uniq": 3,
+     "hist": [
+      [
+       0,
+       2452
+      ],
+      [
+       1,
+       19
+      ],
+      [
+       4,
+       1
+      ]
+     ]
+    }
+   },
+   "num_fields": {
+    "SetToLevelScaleOnLeap": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       2472
+      ]
+     ],
+     "sel": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 30,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2442
+       ],
+       [
+        1,
+        30
+       ]
+      ]
+     },
+     "int": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 30,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2442
+       ],
+       [
+        1,
+        30
+       ]
+      ]
+     },
+     "float": null
+    },
+    "SpriteFrameAnimFadeTime.x": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       2472
+      ]
+     ],
+     "sel": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1050253722,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2469
+       ],
+       [
+        1050253722,
+        3
+       ]
+      ]
+     },
+     "int": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1050253722,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2469
+       ],
+       [
+        1050253722,
+        3
+       ]
+      ]
+     },
+     "float": {
+      "n": 2472,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.30000001192092896,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0.0,
+        2469
+       ],
+       [
+        0.30000001192092896,
+        3
+       ]
+      ]
+     }
+    },
+    "SpriteFrameAnimFadeTime.y": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       2472
+      ]
+     ],
+     "sel": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1050253722,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2469
+       ],
+       [
+        1050253722,
+        3
+       ]
+      ]
+     },
+     "int": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1050253722,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2469
+       ],
+       [
+        1050253722,
+        3
+       ]
+      ]
+     },
+     "float": {
+      "n": 2472,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.30000001192092896,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0.0,
+        2469
+       ],
+       [
+        0.30000001192092896,
+        3
+       ]
+      ]
+     }
+    },
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       2472
+      ]
+     ],
+     "sel": {
+      "n": 2472,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 2472,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        2472
+       ]
+      ]
+     },
+     "int": {
+      "n": 2472,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 2472,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        2472
+       ]
+      ]
+     },
+     "float": null
+    },
+    "enableRecordOriginalData": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       2472
+      ]
+     ],
+     "sel": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2469
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     },
+     "int": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 3,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        2469
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     },
+     "float": null
+    },
+    "graphicEffectName": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       2472
+      ]
+     ],
+     "sel": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 2638,
+      "uniq": 43,
+      "nz_n": 43,
+      "nz_uniq": 42,
+      "top": [
+       [
+        0,
+        2429
+       ],
+       [
+        915,
+        2
+       ],
+       [
+        2266,
+        1
+       ],
+       [
+        2508,
+        1
+       ],
+       [
+        2509,
+        1
+       ],
+       [
+        2494,
+        1
+       ],
+       [
+        2493,
+        1
+       ],
+       [
+        2497,
+        1
+       ]
+      ]
+     },
+     "int": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 2638,
+      "uniq": 43,
+      "nz_n": 43,
+      "nz_uniq": 42,
+      "top": [
+       [
+        0,
+        2429
+       ],
+       [
+        915,
+        2
+       ],
+       [
+        2266,
+        1
+       ],
+       [
+        2508,
+        1
+       ],
+       [
+        2509,
+        1
+       ],
+       [
+        2494,
+        1
+       ],
+       [
+        2493,
+        1
+       ],
+       [
+        2497,
+        1
+       ]
+      ]
+     },
+     "float": {
+      "n": 2472,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 3.6966253488888674e-42,
+      "uniq": 43,
+      "nz_n": 43,
+      "nz_uniq": 42,
+      "top": [
+       [
+        0.0,
+        2429
+       ],
+       [
+        1.2821880948572076e-42,
+        2
+       ],
+       [
+        3.1753423201600355e-42,
+        1
+       ],
+       [
+        3.514456548526641e-42,
+        1
+       ],
+       [
+        3.515857846990966e-42,
+        1
+       ],
+       [
+        3.494838370026094e-42,
+        1
+       ],
+       [
+        3.493437071561769e-42,
+        1
+       ],
+       [
+        3.499042265419068e-42,
+        1
+       ]
+      ]
+     }
+    },
+    "isBeingDestroy": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       2472
+      ]
+     ],
+     "sel": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        2472
+       ]
+      ]
+     },
+     "int": {
+      "n": 2472,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        2472
+       ]
+      ]
+     },
+     "float": null
+    }
+   }
+  },
+  "SpriteFrameAnim": {
+   "objs": 313,
+   "fields": 14,
+   "array_len": {
+    "animCallerTags__len": {
+     "n": 313,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 0,
+     "min": 0,
+     "uniq": 1,
+     "hist": [
+      [
+       0,
+       313
+      ]
+     ]
+    },
+    "spriteArray__len": {
+     "n": 313,
+     "p10": 1,
+     "p50": 6,
+     "p90": 14,
+     "max": 57,
+     "min": 0,
+     "uniq": 30,
+     "hist": [
+      [
+       0,
+       25
+      ],
+      [
+       1,
+       8
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       3,
+       22
+      ],
+      [
+       4,
+       40
+      ],
+      [
+       5,
+       20
+      ],
+      [
+       6,
+       37
+      ],
+      [
+       7,
+       17
+      ],
+      [
+       8,
+       23
+      ],
+      [
+       9,
+       18
+      ],
+      [
+       10,
+       18
+      ],
+      [
+       11,
+       19
+      ],
+      [
+       12,
+       17
+      ],
+      [
+       13,
+       3
+      ],
+      [
+       14,
+       11
+      ],
+      [
+       15,
+       2
+      ],
+      [
+       17,
+       2
+      ],
+      [
+       18,
+       1
+      ],
+      [
+       20,
+       1
+      ],
+      [
+       21,
+       1
+      ],
+      [
+       25,
+       6
+      ],
+      [
+       26,
+       1
+      ],
+      [
+       29,
+       1
+      ],
+      [
+       30,
+       1
+      ]
+     ]
+    }
+   },
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 304,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        304
+       ],
+       [
+        0,
+        9
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 304,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        304
+       ],
+       [
+        0,
+        9
+       ]
+      ]
+     },
+     "float": null
+    },
+    "autoRun": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": 0,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 171,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        171
+       ],
+       [
+        0,
+        142
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": 0,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 171,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        171
+       ],
+       [
+        0,
+        142
+       ]
+      ]
+     },
+     "float": null
+    },
+    "isQuan": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        313
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        313
+       ]
+      ]
+     },
+     "float": null
+    },
+    "isReversed": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        313
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        313
+       ]
+      ]
+     },
+     "float": null
+    },
+    "isShadow": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        313
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        313
+       ]
+      ]
+     },
+     "float": null
+    },
+    "quanShadowIndex": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": -1,
+      "p50": -1,
+      "p90": -1,
+      "min": -1,
+      "max": -1,
+      "uniq": 1,
+      "nz_n": 313,
+      "nz_uniq": 1,
+      "top": [
+       [
+        -1,
+        313
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": -1,
+      "p50": -1,
+      "p90": -1,
+      "min": -1,
+      "max": -1,
+      "uniq": 1,
+      "nz_n": 313,
+      "nz_uniq": 1,
+      "top": [
+       [
+        -1,
+        313
+       ]
+      ]
+     },
+     "float": {
+      "n": 313,
+      "p10": NaN,
+      "p50": NaN,
+      "p90": NaN,
+      "min": NaN,
+      "max": NaN,
+      "uniq": 313,
+      "nz_n": 313,
+      "nz_uniq": 313,
+      "top": [
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ]
+      ]
+     }
+    },
+    "runningType": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "min": 0,
+      "max": 3,
+      "uniq": 4,
+      "nz_n": 121,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0,
+        192
+       ],
+       [
+        1,
+        97
+       ],
+       [
+        3,
+        21
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "min": 0,
+      "max": 3,
+      "uniq": 4,
+      "nz_n": 121,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0,
+        192
+       ],
+       [
+        1,
+        97
+       ],
+       [
+        3,
+        21
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     },
+     "float": {
+      "n": 313,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 1.401298464324817e-45,
+      "min": 0.0,
+      "max": 4.203895392974451e-45,
+      "uniq": 4,
+      "nz_n": 121,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0.0,
+        192
+       ],
+       [
+        1.401298464324817e-45,
+        97
+       ],
+       [
+        4.203895392974451e-45,
+        21
+       ],
+       [
+        2.802596928649634e-45,
+        3
+       ]
+      ]
+     }
+    },
+    "speed": {
+     "view": "float(bits)",
+     "tags": [
+      [
+       "v4",
+       313
+      ]
+     ],
+     "sel": {
+      "n": 313,
+      "p10": 12.0,
+      "p50": 12.0,
+      "p90": 17.0,
+      "min": 6.0,
+      "max": 36.0,
+      "uniq": 16,
+      "nz_n": 313,
+      "nz_uniq": 16,
+      "top": [
+       [
+        12.0,
+        232
+       ],
+       [
+        15.0,
+        18
+       ],
+       [
+        16.0,
+        14
+       ],
+       [
+        24.0,
+        8
+       ],
+       [
+        8.0,
+        7
+       ],
+       [
+        10.0,
+        7
+       ],
+       [
+        32.0,
+        6
+       ],
+       [
+        36.0,
+        5
+       ]
+      ]
+     },
+     "int": {
+      "n": 313,
+      "p10": 1094713344,
+      "p50": 1094713344,
+      "p90": 1099431936,
+      "min": 1086324736,
+      "max": 1108344832,
+      "uniq": 16,
+      "nz_n": 313,
+      "nz_uniq": 16,
+      "top": [
+       [
+        1094713344,
+        232
+       ],
+       [
+        1097859072,
+        18
+       ],
+       [
+        1098907648,
+        14
+       ],
+       [
+        1103101952,
+        8
+       ],
+       [
+        1090519040,
+        7
+       ],
+       [
+        1092616192,
+        7
+       ],
+       [
+        1107296256,
+        6
+       ],
+       [
+        1108344832,
+        5
+       ]
+      ]
+     },
+     "float": {
+      "n": 313,
+      "p10": 12.0,
+      "p50": 12.0,
+      "p90": 17.0,
+      "min": 6.0,
+      "max": 36.0,
+      "uniq": 16,
+      "nz_n": 313,
+      "nz_uniq": 16,
+      "top": [
+       [
+        12.0,
+        232
+       ],
+       [
+        15.0,
+        18
+       ],
+       [
+        16.0,
+        14
+       ],
+       [
+        24.0,
+        8
+       ],
+       [
+        8.0,
+        7
+       ],
+       [
+        10.0,
+        7
+       ],
+       [
+        32.0,
+        6
+       ],
+       [
+        36.0,
+        5
+       ]
+      ]
+     }
+    }
+   }
+  },
+  "NetworkSprite": {
+   "objs": 25,
+   "fields": 56,
+   "array_len": {
+    "childrens__len": {
+     "n": 25,
+     "p10": 0,
+     "p50": 0,
+     "p90": 1,
+     "max": 1,
+     "min": 0,
+     "uniq": 2,
+     "hist": [
+      [
+       0,
+       17
+      ],
+      [
+       1,
+       8
+      ]
+     ]
+    },
+    "networkSpriteData.sprites__len": {
+     "n": 25,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 0,
+     "min": 0,
+     "uniq": 1,
+     "hist": [
+      [
+       0,
+       25
+      ]
+     ]
+    },
+    "networkSpriteData.SpriteFrames__len": {
+     "n": 25,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 0,
+     "min": 0,
+     "uniq": 1,
+     "hist": [
+      [
+       0,
+       25
+      ]
+     ]
+    }
+   },
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "autoInit": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "excludeOwnerUpdate": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "goal.movementSpeed": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "goal.timeStamp": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "hasAuthority": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "interpolatePosition": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "interpolateRotation": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "interpolateScale": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "isMirror": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "lastPosition.x": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastPosition.y": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastPosition.z": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastRotation.w": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastRotation.x": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastRotation.y": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastRotation.z": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastScale.x": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastScale.y": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "lastScale.z": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "localScaleSensitivity": {
+     "view": "float(bits)",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0.009999999776482582,
+      "p50": 0.029999999329447746,
+      "p90": 0.029999999329447746,
+      "min": 0.009999999776482582,
+      "max": 0.029999999329447746,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0.029999999329447746,
+        19
+       ],
+       [
+        0.009999999776482582,
+        4
+       ],
+       [
+        0.014999999664723873,
+        2
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1008981770,
+      "p50": 1022739087,
+      "p90": 1022739087,
+      "min": 1008981770,
+      "max": 1022739087,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        1022739087,
+        19
+       ],
+       [
+        1008981770,
+        4
+       ],
+       [
+        1014350479,
+        2
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.009999999776482582,
+      "p50": 0.029999999329447746,
+      "p90": 0.029999999329447746,
+      "min": 0.009999999776482582,
+      "max": 0.029999999329447746,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0.029999999329447746,
+        19
+       ],
+       [
+        0.009999999776482582,
+        4
+       ],
+       [
+        0.014999999664723873,
+        2
+       ]
+      ]
+     }
+    },
+    "materialSetUpType": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 2,
+      "min": 1,
+      "max": 2,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        1,
+        14
+       ],
+       [
+        2,
+        11
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 2,
+      "min": 1,
+      "max": 2,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        1,
+        14
+       ],
+       [
+        2,
+        11
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 1.401298464324817e-45,
+      "p50": 1.401298464324817e-45,
+      "p90": 2.802596928649634e-45,
+      "min": 1.401298464324817e-45,
+      "max": 2.802596928649634e-45,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        1.401298464324817e-45,
+        14
+       ],
+       [
+        2.802596928649634e-45,
+        11
+       ]
+      ]
+     }
+    },
+    "moverpctime": {
+     "view": "float(bits)",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0.10000000149011612,
+      "p50": 0.10000000149011612,
+      "p90": 0.10000000149011612,
+      "min": 0.05000000074505806,
+      "max": 0.10000000149011612,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        0.10000000149011612,
+        24
+       ],
+       [
+        0.05000000074505806,
+        1
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1036831949,
+      "p50": 1036831949,
+      "p90": 1036831949,
+      "min": 1028443341,
+      "max": 1036831949,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        1036831949,
+        24
+       ],
+       [
+        1028443341,
+        1
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.10000000149011612,
+      "p50": 0.10000000149011612,
+      "p90": 0.10000000149011612,
+      "min": 0.05000000074505806,
+      "max": 0.10000000149011612,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        0.10000000149011612,
+        24
+       ],
+       [
+        0.05000000074505806,
+        1
+       ]
+      ]
+     }
+    },
+    "netId": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": -1,
+      "max": 0,
+      "uniq": 2,
+      "nz_n": 2,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        23
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": -1,
+      "max": 0,
+      "uniq": 2,
+      "nz_n": 2,
+      "nz_uniq": 1,
+      "top": [
+       [
+        0,
+        23
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": NaN,
+      "max": NaN,
+      "uniq": 3,
+      "nz_n": 2,
+      "nz_uniq": 2,
+      "top": [
+       [
+        0.0,
+        23
+       ],
+       [
+        NaN,
+        1
+       ],
+       [
+        NaN,
+        1
+       ]
+      ]
+     }
+    },
+    "parentSetUpRule": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 2,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        1,
+        23
+       ],
+       [
+        2,
+        2
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 2,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        1,
+        23
+       ],
+       [
+        2,
+        2
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 1.401298464324817e-45,
+      "p50": 1.401298464324817e-45,
+      "p90": 1.401298464324817e-45,
+      "min": 1.401298464324817e-45,
+      "max": 2.802596928649634e-45,
+      "uniq": 2,
+      "nz_n": 25,
+      "nz_uniq": 2,
+      "top": [
+       [
+        1.401298464324817e-45,
+        23
+       ],
+       [
+        2.802596928649634e-45,
+        2
+       ]
+      ]
+     }
+    },
+    "positionSensitivity": {
+     "view": "float(bits)",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0.009999999776482582,
+      "p50": 0.029999999329447746,
+      "p90": 0.029999999329447746,
+      "min": 0.009999999776482582,
+      "max": 0.029999999329447746,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0.029999999329447746,
+        18
+       ],
+       [
+        0.009999999776482582,
+        5
+       ],
+       [
+        0.014999999664723873,
+        2
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1008981770,
+      "p50": 1022739087,
+      "p90": 1022739087,
+      "min": 1008981770,
+      "max": 1022739087,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        1022739087,
+        18
+       ],
+       [
+        1008981770,
+        5
+       ],
+       [
+        1014350479,
+        2
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.009999999776482582,
+      "p50": 0.029999999329447746,
+      "p90": 0.029999999329447746,
+      "min": 0.009999999776482582,
+      "max": 0.029999999329447746,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0.029999999329447746,
+        18
+       ],
+       [
+        0.009999999776482582,
+        5
+       ],
+       [
+        0.014999999664723873,
+        2
+       ]
+      ]
+     }
+    },
+    "rotationSensitivity": {
+     "view": "float(bits)",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0.009999999776482582,
+      "p50": 0.029999999329447746,
+      "p90": 0.029999999329447746,
+      "min": 0.009999999776482582,
+      "max": 0.029999999329447746,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0.029999999329447746,
+        19
+       ],
+       [
+        0.009999999776482582,
+        4
+       ],
+       [
+        0.014999999664723873,
+        2
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1008981770,
+      "p50": 1022739087,
+      "p90": 1022739087,
+      "min": 1008981770,
+      "max": 1022739087,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        1022739087,
+        19
+       ],
+       [
+        1008981770,
+        4
+       ],
+       [
+        1014350479,
+        2
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.009999999776482582,
+      "p50": 0.029999999329447746,
+      "p90": 0.029999999329447746,
+      "min": 0.009999999776482582,
+      "max": 0.029999999329447746,
+      "uniq": 3,
+      "nz_n": 25,
+      "nz_uniq": 3,
+      "top": [
+       [
+        0.029999999329447746,
+        19
+       ],
+       [
+        0.009999999776482582,
+        4
+       ],
+       [
+        0.014999999664723873,
+        2
+       ]
+      ]
+     }
+    },
+    "spriteSetUpMode": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 23,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        23
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 0,
+      "max": 1,
+      "uniq": 2,
+      "nz_n": 23,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        23
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 1.401298464324817e-45,
+      "p50": 1.401298464324817e-45,
+      "p90": 1.401298464324817e-45,
+      "min": 0.0,
+      "max": 1.401298464324817e-45,
+      "uniq": 2,
+      "nz_n": 23,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1.401298464324817e-45,
+        23
+       ],
+       [
+        0.0,
+        2
+       ]
+      ]
+     }
+    },
+    "start.movementSpeed": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "start.timeStamp": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        25
+       ]
+      ]
+     },
+     "float": {
+      "n": 25,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        25
+       ]
+      ]
+     }
+    },
+    "syncPosition": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "syncRotation": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    },
+    "syncScale": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       25
+      ]
+     ],
+     "sel": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "int": {
+      "n": 25,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 25,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        25
+       ]
+      ]
+     },
+     "float": null
+    }
+   }
+  },
+  "TransformShadow": {
+   "objs": 28,
+   "fields": 5,
+   "array_len": {},
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       28
+      ]
+     ],
+     "sel": {
+      "n": 28,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 28,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        28
+       ]
+      ]
+     },
+     "int": {
+      "n": 28,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 28,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        28
+       ]
+      ]
+     },
+     "float": null
+    }
+   }
+  },
+  "LineRendererGraphicEffect": {
+   "objs": 17,
+   "fields": 17,
+   "array_len": {
+    "ManualControlPS__len": {
+     "n": 17,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 0,
+     "min": 0,
+     "uniq": 1,
+     "hist": [
+      [
+       0,
+       17
+      ]
+     ]
+    },
+    "ManualControlSpriteFrameAnims__len": {
+     "n": 17,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 0,
+     "min": 0,
+     "uniq": 1,
+     "hist": [
+      [
+       0,
+       17
+      ]
+     ]
+    }
+   },
+   "num_fields": {
+    "SetToLevelScaleOnLeap": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "float": null
+    },
+    "SpriteFrameAnimFadeTime.x": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "float": {
+      "n": 17,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        17
+       ]
+      ]
+     }
+    },
+    "SpriteFrameAnimFadeTime.y": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "float": {
+      "n": 17,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        17
+       ]
+      ]
+     }
+    },
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 17,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 17,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        17
+       ]
+      ]
+     },
+     "float": null
+    },
+    "enableRecordOriginalData": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "float": null
+    },
+    "graphicEffectName": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "float": {
+      "n": 17,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        17
+       ]
+      ]
+     }
+    },
+    "isBeingDestroy": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        17
+       ]
+      ]
+     },
+     "float": null
+    }
+   }
+  },
+  "ParticleEx_Audio": {
+   "objs": 17,
+   "fields": 9,
+   "array_len": {},
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 17,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 17,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        17
+       ]
+      ]
+     },
+     "float": null
+    },
+    "maxVolumeParticleCount": {
+     "view": "float(bits)",
+     "tags": [
+      [
+       "v4",
+       17
+      ]
+     ],
+     "sel": {
+      "n": 17,
+      "p10": 6.0,
+      "p50": 6.0,
+      "p90": 6.0,
+      "min": 6.0,
+      "max": 6.0,
+      "uniq": 1,
+      "nz_n": 17,
+      "nz_uniq": 1,
+      "top": [
+       [
+        6.0,
+        17
+       ]
+      ]
+     },
+     "int": {
+      "n": 17,
+      "p10": 1086324736,
+      "p50": 1086324736,
+      "p90": 1086324736,
+      "min": 1086324736,
+      "max": 1086324736,
+      "uniq": 1,
+      "nz_n": 17,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1086324736,
+        17
+       ]
+      ]
+     },
+     "float": {
+      "n": 17,
+      "p10": 6.0,
+      "p50": 6.0,
+      "p90": 6.0,
+      "min": 6.0,
+      "max": 6.0,
+      "uniq": 1,
+      "nz_n": 17,
+      "nz_uniq": 1,
+      "top": [
+       [
+        6.0,
+        17
+       ]
+      ]
+     }
+    }
+   }
+  },
+  "CompositeGraphicEffect": {
+   "objs": 39,
+   "fields": 17,
+   "array_len": {
+    "ManualControlPS__len": {
+     "n": 39,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 2,
+     "min": 0,
+     "uniq": 2,
+     "hist": [
+      [
+       0,
+       38
+      ],
+      [
+       2,
+       1
+      ]
+     ]
+    },
+    "ManualControlSpriteFrameAnims__len": {
+     "n": 39,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "max": 0,
+     "min": 0,
+     "uniq": 1,
+     "hist": [
+      [
+       0,
+       39
+      ]
+     ]
+    }
+   },
+   "num_fields": {
+    "SetToLevelScaleOnLeap": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       39
+      ]
+     ],
+     "sel": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "int": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "float": null
+    },
+    "SpriteFrameAnimFadeTime.x": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       39
+      ]
+     ],
+     "sel": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "int": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "float": {
+      "n": 39,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        39
+       ]
+      ]
+     }
+    },
+    "SpriteFrameAnimFadeTime.y": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       39
+      ]
+     ],
+     "sel": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "int": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "float": {
+      "n": 39,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        39
+       ]
+      ]
+     }
+    },
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       39
+      ]
+     ],
+     "sel": {
+      "n": 39,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 39,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        39
+       ]
+      ]
+     },
+     "int": {
+      "n": 39,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 39,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        39
+       ]
+      ]
+     },
+     "float": null
+    },
+    "enableRecordOriginalData": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       39
+      ]
+     ],
+     "sel": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "int": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "float": null
+    },
+    "graphicEffectName": {
+     "view": "int",
+     "tags": [
+      [
+       "v4",
+       39
+      ]
+     ],
+     "sel": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "int": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "float": {
+      "n": 39,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0.0,
+        39
+       ]
+      ]
+     }
+    },
+    "isBeingDestroy": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       39
+      ]
+     ],
+     "sel": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "int": {
+      "n": 39,
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "min": 0,
+      "max": 0,
+      "uniq": 1,
+      "nz_n": 0,
+      "nz_uniq": 0,
+      "top": [
+       [
+        0,
+        39
+       ]
+      ]
+     },
+     "float": null
+    }
+   }
+  },
+  "SpriteAnimPackage": {
+   "objs": 491,
+   "fields": 5,
+   "array_len": {
+    "_c106__len": {
+     "n": 491,
+     "p10": 4,
+     "p50": 8,
+     "p90": 16,
+     "max": 30,
+     "min": 1,
+     "uniq": 26,
+     "hist": [
+      [
+       1,
+       16
+      ],
+      [
+       2,
+       18
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       4,
+       15
+      ],
+      [
+       5,
+       21
+      ],
+      [
+       6,
+       22
+      ],
+      [
+       7,
+       36
+      ],
+      [
+       8,
+       113
+      ],
+      [
+       9,
+       49
+      ],
+      [
+       10,
+       26
+      ],
+      [
+       11,
+       25
+      ],
+      [
+       12,
+       16
+      ],
+      [
+       13,
+       28
+      ],
+      [
+       14,
+       27
+      ],
+      [
+       15,
+       16
+      ],
+      [
+       16,
+       17
+      ],
+      [
+       17,
+       10
+      ],
+      [
+       18,
+       6
+      ],
+      [
+       19,
+       6
+      ],
+      [
+       20,
+       1
+      ],
+      [
+       21,
+       8
+      ],
+      [
+       22,
+       1
+      ],
+      [
+       24,
+       1
+      ],
+      [
+       28,
+       3
+      ]
+     ]
+    }
+   },
+   "num_fields": {
+    "_c349": {
+     "view": "int",
+     "tags": [
+      [
+       "v1",
+       491
+      ]
+     ],
+     "sel": {
+      "n": 491,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 491,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        491
+       ]
+      ]
+     },
+     "int": {
+      "n": 491,
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1,
+      "uniq": 1,
+      "nz_n": 491,
+      "nz_uniq": 1,
+      "top": [
+       [
+        1,
+        491
+       ]
+      ]
+     },
+     "float": null
+    }
+   }
+  }
+ },
+ "mono_families": {
+  "fx": {
+   "mono_behaviour_objs": 5487,
+   "script_uniq": 841,
+   "top": [
+    [
+     "GraphicEffect",
+     2472
+    ],
+    [
+     "LevelRootScaleTool",
+     859
+    ],
+    [
+     "SpriteFrameAnim",
+     313
+    ],
+    [
+     "RandomPickGameObject",
+     197
+    ],
+    [
+     "GrabOpaqueTexture",
+     130
+    ],
+    [
+     "LevelRootPosTool",
+     59
+    ],
+    [
+     "CompositeGraphicEffect",
+     39
+    ],
+    [
+     "DefaultArrowRelease",
+     34
+    ],
+    [
+     "TransformShadow",
+     28
+    ],
+    [
+     "NetworkSprite",
+     25
+    ],
+    [
+     "RandomRotation",
+     23
+    ],
+    [
+     "DefaultBulletRelease",
+     23
+    ],
+    [
+     "KatherineFireBallRelease",
+     19
+    ],
+    [
+     "LineRendererGraphicEffect",
+     17
+    ],
+    [
+     "ParticleEx_Audio",
+     17
+    ],
+    [
+     "HilldingWarriorRageSwitchingGraphicEffect",
+     15
+    ],
+    [
+     "ObjectShake",
+     12
+    ],
+    [
+     "Image",
+     11
+    ],
+    [
+     "FeiyuComboMoveAlongPointsVFX",
+     10
+    ],
+    [
+     "YudaoAxeDebrisController",
+     10
+    ],
+    [
+     "SelfRotation",
+     9
+    ],
+    [
+     "YamatoJadeGhost",
+     9
+    ],
+    [
+     "AttackAlertEffect",
+     9
+    ],
+    [
+     "UIParticleSystem",
+     9
+    ],
+    [
+     "MagicBossDemonFormCollectEnergiaVFX",
+     9
+    ],
+    [
+     "KatherineSnowStormEffect",
+     8
+    ],
+    [
+     "DrillingMonkeyRelease",
+     8
+    ],
+    [
+     "TriggerEventDetector",
+     8
+    ],
+    [
+     "QuanhuyingLeicha2Release",
+     7
+    ],
+    [
+     "GainEnergyOrbEffectTrigger",
+     6
+    ]
+   ],
+   "all_names": [
+    "?noscript",
+    "AccumulateConfusedDebuff",
+    "AdelineBlackHoleRelease",
+    "AdelineCatPawRelease",
+    "AdelineComboRelease",
+    "AdelineHellFireCircleRelease",
+    "AdelineMagicBossSkinBossHeadEffect",
+    "AdelineMagicBossSkinSkill3TentacleRelease",
+    "AdelineSkill1TentacleRelease",
+    "AdelineSkill3TentacleRelease",
+    "AdelineWickedCircleRelease",
+    "AdiraAlwaysPowerAttackBuff",
+    "AdiraFireKnightFireBirdRelease",
+    "AdiraStrongAttackHintGraphicEffect",
+    "AdiraSunMarkDebuff",
+    "AdiraUpSlashStyle2ReleaseGraphicEffect",
+    "AdiraUpSlashStyle3StoneProjectile",
+    "AerobatRockRelease",
+    "AimiHolyDefenceRelease",
+    "AimiMagicCircleEffect",
+    "AimiMagicMissileRelease",
+    "AimiOathRelease",
+    "AirKissDebuff",
+    "AkaishaSkullSkinArrowRelease",
+    "AkaishaTornadoArrowEffect",
+    "AkaishaTornadoArrowWrapper",
+    "AkaishaTrapElementalDebuff",
+    "AkaishaTrapEnhancedBuff",
+    "AkaishaTrapEnhancedDebuff",
+    "AkaishaTrapRelease",
+    "AlessiaHolyCircleRelease",
+    "AncientRelicRainRelease",
+    "AncientRelicWindRelease",
+    "AncientTornadoGraphicEffect",
+    "AnibellaFireBallRelease",
+    "AnniceLetterNPC",
+    "AnniceMeteorRainEffect",
+    "AnniceMoonRelease",
+    "AnniceMoonReleaseConfig",
+    "AnniceScytheModeMark",
+    "AnniceSpringFesStarRelease",
+    "AnniceStarRelease",
+    "AnniceStarReleaseConfig",
+    "ArabPurpleRobePlusLightningBallRelease",
+    "ArabWhiteRobeBubble",
+    "ArcaneExplosion",
+    "ArmorPenetrationDeBuff",
+    "ArrowRainEmitter",
+    "ArsonistFireRelease",
+    "ArsonistMolotovRelease",
+    "ArtilleryBombRelease",
+    "AsuraGuidaoGrabRelease",
+    "AsuraGuidaoLaserRelease",
+    "AsuraGuidaoMagicBallRelease",
+    "AsuraGuidaoSpear",
+    "AsuraLavaFloorRelease",
+    "AsuraMirror",
+    "AsuraRendaoMagicBallRelease",
+    "AsuraShieldBoom",
+    "AsuraShouDaoBullRelease",
+    "AsuraShouDaoBullReleaseView",
+    "AsuraShouDaoWindBladeRelease",
+    "AsuraTianrendaoBlackHoleRelease",
+    "AsuraTianrendaoConstellationRelease",
+    "AsuraTianrendaoNebulaRelease",
+    "AsuraXiuluodaoBattleGhostBuff",
+    "AsuraXiuluodaoFloatingSpear",
+    "AsuraYudaoDoubleSlowDebuff",
+    "AsuraYudaoLavaFloorDotDamageDebuff",
+    "AsuraYudaoPoisonFogRelease",
+    "AttackAlertEffect",
+    "AttackAlertRingEffect",
+    "AttackSpeedDown05Debuff",
+    "AttackSpeedUpBuff",
+    "BarbecuePowerBuff",
+    "BaseDamageUpDebuff",
+    "BeatriceFeatherRelease",
+    "Belt_Relics",
+    "BigFlameBallRelease",
+    "BigNeedleRelease",
+    "BillboardShaderScaleSetter",
+    "BingXueHuFuSnowRelease",
+    "BirdKnightBrambleRelease",
+    "BirdKnightFlyDownSmashShadowRelease",
+    "BlastingFuseRelease",
+    "BlindingBlackFogRelease",
+    "BloodSputterBallRelease",
+    "BodyEffectGaroGraphicEffect",
+    "BreakableRootDeBuff",
+    "BrokenBoneDebuff",
+    "BrunhildDivineBodyEffectController",
+    "BrunhildEscapeEffect",
+    "BrunhildHolyLightSingleExplosionRelease",
+    "BrunhildHolySealBuff",
+    "BrunhildIntroEffect",
+    "BrunhildMenuIntroEffect",
+    "BurnTouch",
+    "Burn_BattleTextEffect",
+    "ButterflyBossFlowerLavaBuff",
+    "CEFruitsRelease",
+    "CE_Amber",
+    "CE_AncientSpiritStone",
+    "CE_AngryPufferFish",
+    "CE_ArcaneSledgeHammer",
+    "CE_AttributePrism",
+    "CE_BankPassbook",
+    "CE_BasicAttackSpeed",
+    "CE_BianDang",
+    "CE_BigFlameBall",
+    "CE_BlackElf",
+    "CE_BraveShield",
+    "CE_ButtonBoom",
+    "CE_BuyOneGetOneFree",
+    "CE_ChargingJarWithTrait",
+    "CE_CommandoArmband",
+    "CE_ConsumeCell",
+    "CE_CritChainWithTrait",
+    "CE_CritHealWithTrait",
+    "CE_CritHourglass",
+    "CE_Crystall",
+    "CE_DaMoKeLiSi",
+    "CE_DamokelisiWithTrait",
+    "CE_DoNotMerge",
+    "CE_Drumbling",
+    "CE_DrumblingWithTrait",
+    "CE_ElfKing",
+    "CE_ElfKingWithTrait",
+    "CE_FengyueMirror",
+    "CE_FireElf",
+    "CE_FireSupport",
+    "CE_FireSupportWithTrait",
+    "CE_Fireworks",
+    "CE_FishTank",
+    "CE_FlameFlower",
+    "CE_FrozenBomb",
+    "CE_FrozenTouchWithTrait",
+    "CE_GiantPotion",
+    "CE_GiveMeFive",
+    "CE_GiveMeMoney",
+    "CE_Gloves",
+    "CE_GoldenBellBarrier",
+    "CE_GoldenPinata",
+    "CE_GreenMushroom",
+    "CE_Grenade",
+    "CE_GrenadeWithTrait",
+    "CE_HeatArmor",
+    "CE_HeatBow",
+    "CE_HotWheel",
+    "CE_Huabanxie",
+    "CE_HuabanxieWithTrait",
+    "CE_IceBag",
+    "CE_JudoHelmet",
+    "CE_KongQiDun",
+    "CE_LifeConversion",
+    "CE_LifeRegenUp",
+    "CE_Lighter",
+    "CE_LightningElf",
+    "CE_LightningTiara",
+    "CE_MagicOrb",
+    "CE_MajesticChestplate",
+    "CE_MajesticGauntlets",
+    "CE_MajesticHelmet",
+    "CE_MicroPlanet",
+    "CE_MiniChest",
+    "CE_Mirror",
+    "CE_NinjaCloak",
+    "CE_OpticalCamouflage",
+    "CE_OverKill",
+    "CE_PorkBelly",
+    "CE_RaceMark",
+    "CE_RealRobotNurse",
+    "CE_RelivePotion",
+    "CE_Revenge",
+    "CE_ReverseWatch",
+    "CE_RobotHagaren",
+    "CE_RobotNurse",
+    "CE_Rocker",
+    "CE_SaintLibeluece",
+    "CE_Sea25",
+    "CE_ShadowLife",
+    "CE_ShadowManWithTrait",
+    "CE_ShamanTotem",
+    "CE_SharedMachine",
+    "CE_ShiRenMaoZhua",
+    "CE_ShirenmaozhuaWithTrait",
+    "CE_Shoes",
+    "CE_Shouhuan",
+    "CE_SoulEcho",
+    "CE_SoulTyke",
+    "CE_SourceFortune",
+    "CE_StarLevelUp",
+    "CE_SuccubusMask",
+    "CE_TacticalArmor",
+    "CE_TeleportBoot",
+    "CE_TengoStone",
+    "CE_ThreeWishes",
+    "CE_Trailce_Gold",
+    "CE_Trailce_Rage",
+    "CE_Trailce_Ties",
+    "CE_TricksRason",
+    "CE_WMR55",
+    "CE_Watch",
+    "CE_WeirdMask",
+    "CE_Wolf",
+    "CE_Wuhun",
+    "CE_WuhunWithTrait",
+    "CE_YaLing",
+    "CE_YamatoJade",
+    "CE_YamatoJadeWithTrait",
+    "CE_Zenfuzhuangzhi",
+    "CE_ZeroElement",
+    "CameraLookRotationAtStart",
+    "CanvasScaler",
+    "CentaurSpearRelease",
+    "ChagamaRelease",
+    "ChagamaRelease_Relics",
+    "Chain",
+    "ChargingJar_BattleTextEffect",
+    "ChessElfBuff",
+    "ChiliPowerBuff",
+    "Chill_BattleTextEffect",
+    "ChristmasIceRinkSpeedBuff",
+    "ClaraSailorSkinMissileEffect",
+    "ClaraSkill1Style3BoxWaveRelease",
+    "CommonSkillReleaseWithSpriteFrameAnim",
+    "CompositeGraphicEffect",
+    "ConductionSkillRelease",
+    "Conduction_BattleTextEffect",
+    "ConfusedDebuff",
+    "CoolDownReduceBuff",
+    "CowRelease",
+    "CowgirlSkinKatherineSnowStormEffect",
+    "CritCanned",
+    "CritChain",
+    "CritHeal",
+    "CritHourglass_Relics",
+    "Crit_BattleTextEffect",
+    "CurseBlind",
+    "CurseHeartthrob",
+    "CurseScourge",
+    "CurseTimeAcceleration",
+    "CurseTransform",
+    "CurseVulnerability",
+    "CustomSkillRelease",
+    "CustomizedArrowAlertEffect",
+    "DamageDown05Debuff",
+    "DamageReduceBuff",
+    "DamageUp05Buff",
+    "DarkHumorRelease",
+    "DeadBearGraphicEffect",
+    "DefaultArrowRelease",
+    "DefaultBleedDebuff",
+    "DefaultBlessingBuff",
+    "DefaultBrittleDebuff",
+    "DefaultBulletRelease",
+    "DefaultBurnDebuff",
+    "DefaultChillDebuff",
+    "DefaultEnrageBuff",
+    "DefaultFrozenDebuff",
+    "DefaultHeroBlindingDebuff",
+    "DefaultKnockBackSkillRelease",
+    "DefaultLanceRelease",
+    "DefaultLightningDebuff",
+    "DefaultNeedleRelease",
+    "DefaultPoisonDebuff",
+    "DefaultShadowBuff",
+    "DefaultSkillRelease",
+    "DefaultSlashLightRelease",
+    "DefaultSnowballRelease",
+    "DefaultStopDebuff",
+    "DistributeLineRendererVertex",
+    "DollyDroneRelease",
+    "DollyDroneRocketRelease",
+    "DrillingMonkeyRelease",
+    "DropShotBulletRelease",
+    "DryadBuff",
+    "EagleShadow",
+    "EarthPowerRelease",
+    "EasyDamageDebuff",
+    "ElectricShockDebuff",
+    "ElvesSacificeCallRelease",
+    "ErdeneArrowRelease",
+    "ErdeneEagleFeatherRelease",
+    "ErdeneEagleLockOnDebuff",
+    "ErdeneFeatherBladeEffect",
+    "ErdeneHuntingGragonFollowEffect",
+    "ErdeneSpinningArrow",
+    "ErdeneWindSlashDebuff",
+    "EvilprincessDragonSkillRelease",
+    "ExpandCircleAlert",
+    "FallFromTheSkyParticleCallBack",
+    "FatCatFireRelease",
+    "FatCatWowRelease",
+    "FeiyuComboMoveAlongPointsVFX",
+    "FeiyuFireComboAttackBuff",
+    "FeiyuFireExplodeOnDeathBuff",
+    "FeiyuGroundComboAttackBuff",
+    "FeiyuIceComboAttackBuff",
+    "FeiyuIceGroundDriftBuff",
+    "FeiyuStoneBlockBuff",
+    "FeiyuThunderComboAttackBuff",
+    "FeiyuTianJieThunderBuff",
+    "FeiyuWaterComboAttackBuff",
+    "FeiyuWaterRegenShieldBuff",
+    "FeiyuWoodComboAttackBuff",
+    "FeiyuWoodThornArmorBuff",
+    "FeiyuZombieSkinFireTalismanEffect",
+    "FeiyuZombieSkinMagicBallRelease",
+    "FeiyuZombieSkinWaterTalismanEffect",
+    "FireDanceButterflyBossFlowerExpandLavaRelease",
+    "FireDanceButterflyTornadoRelease",
+    "FireDanceButterflyWindBladeRelease",
+    "FireDanceFireSoldierFuryRelease",
+    "FireDanceGaroIceCirRelease",
+    "FireDanceStoneEyeMoonArrayRelease",
+    "FireGodFireBallRelease",
+    "FireSupportRelease",
+    "FireworksDropSkillRelease",
+    "FishTankRelease",
+    "FishingNetDebuff",
+    "FlameFlowerBall",
+    "FloorRollingBoom",
+    "FlowerLavaSkillRelease",
+    "FlowerManSporeRelease",
+    "FlowerRecoverLavaSkillRelease",
+    "FlowerSwordDebuff",
+    "FlyVolcanoRelease",
+    "ForestDarkBattlemageFireballRelease",
+    "ForestFlowermanSporeBombRelease",
+    "ForestMandolinBubble",
+    "ForestMandolinBubbleLiquid",
+    "ForestRabbitFatherRabbitBulletRelease",
+    "ForestSwordsBearFruitRelease",
+    "ForestWhiteBattlemageFireballRelease",
+    "FoxFrozenBulletRelease",
+    "FoxMeatPowerBuff",
+    "FoxSnowGunBuff",
+    "FoxYellowGunBuff",
+    "FrozenLaserRelease",
+    "FrozenTouch",
+    "FrozenTouch_Relics",
+    "GainEnergyOrbEffectTrigger",
+    "GangdanBlessingBuff",
+    "GasGrenadePhysicsSimulation",
+    "GasolineCanRelease",
+    "GasolineLiquid",
+    "GeishaWindAttackRelease",
+    "GerArmorBulletRelease",
+    "GermanBuff",
+    "GhostFireRelease",
+    "GodSpeedWindBladeRelease",
+    "GoldenFingerProcEffect",
+    "GoldenMonsterCoinPickupEffect",
+    "GrabOpaqueTexture",
+    "GraphicEffect",
+    "GrenadesRelease",
+    "GroundPointFlag",
+    "GunmenDebuff",
+    "HalfHealthRageBuff",
+    "HalfHealthRageBuffWithTyrant",
+    "HalfHealthRage_Relics",
+    "HalloweenModePumpkinGrenade",
+    "HalloweenSkeletonBuff",
+    "HalloweenSkeletonsRelease",
+    "HalloweenUFOSmall",
+    "HannahExorcistPubRoomPlate",
+    "HannahRevolverBulletRelease",
+    "HannahSniperBulletRelease",
+    "HannahXiangLiuAimBuff",
+    "HannahXiangLiuRevolverBulletRelease",
+    "HannahXiangLiuSkinChangeGunAnimEffect",
+    "HannahXiangLiuSkinDefaultBulletRelease",
+    "HannahXiangLiuSkinEffectCtrl",
+    "HannahXiangLiuSkinShotGunBulletSkillRelease",
+    "HayfaMarkedDebuff",
+    "HayfaProtectorButterFly",
+    "HayfaProtectorThornOnPathEffect",
+    "HayfaProtectorWingsEffect",
+    "HayfaTuDuFirePoisonBallRelease",
+    "Heal_BattleTextEffect",
+    "HealthyCrit",
+    "HealthyDamage",
+    "HealthyMove",
+    "HeartlessKnightAxeRelease",
+    "HeartlessKnightLifeSteal",
+    "HeartlessKnightMaxHealthReductionDeBuff",
+    "HeartlessKnightPerformanceManager",
+    "HellAxasheirMeleeArenGuardian",
+    "HellAxasheirMeleeArenaChargeRelease",
+    "HellAxasheirMeleeArenaRelease",
+    "HideFromAutoLockBuff",
+    "HilldingFoodHealBuff",
+    "HilldingFoodPowerBuff",
+    "HilldingFoodRelease",
+    "HilldingFoodShadowBuff",
+    "HilldingKickDetermine",
+    "HilldingPlunderRelease",
+    "HilldingShadowRelease",
+    "HilldingShadowReleaseWarrior",
+    "HilldingWarriorAxeLightningVFX",
+    "HilldingWarriorDrinkSub",
+    "HilldingWarriorRageSwitchingGraphicEffect",
+    "HilldingWarriorRageTriggeredVFX",
+    "HolyGrailStoneGraphicEffect",
+    "HolyLight_BattleTextEffect",
+    "HolyShieldBuff",
+    "HomingEarthPowerRelease",
+    "HpBottleRegenerateBuff",
+    "HpBottleRelease",
+    "HualingOperaSupporterBoBody",
+    "HualingOperaSupporterDrumBody",
+    "HualingOperaSupporterErhuBody",
+    "HualingOperaSupporterLuoBody",
+    "HualingSkill1SpinningBladeRelease",
+    "HualingSkill2SwirlRelease",
+    "HurtTogetherDebuff",
+    "IceFireGunRelease",
+    "IceFireRockGraphicEffect",
+    "IcePitonRelease",
+    "IceSunRelease",
+    "IceSunReleaseView",
+    "IceTrait_IceConeRelease",
+    "Image",
+    "ImageFrameAnim",
+    "IxchelAfterImage",
+    "IxchelBurnDebuff",
+    "IxchelChargeLaserRelease",
+    "IxchelDrone",
+    "IxchelDroneMissileRelease",
+    "IxchelLaserRelease",
+    "IxchelSkill1Projectile",
+    "IxchelSkill1ProjectileStyle3",
+    "IxchelSkill3Projectile",
+    "JackBuff",
+    "JpnGeishaFanRelease",
+    "JpnKappaWaterRelease",
+    "JpnShinobiShurikenRelease",
+    "JpnTengo1HeavyComboStoneFireRelease",
+    "JpnToadSalivaBombRelease",
+    "KatherineCowgirlThunderHoverGraphicEffect",
+    "KatherineFireBall",
+    "KatherineFireBallRelease",
+    "KatherineSnowStormEffect",
+    "KatherineThunderChainFollowController",
+    "KiluluBroomDropGraphicEffect",
+    "KiluluBroomSeparationRelease",
+    "KiluluBroomSkill1Release",
+    "KiluluBroomSkill2SweepingGraphicEffect",
+    "KiluluBroomSkill2SweepingRelease",
+    "KiluluCleanseDebuff",
+    "KiluluDust",
+    "KiluluLargeDustAddDamageBuff",
+    "KiluluLargeDustHealthRecoverBuff",
+    "KiluluLargeDustProtectionBuff",
+    "Laser25BulletRelease",
+    "LaserBall",
+    "LaserBulletRelease",
+    "LaserEffect",
+    "LaserRibbonGraphicEffect",
+    "LaserRibbonParticleSystem",
+    "LavaBallRelease",
+    "LavaFloorRelease",
+    "LeftSprite_BattleTextEffect",
+    "Leicha_Relics",
+    "LevelRootPosTool",
+    "LevelRootScaleTool",
+    "LevelUpGraphicEffect",
+    "LiccoLaunchBurst",
+    "LiccoScreenCrack",
+    "LightMissileRelease",
+    "LightningBallRelease",
+    "LightningConductorBody",
+    "LineRendererGraphicEffect",
+    "LinxiaoComboGroundSpearBuff",
+    "LinxiaoDropSpearRelease",
+    "LinxiaoGroundSpearRelease",
+    "LinxiaoHorizontalSpearRelease",
+    "LinxiaoVerticalSpearRelease",
+    "LionDebuff",
+    "LionKnightAxeRelease",
+    "LionKnightRoarBuff",
+    "LionKnightSpinDeBuff",
+    "MagicAncientWitchLaserRelease",
+    "MagicArmorStatueGhost",
+    "MagicBossDemonChainedDebuffBlue",
+    "MagicBossDemonChainedDebuffGreen",
+    "MagicBossDemonChainedDebuffRed",
+    "MagicBossDemonEliminationRelease",
+    "MagicBossDemonFlameArmorBuff",
+    "MagicBossDemonFlameArmorFireballRelease",
+    "MagicBossDemonFormCollectEnergiaVFX",
+    "MagicBossDemonFormFlameArmorVFX",
+    "MagicBossDemonFormVoidAttackVFX",
+    "MagicBossDemonVoidAttackLaserRelease",
+    "MagicBossWitchFormHyperFreezeDebuff",
+    "MagicBroomWitchFireRing",
+    "MagicChainedGraphicEffect",
+    "MagicDevilPlusHitRelease",
+    "MagicJackCallsRelease",
+    "MagicJackFlyBallSkillRelease",
+    "MagicWhiteWitchHugeVineRelease",
+    "MagicWhiteWitchVineRelease",
+    "MaterialModifier",
+    "MelCharacterEffectLoseEffect",
+    "MelGivesExtraTrait",
+    "MelGivesTrait",
+    "MelHighestTraitRequireLess",
+    "MelLowestTraitRequireLess",
+    "MelMergeItemAlwaysSuccess",
+    "MelUpgradeAllEquipedItem",
+    "MicroBuff",
+    "MissilesRelease",
+    "MoneyIsPower",
+    "MortarRelease",
+    "MoveSpeedUpBuff",
+    "MoyeAxasheirHalberdEffect",
+    "MoyeAxasheirLegionEffect",
+    "MoyeAxasheirRushEffect",
+    "MoyeAxasheirShieldEffect",
+    "MoyeBloodTransferEffect",
+    "MoyeBossEntranceEffect",
+    "MoyeBossTransformationEffect",
+    "MoyeColdGroundVisual",
+    "MoyeEndingPillarEffect",
+    "MoyeGroundCrackDissolve",
+    "MoyeHotEnvironmentVisual",
+    "MoyeIceFireAmbientVisual",
+    "MoyeJuHazardField",
+    "MoyeJuLaserVFX",
+    "MoyeLaserRelease",
+    "MoyeMandolinDischargeEffect",
+    "MoyeMandolinLiquidDropEffect",
+    "MoyeMandolinSkyBoltEffect",
+    "MoyeMandolinThunderChargeEffect",
+    "MoyeTenguComboImpactEffect",
+    "MoyeTenguDrainEffect",
+    "MoyeTenguHealEffect",
+    "MoyeTenguUltimateLightEffect",
+    "MoyeWitchCheapDeathEffect",
+    "MushroomPowerBuff",
+    "NeedForSpeed",
+    "NeedleDebuff",
+    "NetworkIdentity",
+    "NetworkLightningBall",
+    "NetworkRollingBoom",
+    "NetworkRollingGasGrenade",
+    "NetworkSprite",
+    "NetworkTransformChild",
+    "NewChain",
+    "NightMareRelease",
+    "NightmareDollAttackRelease",
+    "NoFaceMask_Relics",
+    "NordicOctopusShipRelease",
+    "NordicPigDustGraphicEffect",
+    "NordicSwordShieldPlusSlashLightRelease",
+    "NordicWerwolfRelease",
+    "NumberTextSprites",
+    "NwCommandoShipRelease",
+    "NwInfantryPlusGhostRelease",
+    "ObjectShake",
+    "OctopusBubbleRelease",
+    "OctopusVineRelease",
+    "OliviaChristmasBulletRelease",
+    "ParabolaProjectile",
+    "ParalysisBoomRelease",
+    "ParticleEx_Audio",
+    "ParticleLimitScale",
+    "PenhaligonChargeRelease",
+    "PenhaligonDeBuff",
+    "PenhaligonStarWarPubRoomGame",
+    "PenhaligonWonderBrushBulletRelease",
+    "PentagramEffect",
+    "PetBatPoison",
+    "PetDogeTyke",
+    "PetLibeluece",
+    "PileHeal_BattleTextEffect",
+    "PlasmaBombRelease",
+    "PlasmaExplosion",
+    "PlumBlossomDeBuff",
+    "PlumBlossom_BattleTextEffect",
+    "PointBombRelease",
+    "PointLightBombRelease",
+    "PoisonLiquid",
+    "PoisonMidBattleTextEffect",
+    "Poison_BattleTextEffect",
+    "PotionPowerBuff",
+    "PumpkinHeadGrenade",
+    "QifengSkill1ExtraRopeDart",
+    "QifengSkill1FireDartRelease",
+    "QifengSkill2FireWaveRelease",
+    "QifengSkill3AttachingRopeRelease",
+    "QifengSkill3RotatingRopeRelease",
+    "QifengSkill4FireTrailRelease",
+    "QuanHuYingDiLeiZhenTrace",
+    "QuanMasterDragonEffect",
+    "QuanhuyingCatSkinLiteEarthPowerRelease",
+    "QuanhuyingHuanyingzhenBuff",
+    "QuanhuyingHupuziRelease",
+    "QuanhuyingLeicha2Release",
+    "QuanhuyingLeichaRelease",
+    "QuanhuyingPoMoQuanBuff",
+    "QuanhuyingScowlRelease",
+    "RabbitFatherCarrotRelease",
+    "RanaNinjaFoxEffect",
+    "RanaPhantomRelease",
+    "RandomPickGameObject",
+    "RandomRotateGraphicEffect",
+    "RandomRotation",
+    "RaycastBulletRelease",
+    "ReboundProjectile",
+    "RelicsAdversityHeartbeatEffect",
+    "RelicsChainLockEffect",
+    "RelicsChainSparkEffect",
+    "RelicsChimeRingEffect",
+    "RelicsCurseBoltEffect",
+    "RelicsCurseSealEffect",
+    "RelicsEchoSparkEffect",
+    "RelicsGoldenAuraEffect",
+    "RelicsGoldenBellEffect",
+    "RelicsGoldenDeityEffect",
+    "RelicsGoldenFlashEffect",
+    "RelicsGoldenPalmEffect",
+    "RelicsHexChainEffect",
+    "RelicsMagicCircleEffect",
+    "RelicsMomentumAfterimageEffect",
+    "RelicsMomentumAuraEffect",
+    "RelicsMomentumBurstEffect",
+    "RelicsPalmImpactEffect",
+    "RelicsRageRingEffect",
+    "RelicsTimeStopMarkEffect",
+    "RingShockwaveRelease",
+    "RockBuff",
+    "RollingGasGrenade",
+    "RootedDebuff",
+    "RosiliaAimGraphicEffect",
+    "RosiliaBombRelease",
+    "RosiliaGhostBulletMiniMissileRelease",
+    "RosiliaSkill4Explosion",
+    "RosiliaSniperBulletDamageRelease",
+    "RosiliaVanishMarkDebuff",
+    "RotateBumper",
+    "RottenLandBottomBuff",
+    "RottenLandLeftBuff",
+    "RottenLandLizardAlchemistBottleRelease",
+    "RottenLandLizardAlchemistSpecialBottleRelease",
+    "RottenLandNobelLizardBulletRelease",
+    "RottenLandRightBuff",
+    "RottenLandStoneMonsterThunderBallRelease",
+    "RuptureBuff",
+    "RuthvenBat",
+    "RuthvenGodSkinBatSword",
+    "RuthvenGodSkinTortureBallReleaseView",
+    "RuthvenJoker",
+    "RuthvenJokerCardSwitch",
+    "RuthvenSwords",
+    "RuthvenTortureBallRelease",
+    "SacrificeMagicBallRelease",
+    "SakuraRazorRelease",
+    "SakuraSpeedDownDebuff",
+    "SamuraiSlashLightRelease",
+    "SapperMineRelease",
+    "SawDisappearGraphicEffect",
+    "SawRelease",
+    "SawraWoundDebuff",
+    "SeebeeAsuraLaserVFX",
+    "SeebeeNutcrackerSeatEffect",
+    "SelenisBlackMoonProtectionBuff",
+    "SelenisMoonBladeRelease",
+    "SelenisMoonDanceBuff",
+    "SelenisMoonlightMarkBuff",
+    "SelfRotation",
+    "SevereWoundDebuff",
+    "ShadowDefault",
+    "ShadowMan",
+    "ShadowManForHuanyingzhen",
+    "ShadowMan_Relics",
+    "SharedSkillAxasheirGuardian",
+    "SharedSkillChenFenShen",
+    "SharedSkillFatWishLamp",
+    "SharedSkillLouisCallRelease",
+    "SharedSkillMagicDemonFormEye",
+    "SharedSkillMagicDemonFormEyeRayRelease",
+    "SharedSkillMorgaSuctionRelease",
+    "SharedSkillTengo0CallRock",
+    "SharedSkillWhipBuff",
+    "SheriffPlusAimGraphicEffect",
+    "Shirenmaozhua_Relics",
+    "Shouhuan_Relics",
+    "ShurikanBulletRelease",
+    "SickMan",
+    "SingleLaserGraphicEffect",
+    "SlashRelease",
+    "SlimePlusTerrainRelease",
+    "SlimeStickyTrailRelease",
+    "SlimeTerrainRelease",
+    "SmillingLokiGraphicEffect",
+    "SniperSmokeExorcistGraphicEffect",
+    "SniperSmokeGraphicEffect",
+    "SniperSmokeXiangLiuGraphicEffect",
+    "SourceFortune_Relics",
+    "SpecialFoodRelease",
+    "SpeedDown05Debuff",
+    "SpiderWebRelease",
+    "SpriteForestAnim",
+    "SpriteFrameAnim",
+    "SpriteFrameAnimRandomPlay",
+    "SpriteGraphicEffect",
+    "SpriteMaskedContent",
+    "SpriteParticle",
+    "SpritePrefab",
+    "StoneEyeDebuff",
+    "StoneEyeMoonArrayBuff",
+    "StrongWindBuff",
+    "SummonGeishaPlayMusicRelease",
+    "SummonGeishaThrowingRelease",
+    "SunWineBoom",
+    "SunWineBoomTrace",
+    "SuperMissilesRelease",
+    "SurfaceBombingMortarRelease",
+    "TMP_FontAsset",
+    "TMP_SpriteAsset",
+    "Tengo1TengoStoneRelease",
+    "Tengo2TengoStoneRelease",
+    "TextMeshPro",
+    "ThoughtBubbleGraphicEffect",
+    "ThousandNeedlesStickyDebuff",
+    "ThunderBall",
+    "ThunderBallRelease",
+    "ThunderLineProfessorGraphicEffect",
+    "TianrendaoAlertMaskBuffer",
+    "TinyAsuraBlackHoleRelease",
+    "TinyAsuraNpcGroundEffect",
+    "TinybotRocketRelease",
+    "TotemBuff",
+    "ToxinPoolGraphicEffect",
+    "TrailClockGraphicEffect",
+    "Trail_Disciple",
+    "Trail_Dwarf",
+    "Trail_FireIce",
+    "Trail_Gold",
+    "Trail_Happiness",
+    "Trail_Offering",
+    "Trail_Rage",
+    "Trail_Ties",
+    "Trail_Titan",
+    "Trail_Venom",
+    "Trailce_Rage_Relics",
+    "TransformShadow",
+    "TransformShadowWithHeight",
+    "TrapFlameEffectRelease",
+    "TrapFreezeEffectRelease",
+    "TrapToxicEffectRelease",
+    "TriggerEventDetector",
+    "TykeSoulBuff",
+    "TykeSoulRlease",
+    "TyrantBuff",
+    "UIParticleSystem",
+    "UlianaChillDebuff",
+    "UlianaChillEasyDamageDebuff",
+    "UlianaChillSlashDebuff",
+    "UlianaRockSkinSawBuffView",
+    "UlianaRockSkinSawBuffViewMgr",
+    "UlianaRockSkinSawReleaseView",
+    "UlianaSawBuff",
+    "UlianaVeryChillDebuff",
+    "UnicornComboRelease",
+    "Vampire",
+    "VampireDraculaBloodRelease",
+    "VenomDebuff",
+    "VesperAwakenCircleRelease",
+    "VesperPreyAreaRelease",
+    "VesperPreyMarkGraphicEffect",
+    "VesperRavenSoulRelease",
+    "VesperRavenSoulReleaseConfig",
+    "VesperRavenSoulRelease_Christmas",
+    "VesperRavenSoulRelease_Tennis",
+    "VictoryAlartGraphicEffect",
+    "VikingRelease",
+    "VineRelease",
+    "VulnerableDebuff",
+    "WallSpriteRenderer",
+    "WarmUpAnnice0",
+    "WarmUpRuthven0",
+    "WestBoomFatBombRelease",
+    "WestFireWomanBottleRelease",
+    "WestManicMinerDynamiteRelease",
+    "WestMorganTrainRelease",
+    "WestShotGunManBulletRelease",
+    "WestSwordsManRockRelease",
+    "WestTrainRelease",
+    "WetDebuff",
+    "WhipBuff",
+    "WhiteElvesSacrificeBuffEffect",
+    "WholeRoomSnowRelease",
+    "WholeRoomSnowSkillReleaseView",
+    "WitchCheapCallsRelease",
+    "WitchCheapMissileRelease",
+    "WolfSprite",
+    "WolfWarriorCrazyRunBiteRelease",
+    "WolfWarriorEyeTrail",
+    "WonderMushroomBuff",
+    "WufeiArrowChipRelease",
+    "WufeiArrowRelease",
+    "WufeiKickTornadoRelease",
+    "WufeiMark",
+    "WufeiMiliSpinningBladeView",
+    "WufeiSpinningBladeRelease",
+    "XuansheSnakeSnakeVFX",
+    "XuansheSnakeSpecialNeedleRelease",
+    "YamatoJadeGhost",
+    "YamatoJade_Relics",
+    "YangkyiAutoTornado",
+    "YangkyiBead",
+    "YangkyiComboMissileRelease",
+    "YangkyiDamageMark",
+    "YangkyiDissolveWallEffect",
+    "YangkyiFullScreenFeather",
+    "YoikoComboRunePaperRelease",
+    "YoikoRunePaperExplosionRelease",
+    "YoikoTaijiBuff",
+    "YoikoYangBuff",
+    "YoikoYangBuffFieldRelease",
+    "YoikoYinBuff",
+    "YoikoYinYangBuffEffect",
+    "YouziComboBullet",
+    "YouziGodSkinExtraTowerEffect",
+    "YouziMachineGunBulletRelease",
+    "YouziMissileBombRelease",
+    "YouziMissileRelease",
+    "YouziPillarParam",
+    "YouziPillarRelease",
+    "Yuchang_Relics",
+    "YudaoAxeDebrisController",
+    "YudaoBoneSpikeRelease",
+    "YudaoHookRelease",
+    "YufengButterflyController",
+    "YufengMagicRing",
+    "chargingEnergyEffect",
+    "feiyuTianJieEnhanceBuff",
+    "hilldingFoodShadowBuffEffect",
+    "rlBirdMistressFeatherBulletRelease"
+   ]
+  },
+  "unit": {
+   "mono_behaviour_objs": 491,
+   "script_uniq": 1,
+   "top": [
+    [
+     "SpriteAnimPackage",
+     491
+    ]
+   ],
+   "all_names": [
+    "SpriteAnimPackage"
+   ]
+  }
+ },
+ "frames": {
+  "recon": {
+   "f5_pkg_objs": 491,
+   "e_packages": 491,
+   "f5_sum_clips": 4773,
+   "e_clips": 4773,
+   "e_clip_rows": 4773,
+   "joined_units": 491,
+   "agree_units": 491,
+   "disagree_examples": [],
+   "f5_only": [],
+   "e_only": []
+  },
+  "unit_clips_per_pkg": {
+   "n": 491,
+   "p10": 4,
+   "p50": 8,
+   "p90": 16,
+   "min": 1,
+   "max": 30,
+   "uniq": 26
+  },
+  "unit_clips_per_pkg_buckets": [
+   [
+    "微≤3",
+    40,
+    8.1
+   ],
+   [
+    "短4-6",
+    58,
+    11.8
+   ],
+   [
+    "中7-12",
+    265,
+    54.0
+   ],
+   [
+    "长13-24",
+    121,
+    24.6
+   ],
+   [
+    "极长25+",
+    7,
+    1.4
+   ]
+  ],
+  "e_frames_per_clip": {
+   "n": 4773,
+   "p10": 4,
+   "p50": 8,
+   "p90": 14,
+   "min": 1,
+   "max": 96,
+   "uniq": 44
+  },
+  "e_frames_buckets": [
+   [
+    "微≤3",
+    404,
+    8.5
+   ],
+   [
+    "短4-6",
+    1579,
+    33.1
+   ],
+   [
+    "中7-12",
+    2013,
+    42.2
+   ],
+   [
+    "长13-24",
+    717,
+    15.0
+   ],
+   [
+    "极长25+",
+    60,
+    1.3
+   ]
+  ],
+  "fx_spriteFrameAnim": {
+   "objs": 313,
+   "bundles": 210,
+   "views": {
+    "speed": "float",
+    "runningType": "int"
+   },
+   "frames": {
+    "n": 313,
+    "p10": 1,
+    "p50": 6,
+    "p90": 14,
+    "min": 0,
+    "max": 57,
+    "uniq": 30
+   },
+   "frames_buckets": [
+    [
+     "微≤3",
+     62,
+     19.8
+    ],
+    [
+     "短4-6",
+     97,
+     31.0
+    ],
+    [
+     "中7-12",
+     112,
+     35.8
+    ],
+    [
+     "长13-24",
+     21,
+     6.7
+    ],
+    [
+     "极长25+",
+     21,
+     6.7
+    ]
+   ],
+   "speed": {
+    "n": 313,
+    "p10": 12.0,
+    "p50": 12.0,
+    "p90": 17.0,
+    "min": 6.0,
+    "max": 36.0,
+    "uniq": 16
+   },
+   "speed_hist": [
+    [
+     12.0,
+     232
+    ],
+    [
+     15.0,
+     18
+    ],
+    [
+     16.0,
+     14
+    ],
+    [
+     24.0,
+     8
+    ],
+    [
+     8.0,
+     7
+    ],
+    [
+     10.0,
+     7
+    ],
+    [
+     32.0,
+     6
+    ],
+    [
+     36.0,
+     5
+    ],
+    [
+     18.0,
+     4
+    ],
+    [
+     17.0,
+     4
+    ],
+    [
+     30.0,
+     2
+    ],
+    [
+     20.0,
+     2
+    ]
+   ],
+   "runningType_hist": [
+    [
+     0,
+     192
+    ],
+    [
+     1,
+     97
+    ],
+    [
+     3,
+     21
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "frames_ge_unit_p50_pct": 47.6
+  },
+  "fx_by_group": {
+   "graphiceffectgroup": {
+    "objs": 146,
+    "frames": {
+     "n": 146,
+     "p10": 3,
+     "p50": 8,
+     "p90": 25,
+     "min": 0,
+     "max": 57,
+     "uniq": 21
+    },
+    "speed": {
+     "n": 146,
+     "p10": 12.0,
+     "p50": 12.0,
+     "p90": 12.0,
+     "min": 8.0,
+     "max": 24.0,
+     "uniq": 5
+    }
+   },
+   "skillreleasegroup": {
+    "objs": 132,
+    "frames": {
+     "n": 132,
+     "p10": 0,
+     "p50": 6,
+     "p90": 14,
+     "min": 0,
+     "max": 39,
+     "uniq": 22
+    },
+    "speed": {
+     "n": 132,
+     "p10": 12.0,
+     "p50": 12.0,
+     "p90": 25.0,
+     "min": 6.0,
+     "max": 36.0,
+     "uniq": 16
+    }
+   },
+   "charactereffectgroup": {
+    "objs": 26,
+    "frames": {
+     "n": 26,
+     "p10": 5,
+     "p50": 6,
+     "p90": 10,
+     "min": 4,
+     "max": 13,
+     "uniq": 7
+    },
+    "speed": {
+     "n": 26,
+     "p10": 12.0,
+     "p50": 12.0,
+     "p90": 12.0,
+     "min": 12.0,
+     "max": 24.0,
+     "uniq": 2
+    }
+   },
+   "buffprefabgroup": {
+    "objs": 9,
+    "frames": {
+     "n": 9,
+     "p10": 0,
+     "p50": 6,
+     "p90": 6,
+     "min": 0,
+     "max": 14,
+     "uniq": 5
+    },
+    "speed": {
+     "n": 9,
+     "p10": 12.0,
+     "p50": 12.0,
+     "p90": 12.0,
+     "min": 12.0,
+     "max": 12.0,
+     "uniq": 1
+    }
+   }
+  },
+  "driver_matrix": {
+   "graphiceffectgroup": {
+    "bundles": 2814,
+    "mb": 277.8,
+    "ps_objs": 11388,
+    "sprite_objs": 89552,
+    "has": [
+     [
+      "GraphicEffect",
+      2390
+     ],
+     [
+      "LevelRootScaleTool",
+      742
+     ],
+     [
+      "RandomPickGameObject",
+      141
+     ],
+     [
+      "GrabOpaqueTexture",
+      108
+     ],
+     [
+      "SpriteFrameAnim",
+      97
+     ],
+     [
+      "CompositeGraphicEffect",
+      39
+     ],
+     [
+      "LineRendererGraphicEffect",
+      17
+     ],
+     [
+      "ParticleEx_Audio",
+      17
+     ]
+    ]
+   },
+   "skillreleasegroup": {
+    "bundles": 569,
+    "mb": 40.0,
+    "ps_objs": 1610,
+    "sprite_objs": 13519,
+    "has": [
+     [
+      "SpriteFrameAnim",
+      86
+     ],
+     [
+      "LevelRootScaleTool",
+      58
+     ],
+     [
+      "GraphicEffect",
+      22
+     ],
+     [
+      "TransformShadow",
+      17
+     ],
+     [
+      "GrabOpaqueTexture",
+      12
+     ],
+     [
+      "RandomPickGameObject",
+      8
+     ]
+    ]
+   },
+   "graphiceffecttextureseparatelygroup": {
+    "bundles": 252,
+    "mb": 28.1,
+    "ps_objs": 0,
+    "sprite_objs": 16401,
+    "has": []
+   },
+   "charactereffectgroup": {
+    "bundles": 156,
+    "mb": 2.8,
+    "ps_objs": 249,
+    "sprite_objs": 352,
+    "has": [
+     [
+      "NetworkSprite",
+      24
+     ],
+     [
+      "SpriteFrameAnim",
+      21
+     ],
+     [
+      "TransformShadow",
+      11
+     ],
+     [
+      "GraphicEffect",
+      1
+     ]
+    ]
+   },
+   "buffprefabgroup": {
+    "bundles": 148,
+    "mb": 4.6,
+    "ps_objs": 155,
+    "sprite_objs": 1171,
+    "has": [
+     [
+      "SpriteFrameAnim",
+      6
+     ],
+     [
+      "LevelRootScaleTool",
+      3
+     ],
+     [
+      "GraphicEffect",
+      2
+     ],
+     [
+      "RandomPickGameObject",
+      1
+     ],
+     [
+      "GrabOpaqueTexture",
+      1
+     ],
+     [
+      "NetworkSprite",
+      1
+     ]
+    ]
+   },
+   "battletexteffectgroup": {
+    "bundles": 1,
+    "mb": 0.1,
+    "ps_objs": 2,
+    "sprite_objs": 0,
+    "has": []
+   },
+   "commoneffectspritesgroup": {
+    "bundles": 1,
+    "mb": 0.1,
+    "ps_objs": 0,
+    "sprite_objs": 114,
+    "has": []
+   },
+   "curseprefabgroup": {
+    "bundles": 1,
+    "mb": 0.0,
+    "ps_objs": 0,
+    "sprite_objs": 0,
+    "has": []
+   },
+   "meleffectprefabgroup": {
+    "bundles": 1,
+    "mb": 0.0,
+    "ps_objs": 1,
+    "sprite_objs": 1,
+    "has": []
+   }
+  }
+ }
+}

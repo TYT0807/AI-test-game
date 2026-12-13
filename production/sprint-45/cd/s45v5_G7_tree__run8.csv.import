@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cehrgu6x74xyc"
+
+[deps]
+
+files=["res://production/sprint-45/cd/s45v5_G7_tree__run8.fam.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.facing.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.frames.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.fps.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.loop.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.looped.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.frame.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.texture.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.same.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.pixel.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.pixel.translation"]
+
+source_file="res://production/sprint-45/cd/s45v5_G7_tree__run8.csv"
+dest_files=["res://production/sprint-45/cd/s45v5_G7_tree__run8.fam.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.facing.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.frames.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.fps.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.loop.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.looped.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.frame.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.texture.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.same.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.pixel.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run8.pixel.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

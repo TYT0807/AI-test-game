@@ -1,0 +1,15 @@
+{
+ "unit_field_shapes": [
+  {
+   "fields": [
+    "name",
+    "sprite"
+   ],
+   "n": 4773
+  }
+ ],
+ "non_name_sprite_keys": [],
+ "packages": 491,
+ "clips": 4773,
+ "walk_fail": 0
+}

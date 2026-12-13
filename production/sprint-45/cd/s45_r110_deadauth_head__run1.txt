@@ -1,0 +1,72 @@
+甲 在册件+权威句不该报 ＝ OK・实得 []
+乙 编造件+权威句必须报且 IN-CONST=no ＝ OK・实得 [('ZZ_凭造_A_11223344.md', 'no')]
+丙 编造件+否定命令须落 NEG-IMP（恰 1 条） ＝ OK・实得 [('ZZ_凭造_B_55667788.md', 'NEG-IMP', 6)]
+丙′ 同句必须⛔ 被判成权威指针 ＝ OK・实得 []
+丁 截断 token 落 TRUNC ＝ OK・实得 [('_v1.md', 'TRUNC', 3)]
+戊 自引必须跳过 ＝ OK・实得 [('SPR45_x.md', 'SELF', 4)]
+己 常量反查必须抓到假 res://・⛔ 误报真件 ＝ OK・实得 ['res://resources/texture/ZZ_凭造_C_99887766.png']
+庚 引号内的死名须落 MENTION・⛔ 进 IMP-DEAD ＝ OK・实得 [('ZZ_凭造_D_12312312.md', 'MENTION', 7)]
+庚′ 同句必须⛔ 判成权威指针 ＝ OK・实得 []
+辛 拼接前缀 `res://scripts/` 必须落 PREFIX・⛔ 进死常量 ＝ OK・实得 ['res://scripts/']
+壬 权威句⛔ 靠 ±6 行窗口洗白（token 邻域无注明就必须报）・窗口只作并列披露 ＝ OK・实得 [('ZZ_凭造_E_44556677.md', False, True)]
+壬′ 同条的窗口列必须为 True（证明披露列真的在算）・⛔ 参与裁定 ＝ OK・实得 [('ZZ_凭造_E_44556677.md', False, True)]
+子 真实血案回归・正方向：SPR37:136 的 `shardbearer.png` 已被 :138「二次腐烂更正」**具名**处置・必须被判成「已注明」（尺一严就假红） ＝ OK・实得 [('shardbearer.png', True, True), ('shardbearer.png', True, True), ('shardbearer.png', True, True)]
+寅 真实血案回归・反方向：邻行的「已不存在」只点了 `W.png` 的名・⛔ 顺带替同段里另一个死件作保（必须仍算裸） ＝ OK・实得 [('ZZ_凭造_G_33445566.png', False, False)]
+癸 待产件（「输出改名 X」）须落 PLANNED・⛔ 进 IMP-DEAD ＝ OK・实得 [('ZZ_凭造_F_88990011.log', 'PLANNED', 16)]
+癸′ 同句⛔ 同时判成权威指针 ＝ OK・实得 []
+16 臂全过・尺上岗
+================================================================================================
+扫描 588 份文档・scripts/*.gd 现役 res:// 基名 60 个・拼接前缀 4 处（单列 PREFIX・⛔ 判死）
+分桶＝{'SELF': 123, 'DEAD': 9509, 'TRUNC': 2101, 'NEG-IMP': 233, 'PATTERN': 5, 'MENTION': 121, 'DEAD(账)': 195, 'PLANNED': 24, 'IMP-DEAD': 23}
+
+🔴 IMP-DEAD（权威指针指向死件）＝23 条（去重后 18 条・同件同行重复 5）・IN-CONST=no＝18 条・**裸指针（±6 行内没有任何一段文字「具名」处置它）＝2 条**
+   披露列：邻行有**未具名**自陈字样的＝17 条・PLANNED 桶遮蔽掉的含权威词条数＝1・明细＝['production/sprint-45/SPR45_实施单_编程侧_churn刀v3与shotg7修复_v1.md:89']
+  [IN-CONST=no・具名处置・窗有自陈] AGENTS.md:549 件＝补发件_v2.md
+      两条附律：① 删件必须**同回合顺手扫一遍指向它的权威句**（尺＝`python _tmp/s45_r77_deadref.py`・判据＝「全仓同名件都不存在」），⛔ 删完就走；② 正文引用文件名**一律写全名**，⛔ 简写——我把 `PROMPT_GEMINI_补发件_v2.md` 简写成 `补发
+  [IN-CONST=no・具名处置・窗有自陈] AGENTS.md:553 件＝shardbearer.png
+      - 🔴 **死引用的「注明」必须具名・⛔ 让整行或整段的自陈替一个没点名的件作保**（12-09 扫出・配 `_tmp/s45_r89_deadauth_v5.py` 尺 v5.5・十六臂）：`_tools/s45_r89_deadauth_v5.py` 前身在 **按行**判「这句话自己已经声明过
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-37/SPR37_设计实稿_动作帧图集规格.md:136 件＝shardbearer.png
+      🔴 **腐烂指针更正（编程侧 2026-11-18 实测，本件照实改写）**：上面两格与 §9 禁改清单里写的 `W.png` **在现役正典里已不存在**。我本轮 `find` 实测：`W.png` 只活在 `_backup/spr18_p1/…`、`_backup/spr19_p1/…` 五个备
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-38/SPR38_设计实稿_非弹幕武器形态族.md:233 件＝shardbearer.png
+      ⚠️ **两处旧指针作废**（R3）：本节与 §0 第 6 条／§6 X8 里写的 `W.png` 在现役正典里**已不存在**——它只活在 `_backup/spr18_p1/…`、`_backup/spr19_p1/…`。现役玩家图集是 **`resources/texture/shardbea
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-40/SPR40_交付_B组.md:53 件＝migrate.apply.txt
+      证据目录：`_tools/spr40_b/`（`migrate.apply.txt` 落地窗 stdout／`import.log` 资产重导入／`after.md5` 改后戳／`gates.txt` 十面＋三机检＋TAU／`vw1.txt`＋`vw1_afterfix.txt` V-W1／`w2_
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-40/SPR40_交付_B组.md:53 件＝gates.txt
+      证据目录：`_tools/spr40_b/`（`migrate.apply.txt` 落地窗 stdout／`import.log` 资产重导入／`after.md5` 改后戳／`gates.txt` 十面＋三机检＋TAU／`vw1.txt`＋`vw1_afterfix.txt` V-W1／`w2_
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-40/SPR40_交付_B组.md:53 件＝vw1.txt
+      证据目录：`_tools/spr40_b/`（`migrate.apply.txt` 落地窗 stdout／`import.log` 资产重导入／`after.md5` 改后戳／`gates.txt` 十面＋三机检＋TAU／`vw1.txt`＋`vw1_afterfix.txt` V-W1／`w2_
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-40/SPR40_交付_B组.md:53 件＝vw1_afterfix.txt
+      证据目录：`_tools/spr40_b/`（`migrate.apply.txt` 落地窗 stdout／`import.log` 资产重导入／`after.md5` 改后戳／`gates.txt` 十面＋三机检＋TAU／`vw1.txt`＋`vw1_afterfix.txt` V-W1／`w2_
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-40/SPR40_交付_B组.md:53 件＝promote_5835d2e6.txt
+      证据目录：`_tools/spr40_b/`（`migrate.apply.txt` 落地窗 stdout／`import.log` 资产重导入／`after.md5` 改后戳／`gates.txt` 十面＋三机检＋TAU／`vw1.txt`＋`vw1_afterfix.txt` V-W1／`w2_
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-40/SPR40_交付_B组.md:53 件＝docaudit_2240_chain.txt
+      证据目录：`_tools/spr40_b/`（`migrate.apply.txt` 落地窗 stdout／`import.log` 资产重导入／`after.md5` 改后戳／`gates.txt` 十面＋三机检＋TAU／`vw1.txt`＋`vw1_afterfix.txt` V-W1／`w2_
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-41/S41_台账.md:237 件＝s281_r90_petition_claim_verify4.txt
+      - **轮 21⁗⁗⁗′ · R90 收口车（AGENTS §7 一条「取数件抄尺须连靶一起抄・改判据尺换代前先归档・代际闭集⛔ 在新代次上失明・闸消息占位符⇄实参须静态对齐且自证行须排在写盘前・复跑会改动的登记件与原件的行末符也要进靶面」五处口径入账，附带「造错串隔断打印」与「一次性件趟账」同条带
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-43/SPR43_停手令_2026-12-05_矿工回归.md:27 件＝build_c88_row0.py
+      `build_c88_row0.py:106`　`chk(... and aft.outline_sig(A) == aft.outline_sig(g0), "改后轮廓与在册正本逐行恒等（不动过格）")`
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-43/SPR43_停手令_2026-12-05_矿工回归.md:28 件＝build_c88_rowN.py
+      `build_c88_rowN.py:184`　`chk(aft.outline_sig(G) == aft.outline_sig(g), "f%d 逐行轮廓与在册正本**恒等**（裁-76）")`
+  [IN-CONST=no・具名处置] production/sprint-43/SPR43_编程侧_音频尺标定与实测记录.md:795 件＝pfdiff.py
+      2. **"列缺失"被读成"全等"**：探针四个 build 的列集⛔ 同（11.0 表），旧 build 从不印 `rs`∕`bpos`，逐列比较抽出的是空串 ⇒ 判据一度写成 `EQUAL-through row 3300`——**一条恒假的"全等"**。已在 `pfdiff.py:38-40`
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-44/SPR44_清理台账.md:132 件＝SPR21-FROZEN.lineendings.txt
+      | 26-12-07 17:49:42 | **登记后删・旧落点侧车 `production/sprint-21/SPR21-FROZEN.lineendings.txt` 作废**（删除・本窗自产件） | 1 | 5051 | 删前现读＝`production/sprint-21/SPR21-FR
+  [IN-CONST=no・具名处置・窗有自陈] production/sprint-44/SPR44_裁定_裁539_run3朱砂降级与留存分级清理.md:87 件＝spr44_run2_preview.html
+      作者报「我看不到图片」前，我连续几轮把判收材料写成「路径＋md5」，**默认了作者能看图**——这是交付口径的缺陷，不是作者的缺陷。⇒ 今后凡目视判收，**一律以内嵌 base64 的会话可视化件送达**（本次夹具＝`visualizations/spr44_run2_preview.html`・2
+  [IN-CONST=no・🔴裸指针・窗有自陈] production/sprint-45/SPR45_裁定_生图中转站准入与首单_v1.md:2395 件＝SPR45_实施单_编程侧_hero128接线v3.md
+      | 🔴 **真缺陷** | `SPR45_实施单_编程侧_hero128接线v3.md`（`:1837`・§四十九） | 原句写「**唯一权威＝**」，而 §五十三 已宣布该单**物理删除**・v4 升为在册正本 ⇒ **同一档内自相矛盾的断头权威指针**。已就地订正（见下） |
+  [IN-CONST=no・🔴裸指针・窗有自陈] production/sprint-45/SPR45_裁定_生图中转站准入与首单_v1.md:2404 件＝SPR45_实施单_编程侧_hero128接线v3.md
+      - 旧：`### 三、v3 单的形状（唯一权威＝`SPR45_实施单_编程侧_hero128接线v3.md`）`
+
+— NEG-IMP（墓碑・⛔ 要求清零・只数不列全）＝233 条・样例前 8：
+    AGENTS.md:182 件＝s256_r82_rxeol_probe4.txt
+    AGENTS.md:187 件＝s267_r85_closeout_block4.txt
+    AGENTS.md:187 件＝s267_r85_closeout_block5.txt
+    AGENTS.md:193 件＝287_r92_petition_claim_verify9.txt
+    AGENTS.md:193 件＝287_r92_petition_claim_verify9.txt
+    AGENTS.md:193 件＝287_r92_petition_claim_verify9.txt
+    AGENTS.md:193 件＝287_r92_petition_claim_verify9.txt
+    AGENTS.md:193 件＝287_r92_petition_claim_verify9.txt
+
+🔴🔴 代码侧死常量（`scripts/*.gd` 里 res:// 指向不在盘的资产）＝0 个
+明细＝_tmp/s45_r89_out.txt

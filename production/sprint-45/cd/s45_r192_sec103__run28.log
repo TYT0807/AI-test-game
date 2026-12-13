@@ -1,0 +1,31 @@
+[A] 前置现读
+[A]|正档|ceec7f5e/570790/LF 4397|期望 ceec7f5e|OK
+[A]|cd  |d8a82da6/76518/LF 247|期望 d8a82da6|OK
+[B]|十色表 10 枚|[(26, 26, 31, 255), (43, 43, 51, 255), '...']
+[B]|wpn_bw_* 现读枚数=14（我单 §一〇〇 说 14）
+[B]|wpn_bw_beat.png         |e236757a/143|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_dial.png         |11c060d5/148|16x16 bd8 ct6|可见RGB 6 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_fang.png         |e4e84ac0/143|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_hammer.png       |0b4712e4/134|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_key.png          |063a8536/141|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_latch.png        |d24719ba/132|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_ledger.png       |d4a0b521/138|16x16 bd8 ct6|可见RGB 5 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_quiet.png        |5f9d932a/150|16x16 bd8 ct6|可见RGB 5 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_rake.png         |96f80f23/138|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_ring.png         |be7ce843/143|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_seam.png         |666768a8/137|16x16 bd8 ct6|可见RGB 5 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_silt.png         |8b9bba8b/146|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_slack.png        |e1d94513/130|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|wpn_bw_tide.png         |7b78156c/134|16x16 bd8 ct6|可见RGB 4 色|全透明 172|十色exact 100.0%|最近邻最大偏差 0
+[B]|⇒ 汇总：枚数=14・全部 exact=100%?=True・色数区间=4..6・偏差区间=0..0
+[C]|§一〇三 已落 EOF
+[C]|正档终值|0baf22e1/574875 B/LF 4450/CR 0|§一〇三 行号=[4402]|%n 残留=0
+
+[D] cd 第廿八趟
+[D]|s45_r192_sec103__run28.py|源=71f3a298/11912/LF 206|副本=71f3a298/11912|相符=True
+[D]|s45_r192_sec103__run28.log|源=d41d8cd9/0/LF 0|副本=d41d8cd9/0|相符=True
+[E]|表尾插入于原第 148 行之后
+[F]|第廿八趟插入于第廿七趟之前（L152）
+[G]|cd 终值|1c0fffdf/78211 B/LF 251/CR 0|表体=141|未闭合行=无|趟次=0
+
+[done] r192

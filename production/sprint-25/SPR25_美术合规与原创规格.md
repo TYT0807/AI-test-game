@@ -39,9 +39,16 @@
 
 `beholder.png`, `demon.png`, `dragon.png`, `faerie.png`, `flameskull.png`, `goblin.png`, `imp.png`, `knight.png`, `minotaur.png`, `mush.png`, `ogre.png`, `orc.png`, `plant.png`, `shadow.png`, `skeleton.png`, `skeleton_king.png`, `slime.png`, `vampire.png`, `wolf.png`, `wraith.png`, `zombie.png`
 
-**B2 · 自绘 `generated/`（58）**：`玩法说明.md:139` 自述「自绘素材」；`assets.gd:109-132` `GEN_NAMES` 登记 56 项；另有 `cellar_bg.png`(`menu.gd:40` 直接 load)、`prop_vine.png`(`boss.gd:261` 路径复用) **未登记但被显式引用，非孤立资产**。IHDR 全部 RGBA8。清单（59 项中扣除 `虫群2.png` 归 C）：
+**B2 · 自绘 `generated/`（S25 快照 58 枚・现读盘上 83 枚）**：`玩法说明.md:139` 自述「自绘素材」；`GEN_NAMES` **现读登记 76 项**（块为 `assets.gd:109..140`・去重后仍 76・表内 76 枚盘上全在。本稿原文「`assets.gd:109-132` 登记 56 项」已腐烂：块尾实为 `:140`）；另有 `cellar_bg.png`(`menu.gd:40` 直接 load) **未登记但有加载点**、`prop_vine.png` **未登记且零加载点＝待补登记**。
+
+> 🔴 **S46 第九轮・票-2 订正（只改标注、文件不动）**：本行原文称 `prop_vine.png`「(`boss.gd:261` 路径复用) 未登记但被显式引用，**非孤立资产**」——**该锚已失效、断言作废**。现读坐实：`boss.gd:259` = `_start_next_warden_attack(0)`、**`:261` = 空行**、`:262` = `func _warden_on_active_start()`，均与藤蔓无关；全仓 `prop_vine` 字面在 `.gd/.tscn` 里只剩 `boss.gd:782` **一条注释**（`# 全向阻挡藤蔓：复用既有 prop_vine 生成路径`）。⇒ **正是这句失效断言替一个运行期缺陷担保了存在性**：`Assets.g("prop_vine")` 因不在 `GEN_NAMES` 而恒为 null（`assets.gd:187-188` `return gen.get(name)`、`gen` 唯一写入点 `:158` 只遍历 `GEN_NAMES`），而 `prop.gd:25 collision_layer = 1`（含 vine）、`:39` 无 null 兜底、`data.gd:746 "vine": {"hp":2,"solid":true}`、生成点 `game_main.gd:5341`／`boss.gd:785` ⇒ **藤蔓是一堵玩家看不见、但挡人挡弹的实体墙**。补登记走正式批次（`assets.gd` 在 `SPR21-FROZEN.md5:3`），本订正⛔ 改代码。
+> 一并澄清历史噪音：`SPR10:26` 与 `SPR12:54` 记过的「藤蔓隐形＝未 `--import`、已闭环」修的是**导入缺失**，与本轮的**登记缺失**是两个不同成因，⛔ 拿旧闭环当本轮结论。
+
+IHDR 全部 RGBA8。下方清单为 S25 快照（58 项，即原文「59 项中扣除 `虫群2.png` 归 C」）；**盘上另有 25 枚未列入本清单**：`wpn_bw_*` 14 枚 ＋ `wpn_zhushan/liechi/guanglei/fushe` 4 枚 ＋ 形态族 6 枚（`wpn_ml_cleaver/wpn_ml_needle/wpn_sh_bulwark/wpn_sp_thorn/wpn_th_kunai/wpn_wd_whisper`）＋ `虫群2.png`。
 
 `boss_prism_core.png`, `boss_prism_death_shard.png`, `boss_prism_shard.png`, `cellar_bg.png`, `chest_closed.png`, `chest_open.png`, `door_closed.png`, `door_open.png`, `icon_affix_armor.png`, `icon_affix_boom.png`, `icon_affix_death.png`, `icon_affix_mender.png`, `icon_affix_ranged.png`, `icon_affix_shield.png`, `icon_affix_swift.png`, `icon_chain.png`, `icon_codex.png`, `icon_crit.png`, `icon_dice.png`, `icon_guard.png`, `icon_mod_barren.png`, `icon_mod_glass.png`, `icon_mod_overload.png`, `icon_mod_rage.png`, `icon_mod_silent.png`, `icon_mod_swarm.png`, `icon_pierce.png`, `icon_resonance.png`, `icon_suffix.png`, `icon_venom.png`, `merchant_0.png`, `merchant_1.png`, `merchant_2.png`, `pedestal.png`, `prop_barrel.png`, `prop_barrel_hit.png`, `prop_pillar.png`, `prop_spike.png`, `prop_totem.png`, `prop_vine.png`, `relic_bigbullet.png`, `relic_bounce.png`, `relic_drone.png`, `relic_eye.png`, `relic_fang.png`, `relic_frost.png`, `relic_heart.png`, `relic_mag.png`, `relic_radar.png`, `relic_thorn.png`, `secret_wall.png`, `stairs.png`, `wpn_arc.png`, `wpn_launcher.png`, `wpn_railgun.png`, `wpn_rifle.png`, `wpn_shotgun.png`, `wpn_swarm.png`
+
+> 🔴 **S46 第九轮・票-2 标注（只改标注、文件不动）**：上列 `wpn_launcher.png`／`wpn_railgun.png`／`wpn_rifle.png`／`wpn_shotgun.png` **四枚＝零加载点・历史武器方案残留・⛔ 当现役素材引用**。判据（可 grep 字面锚）：`grep -rn "wpn_shotgun\|wpn_rifle\|wpn_railgun\|wpn_launcher" scripts/ scene/` → 空；四枚均不在 `GEN_NAMES`；`git ls-files` 逐枚 tracked=YES（已入库、非未提交残留）。命名判据亦支持"残留"：这四枚是西式枪械名，不在任何一代武器池里。**现役武器池**＝`wpn_zhushan/liechi/guanglei/fushe` ＋ `wpn_bw_*` 14 枚 ＋ 形态族 6 枚 ＋ `wpn_arc`/`wpn_swarm`。⇒ 本标注只改在册口径；**删除或归档须作者另行点头**，本条⛔ 构成删除授权、⛔ 授权动 `resources/**`。
 
 > **B 类附带核实项（不改变 B 归类）**：`玩法说明.md:139` 声称 `_tools/gen_assets.py`、`gen_assets2.py` 可重生成，但工作树 `_tools/` 下仅有 7 个 `spr18/spr19_*` 辅助脚本，**这两个生成器文件不存在** →「可重生成」口径当前无法复验（见 V1）。
 
@@ -54,7 +61,7 @@
 | `瓦片.png` | 64×64 | 同上；实读 4×4 格地板 / 墙 / 危险 / 线缆 / 空洞，**无 IP 元素** | 同上 |
 | `动态瓦片.png` | 64×96 | **未被 `玩法说明.md:136`「原版素材」清单列出**（该行列 6 项，漏此张）；实读警报灯 / 屏幕 / 木箱工业道具，无角色 | 补记来源；确认与 A 类是否同包 |
 | `道具ui.png` | 64×80 | 归入「原版素材」但未标来源；实读 12 枚通用图标（时钟 / 脸 / 靴 / 耳 / 钻 / 兔 / 卡 / 箱 / 炸弹 / 书 / 金币），**无 IP 元素** | 同上；注意 `HP_BAR_RECT`(16,1,48,14) 为**定义但未引用**的常量 |
-| `icon.png` | 512×512 | 无任何代码引用（`project.godot` 用 `res://icon.svg`）；ViewImage 实读为**模糊渐变色块、非像素风**，与全项目 32px 最近邻口径不符；来源未声明 | 查 git 历史；判定为孤立资产后由使用者决定删除或替换（本稿只读，不删） |
+| `icon.png` | 512×512 | 🔴 **S46 第九轮・票-2 标注：判定为「Godot 模板残留」**（现读 `project.godot:16 config/icon="res://icon.svg"`・启动图标走的是 svg、与本件无关；`grep -rlw "icon.png" --include=*.gd --include=*.tscn --include=*.tres --include=*.godot scripts scene tests tools production addons project.godot` → 空）；无任何代码引用；ViewImage 实读为**模糊渐变色块、非像素风**，与全项目 32px 最近邻口径不符；来源未声明——**成因即 Godot 新建工程默认图标**，非本项目美术产出 | 已判孤立资产；删除或替换由使用者点头（本稿⛔ 删、⛔ 动 `resources/**`） |
 
 | 越界项（非 PNG，不占 88 计数） | 事实 | 核实方式 |
 |---|---|---|

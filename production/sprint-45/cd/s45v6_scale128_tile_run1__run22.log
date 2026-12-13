@@ -1,0 +1,153 @@
+== S46 K4 可视区 ＋ K5 瓦片/碰撞 ＋ K6 三线冲突面（只读）==
+MANIFEST|cmd=_tools/s45v6_scale128/s45v6_scale128_tile.py 1
+MANIFEST|cwd_at_start=D:\Create\Game\test-1
+MANIFEST|被量域=scripts/game_main.gd・scripts/assets.gd・scene/game.tscn・project.godot・resources/texture 瓦片图
+MANIFEST|取数刻=2026-12-09 16:29:31
+
+K4|project.godot 相关字段原文
+K4|   project.godot:29|window/size/viewport_width=1280
+K4|   project.godot:30|window/size/viewport_height=720
+K4|   project.godot:31|window/stretch/mode="canvas_items"
+K4|   project.godot:32|window/stretch/aspect="keep"
+K4|camera zoom 设定处原文（哪个文件哪条语句设的）
+K4|   scripts/game_main.gd:67|const ZOOM := 3.0
+K4|   scripts/game_main.gd:5423|camera.zoom = Vector2(ZOOM, ZOOM)
+K4|   scripts/game_main.gd:5436|_pcam.zoom = Vector2(ZOOM, ZOOM)  # pcam 会接管 Camera2D 的 zoom
+K4|   scripts/game_main.gd:61|const TILE := 16
+K4|算式|可见世界宽=viewport_w/zoom=1280/3.0=426.67 px・高=720/3.0=240.00 px
+K4|算式|格=16 ⇒ 宽向 26.67 格（floor 26）・高向 15.00 格（floor 15）・整屏约 400.00 格
+K4|算式|格=64 ⇒ 宽向 6.67 格（floor 6）・高向 3.75 格（floor 3）・整屏约 25.00 格
+K4|算式|格=128 ⇒ 宽向 3.33 格（floor 3）・高向 1.88 格（floor 1）・整屏约 6.25 格
+K4|算式|注：floor 为「完整格」上限・实际渲染含半格边缘
+
+K5|盘上是否存在 .tres／.tscn 形态的 TileSet 资源？（现扫全仓非 .godot）
+K5|扫到 .tres/.tscn 件数（⛔ .godot／⛔ _backup）=49
+K5|其中含瓦片/碰撞/导航字段=0 条
+
+K5|TileSet 在代码里构建・构造段逐字原文（game_main.gd）
+K5|锚点行=[5190, 5197, 5207]
+K5|   scripts/game_main.gd:5184|	_room_nodes = []
+K5|   scripts/game_main.gd:5185|	if _floor_layer:
+K5|   scripts/game_main.gd:5186|		_floor_layer.queue_free()
+K5|   scripts/game_main.gd:5187|	if _wall_layer:
+K5|   scripts/game_main.gd:5188|		_wall_layer.queue_free()
+K5|   scripts/game_main.gd:5189|
+K5|   scripts/game_main.gd:5190|	var ts := TileSet.new()
+K5|   scripts/game_main.gd:5191|	ts.tile_size = Vector2i(TILE, TILE)
+K5|   scripts/game_main.gd:5192|	ts.add_physics_layer(0)
+K5|   scripts/game_main.gd:5193|	ts.set_physics_layer_collision_layer(0, 1)
+K5|   scripts/game_main.gd:5194|	ts.set_physics_layer_collision_mask(0, 0)
+K5|   scripts/game_main.gd:5195|	var src := TileSetAtlasSource.new()
+K5|   scripts/game_main.gd:5196|	src.texture = Assets.T_TILES
+K5|   scripts/game_main.gd:5197|	src.texture_region_size = Vector2i(TILE, TILE)
+K5|   scripts/game_main.gd:5198|	var used: Array[Vector2i] = []
+K5|   scripts/game_main.gd:5199|	for c in Assets.TILE_FLOORS:
+K5|   scripts/game_main.gd:5200|		used.append(c)
+K5|   scripts/game_main.gd:5201|	for c in [HAZARD_COORD, CABLE_COORD, Assets.TILE_TRIM, WALL_COORD, VOID_COORD]:
+K5|   scripts/game_main.gd:5202|		used.append(c)
+K5|   scripts/game_main.gd:5203|	for c in used:
+K5|   scripts/game_main.gd:5204|		src.create_tile(c)
+K5|   scripts/game_main.gd:5205|	ts.add_source(src, 0)
+K5|   scripts/game_main.gd:5206|	var td := src.get_tile_data(WALL_COORD, 0)
+K5|   scripts/game_main.gd:5207|	td.add_collision_polygon(0)
+K5|   scripts/game_main.gd:5208|	td.set_collision_polygon_points(0, 0, PackedVector2Array([
+K5|   scripts/game_main.gd:5209|		Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)]))
+K5|   scripts/game_main.gd:5210|
+K5|   scripts/game_main.gd:5211|	_floor_layer = TileMapLayer.new()
+K5|   scripts/game_main.gd:5212|	_floor_layer.tile_set = ts
+K5|   scripts/game_main.gd:5213|	_floor_layer.z_index = -10  # entities 容器先于本层创建，必须压到最底
+K5|   scripts/game_main.gd:5214|	_wall_layer = TileMapLayer.new()
+K5|   scripts/game_main.gd:5215|	_wall_layer.tile_set = ts
+K5|   scripts/game_main.gd:5216|	_wall_layer.z_index = -9
+K5|   scripts/game_main.gd:5217|	add_child(_floor_layer)
+K5|   scripts/game_main.gd:5218|	add_child(_wall_layer)
+K5|   scripts/game_main.gd:5219|	var tint: Color = FLOOR_TINTS[(Game.floor_num - 1) % FLOOR_TINTS.size()]
+K5|   scripts/game_main.gd:5220|	_floor_layer.modulate = tint
+K5|   scripts/game_main.gd:5221|	_wall_layer.modulate = tint
+K5|   scripts/game_main.gd:5222|
+K5|   scripts/game_main.gd:5223|	# 门位：朝向相邻房间的墙中央开 3 格豁口
+K5|   scripts/game_main.gd:5224|	var gaps := {}
+K5|   scripts/game_main.gd:5225|	var mid_w := ARENA_W / 2
+K5|   scripts/game_main.gd:5226|	var mid_h := ARENA_H / 2
+K5|   scripts/game_main.gd:5227|	for d in Dungeon.DIRS:
+K5|   scripts/game_main.gd:5228|		if dungeon.has_room(coord + d):
+K5|   scripts/game_main.gd:5229|			gaps[d] = true
+K5|   scripts/game_main.gd:5230|
+K5|   scripts/game_main.gd:5231|	for y in ARENA_H:
+K5|   scripts/game_main.gd:5232|		for x in ARENA_W:
+K5|   scripts/game_main.gd:5233|			var cell := Vector2i(x, y)
+K5|全仓 TILE 参与的空间算术原文（每处带文件行号）・判定列同 bind 的规则表
+K5|TILE算式|scripts/game_main.gd:213|player.position = Vector2(ARENA_W, ARENA_H) * TILE * 0.5
+K5|TILE算式|scripts/game_main.gd:4686|return Vector2(ARENA_W, ARENA_H) * TILE * 0.5
+K5|TILE算式|scripts/game_main.gd:4909|player.position = clamp_to_arena(_arena_center() - Vector2(arrive_dir) * Vector2(ARENA_W, ARENA_H) * TILE * 0.36)
+K5|TILE算式|scripts/game_main.gd:5169|clampf(p.x, 24.0, ARENA_W * TILE - 24.0),
+K5|TILE算式|scripts/game_main.gd:5170|clampf(p.y, 24.0, ARENA_H * TILE - 24.0))
+K5|TILE算式|scripts/game_main.gd:5191|ts.tile_size = Vector2i(TILE, TILE)
+K5|TILE算式|scripts/game_main.gd:5197|src.texture_region_size = Vector2i(TILE, TILE)
+K5|TILE算式|scripts/game_main.gd:5259|[Vector2i(0, -1), Vector2(mid_w * TILE + 8, 12)],
+K5|TILE算式|scripts/game_main.gd:5260|[Vector2i(0, 1), Vector2(mid_w * TILE + 8, ARENA_H * TILE - 12)],
+K5|TILE算式|scripts/game_main.gd:5261|[Vector2i(-1, 0), Vector2(12, mid_h * TILE + 8)],
+K5|TILE算式|scripts/game_main.gd:5262|[Vector2i(1, 0), Vector2(ARENA_W * TILE - 12, mid_h * TILE + 8)],
+K5|TILE算式|scripts/game_main.gd:5376|a.position = Vector2(c * TILE) + Vector2(16, 16)
+K5|TILE算式|scripts/game_main.gd:5385|s.position = Vector2(i * TILE + 16, TILE + 16)
+K5|TILE算式|scripts/game_main.gd:5395|var pos := Vector2(cell * TILE) + Vector2(8, 8)
+K5|TILE算式|scripts/game_main.gd:5396|if pos.distance_to(center) > 5 * TILE:
+K5|TILE算式|scripts/game_main.gd:5398|return Vector2(5, 5) * TILE + Vector2(8, 8)
+K5|TILE算式|scripts/game_main.gd:5426|camera.limit_right = ARENA_W * TILE
+K5|TILE算式|scripts/game_main.gd:5427|camera.limit_bottom = ARENA_H * TILE
+K5|TILE算式|scripts/game_main.gd:6601|var pos := Vector2(ARENA_W * TILE * 0.5, 12)
+K5|TILE算式|scripts/game_main.gd:6603|Vector2i(0, 1): pos = Vector2(ARENA_W * TILE * 0.5, ARENA_H * TILE - 12)
+K5|TILE算式|scripts/game_main.gd:6604|Vector2i(-1, 0): pos = Vector2(12, ARENA_H * TILE * 0.5)
+K5|TILE算式|scripts/game_main.gd:6605|Vector2i(1, 0): pos = Vector2(ARENA_W * TILE - 12, ARENA_H * TILE * 0.5)
+K5|TILE算式|scripts/game_main.gd:9932|and last.global_position.x <= ARENA_W * TILE - 24.0 and last.global_position.y <= ARENA_H * TILE - 24.0
+K5|TILE算式|scripts/game_main.gd:9934|"[24, %s] 内" % str([ARENA_W * TILE - 24.0, ARENA_H * TILE - 24.0]))
+K5|碰撞多边形字面量原文（⛔ 由 TILE 推导 ⇒ 尺寸变了它不动）
+K5|碰撞|scripts/game_main.gd:907|func _begin_attack_tell(attacker: Node2D, attack_id: String, direction: Vector2, path := PackedVector2Array(), row_override: Dictionary = {}, preview_frames: int = 0) -> String:
+K5|碰撞|scripts/game_main.gd:944|var path_value = snapshot.get("path", PackedVector2Array())
+K5|碰撞|scripts/game_main.gd:945|var echo_path: PackedVector2Array = path_value if path_value is PackedVector2Array else PackedVector2Array()
+K5|碰撞|scripts/game_main.gd:1046|var path := PackedVector2Array()
+K5|碰撞|scripts/game_main.gd:1048|path = PackedVector2Array([fake_attacker.global_position + Vector2(-80, 20), \
+K5|碰撞|scripts/game_main.gd:5207|td.add_collision_polygon(0)
+K5|碰撞|scripts/game_main.gd:5208|td.set_collision_polygon_points(0, 0, PackedVector2Array([
+K5|碰撞|scripts/game_main.gd:5209|Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)]))
+K5|碰撞|scripts/game_main.gd:5317|Vector2(-80, -176), Vector2(80, 176), Vector2(-240, -80), Vector2(240, -80),
+K5|碰撞|scripts/game_main.gd:5885|func _k3_borrow_line(points: PackedVector2Array, tint: Color, width: float) -> Line2D:
+K5|碰撞|scripts/game_main.gd:5939|root.add_child(_k3_borrow_line(PackedVector2Array([start, start + direction * length]),
+K5|碰撞|scripts/game_main.gd:5957|var points := PackedVector2Array()
+K5|碰撞|scripts/game_main.gd:5969|var scrap: PackedVector2Array
+K5|碰撞|scripts/game_main.gd:5971|scrap = PackedVector2Array([p - tangent * 4.0, p + tangent * 4.0])
+K5|碰撞|scripts/game_main.gd:5973|scrap = PackedVector2Array([p - radial * 3.0, p + tangent * 2.0, p + radial * 3.0])
+K5|碰撞|scripts/game_main.gd:5975|scrap = PackedVector2Array([p - tangent * 5.0, p - tangent * 2.0, p + tangent * 5.0])
+K5|图源解析：src.texture = Assets.T_TILES → 定义原文 → 实测尺寸
+K5|T_TILES|scripts/assets.gd:9|const T_TILES := preload("res://resources/texture/瓦片.png")
+K5|图源|res://resources/texture/瓦片.png|64x64|fabc85c1|1234 B|cols@16=4 rows@16=4 cols@128=0.5 rows@128=0.5
+K5|寻路／网格化是否用像素尺度（现扫关键词）
+
+K6|die 接位批候选面（按 §九十五 与点单正档已裁事实列，⛔ 已开工）
+K6|die件|resources/texture/hero128_atlas.png|c8e6dc5f|49317 B|LF 179|CR 189
+K6|die件|scripts/assets.gd|909bdb1e|27846 B|LF 668|CR 0
+K6|die件|_tools/zhuliren_scratch/build_hero128.py|777d518c|8895 B|LF 202|CR 0
+K6|die件|production/sprint-21/SPR21-FROZEN.md5|3ce6d326|2084 B|LF 39|CR 0
+K6|bind 必改文件集=6 枚
+K6|必改件|scripts/assets.gd
+K6|必改件|scripts/game_main.gd
+K6|必改件|scripts/hud.gd
+K6|必改件|scripts/player.gd
+K6|必改件|scripts/slug.gd
+K6|必改件|scripts/upgrade_panel.gd
+K6|die 接位 ∩ 128 迁移（必改集）=1 枚
+K6|CONFLICT|scripts/assets.gd
+K6|注：⛔ 自行排先后・交集非空即报主理人裁（§九十五 三）
+
+K6|同屏两种精度分布（现网实测）・逐件原文锚点见 census
+K6|精度|resources/texture/hero128_atlas.png|512x768|128 格(图集 512x768)
+K6|精度|resources/texture/瓦片.png|64x64|TILE=16 网格
+K6|精度|resources/texture/monsters|（目录或非单件）|敌人群・见 census 逐枚
+K6|显示侧缩放原文（sprite scale／region 换算）・判「128 画到 16 格要不要缩」
+K6|缩放|scripts/game_main.gd:5448|mark.scale = Vector2(0.35, 0.35)
+K6|缩放|scripts/game_main.gd:5818|ex.scale = Vector2.ONE * (radius / 20.0)
+K6|缩放|scripts/player.gd:267|sprite.scale = Vector2(_hero_scale(), _hero_scale())
+K6|缩放|scripts/player.gd:1641|s.scale = Vector2(1.1, 1.1)
+
+EXIT|0
+MANIFEST|出口刻=2026-12-09 16:29:31・耗时=0.32s

@@ -1,0 +1,16 @@
+[250 scanned] 2s err=0
+[500 scanned] 4s err=0
+[750 scanned] 7s err=0
+[1000 scanned] 10s err=0
+[1250 scanned] 14s err=0
+[1500 scanned] 19s err=0
+[1750 scanned] 23s err=0
+[2000 scanned] 28s err=0
+[2250 scanned] 32s err=0
+[2500 scanned] 36s err=0
+[2750 scanned] 39s err=0
+[3000 scanned] 42s err=0
+[3250 scanned] 44s err=0
+[3500 scanned] 46s err=0
+[3750 scanned] 49s err=0
+scanned=3943 err=0 truncated=False in 52s -> C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\f5_scan.jsonl / C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\f5_class_census.json

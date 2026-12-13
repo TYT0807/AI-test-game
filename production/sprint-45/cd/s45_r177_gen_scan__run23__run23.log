@@ -1,0 +1,170 @@
+== A. 写 resources/ + 带 PNG 编码器/色板语义的卷 ==
+  _tools/check_after_write.py                                        695db195 /  39668 / LF  595
+  _tools/s43_knife_apply.py                                          99b04dbb /  35675 / LF  726
+  _tools/s45v6_scale128/s45v6_scale128_display.py                    d3aee3ce /   8351 / LF  192
+  _tools/spr25_art_gen.py                                            6cebb4ac /  20076 / LF  516
+  _tools/spr26_art_gen.py                                            3d5e6951 /  19187 / LF  502
+  _tools/spr34_gen.py                                                b248ebbd /  21135 / LF  298
+  _tools/spr34_pixel.py                                              e5d4108d /  19030 / LF  395
+  _tools/spr35_frames.py                                             253b1c1c /  20343 / LF  444
+  _tools/spr40_wpn_icons.py                                          2a22becc /  14753 / LF  296
+  _tools/spr41_r112c/s410_age_atlases.py                             f453aef1 /   7458 / LF  180
+  _tools/spr42_gemini_inbox/_append_report_263_270.py                dec9ac7e /  10885 / LF  142
+  _tools/spr42_gemini_inbox/_append_round17_ledger_v1.py             b5dd92bf /  12211 / LF  207
+  _tools/spr42_gemini_inbox/_patch_round11_278.py                    01561500 /  13232 / LF  254
+  _tools/spr42_gemini_inbox/_patch_round12b_followup.py              13ed3399 /  11026 / LF  183
+  _tools/spr42_gemini_inbox/_patch_round13_stop.py                   d70ca5e1 /  17955 / LF  253
+  _tools/spr42_gemini_inbox/_patch_round13b_stop.py                  7e855fe5 /  27869 / LF  383
+  _tools/spr42_gemini_inbox/_patch_round13c_fix.py                   73ee3a21 /  15176 / LF  239
+  _tools/spr42_gemini_inbox/_patch_round14_1212.py                   236b19ed /  29966 / LF  497
+  _tools/spr42_gemini_inbox/_patch_round15_306.py                    e532e489 /  37484 / LF  583
+  _tools/spr42_gemini_inbox/audit_canon57_v1.py                      fa01a0f3 /   9617 / LF  205
+  _tools/spr42_gemini_inbox/wf_TK_hero128_v3_rebuild_v1.py           4a1fdfcc /  13035 / LF  266
+  _tools/spr42_gemini_inbox/wf_TK_v3b_die_altfit_v2.py               6e15ae12 /  15038 / LF  299
+  _tools/spr42_r114/_s511_art_gate.py                                8fdcff7d /  27973 / LF  546
+  _tools/spr42_r114/s512_backup_20261202T023639Z/spr42_concept_sandbox/s512_bg_sandbox_gen.py 38099217 /  17980 / LF  441
+  _tools/spr43_audio/bak/redcase_band_edge.py                        9905a237 /  16094 / LF  312
+  _tools/spr43_audio/bak/spr43_band_edge.py                          0f227808 /  16121 / LF  312
+  _tools/spr44_scene/_amend_runlog_23.py                             fd70de93 /  24956 / LF  318
+  _tools/spr44_scene/_amend_runlog_28.py                             3a984d08 /  36907 / LF  479
+  _tools/spr44_scene/_amend_runlog_pycwitness_v1.py                  83e34d11 /  48095 / LF  817
+  _tools/spr44_scene/_amend_runlog_s4replace_v1.py                   8b23d418 / 102690 / LF 1026
+  _tools/spr44_scene/_probe_alpha_band_v1.py                         1e185dc5 /  14775 / LF  224
+  _tools/spr44_scene/_probe_band_crop_v1.py                          e6afd1bf /   5704 / LF  109
+  _tools/spr44_scene/_probe_corridor_v3_alpha.py                     5de7678d /   8874 / LF  189
+  _tools/spr44_scene/_probe_corridor_v3_control.py                   0c645962 /   9120 / LF  144
+  _tools/spr44_scene/_probe_run3_d_v1.py                             ec959e82 /  10201 / LF  176
+  _tools/spr44_scene/_probe_s4_live_v2.py                            d31d0fb7 /   6350 / LF  120
+  _tools/spr44_scene/_selfcheck_frame_workcard_v1.py                 ec0f75ab /   8872 / LF  202
+  _tools/spr44_scene/art_palette_audit.py                            22de30b3 /  21893 / LF  499
+  _tools/spr44_scene/build_scene_tables_v3.py                        5670ce5e /  51252 / LF  808
+  _tools/spr44_scene/emit_unique_palette_v2.py                       f26c8911 /  23904 / LF  439
+  _tools/spr44_scene/knife4_execute.py                               6a39a5ff /  21735 / LF  366
+  _tools/spr44_scene/logs/_s45r21_sync_v1.py                         29ca4fff /  10007 / LF  174
+  _tools/spr44_scene/logs/_s45r44_p2_land_v1.py                      f462a014 /   5530 / LF  102
+  _tools/spr44_scene/logs/_s45r64_reland_p2_v1.py                    ef4bb4cf /   4939 / LF   85
+  _tools/spr44_scene/logs/_s45r67_swap_v3b_v1.py                     99fd59d8 /   8109 / LF  146
+  _tools/spr44_scene/logs/_selfcopy__amend_runlog_s4replace_v1_144302.py 7398e05c / 101723 / LF 1016
+  _tools/spr44_scene/logs/_selfcopy__amend_runlog_s4replace_v1_144432.py 8b23d418 / 102690 / LF 1026
+  _tools/spr44_scene/make_wf_run2.py                                 4a308adf /  71564 / LF 1090
+  _tools/spr44_scene/post_chain_run1.py                              5ff628f7 /   6205 / LF  142
+  _tools/spr44_scene/post_chain_run2.py                              2ffa4c9a /   6437 / LF  145
+  _tools/spr45_relay/lyzm_relay_v1.py                                1103390e /  18540 / LF  374
+  _tools/spr45_relay/postquant_bg_v1.py                              8441f257 /  34908 / LF  605
+  _tools/zhuliren_scratch/build_hero128.py                           777d518c /   8895 / LF  202
+  total = 53
+
+== B. 写 resources/ 但不带编码器语义（多为复制/落盘器）==
+  _tools/s43_c6_verify.py                                            24b84f70 /   6598 / LF  149
+  _tools/s43_receipt_write.py                                        c4a7f980 /  28981 / LF  418
+  _tools/s45v6_scale128/s45v6_scale128_tile.py                       db11b423 /  10577 / LF  224
+  _tools/spr36_knives.py                                             4f375ce6 /  19662 / LF  358
+  _tools/spr41_r112/_build/_build_s410_life_borrow_visuals.py        d611e730 /  12235 / LF  314
+  _tools/spr41_r99b/s351_r99b_vc4_audio_gate.py                      180657a2 /  17007 / LF  297
+  _tools/spr42_gemini_inbox/_patch_round12d_residfix.py              5d31dc45 /   5280 / LF  105
+  _tools/spr42_gemini_inbox/wf_TK_band_slices_eyepage_v1.py          32f1bf50 /   5741 / LF  110
+  _tools/spr42_r114/_build/_build_s446_import_contract.py            a270fccb /   7373 / LF  149
+  _tools/spr42_r114/_build/rehearsal_candidate.py                    31d467bb /   9080 / LF  203
+  _tools/spr42_r114/_s510_sec10_append.py                            255e99d1 /  16189 / LF  240
+  _tools/spr42_r114/_s511_ledger_sec17_append.py                     5c86f3a0 /  17962 / LF  157
+  _tools/spr42_r114/_s511_ledger_sec18_append.py                     2139e191 /  16142 / LF  159
+  _tools/spr42_r114/_s511_sec11_append.py                            f15d56ce /  18110 / LF  294
+  _tools/spr42_r114/_s512_ledger_sec19_append.py                     6f5ef406 /  22124 / LF  181
+  _tools/spr42_r114/s444_candidate_rehearsal.py                      31d467bb /   9080 / LF  203
+  _tools/spr42_r114/s447_build_ballot.py                             4420ae93 /   5779 / LF  124
+  _tools/spr42_r114/s448_build_closeout.py                           0d630f4a /   7249 / LF  146
+  _tools/spr42_r114/s507_s506_independent_review_lock_candidate.py   9e25bc76 / 215115 / LF 2447
+  _tools/spr42_r114/s508_s507_independent_review_lock_candidate.py   58ae198d / 227418 / LF 2577
+  _tools/spr42_r114/s509_census_restoration_car.py                   ad5767ae /  67155 / LF 1015
+  _tools/spr42_r114/s511_artcal_lock_car.py                          ec4a6e11 /  43120 / LF  880
+  _tools/spr43_facing_preflight.py                                   03ec2f6d /  14075 / LF  235
+  _tools/spr44_scene/_amend_runlog_14.py                             d5751a94 /  28662 / LF  359
+  _tools/spr44_scene/_amend_runlog_19.py                             cf73d2ab /  26313 / LF  363
+  _tools/spr44_scene/_amend_runlog_26.py                             99a7293b /  33677 / LF  493
+  _tools/spr44_scene/_amend_runlog_sec1330_v1.py                     2bc17165 /  35741 / LF  407
+  _tools/spr44_scene/_amend_runlog_sec1331_v1.py                     0e2b56a7 /  33108 / LF  454
+  _tools/spr44_scene/_amend_runlog_sec1332_v1.py                     fb198a3a /  32097 / LF  401
+  _tools/spr44_scene/_amend_runlog_sec1333_v1.py                     ee8856aa /  53237 / LF  706
+  _tools/spr44_scene/_amend_runlog_secyield_v2.py                    d3a161c8 /  42901 / LF  470
+  _tools/spr44_scene/_land_rulings_v1.py                             60aea7d7 /   7942 / LF  139
+  _tools/spr44_scene/_montage_euro_predelete_v1.py                   053d1b11 /   5739 / LF  126
+  _tools/spr44_scene/_norm_lf_v1.py                                  bcffeba5 /   4570 / LF  104
+  _tools/spr44_scene/_probe_corridor_v1.py                           786d0f46 /   7637 / LF  135
+  _tools/spr44_scene/_probe_site_tokenizer_v2.py                     54a598a6 /   9734 / LF  163
+  _tools/spr44_scene/logs/_s45r10_verify_v1.py                       f10615b4 /  11331 / LF  149
+  _tools/spr44_scene/logs/_s45r15_reg_v1.py                          0515d689 /   5642 / LF   99
+  _tools/spr44_scene/logs/_s45r18_tbl_v1.py                          dac46503 /   6864 / LF  116
+  _tools/spr44_scene/logs/_s45r19_append_v1.py                       b3bdc6a7 /   5394 / LF   64
+  _tools/spr44_scene/logs/_s45r26_l1_v1.py                           2eddbdc6 /  12515 / LF  200
+  _tools/spr44_scene/logs/_s45r30_regress_v1.py                      85462086 /   5900 / LF   99
+  _tools/spr44_scene/logs/_s45r37_l12_v1.py                          ad03753c /   7892 / LF  201
+  _tools/spr44_scene/logs/_s45r37_l12_v2.py                          eaf08b85 /   6051 / LF  131
+  _tools/spr44_scene/logs/_s45r42_l13_v1.py                          8e5a31c1 /  10523 / LF  185
+  _tools/spr44_scene/logs/_s45r47_revert_p2_v1.py                    9178c127 /   4999 / LF   83
+  _tools/spr44_scene/logs/_s7_mkverdict_v1.py                        031e706c /  13762 / LF  181
+  _tools/spr44_scene/make_wf_run3_d.py                               cf894937 /  20658 / LF  306
+  _tools/zhuliren_scratch/hero48.py                                  52ac7e32 /   4588 / LF  164
+  total = 49
+
+== C. 名单内部的跨卷依赖（import 非标准库）==
+   check_after_write.py ['import difflib']
+   spr34_gen.py ['from PIL import Image']
+   spr34_pixel.py ['from PIL import Image, ImageDraw', 'import numpy as np']
+   spr35_frames.py ['import numpy as np', 'from PIL import Image', 'from spr25_art_gen import write_png, read_png_rgba  # 项目自己的 ']
+   spr40_wpn_icons.py ['from spr25_art_gen import (INK, GREY, BROWN, STONE, BONE, RU']
+   s410_age_atlases.py ['from __future__ import annotations', 'from PIL import Image, ImageDraw']
+   _patch_round15_306.py ['import tokenize']
+   audit_canon57_v1.py ['from __future__ import print_function', 'import csv', 'from PIL import Image']
+   wf_TK_hero128_v3_rebuild_v1.py ['import pngio                      # noqa: E402', 'import render_hero_v2 as R        # noqa: E402  并板与最近色（在册 v2', 'import build_hero128 as B         # noqa: E402  生成器本体']
+   wf_TK_v3b_die_altfit_v2.py ['import colorsys', 'from PIL import Image', 'import pngio                       # noqa: E402', 'import build_hero128 as B          # noqa: E402']
+   _s511_art_gate.py ['import importlib.util', 'from datetime import datetime, timezone', 'from PIL import Image', 'import numpy as np']
+   s512_bg_sandbox_gen.py ['from PIL import Image']
+   redcase_band_edge.py ['import numpy as np', 'import spr43_audio_gate as G          # 复用同一把解码器发现逻辑，⛔ 第二套 P', 'import spr43_loudness as L            # 复用同一套 WAV 读取，⛔ 两套解析对']
+   spr43_band_edge.py ['import numpy as np', 'import spr43_audio_gate as G          # 复用同一把解码器发现逻辑，⛔ 第二套 P', 'import spr43_loudness as L            # 复用同一套 WAV 读取，⛔ 两套解析对']
+   _amend_runlog_23.py ['import datetime', 'import build_scene_tables_v3 as B                           ']
+   _amend_runlog_28.py ['from __future__ import annotations', 'import difflib', 'import marshal']
+   _amend_runlog_pycwitness_v1.py ['from __future__ import annotations', 'from pngio import read_png  # noqa: E402', 'import marshal']
+   _amend_runlog_s4replace_v1.py ['from __future__ import annotations', 'import difflib', 'import marshal', 'import numpy as np']
+   _probe_alpha_band_v1.py ['import datetime', 'import build_scene_tables_v3 as B            # noqa: E402', 'import _probe_corridor_v3_alpha as A         # noqa: E402']
+   _probe_band_crop_v1.py ['import datetime', 'import build_scene_tables_v3 as B            # noqa: E402', 'import _probe_struct_metrics_v1 as M         # noqa: E402']
+   _probe_corridor_v3_alpha.py ['import datetime', 'import build_scene_tables_v3 as B                       # no', 'import _probe_corridor_v1 as C                           # n']
+   _probe_corridor_v3_control.py ['import datetime', 'import build_scene_tables_v3 as B                       # no', 'import _probe_corridor_v1 as C                           # n', 'import _probe_corridor_v3_alpha as A                     # n']
+   _probe_run3_d_v1.py ['from __future__ import annotations', 'import datetime']
+   _probe_s4_live_v2.py ['from __future__ import annotations', 'from PIL import Image']
+   _selfcheck_frame_workcard_v1.py ['import art_palette_audit as A          # noqa', 'import emit_unique_palette_v1 as E      # noqa']
+   art_palette_audit.py ['import csv']
+   build_scene_tables_v3.py ['import datetime', 'import pngio']
+   emit_unique_palette_v2.py ['import art_palette_audit as A      # noqa']
+   knife4_execute.py ['import os, hashlib, glob, subprocess, sys, time']
+   _s45r21_sync_v1.py ['import sys, os, io, hashlib, difflib, shutil, time']
+   _s45r44_p2_land_v1.py ['import sys, os, io, json, hashlib, shutil']
+   _s45r64_reland_p2_v1.py ['import sys, os, io, json, hashlib, shutil, struct']
+   _s45r67_swap_v3b_v1.py ['import sys, os, io, json, hashlib, shutil, struct, time']
+   _selfcopy__amend_runlog_s4replace_v1_144302.py ['from __future__ import annotations', 'import difflib', 'import marshal', 'import numpy as np']
+   _selfcopy__amend_runlog_s4replace_v1_144432.py ['from __future__ import annotations', 'import difflib', 'import marshal', 'import numpy as np']
+   make_wf_run2.py ['import datetime', 'import build_scene_tables_v3 as B   # noqa: E402  复用 stamp／a', 'import make_wf_run1 as W            # noqa: E402  复用 a2_fact', 'from _probe_clip_tokens_v1 import ClipBpe  # noqa: E402  真 B']
+   post_chain_run1.py ['import datetime', 'from PIL import Image', 'import build_scene_tables_v3 as B  # noqa: E402']
+   post_chain_run2.py ['import datetime', 'from PIL import Image', 'import build_scene_tables_v3 as B  # noqa: E402']
+   lyzm_relay_v1.py ['import sys, os, io, json, base64, struct, zlib, time, hashli', 'from PIL import Image']
+   postquant_bg_v1.py ['import sys, os, io, json, struct, time, hashlib, argparse', 'from PIL import Image', 'from PIL import Image', 'from PIL import Image']
+   build_hero128.py ['import colorsys', 'from PIL import Image']
+
+== D. AGENTS.md 里对 _tools 生成器的引用行 ==
+  :189  - **复跑趟只作见证・档位尺认箭头不认今日现值・留盘生成器须自证同源・取数件查无须报无源**（R88 实测；本车取证＝claims 刀 s275 的 verify1 崩趟、verify2 红趟、verify3 绿趟却「文案说 s273、数却来自 s270」、
+  :190  - **复跑器证件名由刀体派生・生成器两面留痕分开算・取数件逐字抄刀侧尺・呈请面⛔ 写零临时件全称断言**（R89 实测；本车取证＝claims 刀 s278 的 verify1 红趟 13 条与 verify2 绿趟、生成器 `_tools/spr41_r7
+  :191  - **取数件抄尺须连靶一起抄・改判据尺换代前先归档・代际闭集⛔ 在新代次上失明・闸消息占位符⇄实参须静态对齐且自证行须排在写盘前・复跑会改动的登记件与原件的行末符也要进靶面**（R90 实测；本车取证＝claims 刀 s281 的 verify1—3 三趟
+  :192  - **号域靶面⛔ 含本车自证证件・隔断位要落在被扫的令牌上・造错臂三件套正对照⇄不同串⇄⛔ 在盘・换代归档代数⇄改动轮数要能对上・跨车prefix族一致性按族判・越界观察号→历史面交接⛔ 无声消失・终态词不在末行那形须两形并判・行数两形换行⇄splitlin
+  :193  - **终态尺须行首锚且吃尾随明细・自证表键须期望返回值且旧尺臂须判出不同值・造错臂须构造未落地那形且两形⛔ 互抄・历车形状⛔ 当本车下界・§C 名单须顺序去重且与中文数词并判・可抄面须落证件⛔ 只在闸消息报计数・量全集的尺申报面须与靶面同代・已落盘面上重跑写
+  :194  - **无编号证件趟的等效凭据须三形交叉且只管历史・快照复核刀随车作废⛔ 后续车再立新刀・号域真源须刀证面∪文档面两面分向各立一闸・常驻登记闸的尺子须随靶换代且申报面与靶面同代・上一车只读刀可复跑作见证写盘刀⛔ 再动**（R93 实测；本车取证＝主理人裁定件 
+  :206  - **版本化车刀生成器落点（R106 主理人核验 §C-1）**：凡新增或改写 `sNNN_*` 车刀，必须同轮落 `_tools/sprNN/_build/_build_sNNN_<stem>.py` 与 standalone 自源证件；生成器⛔与车刀同名
+  :263  - 像素美术走**程序化生成**（`_tools/spr25_art_gen.py` 范式：纯 stdlib 写 PNG、10 色索引含透明、硬边无抗锯齿、
+  :353    跑图前先 `python _tools/spr34_gen.py --check-doc`（红了不许开工）。**改框架＝整族重跑**。
+  :492  | **接线源件（判收正本）** | `production/sprint-44/hero/hero128_atlas_v2.png` | 46 914 B・md5-8 `55965307`・sha256_16 `96131bc2…`（我 12-08 现算＝裁
+  :561  - 血账同族**三十处**：恒红尺 J-2③・行号腐烂・半截读数下硬令（§四十六）・死锚图 `gen/hero_d2.png`・记忆值当实测（12-05 六行表）・**别人的数当自己的**・**尺量错了维度还拿它当证据**（§14.5 由来）・**凭空造判据对
+  lines = 11
+
+== E. 受控 tools/ 现有受控样式：每个子目录里 git 看得见什么 ==
+  tools/attack_timeline/  2 项: recipes.example.json, timeline_validator.py
+  tools/audio_pipeline/  4 项: audio_pipeline.py, audio_presets.json, earshot_wrapper.py, rfxgen_wrapper.py
+  tools/vfx_lab/  10 项: assets, main.tscn, project.godot, showcase.gd, showcase.gd.uid, showcase.tscn, sync_assets.py, tests
+  tools/vfx_pipeline/  6 项: __pycache__, effects.example.json, godot_spriteframes_converter.gd, godot_spriteframes_converter.gd.uid, palette.json, pixelfx_pipeline.py

@@ -1,0 +1,12 @@
+[deps 400] 3s err=0
+[deps 800] 8s err=0
+[deps 1200] 14s err=0
+[deps 1600] 20s err=0
+[deps 2000] 29s err=0
+[deps 2400] 36s err=0
+[deps 2800] 41s err=0
+[deps 3200] 45s err=0
+[deps 3600] 49s err=0
+[deps 4000] 54s err=0
+[deps 4400] 57s err=0
+deps rows=4476 err=0 in 58s -> C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\f5_deps.jsonl

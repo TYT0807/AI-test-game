@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://nh6m0temsxs2"
+
+[deps]
+
+files=["res://production/sprint-45/cd/s45v5_G7_tree__run7.fam.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.facing.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.frames.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.fps.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.loop.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.looped.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.frame.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.texture.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.same.translation"]
+
+source_file="res://production/sprint-45/cd/s45v5_G7_tree__run7.csv"
+dest_files=["res://production/sprint-45/cd/s45v5_G7_tree__run7.fam.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.facing.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.frames.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.fps.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.loop.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.looped.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.frame.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.texture.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.region.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.grid.translation", "res://production/sprint-45/cd/s45v5_G7_tree__run7.same.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

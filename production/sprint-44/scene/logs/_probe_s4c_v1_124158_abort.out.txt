@@ -1,0 +1,20 @@
+# SPR44・S4-丙・现典背景程序化合规化・探针输出
+at=2026-12-07 12:41:58・本程 STAMP=124158
+扫描域＝本程只读这 5 枚件（resources/texture/generated/cellar_bg.png／_tools/spr42_gemini_inbox/_palette/project_baseline_v3.json／scripts/menu.gd／production/sprint-44/SPR44_裁定_裁546_作者令先程序化修现图与S4丙实施单及通道闸错域自纠.md／production/sprint-44/SPR44_裁定_裁547_作者裁菜单身份与S4丙门控改两条及出图额度评估.md）・扩展名集＝{.png,.json,.gd,.md}・剔集＝无（不做全仓检索）・时刻见上 at=
+口径钉：身份＝md5-8／字节／LF／CR・LF＝裸 \n 数＝count(\n)-count(\r\n)・CR＝\r\n 对数（主理人信里「LF 1905／CR 1905」是 CR＝行数的另一种写法・本件按裸 LF 报）・行数一律 count(b"\n")
+Python 3.15.1・PIL 13.0.0・本体 production/sprint-44/scene/_probe_s4c_v1.py＝59051eef／21359 B／LF 431／CR 0・mtime 12-07 12:41:48
+写域断言＝三枚产出全部在 production/sprint-44/scene/ 内・resources/／scripts/／scene/ 零写入
+
+== 步 0・依赖件身份现读（⛔ 抄信内值・信内值只进断言列）
+  resources/texture/generated/cellar_bg.png＝7f231fad／2280 B／LF 3／CR 1・mtime 11-07 22:28:49
+  🔴 身份 cellar_bg.png・期望=('7f231fad', 2280, 0)・实=('7f231fad', 2280, 1)
+  _tools/spr42_gemini_inbox/_palette/project_baseline_v3.json＝24020744／42739 B／LF 0／CR 1905・mtime 12-06 16:40:45
+  ✅ 身份 project_baseline_v3.json・期望=('24020744', 42739, 1905)・实=('24020744', 42739, 1905)
+  scripts/menu.gd＝3b07fb70／46059 B／LF 1101／CR 0・mtime 11-28 21:02:20
+  ✅ 身份 menu.gd・期望=('3b07fb70', 46059, 0)・实=('3b07fb70', 46059, 0)
+  production/sprint-44/SPR44_裁定_裁546_作者令先程序化修现图与S4丙实施单及通道闸错域自纠.md＝5f7c118f／11545 B／LF 103／CR 0・mtime 12-07 12:32:26
+  ✅ 身份 SPR44_裁定_裁546_作者令先程序化修现图与S4丙实施单及通道闸错域自纠.md・期望=('5f7c118f', 11545, 0)・实=('5f7c118f', 11545, 0)
+  production/sprint-44/SPR44_裁定_裁547_作者裁菜单身份与S4丙门控改两条及出图额度评估.md＝1d4a8c16／4855 B／LF 51／CR 0・mtime 12-07 12:35:47
+  ✅ 身份 SPR44_裁定_裁547_作者裁菜单身份与S4丙门控改两条及出图额度评估.md・期望=('1d4a8c16', 4855, 0)・实=('1d4a8c16', 4855, 0)
+ABORT・步 0 身份就对不上信内钉值・⛔ 在移动过的盘上出候选：
+  ! 身份 cellar_bg.png 期望 ('7f231fad', 2280, 0)・实 ('7f231fad', 2280, 1)

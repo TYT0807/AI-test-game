@@ -1,0 +1,9 @@
+ANCHECK|在册・源＝437050 B・md5-8 5d1a9b4f・LF 2800・CR 0
+ANCHECK|在册・抽取・r286_slot65_audit_v2.py・字符串常量 90・在正稿有命中 3
+ANCHECK|在册・抽取・_s55_anchor_probe_v1.py・字符串常量 10・在正稿有命中 3
+ANCHECK|在册・候选 M＝4（现读两件量具 ∩ 正稿有命中）・⛔ 本件内无手抄句表
+ANCHECK|在册・  ✔ :2612・``measured` 块缺位`
+ANCHECK|在册・  ✔ :2505・`本轮 rc=0 站得住，判认派生`
+ANCHECK|在册・  ✔ :2432・`本轮只出事实、不 ABORT`
+ANCHECK|在册・  ✔ :2500・`62 515＝双解`
+ANCHECK|在册・SUM・候选 M＝4・判定不符＝0・唯一命中＝4・rc＝0

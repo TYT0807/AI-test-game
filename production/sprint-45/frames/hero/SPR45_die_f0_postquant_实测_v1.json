@@ -1,0 +1,484 @@
+{
+ "provenance": "diffusion-derived (中转站 lyzm 文生图 RAW・非 procedural)",
+ "generated_by": "主理人 12-09 跑 _tools/spr45_relay/lyzm_relay_v1.py 件号 die-c0（本窗未发单・⛔ 出图 API 在我清单上）",
+ "raw": {
+  "bytes": 506882,
+  "md5-8": "e6e16fe9",
+  "sha256-8": "fed09a74",
+  "LF": 2542,
+  "CR": 2563,
+  "mtime": "12-09 18:37:52",
+  "ihdr": {
+   "w": 1254,
+   "h": 1254,
+   "bitdepth": 8,
+   "colortype": 6,
+   "interlace": 0,
+   "has_PLTE": false
+  },
+  "census": {
+   "tag": "RAW 1254",
+   "size": [
+    1254,
+    1254
+   ],
+   "unique_RGB_exact": 28033,
+   "unique_RGBA_exact": 50480,
+   "a_eq_255": 1108,
+   "a_eq_0": 1219077,
+   "semi_0_lt_a_lt_255": 352331,
+   "opaque_a_gt_0": 353439
+  }
+ },
+ "pipeline": {
+  "grid": 384,
+  "resample": "BOX x2 (1254->384->128)",
+  "alpha_thr": 128,
+  "quantize": "MEDIANCUT K=64 最近邻硬映射・⛔ 抖色",
+  "centering": {
+   "shift": -1,
+   "x0": 30,
+   "x1": 99
+  },
+  "vertical_shift": 0,
+  "semi_dropped": [
+   3785,
+   249
+  ],
+  "semi_promoted": [
+   29897,
+   278
+  ]
+ },
+ "outputs": {
+  "grid_png": {
+   "bytes": 70978,
+   "md5-8": "5c561b6a",
+   "sha256-8": "3e19e0d9",
+   "LF": 238,
+   "CR": 273,
+   "mtime": "12-09 18:52:58",
+   "path": "D:\\Create\\Game\\test-1\\production\\sprint-45\\frames\\hero\\PREQUANT_s45r209_die_f0_384_v1.png"
+  },
+  "final_png": {
+   "bytes": 7893,
+   "md5-8": "bb0ee991",
+   "sha256-8": "4d90a2b6",
+   "LF": 19,
+   "CR": 35,
+   "mtime": "12-09 18:52:58",
+   "path": "D:\\Create\\Game\\test-1\\production\\sprint-45\\frames\\hero\\art_s45r209_die_f0_v1.png"
+  },
+  "eye_png": {
+   "bytes": 132839,
+   "md5-8": "81251d66",
+   "sha256-8": "fd9b0a5a",
+   "LF": 415,
+   "CR": 423,
+   "mtime": "12-09 18:52:58",
+   "path": "D:\\Create\\Game\\test-1\\production\\sprint-45\\frames\\hero\\art_s45r209_die_f0_eye_v1.png"
+  }
+ },
+ "ruler": {
+  "knife": {
+   "bytes": 60444,
+   "md5-8": "cf935e52",
+   "sha256-8": "961e9c66",
+   "LF": 982,
+   "CR": 0,
+   "mtime": "12-09 18:24:08"
+  },
+  "caliber": "import 主刀 cell_pixels/measure/hue_hist・⛔ 第二把尺・⛔ 改阈值",
+  "thresholds_changed": false
+ },
+ "measure": {
+  "mine_m": {
+   "op": 3334,
+   "x0": 29,
+   "x1": 98,
+   "y0": 20,
+   "y1": 116,
+   "h": 97,
+   "w": 70,
+   "cx": 61.57108578284343,
+   "cy": 69.21625674865027,
+   "lean": 23.526315789473685,
+   "top_row_n": 5,
+   "bot_row_n": 19,
+   "prof": [
+    0,
+    50,
+    64,
+    36,
+    47,
+    60,
+    58,
+    39
+   ],
+   "colors": 63,
+   "md5": "1f726cc6",
+   "rgb_set_size": 63
+  },
+  "mine_hue": {
+   "solid": 3334,
+   "semi": 0,
+   "teal": 11,
+   "blue": 0,
+   "buck": {
+    "0": 2181,
+    "achromatic": 933,
+    "60": 46,
+    "30": 174
+   },
+   "blue_in": 0,
+   "blue_out": 0,
+   "n_comp": 2,
+   "comp_area_top": [
+    3329,
+    5
+   ],
+   "top_bin": 0,
+   "rank": [
+    [
+     0,
+     2181
+    ],
+    [
+     30,
+     174
+    ],
+    [
+     60,
+     46
+    ]
+   ]
+  },
+  "mine_blue_vals": {},
+  "instock": [
+   {
+    "col": 0,
+    "m": {
+     "op": 2733,
+     "x0": 13,
+     "x1": 114,
+     "y0": 35,
+     "y1": 118,
+     "h": 84,
+     "w": 102,
+     "cx": 68.6728869374314,
+     "cy": 69.84083424807903,
+     "lean": 31.5,
+     "top_row_n": 6,
+     "bot_row_n": 3,
+     "prof": [
+      0,
+      0,
+      60,
+      89,
+      102,
+      84,
+      57,
+      9
+     ],
+     "colors": 38,
+     "md5": "3090de68",
+     "rgb_set_size": 38
+    },
+    "hue": {
+     "solid": 2733,
+     "semi": 0,
+     "teal": 0,
+     "blue": 0,
+     "buck": {
+      "0": 1631,
+      "330": 472,
+      "300": 298,
+      "270": 155,
+      "30": 177
+     },
+     "blue_in": 0,
+     "blue_out": 0,
+     "n_comp": 26,
+     "comp_area_top": [
+      2125,
+      284,
+      140,
+      93
+     ],
+     "top_bin": 0,
+     "rank": [
+      [
+       0,
+       1631
+      ],
+      [
+       330,
+       472
+      ],
+      [
+       300,
+       298
+      ],
+      [
+       30,
+       177
+      ],
+      [
+       270,
+       155
+      ]
+     ]
+    }
+   },
+   {
+    "col": 1,
+    "m": {
+     "op": 2034,
+     "x0": 8,
+     "x1": 119,
+     "y0": 60,
+     "y1": 118,
+     "h": 59,
+     "w": 112,
+     "cx": 70.34759095378564,
+     "cy": 83.60422812192724,
+     "lean": 27.5,
+     "top_row_n": 5,
+     "bot_row_n": 6,
+     "prof": [
+      0,
+      0,
+      0,
+      86,
+      96,
+      112,
+      86,
+      35
+     ],
+     "colors": 41,
+     "md5": "d5a5cb42",
+     "rgb_set_size": 41
+    },
+    "hue": {
+     "solid": 2034,
+     "semi": 0,
+     "teal": 0,
+     "blue": 601,
+     "buck": {
+      "0": 937,
+      "330": 184,
+      "210": 601,
+      "270": 96,
+      "300": 133,
+      "30": 83
+     },
+     "blue_in": 0,
+     "blue_out": 601,
+     "n_comp": 17,
+     "comp_area_top": [
+      1226,
+      282,
+      173,
+      118
+     ],
+     "top_bin": 0,
+     "rank": [
+      [
+       0,
+       937
+      ],
+      [
+       210,
+       601
+      ],
+      [
+       330,
+       184
+      ],
+      [
+       300,
+       133
+      ],
+      [
+       270,
+       96
+      ],
+      [
+       30,
+       83
+      ]
+     ]
+    }
+   },
+   {
+    "col": 2,
+    "m": {
+     "op": 1692,
+     "x0": 8,
+     "x1": 119,
+     "y0": 78,
+     "y1": 117,
+     "h": 40,
+     "w": 112,
+     "cx": 70.0466903073286,
+     "cy": 97.5839243498818,
+     "lean": -49.79831932773109,
+     "top_row_n": 17,
+     "bot_row_n": 21,
+     "prof": [
+      0,
+      0,
+      0,
+      0,
+      38,
+      111,
+      106,
+      66
+     ],
+     "colors": 41,
+     "md5": "3607d55f",
+     "rgb_set_size": 41
+    },
+    "hue": {
+     "solid": 1692,
+     "semi": 0,
+     "teal": 0,
+     "blue": 741,
+     "buck": {
+      "210": 741,
+      "achromatic": 13,
+      "0": 640,
+      "330": 128,
+      "270": 61,
+      "30": 46,
+      "300": 63
+     },
+     "blue_in": 0,
+     "blue_out": 741,
+     "n_comp": 5,
+     "comp_area_top": [
+      1629,
+      27,
+      26,
+      6
+     ],
+     "top_bin": 210,
+     "rank": [
+      [
+       210,
+       741
+      ],
+      [
+       0,
+       640
+      ],
+      [
+       330,
+       128
+      ],
+      [
+       300,
+       63
+      ],
+      [
+       270,
+       61
+      ],
+      [
+       30,
+       46
+      ]
+     ]
+    }
+   },
+   {
+    "col": 3,
+    "m": {
+     "op": 1692,
+     "x0": 8,
+     "x1": 119,
+     "y0": 78,
+     "y1": 117,
+     "h": 40,
+     "w": 112,
+     "cx": 70.0466903073286,
+     "cy": 97.5839243498818,
+     "lean": -49.79831932773109,
+     "top_row_n": 17,
+     "bot_row_n": 21,
+     "prof": [
+      0,
+      0,
+      0,
+      0,
+      38,
+      111,
+      106,
+      66
+     ],
+     "colors": 41,
+     "md5": "3607d55f",
+     "rgb_set_size": 41
+    },
+    "hue": {
+     "solid": 1692,
+     "semi": 0,
+     "teal": 0,
+     "blue": 741,
+     "buck": {
+      "210": 741,
+      "achromatic": 13,
+      "0": 640,
+      "330": 128,
+      "270": 61,
+      "30": 46,
+      "300": 63
+     },
+     "blue_in": 0,
+     "blue_out": 741,
+     "n_comp": 5,
+     "comp_area_top": [
+      1629,
+      27,
+      26,
+      6
+     ],
+     "top_bin": 210,
+     "rank": [
+      [
+       210,
+       741
+      ],
+      [
+       0,
+       640
+      ],
+      [
+       330,
+       128
+      ],
+      [
+       300,
+       63
+      ],
+      [
+       270,
+       61
+      ],
+      [
+       30,
+       46
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "gating": {
+  "T12e_zero_semi": true,
+  "teal_forbidden": false,
+  "cell_edge_x": true,
+  "note": "本件只出实测与目视页・判定权在主理人（血账 40）・⛔ 接位进 resources/ 要作者另一句话"
+ },
+ "scan_time": "12-09 18:52:58"
+}

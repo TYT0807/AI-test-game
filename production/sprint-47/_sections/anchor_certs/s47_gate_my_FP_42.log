@@ -1,0 +1,245 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+[SMOKE-SUPER] floor=1 cell=(0, -1) neighbors=1
+[SMOKE-SUPER] floor=2 cell=(2, 0) neighbors=1
+[SMOKE-SUPER] floor=3 cell=(1, 0) neighbors=1
+[SMOKE-SUPER] floor=5 cell=(1, 2) neighbors=1
+[SMOKE-SUPER] floor=9 cell=(-1, -1) neighbors=1
+[S38-A1] DEFS 29 条 kind 全覆盖 · 真·非弹幕 5 条（字段/范围查 0 条规格外字段）· _swing 源码段=已落地
+[S36-C3] 定向掉落闭环：boss_id 单源=_codex_boss_at_floor，三键可达，优先链 third<sovereign<warden
+[INFO] validate: 资产登记闸：盘上 83 ＝ ①GEN_NAMES 77 ＋ ②字面加载点 2 ＋ ③豁免 4 ＋ 真漏网 0 ・恒等=OK・源码 91 份・表内但盘上无 0
+[INFO] validate:   豁免明细：wpn_launcher, wpn_railgun, wpn_rifle, wpn_shotgun・宣告但不在本盘上=（无）・票-2 同批但本闸不覆盖=icon・豁免已冗余(该件另有在册/加载点)=（无）
+[INFO] validate: 脚本编译扫描 39/39 通过
+[INFO] validate: 自检通过：敌人 37 / 房间 13 / 地图池 4 层
+[INFO] validate: meta：解锁节点 8 · 默认可用 升级14/遗物10/武器29
+[SMOKE] validate problems=0
+[SMOKE-S43-BELL] done checked=7 declared=7 failed=0 old_name_hits=0 self_consistent=true
+[SMOKE] seed=42
+[SMOKE-HERO-ATLAS] done checked=5 declared=5 failed=0 real=15 static=5 degenerate=0 static_names=idle_down,idle_downright,idle_right,idle_up,idle_upright
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5"]
+[SMOKE-SUPER] floor=1 cell=(0, 1) neighbors=1
+[SMOKE-META] fingerprint floor=1 rooms=(-1, -1),(-1, 0),(0, -1),(0, -2),(0, -3),(0, 0),(0, 1),(1, -1),(1, -3),(2, -1),(2, 0) kinds=treasure,secret,combat,combat,elite,start,super_secret,challenge,boss,combat,shop
+[SMOKE] modifier=swarm
+[INFO] modifier: 虫潮：每房敌人 +2，残响掉落 +50%
+[SMOKE] dungeon map: 11 rooms { "start": 1, "combat": 3, "challenge": 1, "treasure": 1, "elite": 1, "boss": 1, "shop": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=false
+[SMOKE] autopilot on
+[SMOKE-NAV] room=(0, 0) player=(352.0, 224.0) -> door=(360.0, 12.0)
+[SMOKE-NAV] room=(0, 0) player=(352.0, 223.0) -> door=(360.0, 12.0)
+[SMOKE-NAV] room=(0, 0) player=(352.0, 221.0) -> door=(360.0, 12.0)
+[SMOKE-NAV] room=(0, 0) player=(352.0, 218.0) -> door=(360.0, 12.0)
+[SMOKE-NAV] room=(0, 0) player=(352.0, 215.0) -> door=(360.0, 12.0)
+[SMOKE-NAV] room=(0, 0) player=(352.0, 212.0) -> door=(360.0, 12.0)
+[SMOKE-NAV] room=(0, 0) player=(353.0, 209.0) -> door=(360.0, 12.0)
+[SMOKE-NAV] room=(0, 0) player=(353.0, 206.0) -> door=(360.0, 12.0)
+[SMOKE] secret revealed at (0, 1) kind=super_secret
+[SMOKE] bombed secret wall dir=(0, 1) kind=super_secret
+[SMOKE] secret revealed at (-1, 0) kind=secret
+[SMOKE] bombed secret wall dir=(-1, 0) kind=secret
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=0.0
+[SMOKE] use_door dir=(0, -1) from=(0, 0)
+[SMOKE-DOOR] room=(0, -1) dir=(0, -1) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, -1) dir=(0, 1) locked=true neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, -1) dir=(-1, 0) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, -1) dir=(1, 0) locked=true neighbor=true cleared=false
+[SMOKE] t=2.7 floor=1 room=(0,-1) combat state=combat doors=4 kills=0 enemies=0
+[SMOKE] spawned rusher [volatile] scale=1.00
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=21.4
+[SMOKE] t=5.0 floor=1 room=(0,-1) combat state=combat doors=4 kills=1 enemies=1
+[SMOKE] spawned rusher [mender] scale=1.00
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=19.4
+[SMOKE] t=7.3 floor=1 room=(0,-1) combat state=combat doors=4 kills=3 enemies=1
+[SMOKE-CAM] player=(313.0, 326.0) camera=(313.0, 326.0)
+[SMOKE] spawned goblin [shielded] scale=0.95
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=17.4
+[SMOKE] t=9.7 floor=1 room=(0,-1) combat state=combat doors=4 kills=6 enemies=1
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=15.4
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=13.4
+[SMOKE] t=12.0 floor=1 room=(0,-1) combat state=combat doors=4 kills=8 enemies=1
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=11.4
+[SMOKE] level up -> Lv.2 choices
+WARNING: [S47-XICON-FALLBACK] key=ears 落回旧图集（generated/icon_ears.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+WARNING: [S47-XICON-FALLBACK] key=face 落回旧图集（generated/icon_face.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+WARNING: [S47-XICON-FALLBACK] key=cards 落回旧图集（generated/icon_cards.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+[SMOKE] resonance=1/5
+[SMOKE] upgrade picked: crit
+[SMOKE] t=14.9 floor=1 room=(0,-1) combat state=cleared doors=4 kills=10 enemies=0
+[SMOKE-CAM] player=(279.0, 198.0) camera=(279.0, 198.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=9.4
+[SMOKE-S43-AUDIO] gate entry=_process（idle 墙） source_line=603 idle_frame=1017 physics_frame=500 walk_ticks=149
+[SMOKE-S43-AUDIO] done checked=8 declared=8 failed=0 missing_hits=0 missing_keys={  } step_plays=7 walk_ticks=149 moving_ticks=481 hz_ceiling=3.00 hz_walk=2.82 hz_moving=0.87 cycle=0.3333s/20f gap=20—367 suppressed=0 vol_db=-9.0 time_scale=2.0 frame=1017 self_consistent=true
+[SMOKE] use_door dir=(0, -1) from=(0, -1)
+[SMOKE-DOOR] room=(0, -2) dir=(0, -1) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, -2) dir=(0, 1) locked=true neighbor=true cleared=true
+[SMOKE] t=17.2 floor=1 room=(0,-2) combat state=combat doors=2 kills=10 enemies=0
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=7.4
+[SMOKE] t=19.5 floor=1 room=(0,-2) combat state=combat doors=2 kills=11 enemies=1
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=5.4
+[SMOKE] level up -> Lv.3 choices
+WARNING: [S47-XICON-FALLBACK] key=diamond 落回旧图集（generated/icon_diamond.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+WARNING: [S47-XICON-FALLBACK] key=book 落回旧图集（generated/icon_book.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+WARNING: [S47-XICON-FALLBACK] key=boots 落回旧图集（generated/icon_boots.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+[SMOKE] resonance=2/5
+[SMOKE] upgrade picked: magnet
+[SMOKE] t=22.4 floor=1 room=(0,-2) combat state=combat doors=2 kills=12 enemies=2
+[SMOKE-CAM] player=(313.0, 306.0) camera=(313.0, 306.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=3.4
+[SMOKE] t=24.7 floor=1 room=(0,-2) combat state=combat doors=2 kills=12 enemies=4
+[SMOKE] spawned skeleton [shielded] scale=1.00
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=1.4
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=21.4
+[SMOKE] level up -> Lv.4 choices
+WARNING: [S47-XICON-FALLBACK] key=book 落回旧图集（generated/icon_book.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+WARNING: [S47-XICON-FALLBACK] key=boots 落回旧图集（generated/icon_boots.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+[SMOKE] resonance=3/5
+[SMOKE] upgrade picked: atk
+[SMOKE] t=27.6 floor=1 room=(0,-2) combat state=combat doors=2 kills=16 enemies=3
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=19.4
+[SMOKE] t=29.9 floor=1 room=(0,-2) combat state=combat doors=2 kills=19 enemies=1
+[SMOKE-CAM] player=(401.0, 245.0) camera=(401.0, 245.0)
+[SMOKE-E] skeleton hp=8 pos=(269.0, 327.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=17.4
+[SMOKE] t=32.2 floor=1 room=(0,-2) combat state=cleared doors=2 kills=20 enemies=0
+[SMOKE-NAV] room=(0, -2) player=(376.0, 84.0) -> door=(360.0, 12.0)
+[SMOKE] use_door dir=(0, -1) from=(0, -2)
+[SMOKE-DOOR] room=(0, -3) dir=(0, 1) locked=true neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, -3) dir=(1, 0) locked=true neighbor=true cleared=false
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=15.4
+[SMOKE] spawned ogre scale=1.50
+[SMOKE] t=34.6 floor=1 room=(0,-3) elite state=combat doors=2 kills=20 enemies=1
+[SMOKE] spawned ogre scale=1.50
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=13.4
+[SMOKE] t=36.9 floor=1 room=(0,-3) elite state=combat doors=2 kills=20 enemies=3
+[SMOKE-CAM] player=(417.0, 357.0) camera=(417.0, 357.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=11.4
+[SMOKE-STALL] player=(454.0, 351.0) room=(0, -3) state=combat
+[SMOKE-STALL]   ogre hp=77.3 pos=(674.0, 413.0) dead=false
+[SMOKE-STALL]   ogre hp=79.1 pos=(650.0, 334.0) dead=false
+[SMOKE-STALL]   goblin hp=5.4 pos=(415.0, 258.0) dead=false
+[SMOKE-STALL]   wolf hp=7.8 pos=(291.0, 174.0) dead=false
+[SMOKE] t=39.3 floor=1 room=(0,-3) elite state=combat doors=2 kills=20 enemies=5
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=9.4
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=7.4
+[SMOKE] t=41.6 floor=1 room=(0,-3) elite state=combat doors=2 kills=20 enemies=8
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=5.4
+[SMOKE] t=43.9 floor=1 room=(0,-3) elite state=combat doors=2 kills=20 enemies=10
+[SMOKE-CAM] player=(563.0, 425.0) camera=(563.0, 425.0)
+[SMOKE-E] ogre hp=77 pos=(578.0, 418.0)
+[SMOKE-E] ogre hp=79 pos=(562.0, 397.0)
+[SMOKE-E] goblin hp=2 pos=(555.0, 418.0)
+[SMOKE-E] wolf hp=8 pos=(518.0, 389.0)
+[SMOKE-E] rusher hp=5 pos=(329.0, 418.0)
+[SMOKE-E] goblin hp=5 pos=(503.0, 377.0)
+[SMOKE-E] rusher hp=5 pos=(548.0, 360.0)
+[SMOKE-E] rusher hp=5 pos=(497.0, 419.0)
+[SMOKE-E] zombie hp=17 pos=(388.0, 283.0)
+[SMOKE-E] zombie hp=17 pos=(422.0, 167.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=3.4
+[SMOKE-STALL] player=(564.0, 426.0) room=(0, -3) state=combat
+[SMOKE-STALL]   ogre hp=77.3 pos=(578.0, 418.0) dead=false
+[SMOKE-STALL]   ogre hp=79.1 pos=(562.0, 397.0) dead=false
+[SMOKE-STALL]   goblin hp=2.3 pos=(556.0, 420.0) dead=false
+[SMOKE-STALL]   wolf hp=7.8 pos=(542.0, 409.0) dead=false
+[SMOKE-STALL]   rusher hp=4.7 pos=(329.0, 418.0) dead=false
+[SMOKE-STALL]   goblin hp=5.4 pos=(528.0, 398.0) dead=false
+[SMOKE-STALL]   rusher hp=4.7 pos=(542.0, 387.0) dead=false
+[SMOKE-STALL]   rusher hp=4.7 pos=(532.0, 423.0) dead=false
+[SMOKE-STALL]   zombie hp=17.1 pos=(436.0, 322.0) dead=false
+[SMOKE-STALL]   zombie hp=17.1 pos=(452.0, 222.0) dead=false
+[SMOKE-STALL]   skeleton hp=7.8 pos=(628.0, 296.0) dead=false
+[SMOKE-STALL]   rusher hp=4.7 pos=(662.0, 306.0) dead=false
+[SMOKE] t=46.2 floor=1 room=(0,-3) elite state=combat doors=2 kills=20 enemies=12
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=1.4
+[SMOKE] spawned rusher [shielded] scale=1.00
+[SMOKE] t=48.6 floor=1 room=(0,-3) elite state=combat doors=2 kills=20 enemies=14
+[SMOKE] level up -> Lv.5 choices
+WARNING: [S47-XICON-FALLBACK] key=diamond 落回旧图集（generated/icon_diamond.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+WARNING: [S47-XICON-FALLBACK] key=bomb 落回旧图集（generated/icon_bomb.png 缺失）
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] xicon (res://scripts/assets.gd:469)
+       [1] _icon_for (res://scripts/upgrade_panel.gd:231)
+       [2] show_choices (res://scripts/upgrade_panel.gd:149)
+       [3] _on_level_up (res://scripts/game_main.gd:6139)
+       [4] add_xp (res://scripts/game_state.gd:1381)
+       [5] _apply (res://scripts/pickup.gd:158)
+[SMOKE] resonance=4/5
+[SMOKE] upgrade picked: magnet
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=21.4
+WARNING: 11 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

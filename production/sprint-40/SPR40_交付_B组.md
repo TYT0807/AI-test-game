@@ -51,6 +51,8 @@
 图标转正：`_tools/_artgen/preview_spr40_wpn/` → `resources/texture/generated/` 四枚（`wpn_zhushan.png`、`wpn_liechi.png`、`wpn_guanglei.png`、`wpn_fushe_w.png`→`wpn_fushe.png`），IHDR 合规校验＝32×16/8bit/6 通道；目标已存在即拒绝覆盖。旧 4 枚 `wpn_{rifle,shotgun,railgun,launcher}.png` 在盘 mtime 仍是 `11-07 22:28`（R2 §169 第 4 条：⛔ 删／覆盖）。
 
 证据目录：`_tools/spr40_b/`（`migrate.apply.txt` 落地窗 stdout／`import.log` 资产重导入／`after.md5` 改后戳／`gates.txt` 十面＋三机检＋TAU／`vw1.txt`＋`vw1_afterfix.txt` V-W1／`w2_vw1.out`＋`w2_vw1self.out`＋`w2_m5b.out` 收官窗④／`promote_5835d2e6.txt` 窗①／`w2_b1snap.out` 窗②／`sigilrev_chain3.log` 反向自证整窗／`docaudit_2240_chain.txt` 文档面原文留档／`window2.log`＋`window2_chain.log` 收官窗账）。⚠️ 本目录内文件是**我抄出来的副本**：`_tools/spr38_run.*.log` 与 `_tools/spr38_*` 会被并发窗就地覆盖（11-18 22:42 实测有三件证据被别窗写没），引用一律以本目录为准。
+> 🔴 **12-09 主理人标注・凭据缺失**：上面这行点名的证据件本刀同回合逐枚现读**多数不在盘**・`_tools/spr40_b/` 目录本身还在（里面另有百余件）・**蒸发掉的正是被这句点名的那几枚**。按 AGENTS §14.5「取证件存活期」律（判据＝带「⛔ 删／留盘」字样的件同回合 `ls` 不到）・**本组交付的门控结论一律降级为「不可复现・凭据缺失」**・后续⛔ 引用它当已证；要证得重跑门控・⛔ 拿这份旧 stdout。根因＝取证件只住在 gitignored 目录（`.gitignore` 里 `_tools/`）。
+> 🔴 **12-09 主理人标注・具名清点（逐项式・本刀现算 `os.path.isfile`・候选落点 `_tools/spr40_b/`→`_tools/`→仓根）**：`migrate.apply.txt`＝🔴不在盘・`import.log`＝✅在盘（_tools/spr40_b）・`after.md5`＝🔴不在盘・`gates.txt`＝🔴不在盘・`vw1.txt`＝🔴不在盘・`vw1_afterfix.txt`＝🔴不在盘・`w2_vw1.out`＝🔴不在盘・`w2_vw1self.out`＝🔴不在盘・`w2_m5b.out`＝🔴不在盘・`promote_5835d2e6.txt`＝🔴不在盘・`w2_b1snap.out`＝🔴不在盘・`sigilrev_chain3.log`＝✅在盘（_tools/spr40_b）・`docaudit_2240_chain.txt`＝🔴不在盘・`window2.log`＝✅在盘（_tools/spr40_b）・`window2_chain.log`＝✅在盘（_tools/spr40_b）・`_tools/spr38_run.*.log`＝🔴不在盘。合计点名 **16** 枚・**不在盘 12**・在盘 4。⇒ 上一行那句「多数不在盘」自此逐件可核・复跑＝`python _tmp/s45_r93_knife.py`（幂等）。根因＝取证件只住在 gitignored 目录（`.gitignore` 里 `_tools/`）・一句「⛔ 删」拦不住任何一次 `rm`。
 
 ---
 

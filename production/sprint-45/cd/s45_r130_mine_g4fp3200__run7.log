@@ -1,0 +1,137 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+[SMOKE-SUPER] floor=1 cell=(0, -1) neighbors=1
+[SMOKE-SUPER] floor=2 cell=(2, 0) neighbors=1
+[SMOKE-SUPER] floor=3 cell=(1, 0) neighbors=1
+[SMOKE-SUPER] floor=5 cell=(1, 2) neighbors=1
+[SMOKE-SUPER] floor=9 cell=(-1, -1) neighbors=1
+[S38-A1] DEFS 29 条 kind 全覆盖 · 真·非弹幕 5 条（字段/范围查 0 条规格外字段）· _swing 源码段=已落地
+[S36-C3] 定向掉落闭环：boss_id 单源=_codex_boss_at_floor，三键可达，优先链 third<sovereign<warden
+[INFO] validate: 脚本编译扫描 39/39 通过
+[INFO] validate: 自检通过：敌人 37 / 房间 13 / 地图池 4 层
+[INFO] validate: meta：解锁节点 8 · 默认可用 升级14/遗物10/武器29
+[SMOKE] validate problems=0
+[SMOKE-S43-BELL] done checked=7 declared=7 failed=0 old_name_hits=0 self_consistent=true
+[SMOKE] seed=12345
+[SMOKE-HERO-ATLAS] done checked=5 declared=5 failed=0 real=13 static=7 degenerate=0 static_names=idle_down,idle_downright,idle_right,idle_up,idle_upright,walk_down,walk_up
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5"]
+[SMOKE-SUPER] floor=1 cell=(0, 3) neighbors=1
+[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),(0, 1),(0, 2),(0, 3),(1, 1),(2, 1) kinds=secret,treasure,shop,start,combat,elite,super_secret,elite,boss
+[SMOKE] modifier=none
+[INFO] modifier: 静默：标准规则
+[SMOKE] dungeon map: 9 rooms { "start": 1, "combat": 1, "elite": 2, "shop": 1, "boss": 1, "treasure": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE] autopilot on
+[SMOKE] secret revealed at (-1, 0) kind=secret
+[SMOKE] bombed secret wall dir=(-1, 0) kind=secret
+[SMOKE] t=2.5 floor=1 room=(0,0) start state=cleared doors=3 kills=0 enemies=0
+[SMOKE-FACING8] done checked=21 declared=21 failed=0 a2_changes=0
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=0.0
+[SMOKE] use_door dir=(0, -1) from=(0, 0)
+[SMOKE] t=4.8 floor=1 room=(0,0) start state=cleared doors=3 kills=0 enemies=0
+[SMOKE-DOOR] room=(0, -1) dir=(0, 1) locked=false neighbor=true cleared=true
+[SMOKE] bought shop item: weapon
+[SMOKE] use_door dir=(0, 1) from=(0, -1)
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=true
+[SMOKE] use_door dir=(0, 1) from=(0, 0)
+[SMOKE-DOOR] room=(0, 1) dir=(0, -1) locked=true neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, 1) dir=(0, 1) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 1) dir=(-1, 0) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 1) dir=(1, 0) locked=true neighbor=true cleared=false
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=0.0
+[SMOKE] t=7.2 floor=1 room=(0,1) combat state=combat doors=4 kills=0 enemies=1
+[SMOKE-CAM] player=(370.0, 127.0) camera=(370.0, 127.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=20.2
+[SMOKE] t=9.5 floor=1 room=(0,1) combat state=combat doors=4 kills=2 enemies=1
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=18.2
+[SMOKE] t=11.9 floor=1 room=(0,1) combat state=combat doors=4 kills=4 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=16.2
+[SMOKE] t=14.3 floor=1 room=(0,1) combat state=combat doors=4 kills=6 enemies=2
+[SMOKE-CAM] player=(476.0, 163.0) camera=(476.0, 163.0)
+[SMOKE-E] goblin hp=5 pos=(618.0, 235.0)
+[SMOKE-E] rusher hp=5 pos=(680.0, 253.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=14.2
+[SMOKE-NAV] room=(0, 1) player=(492.0, 172.0) -> door=(360.0, 436.0)
+[SMOKE] t=16.6 floor=1 room=(0,1) combat state=cleared doors=4 kills=8 enemies=0
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=12.2
+[SMOKE-S43-AUDIO] gate entry=_process（idle 墙） source_line=603 idle_frame=1053 physics_frame=500 walk_ticks=197
+[SMOKE-S43-AUDIO] done checked=8 declared=8 failed=0 missing_hits=0 missing_keys={  } step_plays=9 walk_ticks=197 moving_ticks=455 hz_ceiling=3.00 hz_walk=2.74 hz_moving=1.19 cycle=0.3333s/20f gap=19—276 suppressed=0 vol_db=-9.0 time_scale=2.0 frame=1053 self_consistent=true
+[SMOKE-NAV] room=(0, 1) player=(412.0, 332.0) -> door=(360.0, 436.0)
+[SMOKE] use_door dir=(0, 1) from=(0, 1)
+[SMOKE-DOOR] room=(0, 2) dir=(0, -1) locked=true neighbor=true cleared=true
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=10.2
+[SMOKE] t=19.0 floor=1 room=(0,2) elite state=combat doors=1 kills=8 enemies=0
+[SMOKE] spawned ogre scale=1.50
+[SMOKE] spawned ogre scale=1.50
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=8.2
+[SMOKE] t=21.4 floor=1 room=(0,2) elite state=combat doors=1 kills=8 enemies=3
+[SMOKE-CAM] player=(394.0, 99.0) camera=(394.0, 99.0)
+[SMOKE] spawned rusher [death] scale=1.00
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=6.2
+[SMOKE] t=23.8 floor=1 room=(0,2) elite state=combat doors=1 kills=9 enemies=4
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=4.2
+[SMOKE] spawned skeleton [death] scale=1.00
+[SMOKE] t=26.2 floor=1 room=(0,2) elite state=combat doors=1 kills=9 enemies=6
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=2.2
+[SMOKE] spawned skeleton [volatile] scale=1.00
+[SMOKE] t=28.6 floor=1 room=(0,2) elite state=combat doors=1 kills=9 enemies=8
+[SMOKE-CAM] player=(185.0, 19.0) camera=(185.0, 19.0)
+[SMOKE-E] ogre hp=78 pos=(520.0, 294.0)
+[SMOKE-E] ogre hp=78 pos=(140.0, 36.0)
+[SMOKE-E] rusher hp=5 pos=(225.0, 50.0)
+[SMOKE-E] rusher hp=5 pos=(223.0, 103.0)
+[SMOKE-E] skeleton hp=8 pos=(164.0, 212.0)
+[SMOKE-E] skeleton hp=8 pos=(428.0, 238.0)
+[SMOKE-E] skeleton hp=8 pos=(101.0, 159.0)
+[SMOKE-E] zombie hp=17 pos=(465.0, 129.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=0.2
+[SMOKE] spawned skeleton [ranged] scale=1.00
+[SMOKE-STALL] player=(148.0, 23.0) room=(0, 2) state=combat
+[SMOKE-STALL]   ogre hp=78.3 pos=(501.0, 280.0) dead=false
+[SMOKE-STALL]   ogre hp=77.1 pos=(85.0, 70.0) dead=false
+[SMOKE-STALL]   rusher hp=1.1 pos=(177.0, 25.0) dead=false
+[SMOKE-STALL]   rusher hp=0.6 pos=(193.0, 62.0) dead=false
+[SMOKE-STALL]   skeleton hp=7.8 pos=(166.0, 168.0) dead=false
+[SMOKE-STALL]   skeleton hp=7.8 pos=(395.0, 209.0) dead=false
+[SMOKE-STALL]   skeleton hp=7.8 pos=(121.0, 120.0) dead=false
+[SMOKE-STALL]   zombie hp=17.1 pos=(443.0, 120.0) dead=false
+[SMOKE-STALL]   skeleton hp=7.8 pos=(391.0, 25.0) dead=false
+[SMOKE] level up -> Lv.2 choices
+[SMOKE] resonance=1/5
+[SMOKE] upgrade picked: atk
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=20.2
+[SMOKE] t=31.5 floor=1 room=(0,2) elite state=combat doors=1 kills=15 enemies=7
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=18.2
+[SMOKE] t=33.8 floor=1 room=(0,2) elite state=combat doors=1 kills=18 enemies=8
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=16.2
+[SMOKE] t=36.1 floor=1 room=(0,2) elite state=combat doors=1 kills=21 enemies=3
+[SMOKE-CAM] player=(155.0, 133.0) camera=(155.0, 133.0)
+[SMOKE] level up -> Lv.3 choices
+[SMOKE] resonance=2/5
+[SMOKE] upgrade picked: venom
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=14.2
+[SMOKE] t=39.0 floor=1 room=(0,2) elite state=combat doors=1 kills=22 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=12.2
+[SMOKE] t=41.3 floor=1 room=(0,2) elite state=combat doors=1 kills=22 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=10.2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=8.2
+[SMOKE] t=43.7 floor=1 room=(0,2) elite state=combat doors=1 kills=22 enemies=2
+[SMOKE-CAM] player=(136.0, 278.0) camera=(136.0, 278.0)
+[SMOKE-E] ogre hp=70 pos=(483.0, 293.0)
+[SMOKE-E] ogre hp=68 pos=(78.0, 361.0)
+[SMOKE-STALL] player=(187.0, 248.0) room=(0, 2) state=combat
+[SMOKE-STALL]   ogre hp=69.8 pos=(432.0, 288.0) dead=false
+[SMOKE-STALL]   ogre hp=67.2 pos=(110.0, 314.0) dead=false
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=6.2
+[SMOKE] t=46.0 floor=1 room=(0,2) elite state=combat doors=1 kills=22 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=4.2
+[SMOKE] t=48.4 floor=1 room=(0,2) elite state=combat doors=1 kills=22 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=2.2
+WARNING: 9 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,18 @@
+PROBE|manifest|cmd=python _tools/s45v6_r2clip_probe.py|cwd=D:/Create/Game/test-1|被扫域=resources/texture/generated/cellar_bg.png(e02568f0)・只读|尺源码=_tools/s45v6_bg_knife_b.py(46965932/25103 B)|取数刻=14:46:35
+PROBE|consts|DOMAINS={'lamp_l': (37, 37, 68, 76), 'lamp_r': (252, 37, 283, 76), 'door_frame': (127, 68, 192, 161)}|RING_R=(13.0, 21.0)|LAMP_MASK=['#604035', '#6E594B', '#A58266']|WEB_MASK=['#332A28', '#39322F']
+PROBE|web9|def="色∈{#39322F,#332A28} 8-conn・n>=20・0<bbox.y_top<100"|blocks=9|px=1179|bboxes=[([17, 40, 34, 70], 285), ([287, 43, 303, 73], 295), ([8, 68, 19, 79], 61), ([298, 72, 319, 89], 118), ([310, 80, 319, 87], 37), ([6, 81, 14, 88], 24), ([18, 82, 46, 99], 148), ([274, 90, 298, 105], 175), ([48, 95, 66, 102], 36)]
+R2|lamp_l|cent=(53.2976,28.5238)|geom_x=[32.3,74.3]|geom_y=[7.5,49.5]|domain=[37,68]x[37,76]
+R2|lamp_l|full_annulus_px=851|clipped_px=266|cut_total=585
+R2|lamp_l|cut_head_flat|left_px=8|right_px=11|sum=19|＝主理人称『域外被切 19/17』的口径（限定 y∈域内）・bbox=[34, 37, 36, 40]/[69, 37, 71, 41]
+R2|lamp_l|cut_by_y_only=398|cut_total_minus_flat=566（＝平头之外・被域上下边切掉的）
+R2|lamp_l|mask_colors|in_clipped=3[o#332A28×1]|in_full=11[o#332A28×1 O#39322F×1]
+R2|lamp_l|mask_px_in_a_WEB9_block(>=20 连通体・削它会动 V6|WEB9)|in_clipped=0|in_full_if_widened=0
+R2|lamp_l|clipped_census=.#131011×7 :#1B1617×11 -#231C1B×32 =#262020×133 +#2F2826×80 o#332A28×3
+R2|lamp_r|cent=(268.5061,28.3780)|geom_x=[247.5,289.5]|geom_y=[7.4,49.4]|domain=[252,283]x[37,76]
+R2|lamp_r|full_annulus_px=852|clipped_px=265|cut_total=587
+R2|lamp_r|cut_head_flat|left_px=6|right_px=11|sum=17|＝主理人称『域外被切 19/17』的口径（限定 y∈域内）・bbox=[250, 37, 251, 40]/[284, 37, 286, 41]
+R2|lamp_r|cut_by_y_only=405|cut_total_minus_flat=570（＝平头之外・被域上下边切掉的）
+R2|lamp_r|mask_colors|in_clipped=4[o#332A28×1]|in_full=17[o#332A28×1 O#39322F×1]
+R2|lamp_r|mask_px_in_a_WEB9_block(>=20 连通体・削它会动 V6|WEB9)|in_clipped=0|in_full_if_widened=0
+R2|lamp_r|clipped_census=.#131011×11 :#1B1617×11 -#231C1B×50 =#262020×132 +#2F2826×57 o#332A28×4
+PROBE|end|exit=0|只读未写盘・⛔ 产出任何图・⛔ 改 resources/|出口刻=14:46:35

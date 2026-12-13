@@ -1,0 +1,42 @@
+[
+ {
+  "core": "unit_firedance_butterflyboss.asset",
+  "blocks": 9116,
+  "top2_hist": {
+   "3": 4262,
+   "1": 4623,
+   "0": 231
+  },
+  "escape_mode_hist": {}
+ },
+ {
+  "core": "unit_hero_youzi.asset",
+  "blocks": 46250,
+  "top2_hist": {
+   "3": 29510,
+   "1": 15428,
+   "0": 1312
+  },
+  "escape_mode_hist": {}
+ },
+ {
+  "core": "unit_hero_hillding_warrior_black.psd",
+  "blocks": 42720,
+  "top2_hist": {
+   "3": 22894,
+   "1": 18677,
+   "0": 1149
+  },
+  "escape_mode_hist": {}
+ },
+ {
+  "core": "unit_magic_bossdemonform.asset",
+  "blocks": 237844,
+  "top2_hist": {
+   "3": 138670,
+   "1": 93772,
+   "0": 5402
+  },
+  "escape_mode_hist": {}
+ }
+]

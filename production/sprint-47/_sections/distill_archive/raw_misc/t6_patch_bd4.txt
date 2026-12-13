@@ -1,0 +1,4 @@
+MANIFEST|件=t6_patch_bd4.py|补测授权=主理人裁定⑤|刻=2026-12-13 01:31:22|纯stdlib（zlib/struct/hashlib）|只读 test-1
+T6FP|resources/texture/bell_ghost_B.png|174B・e6ced766・4545a189・LF/TAB/CR=N/A・bin(PLTE4・12x30)
+T6|resources/texture/bell_ghost_B.png|12x30|ok bd=4 ct=3|调色板=9色|色:RGBA全=2/不透明=1/可见RGBA=1/可见RGB=1/RGB全=2|semi%=0.0|密度=35.6%|色相族=1(≥2阶=0,≥3阶=0,级数分布=[1])|中性级=0|alpha集=0,255(2值)二值
+注=此件补入 T6 量测面后 118/118 全覆盖；口径与 t6_pixel_baseline.txt 全同（D1 五口径/D2 色相族/D3 V-15/alpha集）。

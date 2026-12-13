@@ -1,0 +1,314 @@
+[
+ {
+  "m_AssemblyName": "Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.ResourceManagement.ResourceProviders.IAssetBundleResource"
+ },
+ {
+  "m_AssemblyName": "Unity.TextMeshPro, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "TMPro.TMP_FontAsset"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Texture2D"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Material"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Sprite"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.AnimationModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.RuntimeAnimatorController"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.AnimationModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.AnimationClip"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.TextAsset"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AdelineConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AlessiaConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AsuraGuidaoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AsuraRendaoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AsuraShouDaoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AsuraTianrendaoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AsuraXiuluodaoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AsuraYudaoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "BrunhildConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "BunnyConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "ChristmasSnowBallModeConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "ClaraConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "DollyConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "DragonConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "ErdeneConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "FeimConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "FeiyuConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "rlHeartlessKnightConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "HilldingConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "HualingConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "IxchelConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "JpnGeishaConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "KiluluConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "LiccoConfig"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Audio.AudioMixer"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Audio.AudioMixerGroup"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "LinxiaoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "LionKnightConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "HalloweenPumpkinHeadConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "QiFengConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RanaConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RosiliaConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandBirdKnightConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandBirdMistressConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandCatBoxerConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandLizardAlchemistConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandNobelLizardConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandRapierRoosterConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandStoneMonsterConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RottenLandWolfWarriorConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "SakariConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "SawraConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "SelenisConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "VesperConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "XuansheConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "YoikoConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "YufengSkinConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AnimationCurvePackage"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Font"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Mesh"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.GameObject"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.AudioClip"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "MoyeProgressCurveCatalog"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "PrefabPackage"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "MoyeDungeonEventConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "SpritePackage"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "StoryBook"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "HeroPreviewClipConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "HeroShowConfigCollection"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "ItemPackList"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "MythicInRunUpgradeGlobalConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RandomRelicsItemConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "RoomGenerationConfig"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "SpriteAnimPackage"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.Shader"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "Plugins.SpriteArrayPackage"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "ExclusiveSixRealmBallSpriteColorPackage"
+ },
+ {
+  "m_AssemblyName": "UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.U2D.SpriteAtlas"
+ },
+ {
+  "m_AssemblyName": "Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "UnityEngine.ResourceManagement.ResourceProviders.SceneInstance"
+ },
+ {
+  "m_AssemblyName": "GameLogic, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "m_ClassName": "AnchorPackage"
+ }
+]

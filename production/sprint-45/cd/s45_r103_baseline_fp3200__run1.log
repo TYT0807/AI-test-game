@@ -1,0 +1,118 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+[SMOKE-SUPER] floor=1 cell=(0, -1) neighbors=1
+[SMOKE-SUPER] floor=2 cell=(2, 0) neighbors=1
+[SMOKE-SUPER] floor=3 cell=(1, 0) neighbors=1
+[SMOKE-SUPER] floor=5 cell=(1, 2) neighbors=1
+[SMOKE-SUPER] floor=9 cell=(-1, -1) neighbors=1
+[S38-A1] DEFS 29 条 kind 全覆盖 · 真·非弹幕 5 条（字段/范围查 0 条规格外字段）· _swing 源码段=已落地
+[S36-C3] 定向掉落闭环：boss_id 单源=_codex_boss_at_floor，三键可达，优先链 third<sovereign<warden
+[INFO] validate: 脚本编译扫描 39/39 通过
+[INFO] validate: 自检通过：敌人 37 / 房间 13 / 地图池 4 层
+[INFO] validate: meta：解锁节点 8 · 默认可用 升级14/遗物10/武器29
+[SMOKE] validate problems=0
+[SMOKE-S43-BELL] done checked=7 declared=7 failed=0 old_name_hits=0 self_consistent=true
+[SMOKE] seed=12345
+[SMOKE-HERO-ATLAS] done checked=5 declared=5 failed=0 real=13 static=7 degenerate=0 static_names=idle_down,idle_downright,idle_right,idle_up,idle_upright,walk_down,walk_up
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-SUPER] floor=1 cell=(0, 3) neighbors=1
+[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),(0, 1),(0, 2),(0, 3),(1, 1),(2, 1) kinds=secret,treasure,shop,start,combat,elite,super_secret,elite,boss
+[SMOKE] modifier=none
+[INFO] modifier: 静默：标准规则
+[SMOKE] dungeon map: 9 rooms { "start": 1, "combat": 1, "elite": 2, "shop": 1, "boss": 1, "treasure": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE] autopilot on
+[SMOKE] secret revealed at (-1, 0) kind=secret
+[SMOKE] bombed secret wall dir=(-1, 0) kind=secret
+[SMOKE] t=2.3 floor=1 room=(0,0) start state=cleared doors=3 kills=0 enemies=0
+[SMOKE-FACING8] done checked=21 declared=21 failed=0 a2_changes=0
+[SMOKE] t=4.4 floor=1 room=(0,0) start state=cleared doors=3 kills=0 enemies=0
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=0.0
+[SMOKE] use_door dir=(0, -1) from=(0, 0)
+[SMOKE-DOOR] room=(0, -1) dir=(0, 1) locked=false neighbor=true cleared=true
+[SMOKE] bought shop item: weapon
+[SMOKE] use_door dir=(0, 1) from=(0, -1)
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=true
+[SMOKE] use_door dir=(0, 1) from=(0, 0)
+[SMOKE-DOOR] room=(0, 1) dir=(0, -1) locked=true neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, 1) dir=(0, 1) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 1) dir=(-1, 0) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 1) dir=(1, 0) locked=true neighbor=true cleared=false
+[SMOKE] t=6.5 floor=1 room=(0,1) combat state=combat doors=4 kills=0 enemies=0
+[SMOKE-CAM] player=(361.0, 96.0) camera=(361.0, 96.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=0.0
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=20.2
+[SMOKE] t=8.7 floor=1 room=(0,1) combat state=combat doors=4 kills=1 enemies=1
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=18.2
+[SMOKE] t=10.7 floor=1 room=(0,1) combat state=combat doors=4 kills=2 enemies=2
+[SMOKE] spawned rusher [death] scale=1.00
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=16.2
+[SMOKE] t=12.8 floor=1 room=(0,1) combat state=combat doors=4 kills=3 enemies=4
+[SMOKE-CAM] player=(312.0, 112.0) camera=(312.0, 112.0)
+[SMOKE-E] goblin hp=5 pos=(160.0, 144.0)
+[SMOKE-E] rusher hp=5 pos=(513.0, 214.0)
+[SMOKE-E] rusher hp=5 pos=(158.0, 109.0)
+[SMOKE-E] goblin hp=-5 pos=(223.0, 47.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=14.2
+[SMOKE] t=14.9 floor=1 room=(0,1) combat state=combat doors=4 kills=6 enemies=4
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=12.2
+[SMOKE-S43-AUDIO] gate entry=_process（idle 墙） source_line=603 idle_frame=1177 physics_frame=500 walk_ticks=158
+[SMOKE-S43-AUDIO] done checked=8 declared=8 failed=0 missing_hits=0 missing_keys={  } step_plays=7 walk_ticks=158 moving_ticks=446 hz_ceiling=3.00 hz_walk=2.66 hz_moving=0.94 cycle=0.3333s/20f gap=19—31 suppressed=0 vol_db=-9.0 time_scale=2.0 frame=1177 self_consistent=true
+[SMOKE] t=17.0 floor=1 room=(0,1) combat state=cleared doors=4 kills=10 enemies=0
+[SMOKE] level up -> Lv.2 choices
+[SMOKE] resonance=1/5
+[SMOKE] upgrade picked: velocity
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=10.2
+[SMOKE] t=19.5 floor=1 room=(0,1) combat state=cleared doors=4 kills=10 enemies=0
+[SMOKE-CAM] player=(348.0, 305.0) camera=(348.0, 305.0)
+[SMOKE-NAV] room=(0, 1) player=(355.0, 374.0) -> door=(360.0, 436.0)
+[SMOKE] use_door dir=(0, 1) from=(0, 1)
+[SMOKE-DOOR] room=(0, 2) dir=(0, -1) locked=true neighbor=true cleared=true
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=8.2
+[SMOKE] t=21.6 floor=1 room=(0,2) elite state=combat doors=1 kills=10 enemies=0
+[SMOKE] spawned ogre scale=1.50
+[SMOKE] spawned ogre scale=1.50
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=6.2
+[SMOKE] t=23.7 floor=1 room=(0,2) elite state=combat doors=1 kills=10 enemies=2
+[SMOKE-STALL] player=(294.0, 19.0) room=(0, 2) state=combat
+[SMOKE-STALL]   ogre hp=78.2 pos=(30.0, 31.0) dead=false
+[SMOKE-STALL]   ogre hp=79.8 pos=(46.0, 56.0) dead=false
+[SMOKE-STALL]   rusher hp=4.7 pos=(414.0, 25.0) dead=false
+[SMOKE-STALL]   rusher hp=4.7 pos=(103.0, 25.0) dead=false
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=4.2
+[SMOKE] t=25.8 floor=1 room=(0,2) elite state=combat doors=1 kills=10 enemies=4
+[SMOKE-CAM] player=(290.0, 19.0) camera=(290.0, 19.0)
+[SMOKE-E] ogre hp=78 pos=(44.0, 30.0)
+[SMOKE-E] ogre hp=80 pos=(64.0, 54.0)
+[SMOKE-E] rusher hp=5 pos=(391.0, 25.0)
+[SMOKE-E] rusher hp=5 pos=(141.0, 25.0)
+[SMOKE] spawned skeleton [volatile] scale=1.00
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=2.2
+[SMOKE] t=27.8 floor=1 room=(0,2) elite state=combat doors=1 kills=10 enemies=6
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=0.2
+[SMOKE] t=29.9 floor=1 room=(0,2) elite state=combat doors=1 kills=13 enemies=7
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=20.2
+[SMOKE] t=32.0 floor=1 room=(0,2) elite state=combat doors=1 kills=16 enemies=4
+[SMOKE-CAM] player=(275.0, 236.0) camera=(275.0, 236.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=18.2
+[SMOKE] t=34.1 floor=1 room=(0,2) elite state=combat doors=1 kills=19 enemies=3
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=16.2
+[SMOKE] t=36.2 floor=1 room=(0,2) elite state=combat doors=1 kills=20 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=14.2
+[SMOKE] t=38.3 floor=1 room=(0,2) elite state=combat doors=1 kills=20 enemies=2
+[SMOKE-CAM] player=(172.0, 143.0) camera=(172.0, 143.0)
+[SMOKE-E] ogre hp=72 pos=(30.0, 30.0)
+[SMOKE-E] ogre hp=75 pos=(39.0, 55.0)
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=12.2
+[SMOKE] t=40.4 floor=1 room=(0,2) elite state=combat doors=1 kills=20 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=10.2
+[SMOKE-STALL] player=(161.0, 163.0) room=(0, 2) state=combat
+[SMOKE-STALL]   ogre hp=71.4 pos=(73.0, 69.0) dead=false
+[SMOKE-STALL]   ogre hp=73.8 pos=(86.0, 98.0) dead=false
+[SMOKE] t=42.4 floor=1 room=(0,2) elite state=combat doors=1 kills=20 enemies=2
+[SMOKE-P] hp=3 mag=0 weapon=zhushan skill=8.2
+[SMOKE] t=44.5 floor=1 room=(0,2) elite state=combat doors=1 kills=20 enemies=2
+[SMOKE-CAM] player=(217.0, 182.0) camera=(217.0, 182.0)

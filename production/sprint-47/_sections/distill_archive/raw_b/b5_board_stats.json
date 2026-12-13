@@ -1,0 +1,92 @@
+{
+ "boards": 541,
+ "fails": 0,
+ "fmt": {
+  "48": 480,
+  "4": 46,
+  "51": 1,
+  "50": 14
+ },
+ "blk": {
+  "4": 480,
+  "0": 46,
+  "8": 1,
+  "6": 14
+ },
+ "scale": {
+  "2": 264,
+  "4": 171,
+  "1": 106
+ },
+ "dims": {
+  "480x715": 8,
+  "740x1000": 8,
+  "512x512": 6,
+  "480x560": 5,
+  "288x160": 5,
+  "432x592": 5,
+  "512x1024": 5,
+  "192x64": 5,
+  "400x500": 4,
+  "480x576": 4,
+  "380x688": 4,
+  "664x813": 4,
+  "342x928": 4,
+  "180x153": 4,
+  "480x640": 3
+ },
+ "px_total": 259844021,
+ "blocks_total": 13873996,
+ "void_blocks": 6958661,
+ "error_blocks": 0,
+ "hf_ratio": {
+  "p10": 0.0541,
+  "p50": 0.1104,
+  "p90": 0.177,
+  "max": 0.372
+ },
+ "uniq_rgb6b": {
+  "p10": 52,
+  "p50": 1526,
+  "p90": 4096,
+  "max": 4096
+ },
+ "alpha_part_share": {
+  "p50": 0.0003,
+  "p90": 0.0074,
+  "max": 0.1729
+ },
+ "alpha_zero_share": {
+  "p50": 0.8151,
+  "min": 0.2574
+ },
+ "lum_std": {
+  "p50": 78.2,
+  "p90": 98.1
+ },
+ "suspect_noise": [
+  "unit_arab_stoneman_plus.asset|unit_arab_stoneMan_plus|320x248|fdd993a9",
+  "unit_tinybot_timewalker.asset|unit_tinybot_timewalker|192x64|f8963034",
+  "unit_vehicle_gertransformed_defaultdeatheffect.prefab|particlemech_04|12x11|ceb2b766",
+  "unit_vehicle_gertransformed_defaultdeatheffect.prefab|particlemech_12|8x10|0a1873e5"
+ ],
+ "no_alpha_at_all": [],
+ "palette_cap_hit": 67,
+ "pick": [
+  "最大件|unit_forest_mandolin.asset|unit_forest_mandolin|1440x3152|555baa52",
+  "最小件|unit_rl_catboxer.asset|unit_rl_catBoxer_dead|132x150|44768e61",
+  "ASTC6x6|unit_hero_sakaritransformed_changeeffect.prefab|sakari_transformed_piceses|128x32|0c07cc33",
+  "ASTC8x8|unit_ex_halloweenrobot_defaultdeatheffect.prefab|particlemech-halloweenRobot|132x70|3cd88143",
+  "RGBA32|unit_rl_wolfwarrior.asset|unit_rl_wolfWarrior|1600x2000|278da9fb",
+  "spriteatlas|unit_ger_doctormachines.spriteatlas|sactx-0-256x256-ASTC 4x4-unit_ger_doctorMachines-00a5e71d|256x256|6f8fd893",
+  "atlas命名ASTC|unit_nw_guncavalry.asset|sactx-0-1024x1024-ASTC 4x4-unit_nw_gunCavalry-d5eb3583|1024x1024|33d33f1f",
+  "疑似噪点|unit_arab_stoneman_plus.asset|unit_arab_stoneMan_plus|320x248|fdd993a9",
+  "关键词·ui|unit_asura_guidao.psd|unit_asura_guidao|1090x1517|8b47451b",
+  "关键词·effect|unit_moye_breaktarget_ju.asset|sactx-0-512x1024-ASTC 4x4-moye_effect-44027516|512x1024|dac2ed50",
+  "关键词·boss|unit_magic_bossdemonform.asset|unit_magic_bossDemonForm|1552x2452|289324e5",
+  "关键词·hero|unit_hero_adira_wolf_v2.asset|unit_hero_adira_wolf|2004x1916|78a22413",
+  "关键词·pet|unit_pet_kilulubroom.asset|unit_pet_kilulubroom|968x904|fea55a94",
+  "关键词·vehicle|unit_vehicle_gertransformed.asset|unit_vehicle_gerTransformed|620x1040|9b10b74f",
+  "关键词·weapon|unit_hero_youzi.asset|youziExosuitWeaponOverHeat|740x1000|42e9d04f"
+ ]
+}

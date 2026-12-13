@@ -1,0 +1,16 @@
+V8KNIFE|coef=0.299R+0.587G+0.114B
+V8KNIFE|baseline|md5_8=e02568f0|bytes=7347|320x180|ct=3|plte_slots=256|has_tRNS=False|mtime=2026-12-08 18:11:48
+V8NEW|DOOR_CORE|box=(139,80,180,120)|closed_interval=True|area=1722|mean=17.0531|bound=17.0631|colors=#131011×1711 #1B1617×11
+V8NEW|assert|mean<=bound⇒True|colors_subset_allowed⇒True|both⇒True
+V8NEW|verdict=GREEN|equality_holds=True
+V8NEW|sens|one_px_dark_to_second=0.003832|delta=0.01⇒抓得住2.61 枚
+XCHECK|DOOR_A|bbox=(129,70,190,130)|n=3264|rect_area=3782|rect_mean=17.8885|pts_mean=17.0110
+XCHECK|DOOR_B|bbox=(129,70,190,159)|n=5058|rect_area=5580|rect_mean=20.3585|pts_mean=19.3316
+WEBX|mask{#39322f}|n>=20|count(0<y_top<100)=6|count(y_top<100)=8|chains_form(w<=3_and_y_top==0)=2|(53,0,53,20)n=21 w=1 (268,0,269,21)n=28 w=2
+WEBX|mask{#332a28+#39322f}|n>=20|count(0<y_top<100)=9|count(y_top<100)=11|chains_form(w<=3_and_y_top==0)=2|(52,0,54,21)n=24 w=3 (268,0,269,21)n=37 w=2
+WEBX|mask{#2f2826+#332a28+#39322f}|n>=20|count(0<y_top<100)=11|count(y_top<100)=13|chains_form(w<=3_and_y_top==0)=2|(52,0,54,21)n=45 w=3 (267,0,269,21)n=45 w=3
+V8XCHK|pil_stdlib|box=(139,80,180,120)|area_pil=1722|mean_pil=17.0531|stdlib_mean=17.0531|equal=True
+CSVX|_tools/s45v5_G7_tree.csv|rows=70|pixel_same_true=16|same_region=11|diff_region_same_pixels=5|die_down#3 die_downright#3 die_right#3 die_up#3 die_upright#3
+CSVX|_tools/s45v5_G7_slots.csv|rows=70|pixel_same_true=16|same_region=11|diff_region_same_pixels=5|die_down#3 die_downright#3 die_right#3 die_up#3 die_upright#3
+FINGERPRINT|file=_tools\s45v6_v8_baseline.json|bytes=413|md5_8=901711ed
+MANIFEST|cmd=python _tools/s45v6_a_prime_v8.py|cwd=D:\Create\Game\test-1|env=none|domain=resources\texture\generated\cellar_bg.png（单件・⛔ 目录遍历）・_tools/*.csv（只读）|exit=0

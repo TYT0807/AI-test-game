@@ -1,0 +1,433 @@
+{
+ "deps_rows": 4476,
+ "cab_index": 10213,
+ "unit_cores": 533,
+ "per_group": {
+  "graphiceffectgroup": {
+   "bundles": 2814,
+   "zero_dep": 87,
+   "avg_dep": 3.01,
+   "assets_total": 2814,
+   "assets_named": 2814,
+   "dep_to_unit_sprite": 5,
+   "dep_to_sprite_asset": 0
+  },
+  "skillreleasegroup": {
+   "bundles": 569,
+   "zero_dep": 51,
+   "avg_dep": 3.29,
+   "assets_total": 569,
+   "assets_named": 569,
+   "dep_to_unit_sprite": 8,
+   "dep_to_sprite_asset": 0
+  },
+  "unit-family": {
+   "bundles": 533,
+   "zero_dep": 495,
+   "avg_dep": 0.18,
+   "assets_total": 1985,
+   "assets_named": 1985,
+   "dep_to_unit_sprite": 15,
+   "dep_to_sprite_asset": 0
+  },
+  "graphiceffecttextureseparatelygroup": {
+   "bundles": 252,
+   "zero_dep": 242,
+   "avg_dep": 0.06,
+   "assets_total": 1406,
+   "assets_named": 1406,
+   "dep_to_unit_sprite": 0,
+   "dep_to_sprite_asset": 0
+  },
+  "charactereffectgroup": {
+   "bundles": 156,
+   "zero_dep": 45,
+   "avg_dep": 1.88,
+   "assets_total": 156,
+   "assets_named": 156,
+   "dep_to_unit_sprite": 0,
+   "dep_to_sprite_asset": 0
+  },
+  "buffprefabgroup": {
+   "bundles": 148,
+   "zero_dep": 59,
+   "avg_dep": 1.5,
+   "assets_total": 148,
+   "assets_named": 148,
+   "dep_to_unit_sprite": 2,
+   "dep_to_sprite_asset": 0
+  },
+  "battletexteffectgroup": {
+   "bundles": 1,
+   "zero_dep": 0,
+   "avg_dep": 4.0,
+   "assets_total": 26,
+   "assets_named": 26,
+   "dep_to_unit_sprite": 0,
+   "dep_to_sprite_asset": 0
+  },
+  "commoneffectspritesgroup": {
+   "bundles": 1,
+   "zero_dep": 1,
+   "avg_dep": 0.0,
+   "assets_total": 71,
+   "assets_named": 71,
+   "dep_to_unit_sprite": 0,
+   "dep_to_sprite_asset": 0
+  },
+  "curseprefabgroup": {
+   "bundles": 1,
+   "zero_dep": 1,
+   "avg_dep": 0.0,
+   "assets_total": 6,
+   "assets_named": 6,
+   "dep_to_unit_sprite": 0,
+   "dep_to_sprite_asset": 0
+  },
+  "meleffectprefabgroup": {
+   "bundles": 1,
+   "zero_dep": 0,
+   "avg_dep": 1.0,
+   "assets_total": 17,
+   "assets_named": 17,
+   "dep_to_unit_sprite": 0,
+   "dep_to_sprite_asset": 0
+  }
+ },
+ "fx_to_spriteasset_edges": 0,
+ "fx_bundles_scanned": 3943,
+ "matrix": {
+  "battletexteffectgroup": {
+   "commonatlasspritegroup": 1,
+   "graphiceffecttextureseparatelygroup": 1,
+   "shadergroup": 1,
+   "materialsgroup": 1
+  },
+  "buffprefabgroup": {
+   "materialsgroup": 81,
+   "graphiceffecttextureseparatelygroup": 51,
+   "(flat)": 51,
+   "meshgroup": 10,
+   "shadergroup": 8,
+   "commonatlasspritegroup": 7,
+   "commonmaterialsgroup": 5,
+   "commoneffectspritesgroup": 4,
+   "animationcontollergroup": 2,
+   "unitspritesgroup": 2,
+   "colorrampgroup": 1
+  },
+  "charactereffectgroup": {
+   "graphiceffecttextureseparatelygroup": 86,
+   "materialsgroup": 84,
+   "(flat)": 66,
+   "commoneffectspritesgroup": 25,
+   "commonatlasspritegroup": 16,
+   "shadergroup": 10,
+   "scenedestroyprefabgroup": 4,
+   "meshgroup": 3
+  },
+  "graphiceffectgroup": {
+   "materialsgroup": 3245,
+   "graphiceffecttextureseparatelygroup": 2031,
+   "(flat)": 1206,
+   "commonmaterialsgroup": 686,
+   "meshgroup": 579,
+   "shadergroup": 427,
+   "colorrampgroup": 135,
+   "commoneffectspritesgroup": 117,
+   "commonatlasspritegroup": 20,
+   "animationcontollergroup": 12,
+   "modelgroup": 8,
+   "unitspritesgroup": 5,
+   "uispritesgroup": 3,
+   "fontgroup": 1
+  },
+  "graphiceffecttextureseparatelygroup": {
+   "graphiceffecttextureseparatelygroup": 14,
+   "(flat)": 1
+  },
+  "meleffectprefabgroup": {
+   "(flat)": 1
+  },
+  "skillreleasegroup": {
+   "materialsgroup": 737,
+   "graphiceffecttextureseparatelygroup": 404,
+   "(flat)": 303,
+   "shadergroup": 142,
+   "commonmaterialsgroup": 75,
+   "commonatlasspritegroup": 73,
+   "meshgroup": 63,
+   "colorrampgroup": 32,
+   "commoneffectspritesgroup": 23,
+   "modelgroup": 8,
+   "unitspritesgroup": 8,
+   "animationcontollergroup": 1,
+   "scriptableobjectgroup": 1
+  },
+  "unit-family": {
+   "graphiceffecttextureseparatelygroup": 36,
+   "materialsgroup": 29,
+   "unitspritesgroup": 15,
+   "shadergroup": 11,
+   "(flat)": 3,
+   "commoneffectspritesgroup": 1
+  }
+ },
+ "fanin": [
+  [
+   "materialsgroup",
+   4177
+  ],
+  [
+   "graphiceffecttextureseparatelygroup",
+   2623
+  ],
+  [
+   "(flat)",
+   1631
+  ],
+  [
+   "commonmaterialsgroup",
+   766
+  ],
+  [
+   "meshgroup",
+   655
+  ],
+  [
+   "shadergroup",
+   599
+  ],
+  [
+   "commoneffectspritesgroup",
+   170
+  ],
+  [
+   "colorrampgroup",
+   168
+  ],
+  [
+   "commonatlasspritegroup",
+   117
+  ],
+  [
+   "unitspritesgroup",
+   30
+  ],
+  [
+   "modelgroup",
+   16
+  ],
+  [
+   "animationcontollergroup",
+   15
+  ],
+  [
+   "scenedestroyprefabgroup",
+   4
+  ],
+  [
+   "uispritesgroup",
+   3
+  ],
+  [
+   "fontgroup",
+   1
+  ],
+  [
+   "scriptableobjectgroup",
+   1
+  ]
+ ],
+ "fanin_top_bundles": [
+  {
+   "path": "assets/aa/Android/6e011a79bce6288486edf5075f11b578_unitybuiltinshaders_42348e6d6e10c798758b4f4915898703.bundle",
+   "n": 1631
+  },
+  {
+   "path": "assets/aa/Android/commonmaterialsgroup_assets_all.bundle",
+   "n": 766
+  },
+  {
+   "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spritecutout.mat_9fb4f8d878704900cf27e8a6c201e93f.bundle",
+   "n": 701
+  },
+  {
+   "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spriteoneone.mat_2903a3f04ff06e67863c5813aa74f7d9.bundle",
+   "n": 588
+  },
+  {
+   "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spritecutoutwithambientcolor.mat_cb7e72510421050af756e5bf61565b02.bundle",
+   "n": 287
+  },
+  {
+   "path": "assets/aa/Android/graphiceffecttextureseparatelygroup_assets_assets/sprites/uniteffect_3.spriteatlas_527a1a4d2d24be0746ab0b31168bea57.bundle",
+   "n": 211
+  },
+  {
+   "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/emissivecolor.mat_8598f1335d765389bc45ce71ad23f11e.bundle",
+   "n": 179
+  },
+  {
+   "path": "assets/aa/Android/commoneffectspritesgroup_assets_all_48c7b42c4696fc5a5b3a96a579d45bcc.bundle",
+   "n": 170
+  },
+  {
+   "path": "assets/aa/Android/colorrampgroup_assets_all.bundle",
+   "n": 168
+  },
+  {
+   "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/additiveemissivecolor.mat_681b99e7ecac017b10cf54e392ae923c.bundle",
+   "n": 152
+  },
+  {
+   "path": "assets/aa/Android/meshgroup_assets_assets/mesh/mathmesh/cylinder.asset_10d4e9e97dd285b18aa5c81b3c81ea70.bundle",
+   "n": 139
+  },
+  {
+   "path": "assets/aa/Android/materialsgroup_assets_assets/needdynamicloadresources/material/spritedefaultwithambientcolor.mat_3bc79edd552f1a139393a75df50a8b31.bundle",
+   "n": 132
+  },
+  {
+   "path": "assets/aa/Android/commonatlasspritegroup_assets_all_ef9bb2297ddfea809688cb875f2d35a9.bundle",
+   "n": 117
+  },
+  {
+   "path": "assets/aa/Android/shadergroup_assets_assets/noneeddynamicloadresources/shader/spriteoneone.shader_260d260ba0181aa31bd1f4c0cc412b3c.bundle",
+   "n": 108
+  },
+  {
+   "path": "assets/aa/Android/shadergroup_assets_assets/noneeddynamicloadresources/shader/spritedefaultmy.shader_6423504f8cd43da23e3f2fab90574c40.bundle",
+   "n": 98
+  },
+  {
+   "path": "assets/aa/Android/shadergroup_assets_assets/shader/addon/2ddoteffect.shader_22b766a1c17c1432058934ba20b5265b.bundle",
+   "n": 96
+  },
+  {
+   "path": "assets/aa/Android/graphiceffecttextureseparatelygroup_assets_assets/sprites/effectatlas_1.spriteatlas_4f1247edb0de18e5c02ba4b4dfb93f79.bundle",
+   "n": 95
+  },
+  {
+   "path": "assets/aa/Android/graphiceffecttextureseparatelygroup_assets_assets/sprites/uniteffect_0.spriteatlas_90caff493758c5884421a05db5e564bd.bundle",
+   "n": 90
+  },
+  {
+   "path": "assets/aa/Android/graphiceffecttextureseparatelygroup_assets_assets/sprites/other/defaultsmoothpoint.psd_b228437fbc53225efb48cbd90ca1d49c.bundle",
+   "n": 81
+  },
+  {
+   "path": "assets/aa/Android/meshgroup_assets_assets/mesh/mathmesh/tapermesh.asset_5ab435156a6aa82083e04d6706f5ab60.bundle",
+   "n": 79
+  }
+ ],
+ "flat_targets": [
+  [
+   "6e011a79bce6288486edf5075f11b578_unitybuiltinshaders_42348e6d6e10c798758b4f4915898703.bundle",
+   1631
+  ]
+ ],
+ "naming": {
+  "graphiceffecttextureseparatelygroup": {
+   "with_owner": 13,
+   "without": 239,
+   "owners_top": [
+    [
+     "unit_arab_fatstatue.spriteatlas",
+     1
+    ],
+    [
+     "unit_pet_25boy.psd",
+     1
+    ],
+    [
+     "unit_pet_cat.psd",
+     1
+    ],
+    [
+     "unit_pet_ghost.png",
+     1
+    ],
+    [
+     "unit_pet_livingcat.psd",
+     1
+    ],
+    [
+     "unit_pet_realnursingbot.psd",
+     1
+    ],
+    [
+     "unit_pet_robothagaren.psd",
+     1
+    ],
+    [
+     "unit_pet_wizard.psd",
+     1
+    ],
+    [
+     "unit_zombie_adam.psd",
+     1
+    ],
+    [
+     "unit_ger_doctormachines.spriteatlas",
+     1
+    ]
+   ],
+   "owners_uniq": 13
+  },
+  "graphiceffectgroup": {
+   "with_owner": 1,
+   "without": 2813,
+   "owners_top": [
+    [
+     "unit_hero_sakaritransformed_changeeffect.prefab",
+     1
+    ]
+   ],
+   "owners_uniq": 1
+  },
+  "battletexteffectgroup": {
+   "with_owner": 0,
+   "without": 1,
+   "owners_top": [],
+   "owners_uniq": 0
+  },
+  "buffprefabgroup": {
+   "with_owner": 0,
+   "without": 148,
+   "owners_top": [],
+   "owners_uniq": 0
+  },
+  "charactereffectgroup": {
+   "with_owner": 0,
+   "without": 156,
+   "owners_top": [],
+   "owners_uniq": 0
+  },
+  "commoneffectspritesgroup": {
+   "with_owner": 0,
+   "without": 1,
+   "owners_top": [],
+   "owners_uniq": 0
+  },
+  "curseprefabgroup": {
+   "with_owner": 0,
+   "without": 1,
+   "owners_top": [],
+   "owners_uniq": 0
+  },
+  "meleffectprefabgroup": {
+   "with_owner": 0,
+   "without": 1,
+   "owners_top": [],
+   "owners_uniq": 0
+  },
+  "skillreleasegroup": {
+   "with_owner": 0,
+   "without": 569,
+   "owners_top": [],
+   "owners_uniq": 0
+  }
+ },
+ "owner_hits_total": 14
+}

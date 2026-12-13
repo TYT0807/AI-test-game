@@ -1,0 +1,13 @@
+unit bundles: 533
+lz4 selftest OK
+# 50/533 0s
+# 100/533 1s
+# 150/533 1s
+# 200/533 2s
+# 250/533 2s
+# 300/533 2s
+# 350/533 3s
+# 400/533 3s
+# 450/533 4s
+# 500/533 4s
+# done 533 in 5s -> C:/Users/TangUser/AppData/Local/Temp/s47_distill_win/phase3/raw_results.json

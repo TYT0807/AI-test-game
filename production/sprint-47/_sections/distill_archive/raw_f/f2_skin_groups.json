@@ -1,0 +1,1460 @@
+{
+ "exact": [
+  {
+   "n": 12,
+   "cores": [
+    "unit_hero_penhaligon.asset",
+    "unit_hero_penhaligon_gianthead.asset",
+    "unit_hero_penhaligon_gianthead_separation.asset",
+    "unit_hero_penhaligon_infantry.asset",
+    "unit_hero_penhaligon_infantry_separation.asset",
+    "unit_hero_penhaligon_separation.asset",
+    "unit_hero_penhaligon_soul.asset",
+    "unit_hero_penhaligon_soul_separation.asset",
+    "unit_hero_penhaligon_starwar.asset",
+    "unit_hero_penhaligon_starwar_separation.asset",
+    "unit_hero_penhaligon_wonderbrush.asset",
+    "unit_hero_penhaligon_wonderbrush_separation.asset"
+   ],
+   "clips": 13
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_gangdan.asset",
+    "unit_hero_gangdan_christmas.asset",
+    "unit_hero_gangdan_dragonarmor.asset",
+    "unit_hero_gangdan_gianthead.asset",
+    "unit_hero_gangdan_gladiatus.asset",
+    "unit_hero_gangdan_skeleton.asset",
+    "unit_hero_gangdan_soldier.asset"
+   ],
+   "clips": 17
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_hannahrevolver.asset",
+    "unit_hero_hannahrevolver_blackhat.asset",
+    "unit_hero_hannahrevolver_detective.asset",
+    "unit_hero_hannahrevolver_exorcist.asset",
+    "unit_hero_hannahrevolver_exorcist_ex.asset",
+    "unit_hero_hannahrevolver_movie.asset",
+    "unit_hero_hannahrevolver_police.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_hannahshotgun.asset",
+    "unit_hero_hannahshotgun_blackhat.asset",
+    "unit_hero_hannahshotgun_detective.asset",
+    "unit_hero_hannahshotgun_exorcist.asset",
+    "unit_hero_hannahshotgun_exorcist_ex.asset",
+    "unit_hero_hannahshotgun_movie.asset",
+    "unit_hero_hannahshotgun_police.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_hannahsniper.asset",
+    "unit_hero_hannahsniper_blackhat.asset",
+    "unit_hero_hannahsniper_detective.asset",
+    "unit_hero_hannahsniper_exorcist.asset",
+    "unit_hero_hannahsniper_exorcist_ex.asset",
+    "unit_hero_hannahsniper_movie.asset",
+    "unit_hero_hannahsniper_police.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_hillding.asset",
+    "unit_hero_hillding_flowerman.asset",
+    "unit_hero_hillding_gianthead.asset",
+    "unit_hero_hillding_inferno.asset",
+    "unit_hero_hillding_inferno_red.asset",
+    "unit_hero_hillding_warrior.asset",
+    "unit_hero_hillding_warrior_black.asset"
+   ],
+   "clips": 14
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_katherine.asset",
+    "unit_hero_katherine_assistant.asset",
+    "unit_hero_katherine_bloodymary.asset",
+    "unit_hero_katherine_honey.asset",
+    "unit_hero_katherine_magician.asset",
+    "unit_hero_katherine_professor.asset",
+    "unit_hero_katherine_pusa.asset"
+   ],
+   "clips": 7
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_seebee.asset",
+    "unit_hero_seebee_ashloo.asset",
+    "unit_hero_seebee_asura.asset",
+    "unit_hero_seebee_evilslash.asset",
+    "unit_hero_seebee_ghostface.asset",
+    "unit_hero_seebee_gianthead.asset",
+    "unit_hero_seebee_warrior.asset"
+   ],
+   "clips": 14
+  },
+  {
+   "n": 6,
+   "cores": [
+    "unit_hero_akaisha.asset",
+    "unit_hero_akaisha_christmas.asset",
+    "unit_hero_akaisha_hunter.asset",
+    "unit_hero_akaisha_princess.asset",
+    "unit_hero_akaisha_red.asset",
+    "unit_hero_akaisha_robin.asset"
+   ],
+   "clips": 11
+  },
+  {
+   "n": 6,
+   "cores": [
+    "unit_hero_quanhuying.asset",
+    "unit_hero_quanhuying_bartender.asset",
+    "unit_hero_quanhuying_baseball.asset",
+    "unit_hero_quanhuying_chinadoll.asset",
+    "unit_hero_quanhuying_chocolate.asset",
+    "unit_hero_quanhuying_kongfumaster.asset"
+   ],
+   "clips": 14
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_hannah.asset",
+    "unit_hero_hannah_blackhat.asset",
+    "unit_hero_hannah_detective.asset",
+    "unit_hero_hannah_movie.asset",
+    "unit_hero_hannah_police.asset"
+   ],
+   "clips": 12
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_olivia.asset",
+    "unit_hero_olivia_groot.asset",
+    "unit_hero_olivia_officer.asset",
+    "unit_hero_olivia_sailor.asset",
+    "unit_hero_olivia_timewalker.asset"
+   ],
+   "clips": 11
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_oliviatransformed.asset",
+    "unit_hero_oliviatransformed_groot.asset",
+    "unit_hero_oliviatransformed_officer.asset",
+    "unit_hero_oliviatransformed_sailor.asset",
+    "unit_hero_oliviatransformed_timewalker.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_sakari.asset",
+    "unit_hero_sakari_blackhat.asset",
+    "unit_hero_sakari_taisyou.asset",
+    "unit_hero_sakari_waiter.asset",
+    "unit_hero_sakari_zombie.asset"
+   ],
+   "clips": 15
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_xuanshe.asset",
+    "unit_hero_xuanshe_christmas.asset",
+    "unit_hero_xuanshe_jinyiwei.asset",
+    "unit_hero_xuanshe_snake.asset",
+    "unit_hero_xuanshe_technology.asset"
+   ],
+   "clips": 9
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_machine_aerobat.asset",
+    "unit_machine_aerobat_groot.asset",
+    "unit_machine_aerobat_officer.asset",
+    "unit_machine_aerobat_sailor.asset",
+    "unit_machine_aerobat_timewalker.asset"
+   ],
+   "clips": 2
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_machine_bunker.asset",
+    "unit_machine_bunker_groot.asset",
+    "unit_machine_bunker_officer.asset",
+    "unit_machine_bunker_sailor.asset",
+    "unit_machine_bunker_timewalker.asset"
+   ],
+   "clips": 2
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_tinybot.asset",
+    "unit_tinybot_groot.asset",
+    "unit_tinybot_officer.asset",
+    "unit_tinybot_sailor.asset",
+    "unit_tinybot_timewalker.asset"
+   ],
+   "clips": 2
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_hero_hayfa.asset",
+    "unit_hero_hayfa_christmas.asset",
+    "unit_hero_hayfa_magician.asset",
+    "unit_hero_hayfa_protector.asset"
+   ],
+   "clips": 11
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_hero_heyao.asset",
+    "unit_hero_heyao_christmas.asset",
+    "unit_hero_heyao_crystal.asset",
+    "unit_hero_heyao_technology.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_magic_jack.asset",
+    "unit_magic_jack_aid.asset",
+    "unit_magic_jack_attack.asset",
+    "unit_magic_jack_call.asset"
+   ],
+   "clips": 7
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_moye_breaktarget_ju.asset",
+    "unit_moye_breaktarget_luo.asset",
+    "unit_moye_breaktarget_nian.asset",
+    "unit_moye_breaktarget_yuan.asset"
+   ],
+   "clips": 1
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_bat_bite.asset",
+    "unit_bat_poison.asset",
+    "unit_flash_bat.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_erdene_huntingdragon.asset",
+    "unit_hero_erdene_huntingdragon.asset",
+    "unit_hero_erdene_wild.asset"
+   ],
+   "clips": 13
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_adeline.asset",
+    "unit_hero_adeline_blueberry.asset",
+    "unit_hero_adeline_magicboss.asset"
+   ],
+   "clips": 16
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_adira.asset",
+    "unit_hero_adira_christmas.asset",
+    "unit_hero_adira_fireknight.asset"
+   ],
+   "clips": 18
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_aimi.asset",
+    "unit_hero_aimi_christmas.asset",
+    "unit_hero_aimi_queen.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_sakari_boss_normal.asset",
+    "unit_hero_sakari_boss_super1.asset",
+    "unit_hero_sakari_boss_super2.asset"
+   ],
+   "clips": 15
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_uliana.asset",
+    "unit_hero_uliana_christmas.asset",
+    "unit_hero_uliana_springfes.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_arab_thifegold.asset",
+    "unit_pet_goldman.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_firedance_glitterball.asset",
+    "unit_moye_breaktarget.asset"
+   ],
+   "clips": 1
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_bluewolf.asset",
+    "unit_forest_graywolf.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_darkcentaur.asset",
+    "unit_forest_whitecentaur.asset"
+   ],
+   "clips": 10
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_darkelvesarcher.asset",
+    "unit_forest_whiteelvesarcher.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_darkelvesbattlemage.asset",
+    "unit_forest_whiteelvesbattlemage.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_darkelvessacrifice.asset",
+    "unit_forest_whiteelvessacrifice.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_darkunicorn.asset",
+    "unit_forest_unicorn.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_fireelvesarcher_plus.asset",
+    "unit_forest_poisonelvesarcher_plus.asset"
+   ],
+   "clips": 5
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_mandolin.asset",
+    "unit_moye_mandolin.asset"
+   ],
+   "clips": 9
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_wolfman.asset",
+    "unit_pet_greywolfman.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_ger_alartrobot2.asset",
+    "unit_moye_breaktarget_li.asset"
+   ],
+   "clips": 1
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_ger_laserufo.asset",
+    "unit_ger_laserufo_plus.asset"
+   ],
+   "clips": 3
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_ger_redhuman.asset",
+    "unit_pet_urien.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_grandknight_axasheir.asset",
+    "unit_moye_axasheir.asset"
+   ],
+   "clips": 6
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_grandknight_axasheirmelee.asset",
+    "unit_moye_axasheirmelee.asset"
+   ],
+   "clips": 7
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_alessia.asset",
+    "unit_hero_alessia_glacier.asset"
+   ],
+   "clips": 16
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_annice.asset",
+    "unit_hero_annice_christmas.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_bunny.asset",
+    "unit_hero_bunny_christmas.asset"
+   ],
+   "clips": 30
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_feiyu.asset",
+    "unit_hero_feiyu_zombie.asset"
+   ],
+   "clips": 10
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_hualing.asset",
+    "unit_hero_hualing_gianthead.asset"
+   ],
+   "clips": 21
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_linxiao.asset",
+    "unit_hero_linxiao_gianthead.asset"
+   ],
+   "clips": 12
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_lionknight.asset",
+    "unit_hero_lionknight_blacksteel.asset"
+   ],
+   "clips": 19
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_penhaligon_musketeer.asset",
+    "unit_hero_penhaligon_musketeer_separation.asset"
+   ],
+   "clips": 13
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_qifeng.asset",
+    "unit_hero_qifeng_cowboy.asset"
+   ],
+   "clips": 14
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_rana.asset",
+    "unit_hero_rana_ninja.asset"
+   ],
+   "clips": 18
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_sakari_wolfman_man.asset",
+    "unit_hero_sakari_wolfman_wolf.asset"
+   ],
+   "clips": 16
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_vesper.asset",
+    "unit_hero_vesper_christmas.asset"
+   ],
+   "clips": 13
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_yoiko.asset",
+    "unit_hero_yoiko_ninja.asset"
+   ],
+   "clips": 21
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_youzi.asset",
+    "unit_hero_youzi_swimsuits.asset"
+   ],
+   "clips": 28
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_youzi_exosuit.asset",
+    "unit_hero_youzi_exosuit_swimsuits.asset"
+   ],
+   "clips": 16
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_yufeng.asset",
+    "unit_hero_yufeng_yinyang.asset"
+   ],
+   "clips": 21
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_jpn_behemothblue.asset",
+    "unit_jpn_behemothred.asset"
+   ],
+   "clips": 10
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_jpn_phantomyamato.asset",
+    "unit_jpn_yamato.asset"
+   ],
+   "clips": 9
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_knight_libeluece.asset",
+    "unit_saint_libeluece.asset"
+   ],
+   "clips": 5
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_magic_blackwitch.asset",
+    "unit_magic_brownwitch.asset"
+   ],
+   "clips": 6
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_moye_witchcheap.asset",
+    "unit_witch_cheap.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_nw_guncavalry.asset",
+    "unit_nw_swordcavalry.asset"
+   ],
+   "clips": 9
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_pet_erdeneeagle.asset",
+    "unit_pet_erdeneeagle_wild.asset"
+   ],
+   "clips": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_pet_firegod.asset",
+    "unit_pet_firegod_astronaut.asset"
+   ],
+   "clips": 4
+  }
+ ],
+ "roots": [
+  {
+   "n": 57,
+   "cores": [
+    "unit_arab_rogue.asset",
+    "unit_arab_whiterobe.asset",
+    "unit_bat_bite.asset",
+    "unit_bat_poison.asset",
+    "unit_doge_tyke.asset",
+    "unit_flash_bat.asset",
+    "unit_forest_darkelvesarcher.asset",
+    "unit_forest_darkelvesbattlemage.asset",
+    "unit_forest_darkelvessacrifice.asset",
+    "unit_forest_darkunicorn.asset",
+    "unit_forest_rabbitboxer.asset",
+    "unit_forest_rabbitpikeman.asset",
+    "unit_forest_rabbitrush.asset",
+    "unit_forest_unicorn.asset",
+    "unit_forest_whiteelvesarcher.asset",
+    "unit_forest_whiteelvesbattlemage.asset",
+    "unit_forest_whiteelvessacrifice.asset",
+    "unit_forest_wolfman.asset",
+    "unit_ger_armorhuman.asset",
+    "unit_ger_greenhuman.asset",
+    "unit_ger_hunk.asset",
+    "unit_ger_redhuman.asset",
+    "unit_ger_thunderwoman.asset",
+    "unit_ghost_adobe.asset",
+    "unit_jpn_ashigaru.asset",
+    "unit_jpn_kappa.asset",
+    "unit_jpn_shinobi.asset",
+    "unit_jpn_tanagashima.asset",
+    "unit_jpn_umbrella.asset",
+    "unit_nordic_bear.asset",
+    "unit_nordic_dwarffighter.asset",
+    "unit_nordic_dwarfguard.asset",
+    "unit_nordic_dwarflancer.asset",
+    "unit_nordic_dwarfswordshield.asset",
+    "unit_nordic_ferret.asset",
+    "unit_nordic_fox.asset",
+    "unit_nordic_lynx.asset",
+    "unit_nordic_pig.asset",
+    "unit_nordic_walrus.asset",
+    "unit_nordic_werwolf.asset",
+    "unit_nw_heavygrenadier.asset",
+    "unit_nw_infantry.asset",
+    "unit_nw_lightgrenadier.asset",
+    "unit_nw_major.asset",
+    "unit_nw_sapper.asset",
+    "unit_pet_greywolfman.asset",
+    "unit_pet_husky.asset",
+    "unit_pet_urien.asset",
+    "unit_skeleton_arku.asset",
+    "unit_west_boomfat.asset",
+    "unit_west_firewoman.asset",
+    "unit_west_ropeman.asset",
+    "unit_west_sheriff.asset",
+    "unit_west_shotgunman.asset",
+    "unit_west_strongman.asset",
+    "unit_west_swordsman.asset",
+    "unit_zombie_adam.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 21,
+   "cores": [
+    "unit_hero_hannahrevolver.asset",
+    "unit_hero_hannahrevolver_blackhat.asset",
+    "unit_hero_hannahrevolver_detective.asset",
+    "unit_hero_hannahrevolver_exorcist.asset",
+    "unit_hero_hannahrevolver_exorcist_ex.asset",
+    "unit_hero_hannahrevolver_movie.asset",
+    "unit_hero_hannahrevolver_police.asset",
+    "unit_hero_hannahshotgun.asset",
+    "unit_hero_hannahshotgun_blackhat.asset",
+    "unit_hero_hannahshotgun_detective.asset",
+    "unit_hero_hannahshotgun_exorcist.asset",
+    "unit_hero_hannahshotgun_exorcist_ex.asset",
+    "unit_hero_hannahshotgun_movie.asset",
+    "unit_hero_hannahshotgun_police.asset",
+    "unit_hero_hannahsniper.asset",
+    "unit_hero_hannahsniper_blackhat.asset",
+    "unit_hero_hannahsniper_detective.asset",
+    "unit_hero_hannahsniper_exorcist.asset",
+    "unit_hero_hannahsniper_exorcist_ex.asset",
+    "unit_hero_hannahsniper_movie.asset",
+    "unit_hero_hannahsniper_police.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 14,
+   "cores": [
+    "unit_hero_penhaligon.asset",
+    "unit_hero_penhaligon_gianthead.asset",
+    "unit_hero_penhaligon_gianthead_separation.asset",
+    "unit_hero_penhaligon_infantry.asset",
+    "unit_hero_penhaligon_infantry_separation.asset",
+    "unit_hero_penhaligon_musketeer.asset",
+    "unit_hero_penhaligon_musketeer_separation.asset",
+    "unit_hero_penhaligon_separation.asset",
+    "unit_hero_penhaligon_soul.asset",
+    "unit_hero_penhaligon_soul_separation.asset",
+    "unit_hero_penhaligon_starwar.asset",
+    "unit_hero_penhaligon_starwar_separation.asset",
+    "unit_hero_penhaligon_wonderbrush.asset",
+    "unit_hero_penhaligon_wonderbrush_separation.asset"
+   ],
+   "n_roots": 12
+  },
+  {
+   "n": 13,
+   "cores": [
+    "unit_hero_aimi.asset",
+    "unit_hero_aimi_christmas.asset",
+    "unit_hero_aimi_queen.asset",
+    "unit_hero_annice.asset",
+    "unit_hero_annice_christmas.asset",
+    "unit_hero_annice_springfestival_normal.asset",
+    "unit_hero_ruthven_god_normal.asset",
+    "unit_hero_ruthven_joker_normal.asset",
+    "unit_hero_uliana.asset",
+    "unit_hero_uliana_christmas.asset",
+    "unit_hero_uliana_rock.asset",
+    "unit_hero_uliana_springfes.asset",
+    "unit_ruthven_god_normal.asset"
+   ],
+   "n_roots": 7
+  },
+  {
+   "n": 12,
+   "cores": [
+    "unit_firedance_remote.asset",
+    "unit_forest_fireelvesarcher_plus.asset",
+    "unit_forest_fireelvesbattlemage_plus.asset",
+    "unit_forest_poisonelvesarcher_plus.asset",
+    "unit_ger_thunderwoman_plus.asset",
+    "unit_jpn_umbrella_plus.asset",
+    "unit_magic_sacrifice_plus.asset",
+    "unit_nordic_dwarffighter_plus.asset",
+    "unit_nordic_werwolf_plus.asset",
+    "unit_nw_infantry_plus.asset",
+    "unit_west_sheriff_plus.asset",
+    "unit_west_swordsman_plus.asset"
+   ],
+   "n_roots": 4
+  },
+  {
+   "n": 11,
+   "cores": [
+    "unit_arab_fatstatue.asset",
+    "unit_firedance_glitterball.asset",
+    "unit_ger_alartrobot1.asset",
+    "unit_ger_alartrobot2.asset",
+    "unit_moye_breaktarget.asset",
+    "unit_moye_breaktarget_ju.asset",
+    "unit_moye_breaktarget_li.asset",
+    "unit_moye_breaktarget_luo.asset",
+    "unit_moye_breaktarget_nian.asset",
+    "unit_moye_breaktarget_yuan.asset",
+    "unit_nordic_octopus.asset"
+   ],
+   "n_roots": 1
+  },
+  {
+   "n": 10,
+   "cores": [
+    "unit_hero_seebee.asset",
+    "unit_hero_seebee_ashloo.asset",
+    "unit_hero_seebee_asura.asset",
+    "unit_hero_seebee_dracula.asset",
+    "unit_hero_seebee_evilslash.asset",
+    "unit_hero_seebee_ghostface.asset",
+    "unit_hero_seebee_gianthead.asset",
+    "unit_hero_seebee_nutcracker.asset",
+    "unit_hero_seebee_omega.asset",
+    "unit_hero_seebee_warrior.asset"
+   ],
+   "n_roots": 12
+  },
+  {
+   "n": 9,
+   "cores": [
+    "unit_hero_katherine.asset",
+    "unit_hero_katherine_assistant.asset",
+    "unit_hero_katherine_bloodymary.asset",
+    "unit_hero_katherine_cowgirl.asset",
+    "unit_hero_katherine_honey.asset",
+    "unit_hero_katherine_magician.asset",
+    "unit_hero_katherine_professor.asset",
+    "unit_hero_katherine_purple.asset",
+    "unit_hero_katherine_pusa.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 8,
+   "cores": [
+    "unit_hero_quanhuying.asset",
+    "unit_hero_quanhuying_asura.asset",
+    "unit_hero_quanhuying_bartender.asset",
+    "unit_hero_quanhuying_baseball.asset",
+    "unit_hero_quanhuying_cat.asset",
+    "unit_hero_quanhuying_chinadoll.asset",
+    "unit_hero_quanhuying_chocolate.asset",
+    "unit_hero_quanhuying_kongfumaster.asset"
+   ],
+   "n_roots": 10
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_gangdan.asset",
+    "unit_hero_gangdan_christmas.asset",
+    "unit_hero_gangdan_dragonarmor.asset",
+    "unit_hero_gangdan_gianthead.asset",
+    "unit_hero_gangdan_gladiatus.asset",
+    "unit_hero_gangdan_skeleton.asset",
+    "unit_hero_gangdan_soldier.asset"
+   ],
+   "n_roots": 15
+  },
+  {
+   "n": 7,
+   "cores": [
+    "unit_hero_hillding.asset",
+    "unit_hero_hillding_flowerman.asset",
+    "unit_hero_hillding_gianthead.asset",
+    "unit_hero_hillding_inferno.asset",
+    "unit_hero_hillding_inferno_red.asset",
+    "unit_hero_hillding_warrior.asset",
+    "unit_hero_hillding_warrior_black.asset"
+   ],
+   "n_roots": 12
+  },
+  {
+   "n": 6,
+   "cores": [
+    "unit_hero_akaisha.asset",
+    "unit_hero_akaisha_christmas.asset",
+    "unit_hero_akaisha_hunter.asset",
+    "unit_hero_akaisha_princess.asset",
+    "unit_hero_akaisha_red.asset",
+    "unit_hero_akaisha_robin.asset"
+   ],
+   "n_roots": 11
+  },
+  {
+   "n": 6,
+   "cores": [
+    "unit_hero_oliviatransformed.asset",
+    "unit_hero_oliviatransformed_christmas.asset",
+    "unit_hero_oliviatransformed_groot.asset",
+    "unit_hero_oliviatransformed_officer.asset",
+    "unit_hero_oliviatransformed_sailor.asset",
+    "unit_hero_oliviatransformed_timewalker.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 6,
+   "cores": [
+    "unit_machine_aerobat.asset",
+    "unit_machine_aerobat_christmas.asset",
+    "unit_machine_aerobat_groot.asset",
+    "unit_machine_aerobat_officer.asset",
+    "unit_machine_aerobat_sailor.asset",
+    "unit_machine_aerobat_timewalker.asset"
+   ],
+   "n_roots": 2
+  },
+  {
+   "n": 6,
+   "cores": [
+    "unit_machine_bunker.asset",
+    "unit_machine_bunker_christmas.asset",
+    "unit_machine_bunker_groot.asset",
+    "unit_machine_bunker_officer.asset",
+    "unit_machine_bunker_sailor.asset",
+    "unit_machine_bunker_timewalker.asset"
+   ],
+   "n_roots": 2
+  },
+  {
+   "n": 6,
+   "cores": [
+    "unit_tinybot.asset",
+    "unit_tinybot_christmas.asset",
+    "unit_tinybot_groot.asset",
+    "unit_tinybot_officer.asset",
+    "unit_tinybot_sailor.asset",
+    "unit_tinybot_timewalker.asset"
+   ],
+   "n_roots": 2
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_bat_bite_joker.asset",
+    "unit_jpn_tengo0.asset",
+    "unit_jpn_toud.asset",
+    "unit_jpn_toudninja.asset",
+    "unit_slime_jelly.asset"
+   ],
+   "n_roots": 5
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_firedance_melee.asset",
+    "unit_firedance_meleelong.asset",
+    "unit_nw_commando_plus.asset",
+    "unit_pet_lavafrog.asset",
+    "unit_pet_lavafrog_astronaut.asset"
+   ],
+   "n_roots": 4
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_hannah.asset",
+    "unit_hero_hannah_blackhat.asset",
+    "unit_hero_hannah_detective.asset",
+    "unit_hero_hannah_movie.asset",
+    "unit_hero_hannah_police.asset"
+   ],
+   "n_roots": 12
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_hayfa.asset",
+    "unit_hero_hayfa_android.asset",
+    "unit_hero_hayfa_christmas.asset",
+    "unit_hero_hayfa_magician.asset",
+    "unit_hero_hayfa_protector.asset"
+   ],
+   "n_roots": 9
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_heyao.asset",
+    "unit_hero_heyao_christmas.asset",
+    "unit_hero_heyao_crystal.asset",
+    "unit_hero_heyao_technology.asset",
+    "unit_hero_heyao_unicorn.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_olivia.asset",
+    "unit_hero_olivia_groot.asset",
+    "unit_hero_olivia_officer.asset",
+    "unit_hero_olivia_sailor.asset",
+    "unit_hero_olivia_timewalker.asset"
+   ],
+   "n_roots": 9
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_sakari.asset",
+    "unit_hero_sakari_blackhat.asset",
+    "unit_hero_sakari_taisyou.asset",
+    "unit_hero_sakari_waiter.asset",
+    "unit_hero_sakari_zombie.asset"
+   ],
+   "n_roots": 10
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_hero_xuanshe.asset",
+    "unit_hero_xuanshe_christmas.asset",
+    "unit_hero_xuanshe_jinyiwei.asset",
+    "unit_hero_xuanshe_snake.asset",
+    "unit_hero_xuanshe_technology.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 5,
+   "cores": [
+    "unit_magic_jack.asset",
+    "unit_magic_jack_aid.asset",
+    "unit_magic_jack_attack.asset",
+    "unit_magic_jack_call.asset",
+    "unit_magic_witchkiller.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_erdene_huntingdragon.asset",
+    "unit_hero_erdene.asset",
+    "unit_hero_erdene_huntingdragon.asset",
+    "unit_hero_erdene_wild.asset"
+   ],
+   "n_roots": 12
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_hero_ruthven.asset",
+    "unit_hero_ruthven_god_crazy.asset",
+    "unit_hero_ruthven_joker_crazy.asset",
+    "unit_ruthven_god_crazy.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_magic_bigdemon.asset",
+    "unit_magic_blackwitch.asset",
+    "unit_magic_brownwitch.asset",
+    "unit_magic_whitewitch.asset"
+   ],
+   "n_roots": 5
+  },
+  {
+   "n": 4,
+   "cores": [
+    "unit_rl_birdmistress.asset",
+    "unit_rl_catboxer.asset",
+    "unit_rl_lizardalchemist.asset",
+    "unit_rl_nobellizard.asset"
+   ],
+   "n_roots": 5
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_arab_thifegold.asset",
+    "unit_arab_thifeitem.asset",
+    "unit_pet_goldman.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_cn_li.asset",
+    "unit_cn_wang.asset",
+    "unit_cn_wu.asset"
+   ],
+   "n_roots": 7
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_forest_darkcentaur.asset",
+    "unit_forest_whitecentaur.asset",
+    "unit_ger_bladegirl.asset"
+   ],
+   "n_roots": 7
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_adeline.asset",
+    "unit_hero_adeline_blueberry.asset",
+    "unit_hero_adeline_magicboss.asset"
+   ],
+   "n_roots": 13
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_adira.asset",
+    "unit_hero_adira_christmas.asset",
+    "unit_hero_adira_fireknight.asset"
+   ],
+   "n_roots": 12
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_alessia.asset",
+    "unit_hero_alessia_glacier.asset",
+    "unit_hero_alessia_rabbit.asset"
+   ],
+   "n_roots": 11
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_feiyu.asset",
+    "unit_hero_feiyu_zombie.asset",
+    "unit_hero_rosilia.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_hualing.asset",
+    "unit_hero_hualing_gianthead.asset",
+    "unit_hero_hualing_opera.asset"
+   ],
+   "n_roots": 16
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_linxiao.asset",
+    "unit_hero_linxiao_gianthead.asset",
+    "unit_hero_linxiao_springfestival.asset"
+   ],
+   "n_roots": 10
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_lionknight.asset",
+    "unit_hero_lionknight_blacksteel.asset",
+    "unit_hero_lionknight_dragon.asset"
+   ],
+   "n_roots": 15
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_sakari_boss_normal.asset",
+    "unit_hero_sakari_boss_super1.asset",
+    "unit_hero_sakari_boss_super2.asset"
+   ],
+   "n_roots": 10
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_sakari_christmas.asset",
+    "unit_hero_sakari_wolfman_man.asset",
+    "unit_hero_sakari_wolfman_wolf.asset"
+   ],
+   "n_roots": 11
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_vesper.asset",
+    "unit_hero_vesper_christmas.asset",
+    "unit_hero_vesper_tennis.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_hero_yufeng.asset",
+    "unit_hero_yufeng_swim.asset",
+    "unit_hero_yufeng_yinyang.asset"
+   ],
+   "n_roots": 13
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_nw_commando.asset",
+    "unit_nw_shooter.asset",
+    "unit_west_manicminer.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 3,
+   "cores": [
+    "unit_pet_erdeneeagle.asset",
+    "unit_pet_erdeneeagle_huntingdragon.asset",
+    "unit_pet_erdeneeagle_wild.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_arab_shieldman.asset",
+    "unit_skeleton_kluku.asset"
+   ],
+   "n_roots": 7
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_arab_snakepurple.asset",
+    "unit_arab_snakered.asset"
+   ],
+   "n_roots": 7
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_firedance_butterflybosswaterball.asset",
+    "unit_jpn_geishasummonfan.asset"
+   ],
+   "n_roots": 3
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_bluewolf.asset",
+    "unit_forest_graywolf.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_flowerman.asset",
+    "unit_west_eagle.asset"
+   ],
+   "n_roots": 5
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_forest_mandolin.asset",
+    "unit_moye_mandolin.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_ger_laserufo.asset",
+    "unit_ger_laserufo_plus.asset"
+   ],
+   "n_roots": 3
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_grandknight_axasheir.asset",
+    "unit_moye_axasheir.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_grandknight_axasheirmelee.asset",
+    "unit_moye_axasheirmelee.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_anibella.asset",
+    "unit_hero_anibella_astronaut.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_bunny.asset",
+    "unit_hero_bunny_christmas.asset"
+   ],
+   "n_roots": 28
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_clara.asset",
+    "unit_hero_clara_sailor.asset"
+   ],
+   "n_roots": 9
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_dragon.asset",
+    "unit_hero_dragon_leather.asset"
+   ],
+   "n_roots": 12
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_kilulu.asset",
+    "unit_hero_licco.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_qifeng.asset",
+    "unit_hero_qifeng_cowboy.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_rana.asset",
+    "unit_hero_rana_ninja.asset"
+   ],
+   "n_roots": 13
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_yangkyi.asset",
+    "unit_hero_yangkyi_queen.asset"
+   ],
+   "n_roots": 10
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_yoiko.asset",
+    "unit_hero_yoiko_ninja.asset"
+   ],
+   "n_roots": 11
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_youzi.asset",
+    "unit_hero_youzi_swimsuits.asset"
+   ],
+   "n_roots": 27
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_hero_youzi_exosuit.asset",
+    "unit_hero_youzi_exosuit_swimsuits.asset"
+   ],
+   "n_roots": 15
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_jpn_behemothblue.asset",
+    "unit_jpn_behemothred.asset"
+   ],
+   "n_roots": 8
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_jpn_oni.asset",
+    "unit_pet_ufo.asset"
+   ],
+   "n_roots": 4
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_jpn_phantomyamato.asset",
+    "unit_jpn_yamato.asset"
+   ],
+   "n_roots": 7
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_knight_libeluece.asset",
+    "unit_saint_libeluece.asset"
+   ],
+   "n_roots": 5
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_moye_witchcheap.asset",
+    "unit_witch_cheap.asset"
+   ],
+   "n_roots": 6
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_nordic_dwarfswordshieldplus.asset",
+    "unit_nw_lightgrenadierplus.asset"
+   ],
+   "n_roots": 5
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_nw_guncavalry.asset",
+    "unit_nw_swordcavalry.asset"
+   ],
+   "n_roots": 7
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_pet_fatcat.asset",
+    "unit_pet_fatcat_astronaut.asset"
+   ],
+   "n_roots": 5
+  },
+  {
+   "n": 2,
+   "cores": [
+    "unit_pet_firegod.asset",
+    "unit_pet_firegod_astronaut.asset"
+   ],
+   "n_roots": 4
+  }
+ ]
+}

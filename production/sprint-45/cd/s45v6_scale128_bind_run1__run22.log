@@ -1,0 +1,842 @@
+== S46 K2 代码侧尺寸绑定 ＋ K3 冻结爆炸半径（只读）==
+MANIFEST|cmd=_tools/s45v6_scale128/s45v6_scale128_bind.py 1
+MANIFEST|cwd_at_start=D:\Create\Game\test-1
+MANIFEST|python=3.15.1
+MANIFEST|被量域=scripts/**.gd ＋ scene/**.tscn（⛔ 含 _tools／_backup／addons／production）
+MANIFEST|取数刻=2026-12-09 16:29:30
+RULES|R1 空间算术含尺度字面量⇒必改・R2 尺度常量定义⇒必改・R3 注释⇒待定・R4 关键词＋数字⇒待定(缺赋值链证)・R5 仅关键词⇒不改・R6 泛数字⇒不改
+RULES|词表 P01..P18 原文见下表・P11..P15/P18 是编程侧补的 16 家族（理由见 K0）
+
+K0|现网网格基线（⛔ 按单里「64 格制」预填）・逐字原文：
+K0|scripts/assets.gd:221|const HERO_CELL := 32
+K0|scripts/assets.gd:256|const HERO_ATLAS_CELL := 128
+K0|scripts/game_main.gd:61|const TILE := 16
+K0|scripts/game_main.gd:67|const ZOOM := 3.0
+
+K2|cols=file|line|判定|依据|命中词|语句原文
+K2|scripts/ally.gd|5|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 玩家子弹 layer 8 不含本层（mask 0）→ 子弹穿过。全部计时 Game.FIXED_DT（E6）。
+K2|scripts/answer_director.gd|43|不改|R6 只命中 P16 泛数字档・无空间语义|P16|page_area.position = Vector2(0, 8)
+K2|scripts/answer_director.gd|143|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("melee_sw", 0.9 + float(page_index) * 0.05, -8.0)
+K2|scripts/answer_director.gd|210|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("melee_hit", 1.2, -8.0)
+K2|scripts/answer_director.gd|233|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var width_value := _number(echo_snapshot.get("width"), 1.0, 8.0)
+K2|scripts/answer_director.gd|322|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_rect(rect, Color(0.32, 0.24, 0.42), false, 2.0)
+K2|scripts/answer_director.gd|324|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(-10, -14 + i * 8), Vector2(10, -14 + i * 8), Color(0.45, 0.36, 0.52), 1.0)
+K2|scripts/answer_director.gd|325|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_circle(Vector2(0, 18), 3.0, Color(0.55, 0.32, 0.68))
+K2|scripts/answer_director.gd|346|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_arc(player_pos, 16.0, center_angle - 0.6, center_angle + 0.6, 16, Color(0.95, 0.86, 0.62, 0.45), 1.5)
+K2|scripts/answer_director.gd|354|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_rect(rect, Color(0.12, 0.09, 0.16, 0.92), true)
+K2|scripts/answer_director.gd|364|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(x - 8, -52), Vector2(x + 8, -52), color, 3.0)
+K2|scripts/assets.gd|49|必改|R2 网格／尺度常量定义|P16|const S_CELL := 32
+K2|scripts/assets.gd|59|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"clock": Rect2(0, 0, 16, 16),
+K2|scripts/assets.gd|60|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"face": Rect2(0, 16, 16, 16),
+K2|scripts/assets.gd|61|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"dot": Rect2(16, 16, 16, 16),
+K2|scripts/assets.gd|62|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"boots": Rect2(0, 32, 16, 16),
+K2|scripts/assets.gd|63|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"ears": Rect2(16, 32, 16, 16),
+K2|scripts/assets.gd|64|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"diamond": Rect2(32, 32, 16, 16),
+K2|scripts/assets.gd|65|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"bunny": Rect2(0, 48, 16, 16),
+K2|scripts/assets.gd|66|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"cards": Rect2(16, 48, 16, 16),
+K2|scripts/assets.gd|67|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"chest": Rect2(32, 48, 16, 16),
+K2|scripts/assets.gd|68|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"bomb": Rect2(0, 64, 16, 16),
+K2|scripts/assets.gd|69|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"book": Rect2(16, 64, 16, 16),
+K2|scripts/assets.gd|70|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"gold": Rect2(32, 64, 16, 16),
+K2|scripts/assets.gd|72|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const HP_BAR_RECT := Rect2(16, 1, 48, 14)
+K2|scripts/assets.gd|78|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const DYN_CRATE := [Rect2(0, 80, 32, 16), Rect2(32, 80, 32, 16)]
+K2|scripts/assets.gd|79|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const DYN_ALARM := [Rect2(0, 0, 32, 16), Rect2(32, 0, 32, 16)]
+K2|scripts/assets.gd|80|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const DYN_SCREEN := [Rect2(0, 64, 32, 16), Rect2(32, 64, 32, 16)]
+K2|scripts/assets.gd|126|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 36 T-B6：Boss 专武 14 枚，16×16 RGBA8，由 _tools/spr36_icons.py 程序化绘制。
+K2|scripts/assets.gd|131|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 38 T-M M4：非弹幕形态族 6 枚，16×16 RGBA8，由 _tools/spr38_icons.py 程序化绘制。
+K2|scripts/assets.gd|199|不改|R6 只命中 P16 泛数字档・无空间语义|P16|th.default_font_size = 16
+K2|scripts/assets.gd|219|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 颜色⛔ 新造：骨白 220,213,196 填 + 近黑 26,26,31 描 1px 边，取现网 16 色板（`_tools/spr25_art_gen.py:32,36`）。
+K2|scripts/assets.gd|221|必改|R2 网格／尺度常量定义|P16|const HERO_CELL := 32
+K2|scripts/assets.gd|224|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 真八向占位页（SPR43 §4）：4 列 × 20 行 @32px ＝ 128×640。行序＝朝向序 × 族序（设计实稿 §3 表）。
+K2|scripts/assets.gd|242|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## `production/sprint-45/SPR45_实施单_编程侧_hero128接线v5.md`（md5-8 0bd9acc6）＋其前置
+K2|scripts/assets.gd|243|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## `SPR45_实施单_编程侧_hero128接线v4.md`（md5-8 f63fe5cb）・其余一律沿用 v4
+K2|scripts/assets.gd|246|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 尺＝逐格 128×128 RGBA 区域字节 md5）：现图集＝**v3b**（md5-8 `c8e6dc5f`／49 317 B・v5 §一 置换落点）・
+K2|scripts/assets.gd|256|必改|R2 网格／尺度常量定义|P16|const HERO_ATLAS_CELL := 128
+K2|scripts/assets.gd|267|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 🔴 v5 §二（单 md5-8 `0bd9acc6`）把 r5 加入＝die 行在 v3b 里 c0→c3 已非同一张图（盘上依据＝逐格 region
+K2|scripts/assets.gd|405|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_add_anim(f, T_SLUG, "walk", [slug_rect(0, row), slug_rect(1, row), slug_rect(2, row)], 8.0, true)
+K2|scripts/assets.gd|419|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Rect2(0, row * 32, 32, 32), Rect2(32, row * 32, 32, 32), Rect2(64, row * 32, 32, 32)], 9.0, true)
+K2|scripts/assets.gd|421|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Rect2(0, 5 * 32, 32, 32), Rect2(32, 5 * 32, 32, 32), Rect2(64, 5 * 32, 32, 32)], 10.0, false)
+K2|scripts/assets.gd|463|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|func crate_tex(frame: int) -> AtlasTexture:
+K2|scripts/assets.gd|464|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|return at(T_DYN, DYN_CRATE[clampi(frame, 0, 1)])
+K2|scripts/attack_tell.gd|8|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const EDGE_RED := Color(1.0, 0.20, 0.16, 1.0)
+K2|scripts/attack_tell.gd|215|不改|R6 只命中 P16 泛数字档・无空间语义|P16|func _dashed_line(from: Vector2, to: Vector2, color: Color, dash := 8.0, gap := 6.0) -> void:
+K2|scripts/attack_tell.gd|250|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_dashed_line(_origin + _direction * 8.0, end - _direction * 8.0, edge, 5.0, 9.0)
+K2|scripts/attack_tell.gd|287|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_arrow(_origin + direction * _range * 0.55, _origin + direction * _range * 0.78, edge, 8.0)
+K2|scripts/attack_tell.gd|305|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var cross := _radius * 0.16
+K2|scripts/attack_tell.gd|318|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_arc(shadow, _radius * 0.32, 0.0, TAU, 32, edge, LINE_WIDTH, false)
+K2|scripts/attack_tell.gd|319|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_dashed_line(shadow + Vector2(0, _radius * 0.32), _origin - Vector2(0, _radius), edge, 4.0, 5.0)
+K2|scripts/attack_tell.gd|340|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_dashed_path(_path, edge, 8.0, 7.0)
+K2|scripts/bomb.gd|61|不改|R6 只命中 P16 泛数字档・无空间语义|P16|tw.tween_property(_sprite, "modulate", Color(2.5, 0.8, 0.8), _fuse / 8.0)
+K2|scripts/bomb.gd|62|不改|R6 只命中 P16 泛数字档・无空间语义|P16|tw.tween_property(_sprite, "modulate", Color.WHITE, _fuse / 8.0)
+K2|scripts/boss.gd|5|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 状态机 INTRO→ACTIVE→PHASE_2→PHASE_3→DYING；三阶段主题 = 纯函数（floor mod 8，零 rng）；
+K2|scripts/boss.gd|12|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const SHIELD_RADIUS := 64.0
+K2|scripts/boss.gd|93|不改|R6 只命中 P16 泛数字档・无空间语义|P16|return 4 + (((floor_num - 4) + k) % 8)
+K2|scripts/boss.gd|121|不改|R6 只命中 P16 泛数字档・无空间语义|P16|circle.radius = 16.0
+K2|scripts/boss.gd|137|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|scale = Vector2(2, 2)
+K2|scripts/boss.gd|171|不改|R6 只命中 P16 泛数字档・无空间语义|P16|core.modulate = Color(1.2, 1.8, 2.2)
+K2|scripts/boss.gd|220|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_hit_cd = 0.8
+K2|scripts/boss.gd|311|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Color(0.8, 0.45, 1.0), String(row["id"]), self)
+K2|scripts/boss.gd|320|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Color(0.8, 0.45, 1.0), String(row["id"]), self)
+K2|scripts/boss.gd|324|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for i in 8:
+K2|scripts/boss.gd|325|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var angle := float(i) * TAU / 8.0
+K2|scripts/boss.gd|327|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Color(0.8, 0.45, 1.0), String(row["id"]), self)
+K2|scripts/boss.gd|337|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if is_player_valid() and _point_segment_distance(Game.main.player.global_position, from, to) <= float(row["width"]) * 0.5 + 8.0:
+K2|scripts/boss.gd|654|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_hit_cd = 0.8
+K2|scripts/boss.gd|764|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 扩散 DoT 脉冲环：8 个敌方毒雾云围成环（复用 ToxicCloud enemy 模式）
+K2|scripts/boss.gd|766|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for i in 8:
+K2|scripts/boss.gd|771|不改|R6 只命中 P16 泛数字档・无空间语义|P16|c.position = clamp_pos(global_position + Vector2.from_angle(TAU * i / 8.0) * 90.0)
+K2|scripts/boss.gd|818|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.player.apply_slow(0.8, 2.0)
+K2|scripts/boss.gd|819|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("boss_skill", 0.8, -6.0)
+K2|scripts/boss.gd|886|不改|R6 只命中 P16 泛数字档・无空间语义|P16|core.modulate = Color(1.2, 1.8, 2.2)
+K2|scripts/boss.gd|887|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("boss_phase", 0.8, -3.0)
+K2|scripts/boss.gd|919|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("boss_phase", 0.8)
+K2|scripts/boss3.gd|4|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 差异化：主题序列偏移 +2（warden=0 / boss2=4 / 本=2，不改 %8 周期函数）、
+K2|scripts/boss3.gd|29|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var key := 4 + posmod(floor_num - 4 + _theme_offset + k, 8)
+K2|scripts/bullet.gd|60|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_layer = 8
+K2|scripts/bullet.gd|61|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_mask = 1 | 4 | 64
+K2|scripts/bullet.gd|63|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_layer = 16
+K2|scripts/bullet.gd|76|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|s.scale = Vector2.ONE * 0.9
+K2|scripts/bullet.gd|140|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.explode(global_position, 34.0 + 10.0 * explosive, dmg * 0.8, false)
+K2|scripts/bullet.gd|151|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.explode(global_position, 34.0 + 10.0 * explosive, dmg * 0.8, false)
+K2|scripts/bullet.gd|224|不改|R6 只命中 P16 泛数字档・无空间语义|P16|ex.modulate = Color(0.5, 0.8, 1.0)
+K2|scripts/crate.gd|12|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_layer = 64  # layer 7：独立于墙(1)，敌人爬得过、子弹和玩家会被挡
+K2|scripts/crate.gd|45|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("die", 0.8, -8.0)
+K2|scripts/data.gd|17|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"hp": 46.0, "speed": 27.0, "dmg": 3, "xp": 8, "score": 120, "scale": 1.5},
+K2|scripts/data.gd|30|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"hp": 5.0, "speed": 48.0, "dmg": 1, "xp": 2, "score": 16, "scale": 1.0,
+K2|scripts/data.gd|47|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"hp": 3.5, "speed": 76.0, "dmg": 1, "xp": 2, "score": 18, "scale": 0.8},
+K2|scripts/data.gd|58|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"hp": 7.0, "speed": 32.0, "dmg": 1, "xp": 2, "score": 18, "scale": 0.95,
+K2|scripts/data.gd|72|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"hp": 44.0, "speed": 32.0, "dmg": 3, "xp": 10, "score": 150, "scale": 1.45,
+K2|scripts/data.gd|86|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"hp": 8.0, "speed": 90.0, "dmg": 1, "xp": 6, "score": 80, "scale": 1.0},
+K2|scripts/data.gd|106|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"mode": "mirror", "hp": 8.0, "speed": 58.0, "dmg": 1, "xp": 5, "score": 90, "scale": 0.9,
+K2|scripts/data.gd|115|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"mode": "vine", "hp": 8.0, "speed": 24.0, "dmg": 1, "xp": 5, "score": 90, "scale": 1.1,
+K2|scripts/data.gd|152|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"knockback": 8, "once_per_target": true, "punish_state": "recovery",
+K2|scripts/data.gd|334|不改|R6 只命中 P16 泛数字档・无空间语义|P16|8: {"name": "岩浆灼烧", "rule": "magma", "pool": 4, "elite": "minotaur",
+K2|scripts/data.gd|350|不改|R6 只命中 P16 泛数字档・无空间语义|P16|8: {"id": "hui_jin", "name": "灰烬匠", "mode": "smith"},
+K2|scripts/data.gd|371|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"volatile": {"name": "爆裂", "death_boom": 46.0, "tint": Color(1.35, 0.95, 0.8), "icon": "affix_boom"},
+K2|scripts/data.gd|372|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"death": {"name": "亡语", "split": 2, "tint": Color(0.95, 0.8, 1.15), "icon": "affix_death"},
+K2|scripts/data.gd|374|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"shielded": {"name": "护盾", "shield": 1, "tint": Color(0.8, 1.1, 1.3), "icon": "affix_shield"},
+K2|scripts/data.gd|393|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"sniper_defuser": {"name": "点射+破械", "min_floor": 6, "weight": 8, "members": [
+K2|scripts/data.gd|406|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"alchemy": {"name": "炼金", "min_floor": 6, "weight": 8, "members": [
+K2|scripts/data.gd|432|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"effect": "brief_shield", "cd": 8.0,
+K2|scripts/data.gd|480|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 目的是让 28 个敌人共用 8 个 AI 函数时手感仍能拉开；以后加怪只改这张表，不碰 AI 代码。
+K2|scripts/data.gd|488|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"flameskull": {"ai_range": 260.0, "ai_cd": 2.0, "ai_burst": 3, "ai_spread": 0.16,
+K2|scripts/data.gd|492|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"vampire": {"ai_dash": 320.0, "ai_dash_time": 0.24, "ai_cd": 2.8, "ai_range": 240.0},
+K2|scripts/data.gd|503|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"dragon": {"ai_dash": 260.0, "ai_dash_time": 0.42, "ai_cd": 3.8, "ai_burst": 4,
+K2|scripts/data.gd|553|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"ore_upgrade": {"name": "残响淬炼", "desc": "残响 -8，触发一次升级三选一", "cost_kind": "diamonds", "cost": 8, "min_floor": 3},
+K2|scripts/data.gd|569|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"dash_mult": 1.8, "creep_mult": 0.5, "buff_mult": 1.35, "buff_time": 2.0}
+K2|scripts/data.gd|583|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## boss.gd:24 dmg=2 / boss.gd:16 skill_interval=3.0 / boss2.gd:31=2.2 / boss3.gd:35=2.6
+K2|scripts/data.gd|602|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## Sprint 16 A：地窖誓约（9 条，一一对应 SIGILS 键——装备印记即誓约锚点）。
+K2|scripts/data.gd|617|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## Sprint 16 D：地窖低语文案表（键 "kind/id"；基调=六道卷的克制实用主义——见痕者的功能性手记，
+K2|scripts/data.gd|736|不改|R6 只命中 P16 泛数字档・无空间语义|P16|8:  {"hp": 1.80, "speed": 1.40, "dmg": 1.56},
+K2|scripts/dev_overlay.gd|23|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sb.set_content_margin_all(8)
+K2|scripts/dungeon.gd|130|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if combat_rooms.size() >= 3 and rng.randf() < 0.8:
+K2|scripts/explosion.gd|22|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|sprite.scale = Vector2.ONE * scale_f
+K2|scripts/faceless.gd|109|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("melee_hit", 1.2, -8.0)
+K2|scripts/faceless.gd|152|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var shell := Color(0.32, 0.34, 0.42)
+K2|scripts/game_main.gd|61|必改|R2 网格／尺度常量定义|P07,P16|const TILE := 16
+K2|scripts/game_main.gd|71|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Color(1.16, 0.85, 0.82),
+K2|scripts/game_main.gd|73|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Color(1.12, 1.05, 0.8),
+K2|scripts/game_main.gd|189|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 🔴 V-14／A-07 钉死「生效时回蓝 5.6 = 8 × 0.7」⇒ 系数取**平 0.7**，
+K2|scripts/game_main.gd|203|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|Engine.time_scale = 2.0 if _smoke else 1.0
+K2|scripts/game_main.gd|213|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|player.position = Vector2(ARENA_W, ARENA_H) * TILE * 0.5
+K2|scripts/game_main.gd|459|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## ⛔ 不计进任何 `declared`（`ad_declared` 恒 8、`_LING_DECLARED` 恒 21）——护栏不是被测对象。
+K2|scripts/game_main.gd|487|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 裁-245 门前提断言（⛔ 不占 `ad_declared` 计数——它是护栏、不是被验断言；那条恒为 8）：
+K2|scripts/game_main.gd|504|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var ad_declared := 8
+K2|scripts/game_main.gd|512|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P09|# raw delta 在 smoke 里被 Engine.time_scale=2.0 放大过（见 player.gd:181 E6 注），故 wall 口径单列。
+K2|scripts/game_main.gd|548|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08,P09|+ "cycle=%.4fs/%df gap=%d—%d suppressed=%d vol_db=-9.0 time_scale=%.1f frame=%d self_consistent=%s") % [
+K2|scripts/game_main.gd|556|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## SPR44 裁-221 乙-3 ＋ 裁-236 #7/#8 ＋ 裁-248：玩法计时、创伤相机、自动驾驶节拍搬上**物理墙**。
+K2|scripts/game_main.gd|558|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P09|## （既不随 `Engine.time_scale`、也不随刷新率变），每拍 `delta = (1/60) × time_scale = 0.033333`
+K2|scripts/game_main.gd|560|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 2.384～2.411）⇒ 挂在 idle 墙上的一切计时与 rng 抽样次数都是帧率的函数（裁-236 的 #6/#7/#8
+K2|scripts/game_main.gd|561|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 三族同根，本批搬 #7/#8，#6 另立单）。搬完的四条后果全部属裁-240 的基线重建，⛔ 别拿旧基线判红：
+K2|scripts/game_main.gd|566|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|##   4. `_smoke_campaign_controller` 的 `_smoke_controller_frames`/`_wait` 是**拍计数**（裁-236 #8），
+K2|scripts/game_main.gd|570|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 本批不动（属裁-230 的 128 批）。
+K2|scripts/game_main.gd|584|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
+K2|scripts/game_main.gd|596|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#   取 500 落在区间**短端**（比 idle 最慢那辆车少采约一成真实秒），安全理由不是「500 ≈ 503.8」而是裕度：
+K2|scripts/game_main.gd|606|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|print("[SMOKE-META-EXTRA] repro frame=%d time=%.4f" % [_smoke_frame, Game.time])
+K2|scripts/game_main.gd|624|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 击杀停滞探针：连续 8 秒没击杀且有敌人时， dump 敌情
+K2|scripts/game_main.gd|630|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if _stall_t > 8.0 and not get_tree().get_nodes_in_group("enemies").is_empty():
+K2|scripts/game_main.gd|646|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|print("[SMOKE] shot saved at frame ", _smoke_frame)
+K2|scripts/game_main.gd|653|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if player.global_position.distance_to(_smoke_stall_pos) < 8.0:
+K2|scripts/game_main.gd|719|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_smoke_controller_finish("SIGNATURE", "count=8")
+K2|scripts/game_main.gd|954|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"width": clampf(float(snapshot.get("width", 2.0)), 1.0, 8.0),
+K2|scripts/game_main.gd|1048|必改|R1 空间字段名（region_size／tile_size）|P18|path = PackedVector2Array([fake_attacker.global_position + Vector2(-80, 20), \
+K2|scripts/game_main.gd|1143|不改|R6 只命中 P16 泛数字档・无空间语义|P16|and main_source.contains("tint := Color(0.8, 0.45, 1.0), attack_id := \"\") -> void:"), "explode/spawn 可选 attack id")
+K2|scripts/game_main.gd|1145|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var declared := 16
+K2|scripts/game_main.gd|1178|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 命令不带 SMOKE_V12 ⇒ 整段跳过 ⇒ 三条探针对现网的同步语义与 declared=64 逐字不变（SPR44 前是 58）。
+K2|scripts/game_main.gd|1238|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|var idx: int = clampi(spr.frame, 0, sf.get_frame_count(spr.animation) - 1)
+K2|scripts/game_main.gd|1273|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|return "variant=%s 帧图=%s 帧图尺=%s centered=%s scale=%s mod=%s rot=%.1f 动画=%s/帧=%d/prog=%.4f/playing=%s pos=%s rect=%s" % [
+K2|scripts/game_main.gd|1275|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|str(spr.centered), spr.scale, spr.modulate, spr.rotation, String(spr.animation), spr.frame,
+K2|scripts/game_main.gd|1331|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_tr_assert(Data.CAMPAIGN_SIGNATURES.size() == 8, "D3 签名表恰 8 键")
+K2|scripts/game_main.gd|1351|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_tr_assert(scanned == 8, "V-06 单源闸真扫满 8 份源（⛔ 空跑）")
+K2|scripts/game_main.gd|1399|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# (d)｜s514 D-8 承重腿（替换 s512 D-1 的错误代理）：同一个物理节点、同 id、同 amount 9.0、同武器族、同帧，唯一自变量＝space。
+K2|scripts/game_main.gd|1486|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08,P10|print("[SMOKE-V12] CAL frame=%d seed=%d fps=pinned60 delta_smoothing=disable window=300 viewport=%s zoom=%.1f hud=%s ‖ 靶 %s ‖ cam=%s offset=%s trauma=%.3f autopilot=%s 
+K2|scripts/game_main.gd|1496|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|var v12_anim_a := "%d/%.4f" % [v12_t.sprite.frame, v12_t.sprite.frame_progress]
+K2|scripts/game_main.gd|1500|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|var v12_anim_b := "%d/%.4f" % [v12_t.sprite.frame, v12_t.sprite.frame_progress]
+K2|scripts/game_main.gd|1507|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|print("[SMOKE-V12] RECT frame=%d rect首测=%s 复测(6帧后)=%s 相等=%s ‖ 动画帧首/末=%s/%s 不动=%s ‖ 裁片=%d,%d,%d,%d 装得进画框=%s ‖ trace_label rect=%s 文本=%s ‖ viewport=%s" % [
+K2|scripts/game_main.gd|1513|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_tr_assert(v12_rect_a.size.x >= 8.0 and v12_rect_a.size.y >= 8.0 and v12_rect_a == v12_rect_b \
+K2|scripts/game_main.gd|1539|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|print("[SMOKE-V12] HIT#%d id=%s frame=%d feel=%s target=%s hp %.1f->%.1f delta=%.1f 伤害数字+%d ‖ %s" % [
+K2|scripts/game_main.gd|1555|不改|R6 只命中 P16 泛数字档・无空间语义|P16|while _smoke_frame < int(v12_lab_frames[v12_j]) - 8:
+K2|scripts/game_main.gd|1567|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|print("[SMOKE-V12] HUDLEG#%d id=%s frame=%d feel=%s label_text=%s label_pos=%s label_alpha=%.3f label_rect=%s ‖ %s" % [
+K2|scripts/game_main.gd|1577|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|print("[SMOKE-V12] RESTORE frame=%d hud=%s autopilot=%s locked=%s spawn_cd=%.1f ‖ 钉帧读数=%s ‖ feel=%s ‖ deltas=%s ‖ 伤害数字增量=%s ‖ rect首/6帧后/216帧=%s/%s/%s 全程不动=%s" % [
+K2|scripts/game_main.gd|1623|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 站点 57 处，V-06 那条在 8 元素 for 里 ⇒ 实跑 64 遍；V-12 像素腿只在 SMOKE_V12 下再叠 3 遍（硬上界 67）
+K2|scripts/game_main.gd|1624|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var declared := 64 + v12_extra
+K2|scripts/game_main.gd|1659|不改|R6 只命中 P16 泛数字档・无空间语义|P16|and absf(float(e0._stun_t) - 4.8) < 0.001, "B2 定身＝24 拍＝4.8 秒")
+K2|scripts/game_main.gd|1716|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_tb_assert(absf(_trace_beat_seconds(TABOO_STUN_BEATS) - 4.8) < 0.001, "B8 拍换算只经 _trace_beat_seconds 一处")
+K2|scripts/game_main.gd|1757|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_ic_assert(absf(_trace_beat_seconds(60) - 12.0) < 0.001 and absf(_trace_beat_seconds(24) - 4.8) < 0.001, "C1 拍→秒折算")
+K2|scripts/game_main.gd|1838|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 用于「解锁档 vs 默认档」的第 2 层及以后地图逐字比对（规格 §8.E）
+K2|scripts/game_main.gd|1871|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_oath_counters = {}   # Sprint 16 A/B：誓约计数与抉择链按局归零
+K2|scripts/game_main.gd|1926|不改|R6 只命中 P16 泛数字档・无空间语义|P16|update_floor_sign()   # Sprint 16 C：层签刷新（modifier/calamity/theme roll 全完成后、进房前——零 rng 顺序改动）
+K2|scripts/game_main.gd|2129|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# S27：施加瞬间快照主题 rule（clear 只读它）。🔴 必须经 Data 主题派生函数（内部 4+((n-4)%8)，
+K2|scripts/game_main.gd|2156|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# SPR44 裁-112／V-14／A-07：系数平 0.7（回蓝 8 × 0.7 = 5.6）。
+K2|scripts/game_main.gd|2200|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 打印纪律（实施单 §5.1）：Dev.check 只在失败时打印（dev_log.gd:29-32），[ERR]=0 不构成执行证明——
+K2|scripts/game_main.gd|2235|不改|R6 只命中 P16 泛数字档・无空间语义|P16|[8, "scarce_ore"],    # magma×残响枯竭: 0.7→…→0.5（每火 tick −0.05，下限 0.5）——重
+K2|scripts/game_main.gd|2291|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    （回蓝 8 × 0.7 = 5.6，V-14／A-07 逐字钉）。此处**改值不删格**——「灾祸施加一个确定系数」
+K2|scripts/game_main.gd|2403|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 段2 的换层增量必须让 rule 真的改变（4→5 / 7→8 / 8→9 / 10→11 / 11→12）；🔴 禁用 4→12（回卷后 rule 相同，写错也能蒙过）
+K2|scripts/game_main.gd|2518|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ④c 零分支扫描（27 格）：32 格 − 5 变体格（A 4 常数 + B 1 时变）。
+K2|scripts/game_main.gd|2522|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    （⚠️ 本注释上一轮就是这么静默过期的：旧注写「26 含 13 号格」，而 13 号位属 SPR27 的 8 变体格
+K2|scripts/game_main.gd|2593|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.floor_num = 8
+K2|scripts/game_main.gd|2600|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.floor_num = 8
+K2|scripts/game_main.gd|2610|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_ct_assert(Data.FLOOR_THEMES.size() == 8, "⑤6 FLOOR_THEMES.size()==8（常量自比较）", Data.FLOOR_THEMES.size(), 8)
+K2|scripts/game_main.gd|2734|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.floor_num = 8
+K2|scripts/game_main.gd|2763|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ③B#8 magma×scarce_ore：0.7→0.65→…→0.5（每火 tick −0.05，下限 0.5）
+K2|scripts/game_main.gd|2765|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.floor_num = 8
+K2|scripts/game_main.gd|2792|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.floor_num = 8
+K2|scripts/game_main.gd|2800|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- ⑧ 离压回落（8）：_mod_*=1.0 → pressure 顶到 1.3/1.5 → 各目标层回落（每条双值 and 链）----
+K2|scripts/game_main.gd|2803|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f in [4, 5, 6, 7, 8, 9, 10, 11]:
+K2|scripts/game_main.gd|2873|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("rusher", 1, 8)
+K2|scripts/game_main.gd|2881|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("echo", 1, 8)
+K2|scripts/game_main.gd|2890|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("echo", 1, 8)
+K2|scripts/game_main.gd|2898|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("echo", 1, 8)
+K2|scripts/game_main.gd|2910|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("rusher", 1, 8)
+K2|scripts/game_main.gd|2916|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("echo", 1, 8)
+K2|scripts/game_main.gd|2923|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("echo", 1, 8)
+K2|scripts/game_main.gd|2929|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s13.setup("echo", 1, 8)
+K2|scripts/game_main.gd|3202|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## ---------------- Sprint 32：圣所随地形改写探针（SMOKE_S32_SHRINE） ----------------
+K2|scripts/game_main.gd|3446|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# D1 同 key 两次派生逐字相同，且 8 坐标互不全同（三靶各）
+K2|scripts/game_main.gd|3468|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# D2 零 Game.rng 消费（8 主题 × 1681 派生前后 seed/state 逐字不变）
+K2|scripts/game_main.gd|3505|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# D4 hash#0 逐字不动（T3 vein 8 坐标 offers[0] == 复算 pr[stable_hash(key#0)%2]）
+K2|scripts/game_main.gd|3521|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_s32_assert(d4_ok == 8, "D4 hash#0逐字不动", "%d/8" % d4_ok, "8/8（pr.size=%d）" % pr4.size())
+K2|scripts/game_main.gd|3528|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f5 in [4, 5, 6, 7, 8, 9, 10, 11, 14]:
+K2|scripts/game_main.gd|3901|不改|R6 只命中 P16 泛数字档・无空间语义|P16|player.crit_chance = minf(player.crit_chance + 0.2, 0.8)
+K2|scripts/game_main.gd|4079|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 8 项解锁物的效果自测：直接走 apply 分支 + 武器行为标志，验证效果真的落地
+K2|scripts/game_main.gd|4509|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 首领层判定（Sprint 11 B）：每个 8 主题周期的最后一层生成棱镜守望者
+K2|scripts/game_main.gd|4511|不改|R6 只命中 P16 泛数字档・无空间语义|P16|return n > 4 and (n - 4) % 8 == 7
+K2|scripts/game_main.gd|4514|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 主权层判定（Sprint 12 C）：每 16 层一次，与守望者（每 8 层）错开；命中时 Boss 房生成熔潮主宰
+K2|scripts/game_main.gd|4516|必改|R1 空间算术含尺度字面量|P15,P16|return n > 4 and (n - 4) % 16 == 15
+K2|scripts/game_main.gd|4519|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## Sprint 15 A：第三 Boss 层（F2 解绑）——每 32 层一次，落在首领层且避开主权层
+K2|scripts/game_main.gd|4520|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P15,P16|## （23%8=7 是 warden 层、23%16=7≠15 非 sovereign）；纯函数零 rng。命中 n=27/59…
+K2|scripts/game_main.gd|4522|不改|R6 只命中 P16 泛数字档・无空间语义|P16|return n > 4 and (n - 4) % 32 == 23
+K2|scripts/game_main.gd|4551|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## Sprint 16 C：层签刷新（纯只读拼装——主题 name+mark + 灾祸名或「无」，恰好 2 项默认）。
+K2|scripts/game_main.gd|4658|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if Game.floor_num == 8: return "wd_cinnifuse"
+K2|scripts/game_main.gd|4686|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|return Vector2(ARENA_W, ARENA_H) * TILE * 0.5
+K2|scripts/game_main.gd|4776|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 15 A：第三 Boss 层（每 32 层收尾）——优先链最高：third > sovereign > warden > 常规
+K2|scripts/game_main.gd|4785|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 主权层（每 16 层）：熔潮主宰优先（与守望者错开，Sprint 12 C）
+K2|scripts/game_main.gd|4803|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 首领层（每 8 主题周期收尾）：棱镜守望者取代常规 Boss，
+K2|scripts/game_main.gd|4856|不改|R6 只命中 P16 泛数字档・无空间语义|P16|drop_pickup(_arena_center() + Vector2(26, 6), "diamond", 8)
+K2|scripts/game_main.gd|4889|不改|R6 只命中 P16 泛数字档・无空间语义|P16|drop_pickup(_arena_center() + Vector2(30, 0), "diamond", 8)
+K2|scripts/game_main.gd|4909|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|player.position = clamp_to_arena(_arena_center() - Vector2(arrive_dir) * Vector2(ARENA_W, ARENA_H) * TILE * 0.36)
+K2|scripts/game_main.gd|5016|不改|R6 只命中 P16 泛数字档・无空间语义|P16|update_floor_sign()   # Sprint 16 C：层签刷新（本路径 roll 在进房后——roll 完成后补刷，零 rng 顺序改动 §4.2）
+K2|scripts/game_main.gd|5169|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|clampf(p.x, 24.0, ARENA_W * TILE - 24.0),
+K2|scripts/game_main.gd|5170|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|clampf(p.y, 24.0, ARENA_H * TILE - 24.0))
+K2|scripts/game_main.gd|5191|必改|R1 空间字段名（region_size／tile_size）|P07,P17|ts.tile_size = Vector2i(TILE, TILE)
+K2|scripts/game_main.gd|5197|必改|R1 空间字段名（region_size／tile_size）|P03,P07|src.texture_region_size = Vector2i(TILE, TILE)
+K2|scripts/game_main.gd|5209|必改|R1 空间算术含尺度字面量|P16,P18|Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)]))
+K2|scripts/game_main.gd|5259|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P07,P16|[Vector2i(0, -1), Vector2(mid_w * TILE + 8, 12)],
+K2|scripts/game_main.gd|5260|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P07,P16|[Vector2i(0, 1), Vector2(mid_w * TILE + 8, ARENA_H * TILE - 12)],
+K2|scripts/game_main.gd|5261|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P07,P16|[Vector2i(-1, 0), Vector2(12, mid_h * TILE + 8)],
+K2|scripts/game_main.gd|5262|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P07,P16|[Vector2i(1, 0), Vector2(ARENA_W * TILE - 12, mid_h * TILE + 8)],
+K2|scripts/game_main.gd|5313|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 避开正上/正下门口走廊，免得石柱堵住出门路线（12 点位：基础 8 + 藤蔓层备用 4）
+K2|scripts/game_main.gd|5317|必改|R1 空间字段名（region_size／tile_size）|P18|Vector2(-80, -176), Vector2(80, 176), Vector2(-240, -80), Vector2(240, -80),
+K2|scripts/game_main.gd|5376|必改|R1 空间算术含尺度字面量|P07,P11,P16|a.position = Vector2(c * TILE) + Vector2(16, 16)
+K2|scripts/game_main.gd|5385|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P07,P16|s.position = Vector2(i * TILE + 16, TILE + 16)
+K2|scripts/game_main.gd|5395|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P07,P16|var pos := Vector2(cell * TILE) + Vector2(8, 8)
+K2|scripts/game_main.gd|5396|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|if pos.distance_to(center) > 5 * TILE:
+K2|scripts/game_main.gd|5398|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P07,P16|return Vector2(5, 5) * TILE + Vector2(8, 8)
+K2|scripts/game_main.gd|5412|不改|R6 只命中 P16 泛数字档・无空间语义|P16|fade_layer.layer = 8
+K2|scripts/game_main.gd|5423|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P10|camera.zoom = Vector2(ZOOM, ZOOM)
+K2|scripts/game_main.gd|5426|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|camera.limit_right = ARENA_W * TILE
+K2|scripts/game_main.gd|5427|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|camera.limit_bottom = ARENA_H * TILE
+K2|scripts/game_main.gd|5436|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P10|_pcam.zoom = Vector2(ZOOM, ZOOM)  # pcam 会接管 Camera2D 的 zoom
+K2|scripts/game_main.gd|5448|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|mark.scale = Vector2(0.35, 0.35)
+K2|scripts/game_main.gd|5449|不改|R6 只命中 P16 泛数字档・无空间语义|P16|mark.modulate = Color(1.0, 0.25, 0.2, 0.8)
+K2|scripts/game_main.gd|5473|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|print("[SMOKE] spawned %s%s%s scale=%.2f" % [variant,
+K2|scripts/game_main.gd|5485|不改|R6 只命中 P16 泛数字档・无空间语义|P16|pk.position = clamp_to_arena(pos + Vector2(Game.rng.randf_range(-8, 8), Game.rng.randf_range(-8, 8)))
+K2|scripts/game_main.gd|5507|不改|R6 只命中 P16 泛数字档・无空间语义|P16|pk.position = clamp_to_arena(pos + Vector2(Game.fx_rng.randf_range(-8, 8), Game.fx_rng.randf_range(-8, 8)))
+K2|scripts/game_main.gd|5550|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var drops := mini(xp, 8)
+K2|scripts/game_main.gd|5584|不改|R6 只命中 P16 泛数字档・无空间语义|P16|add_shake(0.8)
+K2|scripts/game_main.gd|5614|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 拍＝answer_director.gd:8 的既有节拍单位（ECHO_BEAT_FRAMES=12 帧），⛔ 另立新时间单位
+K2|scripts/game_main.gd|5818|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|ex.scale = Vector2.ONE * (radius / 20.0)
+K2|scripts/game_main.gd|5836|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if pd < radius + 8.0:
+K2|scripts/game_main.gd|5838|不改|R6 只命中 P16 泛数字档・无空间语义|P16|player.apply_blast_push((player.global_position - pos).normalized() * 210.0 * (1.0 - pd / (radius + 8.0)))
+K2|scripts/game_main.gd|5851|不改|R6 只命中 P16 泛数字档・无空间语义|P16|tint := Color(0.8, 0.45, 1.0), attack_id := "") -> void:
+K2|scripts/game_main.gd|5856|不改|R6 只命中 P16 泛数字档・无空间语义|P16|tint := Color(0.8, 0.45, 1.0), attack_id := "", source_node: Node = null) -> void:
+K2|scripts/game_main.gd|5926|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var root := _new_k3_borrow_fx("trace", attack_id, row, to_pos, float(row["arc_deg"]), 8)
+K2|scripts/game_main.gd|5985|不改|R6 只命中 P16 泛数字档・无空间语义|P16|cloud.tick = 0.8
+K2|scripts/game_main.gd|6046|不改|R6 只命中 P16 泛数字档・无空间语义|P16|l.add_theme_font_size_override("font_size", 22 if crit else 16)
+K2|scripts/game_main.gd|6086|不改|R6 只命中 P16 泛数字档・无空间语义|P16|return -6.0 + linear_to_db(clampf(float(Game.settings.get("bgm", 0.8)), 0.001, 1.0))
+K2|scripts/game_main.gd|6109|不改|R6 只命中 P16 泛数字档・无空间语义|P16|tw.tween_property(_fx_rect, "color", Color(0.35, 0.45, 0.8, 0.22), 0.25)
+K2|scripts/game_main.gd|6308|不改|R6 只命中 P16 泛数字档・无空间语义|P16|oath_count("shrine_visits")   # Sprint 16 A：誓约计数（圣所常客/兼修并蓄）
+K2|scripts/game_main.gd|6335|不改|R6 只命中 P16 泛数字档・无空间语义|P16|oath_count("purify_used")   # Sprint 16 A：净化誓约计数
+K2|scripts/game_main.gd|6384|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 B：抉择链登记（offer 依时间序 + 代价类型分布——只增，局末落 last_run 平行字段）
+K2|scripts/game_main.gd|6393|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## ---------------- Sprint 16 A/B：地窖誓约 + 抉择回声（只读事件计数 + 局末画像） ----------------
+K2|scripts/game_main.gd|6486|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 封顶 8 < 12（共鸣契约价）：回流单靠自己换不到契约，必须继续打。
+K2|scripts/game_main.gd|6494|不改|R6 只命中 P16 泛数字档・无空间语义|P16|return 8
+K2|scripts/game_main.gd|6505|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 若不守这一条，玩家达成 S=3 后「永不再装印记」即可每局白拿 +8 且零风险 → 单向棘轮。
+K2|scripts/game_main.gd|6601|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|var pos := Vector2(ARENA_W * TILE * 0.5, 12)
+K2|scripts/game_main.gd|6603|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|Vector2i(0, 1): pos = Vector2(ARENA_W * TILE * 0.5, ARENA_H * TILE - 12)
+K2|scripts/game_main.gd|6604|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|Vector2i(-1, 0): pos = Vector2(12, ARENA_H * TILE * 0.5)
+K2|scripts/game_main.gd|6605|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|Vector2i(1, 0): pos = Vector2(ARENA_W * TILE - 12, ARENA_H * TILE * 0.5)
+K2|scripts/game_main.gd|6917|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 🔴 实测教训（首轮 8 条红）：⛔ 假定 SMOKE 局的乘区是 1.0——本文件 `_ready` 的烟雾台架在
+K2|scripts/game_main.gd|6919|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    于是 V-B1 的「阔刃一刀 1.8」实测 18.0、V-B6 的 0.54 实测 5.4。绝对伤害断言一律先把
+K2|scripts/game_main.gd|6940|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|pl.bullet_scale = float(s["bscale"])
+K2|scripts/game_main.gd|6978|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P09|# N-5（主理人核验 §九）：`mods` 用完**就地**还原。旧写法把 `bullet_scale=3.0` 一路留到探针末尾的
+K2|scripts/game_main.gd|7075|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|print("[SMOKE-MELEE] stats0 dmg_mult=%.3f bdmg=%.3f bscale=%.3f crit=%.2f boom=%s mbonus=%d capmult=%.2f auto=%s" % [
+K2|scripts/game_main.gd|7258|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# A＝被挥中的那只（暴击 3.6 ＋ 自家爆炸 2.16），B＝扇外 21px（只吃爆炸，衰减 1-0.4×21/42＝0.8）
+K2|scripts/game_main.gd|7270|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_ml_assert(_ml_close(float(hpB - eB.hp), 1.728), "D3 扇外第二只吃的爆炸伤（系数 0.6×衰减 0.8）",
+K2|scripts/game_main.gd|7456|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|##      从生产入口出发**造不出** V-S1 要的 8 个反例；
+K2|scripts/game_main.gd|7463|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|##    但「这 8 颗应当不可扫」的期望集在 `_SW_CASES` 里**逐条硬编码**——独立性由摆位方式保证；
+K2|scripts/game_main.gd|7537|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 主探针：S1 谓词 9／S2 扇区清理 11／S3 几何一致 8／S4 rng 守恒 9／S5 计数与配额 11／S6 不串味 4／S7 输入层 4
+K2|scripts/game_main.gd|7583|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ── S3｜几何一致（8 条）：清扫扇区必须**等于**伤害扇区，⛔ 另立第二套半径/半角常数 ──
+K2|scripts/game_main.gd|7680|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_sw_place(20.0, float(i) * 8.0 - 16.0)
+K2|scripts/game_main.gd|8034|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for i in 8:
+K2|scripts/game_main.gd|8064|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_pd_assert(64.0 > reach_b,
+K2|scripts/game_main.gd|8065|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"P5 几何前提：环盾半径 64 包住盾 reach %.0f ⇒「让路」是全让而不是漏颗（⛔ 当常识默认，写成断言）" % reach_b,
+K2|scripts/game_main.gd|8066|不改|R6 只命中 P16 泛数字档・无空间语义|P16|64.0 > reach_b, true)
+K2|scripts/game_main.gd|8190|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for i in 8:
+K2|scripts/game_main.gd|8312|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 🔴 本面钉的是「走 PARRY 分支的颗数＝1」＝A-2 里 k 的定义；⛔ 把 k 写成同帧敌弹总数（八向环会撑成 8，白嫖扇档）。
+K2|scripts/game_main.gd|8319|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for k8_i in 8:
+K2|scripts/game_main.gd|8339|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"%d/%d/%d" % [Player.block_count - k8_bl, k8_gone, 8 - k8_gone], "1/2/6")
+K2|scripts/game_main.gd|8340|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_pd_assert(kb.size() == 8 and k8_alive == 8 and k8_max_d <= k8_reach,
+K2|scripts/game_main.gd|8342|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"%d/%d/%.0f<=%.0f" % [kb.size(), k8_alive, k8_max_d, k8_reach], "8/8/18<=34")
+K2|scripts/game_main.gd|8410|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_write_codex_replay(prev_streak)   # Sprint 16 A/B + 23 B：誓约+抉择+连绩同一次写盘（防撕裂 T3；两次写盘为既定代价）
+K2|scripts/game_main.gd|8452|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|print("[DUMP] S %s pos=%s scale=%s mod=%s %s" % [n.get_parent().get_class(), n.global_position.round(), n.scale, n.modulate, info])
+K2|scripts/game_main.gd|8455|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|print("[DUMP] A %s pos=%s scale=%s anim=%s frames=%s" % [
+K2|scripts/game_main.gd|8612|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(_og_amount(3) == 8, "A04", "amount(3)=8", _og_amount(3), 8)
+K2|scripts/game_main.gd|8613|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(_og_amount(4) == 8, "A05", "amount(4)=8", _og_amount(4), 8)
+K2|scripts/game_main.gd|8614|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(_og_amount(99) == 8, "A06", "amount(99)=8", _og_amount(99), 8)
+K2|scripts/game_main.gd|8617|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var pts := [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+K2|scripts/game_main.gd|8618|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var want := [0, 0, 0, 3, 5, 8, 8, 8, 8, 8, 8, 8, 8]
+K2|scripts/game_main.gd|8628|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# A09：去重集合恰 {0,3,5,8}
+K2|scripts/game_main.gd|8634|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var set_ok := keys.size() == 4 and keys.has(0) and keys.has(3) and keys.has(5) and keys.has(8)
+K2|scripts/game_main.gd|8636|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(set_ok, "A09", "取值集合=={0,3,5,8}", str(keys), "[0, 3, 5, 8]")
+K2|scripts/game_main.gd|8670|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(Game.diamonds == 15, "B09", "7+8=15 叠加非覆盖", Game.diamonds, 15)
+K2|scripts/game_main.gd|8675|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(y10 - x10 == 8 and x10 >= 15, "B10", "purse Δ=8 且 X>=15",
+K2|scripts/game_main.gd|8676|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"X=%d Y=%d Δ=%d" % [x10, y10, y10 - x10], "X>=15 且 Δ=8")
+K2|scripts/game_main.gd|8733|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(Game.diamonds == 15, "C06", "daily=false 正常 +8", Game.diamonds, 15)
+K2|scripts/game_main.gd|8745|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# C09 不缓存：3 → 授予 8；改 1 → 再授予应为 3
+K2|scripts/game_main.gd|8749|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(Game.diamonds - after3 == 3, "C09", "改 streak=1 后 Δ=3（不留 8）",
+K2|scripts/game_main.gd|8801|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(polluted == 0 and a3a == 8 and a3b == 8, "F02", "同输入钉字面 8 且 amount 体内零全局引用",
+K2|scripts/game_main.gd|8802|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"a3a=%d a3b=%d polluted=%d" % [a3a, a3b, polluted], "8 且 8 且 0")
+K2|scripts/game_main.gd|8814|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(d1y - d1x == 8, "E01", "E2E 差值 +8", d1y - d1x, 8)
+K2|scripts/game_main.gd|8820|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(d2y - d2x == 8 and d2x >= 15, "E02", "purse Δ=8 且 X>=15",
+K2|scripts/game_main.gd|8821|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"X=%d Y=%d Δ=%d" % [d2x, d2y, d2y - d2x], "X>=15 Δ=8")
+K2|scripts/game_main.gd|8828|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_og_assert(d3y - d3x == 8, "E03", "barren 场景差值仍 8", d3y - d3x, 8)
+K2|scripts/game_main.gd|9341|不改|R6 只命中 P16 泛数字档・无空间语义|P16|f02_ok = false   # 一刀切复活，或退回「本层在不在账里」的存在性布尔（刀 M-8）——两负向面都要红
+K2|scripts/game_main.gd|9650|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# （与裁-236 #8 同根）。换算依据（本机实测、裁-251 要求写在门旁、⛔ 不猜）：idle:phys = 4291/1800
+K2|scripts/game_main.gd|9723|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    原先基线与首次查场同拍，于是「基线之后涨的那 8.0」没有任何一帧查得见。
+K2|scripts/game_main.gd|9724|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    实测坐实（`_tmp/spr44_b03diag/ling_d5.log`，同种子 8 连跑里唯一红的一次）：
+K2|scripts/game_main.gd|9725|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#      入窗 tracked=1 all=1 mana=0.0 → 第 0 帧 mana=8.0 tracked=0 all=0 → 全程 `清灵光0帧`（🔴 引的是 裁-184 停打该字段**之前**的历史串）
+K2|scripts/game_main.gd|9744|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 🔴 隔离面（首轮实测 mana 40→72＝+32＝4 颗灵光被吃）：探针把 autopilot 关掉只保证
+K2|scripts/game_main.gd|9746|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    命中 → `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(8)`（`pickup.gd:155`）。
+K2|scripts/game_main.gd|9767|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P09|# ⚠ 口径说明（实测，⛔ 推算）：烟雾台架 `Engine.time_scale = 2.0`（`game_main.gd:203`）而
+K2|scripts/game_main.gd|9826|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- #07 A-04 拾取 1 颗灵光 = +8 精确 ----
+K2|scripts/game_main.gd|9831|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_la(gone7 and is_equal_approx(player.mana, 58.0), "A-04 拾取灵光 +8",
+K2|scripts/game_main.gd|9842|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_la(gone8 and player.mana == 100.0, "B-04 95+8 封顶 100", "mana=%s ling_left=%s" % [player.mana, _ling_all_count()], "100.0")
+K2|scripts/game_main.gd|9894|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_la(mono12 and net12 <= -8.0, "V-07 40px 内吸附（严格递减且净靠近≥8px）",
+K2|scripts/game_main.gd|9895|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"%s 样本=%d 净=%s" % [str(d12), d12.size(), str(net12)], "≥3 样本 / 严格递减 / ≤-8.0")
+K2|scripts/game_main.gd|9932|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|and last.global_position.x <= ARENA_W * TILE - 24.0 and last.global_position.y <= ARENA_H * TILE - 24.0
+K2|scripts/game_main.gd|9934|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P07|"[24, %s] 内" % str([ARENA_W * TILE - 24.0, ARENA_H * TILE - 24.0]))
+K2|scripts/game_main.gd|9937|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- #16 A-03' 近战路径 `_swing()` 前后蓝量变化 = 0 ----
+K2|scripts/game_main.gd|9970|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 第 2 次红（mana 0.0→8.0）：只清灵光、不冻出怪，窗口里前段残留弹幕打死人 →
+K2|scripts/game_main.gd|9971|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(8)`，那是**掉落回蓝**，
+K2|scripts/game_main.gd|9981|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var b03_settle := 0   # 在途回蓝落地次数（实测 d5：入窗 1 颗 → 第 0 帧 mana=8.0 且场上 0 颗）
+K2|scripts/game_main.gd|10076|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P09|# 轮询面要先真跑过一拍：time_scale=2.0 下物理拍是渲染帧的 2 倍，只等 physics_frame 不保证跟手（同文件 :10035 首轮踩过）
+K2|scripts/game_main.gd|10156|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P09|# 冒烟下 `Engine.time_scale=2.0` ⇒ 物理帧率是渲染帧率的 2 倍，只等 1 个 physics_frame
+K2|scripts/game_main.gd|10175|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    仍然回蓝，于是"每帧清场"隔不干净。实测 #19 B-03 双跑第 2 次跑出 mana=8.0
+K2|scripts/game_main.gd|10263|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- C1：128×640／70 格有内容／10 格全透明 ----
+K2|scripts/game_main.gd|10269|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_y in 32:
+K2|scripts/game_main.gd|10270|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_x in 32:
+K2|scripts/game_main.gd|10271|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if f8_page.get_pixel(f8_c * 32 + f8_x, f8_r * 32 + f8_y).a > 0.0:
+K2|scripts/game_main.gd|10280|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_b1c := f8_page.get_width() == 128 and f8_page.get_height() == 640 and f8_filled == 70 and f8_empty == 10
+K2|scripts/game_main.gd|10282|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if not Dev.check(f8_b1c, "facing8", "C1 占位页 128×640・80 格中 70 有内容／10 全透明（实测 %d×%d 有内容=%d 全透明=%d）" % [f8_page.get_width(), f8_page.get_height(), f8_filled, f8_empty]):
+K2|scripts/game_main.gd|10289|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_x2 in 128:
+K2|scripts/game_main.gd|10310|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_ca := f8_page.get_region(Rect2i(0, f8_i * 128, 32, 32))
+K2|scripts/game_main.gd|10311|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_cb := f8_page.get_region(Rect2i(0, f8_j * 128, 32, 32))
+K2|scripts/game_main.gd|10324|必改|R2 网格／尺度常量定义|P16|var f8_cell := f8_page.get_region(Rect2i(0, f8_i2 * 128 + f8_m2 * 32, 32, 32))
+K2|scripts/game_main.gd|10328|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_yy in 32:
+K2|scripts/game_main.gd|10329|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_xx in 32:
+K2|scripts/game_main.gd|10348|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# C3-a 占位页腿＝回退路径的镜像轴（口径与旧文一字不动：32×32・%32 对齐・轴 16px・70 对）
+K2|scripts/game_main.gd|10349|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# C3-b 图集腿＝`hero_frames()` 实际帧的几何（region 128×128・%128 对齐・轴 64px・r3/r4 八格互不相同）
+K2|scripts/game_main.gd|10359|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_rx := f8_k * 32
+K2|scripts/game_main.gd|10360|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_ry := f8_row * 32
+K2|scripts/game_main.gd|10361|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if f8_rx % 32 != 0 or f8_ry % 32 != 0:
+K2|scripts/game_main.gd|10363|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_reg := f8_page.get_region(Rect2i(f8_rx, f8_ry, 32, 32))
+K2|scripts/game_main.gd|10364|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_m16 := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+K2|scripts/game_main.gd|10365|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_mr := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+K2|scripts/game_main.gd|10366|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_ya in 32:
+K2|scripts/game_main.gd|10367|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_xa in 32:
+K2|scripts/game_main.gd|10386|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if f8_at == null or f8_at.region.size != Vector2(128, 128) \
+K2|scripts/game_main.gd|10387|不改|R6 只命中 P16 泛数字档・无空间语义|P16|or int(f8_at.region.position.x) % 128 != 0 or int(f8_at.region.position.y) % 128 != 0:
+K2|scripts/game_main.gd|10390|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if int(f8_at.region.size.x) / 2 != 64:
+K2|scripts/game_main.gd|10392|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var f8_cr := Vector2i(int(f8_at.region.position.x) / 128, int(f8_at.region.position.y) / 128)
+K2|scripts/game_main.gd|10396|不改|R6 只命中 P16 泛数字档・无空间语义|P16|f8_cells[f8_cr] = f8_apage.get_region(Rect2i(f8_cr.x * 128, f8_cr.y * 128, 128, 128)) \
+K2|scripts/game_main.gd|10408|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"C3 本件量两件事・C3-a 占位页腿（回退路径）＝70 对 32×32 格对齐・格心镜像轴 16px 逐像素全等（实测对数=%d・%s）・C3-b 图集腿＝70 帧 region 128×128・%%128 对齐・轴 64px・r3/r4 用格 %d 枚两两不同（实测帧=%d・几何=%s・轴=%s）" % [
+K2|scripts/game_main.gd|10425|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- A1：8 个代表向量 → 8 个互不相同的正确朝向 ----
+K2|scripts/game_main.gd|10429|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_a in 8:
+K2|scripts/game_main.gd|10435|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if f8_seen.size() != 8:
+K2|scripts/game_main.gd|10438|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if not Dev.check(f8_a1, "facing8", "A1 八扇区映射：0/45/…/315° → right/downright/down/downleft/left/upleft/up/upright，8/8 命中且互不相同"):
+K2|scripts/game_main.gd|10441|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- A1b：8 条边界向量 ⇒ 归属确定（两次同结果）且落在该边界两侧扇区之一 ----
+K2|scripts/game_main.gd|10445|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_b in 8:
+K2|scripts/game_main.gd|10451|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if f8_g1 != f8_expect[f8_b] and f8_g1 != f8_expect[(f8_b + 1) % 8]:
+K2|scripts/game_main.gd|10459|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_bd in 8:
+K2|scripts/game_main.gd|10461|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if player._dir_to_facing(f8_bv2.rotated(deg_to_rad(1e-3))) != f8_expect[(f8_bd + 1) % 8]:
+K2|scripts/game_main.gd|10466|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if not Dev.check(f8_a1d, "facing8", "A1d 边界两侧各偏 0.001°（＝1.745e-5 rad）：顺时针侧＝顺时针下一扇区、逆时针侧＝上一扇区（8/8）"):
+K2|scripts/game_main.gd|10471|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_c2 in 8:
+K2|scripts/game_main.gd|10487|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for f8_d in 8:
+K2|scripts/game_main.gd|10500|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if not Dev.check(f8_a4, "facing8", "A4 翻转只由朝向决定（左三向 true）・停步与移动两来源同判 8/8"):
+K2|scripts/game_main.gd|10558|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- A2b：移动态（|v|＝100・> 阈值 8.0）22.5° 边界 ±3° 往返 20 次 ⇒ `_facing` 与 `sprite.flip_h` 各自变化 ≤2 ----
+K2|scripts/game_main.gd|10628|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 五条判据来源：§4-1 S1 在册＋512×768／S2 帧数 70＋回退在册・§4-2 S3 两类分级（**v5 §二 换档＝真 13／静 7**・静帧逐字点名）
+K2|scripts/game_main.gd|10655|不改|R6 只命中 P16 泛数字档・无空间语义|P16|s1 = a_img != null and a_img.get_width() == 512 and a_img.get_height() == 768
+K2|scripts/game_main.gd|10658|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"S1 图集在册＝%s・取到=%s・IHDR=%s（应为 512×768・来源 %s）" % [
+K2|scripts/game_main.gd|10676|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if at2 != null and at2.region.size == Vector2(128, 128):
+K2|scripts/game_main.gd|10683|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"S2 帧源＝图集（非占位回退）・70 帧全为 128×128 region・且已缓存＝%s（实测帧=%d・128 帧=%d）・取图失败时本条判红不退回" % [
+K2|scripts/game_main.gd|10688|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    v5 §二：die 行在 v3b 里 c0→c3 已是四张不同图 ⇒ 分级从「真 8／静 12」换成「**真 13／静 7**」
+K2|scripts/game_state.gd|23|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## R106 WP2b：深度 1 覆盖式输入缓冲，TTL 8 拍；主动遗物键从 Data.ACTIVE_RELICS 派生。
+K2|scripts/game_state.gd|24|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const R106_BUFFER_TTL := 8
+K2|scripts/game_state.gd|84|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var settings := {"master": 1.0, "bgm": 0.8, "sfx": 0.9, "shake": 1.0, "compact_hud": false,
+K2|scripts/game_state.gd|86|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 分辨率预设（16:9，与视口拉伸架构解耦——内容按 canvas_items 恒定 1280x720 逻辑分辨率缩放）
+K2|scripts/game_state.gd|123|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 音效池：8 个轮流占用；不受暂停影响（升级界面也能出声）
+K2|scripts/game_state.gd|134|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for i in 8:
+K2|scripts/game_state.gd|155|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P09|##   · `_physics_process` 恒 60.1 拍/真实秒（headless 且 `Engine.time_scale=2.0` 下仍不变），且每拍
+K2|scripts/game_state.gd|348|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_r106_buffer_assert(R106_BUFFER_TTL == 8, "TTL=8 拍")
+K2|scripts/game_state.gd|383|不改|R6 只命中 P16 泛数字档・无空间语义|P16|print("[SMOKE-R106-BUFFER] done checked=%d declared=%d failed=%d depth=1 ttl=8 same_beat=dedupe runtime=UNEXECUTED" % [
+K2|scripts/game_state.gd|426|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 A：誓约计数（满载而归）——只计获得，不因消费倒扣
+K2|scripts/game_state.gd|606|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 D：地窖低语——首发现播报（重复登记在上方 return，天然只播一次；查表未命中则静默）。
+K2|scripts/game_state.gd|760|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if k.length() != 8 or not k.is_valid_int():
+K2|scripts/game_state.gd|769|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 每步 32 位掩码（标准 FNV-1a）：无掩码时多字节键连乘溢入 64 位回绕区，跨版本行为不保证
+K2|scripts/game_state.gd|778|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## Sprint 17 C：本地榜读档规整（纯函数，坏档降级不崩）。只收 key 8 位数字、
+K2|scripts/game_state.gd|788|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if k.length() != 8 or not k.is_valid_int():
+K2|scripts/game_state.gd|941|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|p.pitch_scale = pitch
+K2|scripts/game_state.gd|947|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_sfx_pool[0].pitch_scale = pitch
+K2|scripts/hud.gd|69|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var _floor_sign_label: Label   # Sprint 16 C：层签（主题+灾祸常驻只读标签）
+K2|scripts/hud.gd|91|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_font_scale = [0.85, 1.0, 1.2][clampi(int(Game.settings.get("ui_font", 1)), 0, 2)]
+K2|scripts/hud.gd|131|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_mana_bar.custom_minimum_size = Vector2(170, 8)
+K2|scripts/hud.gd|172|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_banner.offset_top = 64.0
+K2|scripts/hud.gd|176|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_banner.add_theme_constant_override("outline_size", 8)
+K2|scripts/hud.gd|252|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_balance_label.add_theme_font_size_override("font_size", _fs(16))
+K2|scripts/hud.gd|259|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_unlock_label.add_theme_font_size_override("font_size", _fs(16))
+K2|scripts/hud.gd|265|不改|R6 只命中 P16 泛数字档・无空间语义|P16|retry.add_theme_font_size_override("font_size", _fs(16))
+K2|scripts/hud.gd|274|必改|R1 空间字段名（region_size／tile_size）|P11|to_menu.custom_minimum_size = Vector2(160, 36)
+K2|scripts/hud.gd|276|不改|R6 只命中 P16 泛数字档・无空间语义|P16|to_menu.add_theme_font_size_override("font_size", _fs(16))
+K2|scripts/hud.gd|282|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var ps := _overlay(root, "已暂停", Color(0.9, 0.8, 0.5))
+K2|scripts/hud.gd|288|不改|R6 只命中 P16 泛数字档・无空间语义|P16|p2.add_theme_font_size_override("font_size", _fs(16))
+K2|scripts/hud.gd|364|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_skill_bar.custom_minimum_size = Vector2(110, 8)
+K2|scripts/hud.gd|395|不改|R6 只命中 P16 泛数字档・无空间语义|P16|swap_hint.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
+K2|scripts/hud.gd|465|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_trace_label.add_theme_font_size_override("font_size", _fs(16))
+K2|scripts/hud.gd|516|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_trace_tw.parallel().tween_property(self, "_trace_lift", -8.0, 0.9)
+K2|scripts/hud.gd|523|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_trace_label.modulate = Color(0.95, 0.8, 0.4)
+K2|scripts/hud.gd|546|必改|R1 空间算术含尺度字面量|P11,P16|_modifier_icon.custom_minimum_size = Vector2(16, 16)
+K2|scripts/hud.gd|562|必改|R1 空间算术含尺度字面量|P11,P16|ri.custom_minimum_size = Vector2(16, 16)
+K2|scripts/hud.gd|575|不改|R6 只命中 P16 泛数字档・无空间语义|P16|row3.add_theme_constant_override("separation", 8)
+K2|scripts/hud.gd|594|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 C：层签常驻只读标签（主题+灾祸 2 项默认；set_room_info 同通道持久显示，不用 banner）
+K2|scripts/hud.gd|701|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## Sprint 16 C：层签（本层组合签常驻只读显示——主题+灾祸 2 项默认；纯文本零 rng）
+K2|scripts/hud.gd|751|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 秘密房/超级秘密房未炸开前不显示；颜色一律走 Data.room_color(kind)（坑 8）
+K2|scripts/hud.gd|850|必改|R1 空间算术含尺度字面量|P11,P16|t.custom_minimum_size = Vector2(16, 16)
+K2|scripts/hud.gd|862|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sb.set_content_margin_all(8)
+K2|scripts/hud.gd|921|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_combo.scale = Vector2(1.25, 1.25)
+K2|scripts/hud.gd|971|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_crystal_label.text = _crystal_line(picked, int(v)), 0, pay, 0.8)
+K2|scripts/menu.gd|105|不改|R6 只命中 P16 泛数字档・无空间语义|P16|left.add_theme_constant_override("separation", 16)
+K2|scripts/menu.gd|117|不改|R6 只命中 P16 泛数字档・无空间语义|P16|en.add_theme_font_size_override("font_size", 16)
+K2|scripts/menu.gd|121|不改|R6 只命中 P16 泛数字档・无空间语义|P16|rule.color = Color(0.95, 0.72, 0.32, 0.85)
+K2|scripts/menu.gd|181|不改|R6 只命中 P16 泛数字档・无空间语义|P16|foot.add_theme_color_override("font_color", Color(0.60, 0.58, 0.64))
+K2|scripts/menu.gd|204|不改|R6 只命中 P16 泛数字档・无空间语义|P16|row.add_theme_constant_override("separation", 8)
+K2|scripts/menu.gd|251|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for y in [64.0, 656.0]:
+K2|scripts/menu.gd|259|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sep.color = Color(0.92, 0.70, 0.34, 0.32)
+K2|scripts/menu.gd|267|不改|R6 只命中 P16 泛数字档・无空间语义|P16|r.color = Color(0.95, 0.72, 0.32, 0.17 - i * 0.026)
+K2|scripts/menu.gd|277|不改|R6 只命中 P16 泛数字档・无空间语义|P16|r2.color = Color(0.95, 0.72, 0.32, 0.15 - i * 0.023)
+K2|scripts/menu.gd|299|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sb.border_color = Color(0.95, 0.72, 0.32)
+K2|scripts/menu.gd|308|不改|R6 只命中 P16 泛数字档・无空间语义|P16|prs.bg_color = Color(0.44, 0.32, 0.14, 1.0)
+K2|scripts/menu.gd|426|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 A/B：誓约兑现 + 抉择回声（只读 last_run 平行字段，纯展示零数值）
+K2|scripts/menu.gd|507|不改|R6 只命中 P16 泛数字档・无空间语义|P16|head.add_theme_font_size_override("font_size", 16)
+K2|scripts/menu.gd|535|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 D：地窖低语展开（已发现条目附见痕手记，纯文本零 rng）。
+K2|scripts/menu.gd|537|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 每条自带句号可断句，分行后满格 10 条也不会黏成一坨（既有 themes 8 条同形态同步受益）
+K2|scripts/menu.gd|572|不改|R6 只命中 P16 泛数字档・无空间语义|P16|head.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
+K2|scripts/menu.gd|774|不改|R6 只命中 P16 泛数字档・无空间语义|P16|nm.add_theme_font_size_override("font_size", 16)
+K2|scripts/menu.gd|785|不改|R6 只命中 P16 泛数字档・无空间语义|P16|b.custom_minimum_size = Vector2(170, 32)
+K2|scripts/menu.gd|870|不改|R6 只命中 P16 泛数字档・无空间语义|P16|icon_rect.custom_minimum_size = Vector2(32, 32)
+K2|scripts/menu.gd|915|不改|R6 只命中 P16 泛数字档・无空间语义|P16|btn.custom_minimum_size = Vector2(86, 32)
+K2|scripts/menu.gd|986|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sub.add_theme_font_size_override("font_size", 16)
+K2|scripts/menu.gd|1012|不改|R6 只命中 P16 泛数字档・无空间语义|P16|bg.content_margin_top = 8
+K2|scripts/menu.gd|1013|不改|R6 只命中 P16 泛数字档・无空间语义|P16|bg.content_margin_bottom = 8
+K2|scripts/menu.gd|1046|不改|R6 只命中 P16 泛数字档・无空间语义|P16|val.add_theme_font_size_override("font_size", 16)
+K2|scripts/meta.gd|78|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"floor_bonus": 8,      # 每深入 1 层的额外奖励（按层数-1 计）
+K2|scripts/pickup.gd|20|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 直接绕过裁-128 的数值标定。所以灵光走自己的常量，⛔ 不读 `_player.magnet_radius`。
+K2|scripts/pickup.gd|22|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## SPR44 V-06：每颗灵光回蓝 8（灾祸 `scarce_ling` 生效时 ×0.7 = 5.6，见 game_main.ling_mult）
+K2|scripts/pickup.gd|23|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const LING_GAIN := 8.0
+K2|scripts/pickup.gd|40|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_layer = 32
+K2|scripts/pickup.gd|52|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_sprite.scale = Vector2(1.4, 1.4)
+K2|scripts/pickup.gd|59|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_sprite.scale = Vector2(1.3, 1.3)
+K2|scripts/pickup.gd|70|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_sprite.scale = Vector2(1.1, 1.1)
+K2|scripts/pickup.gd|80|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_sprite.scale = Vector2(0.6, 0.6)
+K2|scripts/pickup.gd|89|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_sprite.scale = Vector2(0.75, 0.75)
+K2|scripts/pickup.gd|96|不改|R6 只命中 P16 泛数字档・无空间语义|P16|circle.radius = 8.0
+K2|scripts/pickup.gd|149|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# SPR44 V-06：拾取 1 颗 +8；灾祸 scarce_ling 生效时 ×0.7 = 5.6（V-14／A-07）。
+K2|scripts/pickup.gd|182|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("secret", 0.8, -4.0)
+K2|scripts/pickup.gd|195|不改|R6 只命中 P16 泛数字档・无空间语义|P16|ex.setup("spark", 0.8)
+K2|scripts/player.gd|3|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## W：8 向移动 + 鼠标瞄准 + 双武器槽（Q 切换）+ 主动技能「极限过载」+ 遗物被动。
+K2|scripts/player.gd|11|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## SPR44 裁-106／裁-128：全局蓝条。float——灾祸 `scarce_ling` 下灵光回复是 5.6（8×0.7）。
+K2|scripts/player.gd|32|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## SPR44 裁-106／裁-128：全局蓝条。
+K2|scripts/player.gd|233|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 只有它 > 0，leaks=0 才不是「根本没人想切走」的空转（实施单禁止事项 16 点名的就是这种）。
+K2|scripts/player.gd|250|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_mask = 1 | 4 | 64
+K2|scripts/player.gd|261|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# hero128 接线锚点（SPR45 **v4 §三**・锚点三行逐字不许动）：图集每帧已归一化——身体水平中心 x=64・
+K2|scripts/player.gd|265|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sprite.offset = Vector2(-64, -118)
+K2|scripts/player.gd|267|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|sprite.scale = Vector2(_hero_scale(), _hero_scale())
+K2|scripts/player.gd|350|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## SPR44 裁-106／裁-128：回蓝。**封顶到上限，⛔ 不溢出**
+K2|scripts/player.gd|407|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("reload", 1.3, -8.0)
+K2|scripts/player.gd|570|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|var keep_frame := sprite.frame
+K2|scripts/player.gd|575|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|sprite.frame = mini(keep_frame, next_frames.get_frame_count(keep_animation) - 1)
+K2|scripts/player.gd|578|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|sprite.frame = 0
+K2|scripts/player.gd|630|必改|R1 空间算术含尺度字面量|P13,P16|var lim := Vector2(Game.main.ARENA_W, Game.main.ARENA_H) * 16.0
+K2|scripts/player.gd|631|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if global_position.x < 8.0 or global_position.y < 8.0 \
+K2|scripts/player.gd|632|不改|R6 只命中 P16 泛数字档・无空间语义|P16|or global_position.x > lim.x - 8.0 or global_position.y > lim.y - 8.0:
+K2|scripts/player.gd|706|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P07,P16|## 主角显示缩放双态（源格 128 现依 SPR45 **v4 §一·五**・此开关沿自上一代施工单、该单已由主理人删除）：128 vs 现网 `TILE=16`／`ZOOM=3.0` 是 8 倍差。
+K2|scripts/player.gd|734|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var d := (b - a + 8) % 8
+K2|scripts/player.gd|754|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var moving := velocity.length() > 8.0
+K2|scripts/player.gd|761|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_turn_t = 0.16
+K2|scripts/player.gd|764|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|sprite.speed_scale = 2.0 if _turn_t > 0.0 else 1.0
+K2|scripts/player.gd|771|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    只有拦截次数不为 0，leaks=0 才是证据而不是空转（实施单禁止事项 16）。
+K2|scripts/player.gd|791|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|sprite.frame = 0
+K2|scripts/player.gd|884|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|##    判据若跟实现共用一个变量，反证刀 P3 就会把判据一起删掉 ⇒ 假绿（禁止事项 16）。
+K2|scripts/player.gd|947|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|if sprite.frame > _sp_frame_max:
+K2|scripts/player.gd|948|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|_sp_frame_max = sprite.frame
+K2|scripts/player.gd|951|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P08|if _sp_last_frame >= 0 and sprite.frame >= _sp_last_frame:
+K2|scripts/player.gd|994|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|#    自动成立（实施单禁止事项 16 点名的就是这种）。所以先证明「想切走而被挡住」发生过。
+K2|scripts/player.gd|1017|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|print("[SMOKE-STANCE] 帧账：samples=%d mean_delta=%.4f（1/60=%.4f, time_scale=%.1f, FIXED_DT=%.4f）⇒ 单发预算 %.2f 帧  物理帧=%d  格：%d/%d  播到底=%d  拦截 idle/walk=%d/%d" % [
+K2|scripts/player.gd|1074|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var pitch := Game.fx_rng.randf_range(0.92, 1.1) * (0.8 if not heavy else 0.7)
+K2|scripts/player.gd|1075|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("melee_sw" if not heavy else "melee_heavy", pitch, -8.0 if not heavy else 0.0)
+K2|scripts/player.gd|1223|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# N3：⛔ Area2D、⛔ 新碰撞层/掩码（HP-5）——方向级变更会与 bullet.gd 的 layer 8/mask 1|4|64 打架。
+K2|scripts/player.gd|1384|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 且环盾半径 64 包住盾 reach 34 ⇒ 环盾开着时这里整面让路，这颗弹记给环盾，⛔ 既算盾反又算环盾摧毁。
+K2|scripts/player.gd|1428|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## ⛔ 改写成「同帧敌弹总数」：八向环 8 颗同帧入盾那一拍，实测＝1 颗走 PARRY＋1 颗走 BLOCK＋6 颗因负号冷却本拍不处理（证据面 P-K8 #81/#82），k 只能等于 1。
+K2|scripts/player.gd|1500|不改|R6 只命中 P16 泛数字档・无空间语义|P16|bomb.setup(global_position, target, 46.0 + 8.0 * bomb_level, 6.0 + 2.0 * bomb_level)
+K2|scripts/player.gd|1561|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.oath_count("dashes")   # Sprint 16 A：誓约计数（残影连闪）
+K2|scripts/player.gd|1566|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var n := 8
+K2|scripts/player.gd|1572|不改|R6 只命中 P16 泛数字档・无空间语义|P16|250.0 * bullet_speed_mult, dmg, 0, Color(1.0, 0.8, 0.4), 1.0, 0, 0.0, 0, 0)
+K2|scripts/player.gd|1616|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 环盾：旋转图标 + 半径 64 内摧毁敌弹（接触伤害豁免在 take_damage_from）
+K2|scripts/player.gd|1623|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if is_instance_valid(b) and b.global_position.distance_to(global_position) < 64.0:
+K2|scripts/player.gd|1637|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_relic_shield_orbit.z_index = 8
+K2|scripts/player.gd|1641|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|s.scale = Vector2(1.1, 1.1)
+K2|scripts/player.gd|1642|必改|R1 空间算术含尺度字面量|P04,P16|s.position = Vector2.from_angle(TAU * float(i) / 3.0) * 64.0
+K2|scripts/player.gd|1658|不改|R6 只命中 P16 泛数字档・无空间语义|P16|await get_tree().create_timer(0.8, true, true).timeout
+K2|scripts/player.gd|1714|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.oath_count("suffix_fires")   # Sprint 16 A：誓约计数（双持共鸣/兼修并蓄）——触发即计
+K2|scripts/player.gd|1748|不改|R6 只命中 P16 泛数字档・无空间语义|P16|await get_tree().create_timer(0.8, true, true).timeout
+K2|scripts/player.gd|1999|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Dev.check(int(Game.sigils["shards"]) == sh0 + 6 and Game.diamonds == 8, "shrine", "D: shard_pact 残响换碎片")
+K2|scripts/player.gd|2038|不改|R6 只命中 P16 泛数字档・无空间语义|P16|await get_tree().create_timer(0.8, true, true).timeout   # 圣所 autopick 已发、升级面板 autopick 未到
+K2|scripts/player.gd|2357|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## SMOKE_OATH / SMOKE_ECHO_CHAIN：地窖誓约 + 抉择回声断言（Sprint 16 A/B）
+K2|scripts/player.gd|2515|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## SMOKE_FLOOR_SIGN / SMOKE_FLAVOR：层签 + 地窖低语断言（Sprint 16 C/D，Sprint 18 B 扩展第二行）
+K2|scripts/player.gd|2606|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Dev.check(Data.FLAVOR.size() == 74, "flavor", "手记 74 条（全六类覆盖：29 敌+12 遗+8 词+8 题+7 Boss+10 圣所+10 tips 逐字件 S40-R12）")
+K2|scripts/player.gd|2848|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if _nav_last != Vector2.ZERO and global_position.distance_to(_nav_last) < 8.0:
+K2|scripts/player.gd|2924|不改|R6 只命中 P16 泛数字档・无空间语义|P16|dmg = maxi(1, int(round(dmg * 0.8)))
+K2|scripts/player.gd|2930|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.oath_count("shield_blocks")   # Sprint 16 A：誓约计数（盾未破身）
+K2|scripts/player.gd|2937|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.oath_count("hits_taken")   # Sprint 16 A：誓约计数（流血不退）
+K2|scripts/player.gd|2998|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.safe_delay(0.8, self, false, func() -> void: died.emit())
+K2|scripts/prop.gd|24|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 石柱与藤蔓全阻挡（layer 1：挡人挡弹挡虫）；桶/图腾仅挡人挡弹（layer 64）
+K2|scripts/prop.gd|25|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_layer = 1 if kind == "pillar" or kind == "vine" else (64 if solid else 0)
+K2|scripts/prop.gd|52|不改|R6 只命中 P16 泛数字档・无空间语义|P16|and p.global_position.distance_to(global_position) < 16.0:
+K2|scripts/prop.gd|74|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_sprite.modulate = Color(2.4, 1.8, 1.6)
+K2|scripts/prop.gd|95|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("die", 0.8, -8.0)
+K2|scripts/relics.gd|9|不改|R6 只命中 P16 泛数字档・无空间语义|P16|{"id": "fang", "name": "吸血獠牙", "desc": "击杀 8% 概率回复 1 生命", "icon": "relic_fang"},
+K2|scripts/relics.gd|16|不改|R6 只命中 P16 泛数字档・无空间语义|P16|{"id": "radar", "name": "六感警报", "desc": "无敌时间延长，移速 +8%", "icon": "relic_radar"},
+K2|scripts/secret_wall.gd|11|不改|R6 只命中 P16 泛数字档・无空间语义|P16|collision_layer = 64
+K2|scripts/secret_wall.gd|23|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_sprite.scale = Vector2(1.5, 1.0)
+K2|scripts/shop_stand.gd|40|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_icon.scale = Vector2.ONE
+K2|scripts/shop_stand.gd|45|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_icon.position = Vector2(0, -8)
+K2|scripts/shrine_panel.gd|105|不改|R6 只命中 P16 泛数字档・无空间语义|P16|flavor.add_theme_color_override("font_color", Color(0.62, 0.64, 0.70))
+K2|scripts/slug.gd|161|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|scale = Vector2.ONE
+K2|scripts/slug.gd|182|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|scale = Vector2.ONE * float(_cfg["scale"])
+K2|scripts/slug.gd|229|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|scale = Vector2.ONE * float(_cfg["scale"])
+K2|scripts/slug.gd|249|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|ic.scale = Vector2(0.7, 0.7)
+K2|scripts/slug.gd|292|必改|R1 空间算术含尺度字面量|P13,P16|or global_position.x > Game.main.ARENA_W * 16.0 - 20.0 \
+K2|scripts/slug.gd|293|必改|R1 空间算术含尺度字面量|P13,P16|or global_position.y > Game.main.ARENA_H * 16.0 - 20.0:
+K2|scripts/slug.gd|387|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+K2|scripts/slug.gd|442|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+K2|scripts/slug.gd|624|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var sway := dir.rotated(sin(_bob * float(_cfg.get("ai_sway", 3.2)) + _phase) * float(_cfg.get("ai_sway_amp", 0.8)))
+K2|scripts/slug.gd|639|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var cd: float = float(_cfg.get("ai_cd", 1.8))
+K2|scripts/slug.gd|640|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_shoot_cd = Game.rng.randf_range(cd, cd + 0.8)
+K2|scripts/slug.gd|650|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_shoot_cd = Game.rng.randf_range(cd, cd + 0.8)
+K2|scripts/slug.gd|651|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_fire_burst(dir, int(_cfg.get("ai_burst", 3)), float(_cfg.get("ai_spread", 0.16)))
+K2|scripts/slug.gd|659|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sprite.modulate = Color(1, 1, 1) if _prime_t % 8 > 4 else Color(2.0, 1.2, 0.6)
+K2|scripts/slug.gd|676|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("pickup", 1.6, -8.0)
+K2|scripts/slug.gd|698|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sprite.modulate = Color(2.0, 1.4, 1.4) if boss_variant else Color(1.8, 1.3, 1.3)
+K2|scripts/slug.gd|699|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("reload", 0.8, -6.0)
+K2|scripts/slug.gd|828|不改|R6 只命中 P16 泛数字档・无空间语义|P16|row_override["edge_tint"] = Color(0.8, 0.45, 1.0)
+K2|scripts/slug.gd|866|不改|R6 只命中 P16 泛数字档・无空间语义|P16|reach = float(row.get("radius", 24.0)) + 8.0
+K2|scripts/slug.gd|886|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("melee_hit", 1.0, -8.0)
+K2|scripts/slug.gd|937|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_move_with(to_pool.normalized(), 0.8)
+K2|scripts/slug.gd|965|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(-10, -28), Vector2(10, -16), Color(0.78, 0.95, 0.62), 2.0)
+K2|scripts/slug.gd|966|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(10, -28), Vector2(-10, -16), Color(0.78, 0.95, 0.62), 2.0)
+K2|scripts/slug.gd|968|必改|R1 空间算术含尺度字面量|P11,P16,P18|draw_rect(Rect2(Vector2(-8, -30), Vector2(16, 14)), Color(0.78, 0.95, 0.62), false, 2.0)
+K2|scripts/slug.gd|975|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(0, -32), Vector2(0, -12), Color(0.72, 0.9, 1.25), 2.0)
+K2|scripts/slug.gd|978|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(-10 + i * 8, -28 + i * 5), Vector2(-6 + i * 8, -20 + i * 5), Color(0.72, 0.9, 1.25), 1.5)
+K2|scripts/slug.gd|982|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_arc(Vector2(0, -22), 10.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 16, Color(1.0, 0.55, 0.2), 2.0)
+K2|scripts/slug.gd|985|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var mark := Color(0.95, 0.8, 0.95)
+K2|scripts/slug.gd|990|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_polyline(PackedVector2Array([Vector2(0, -28), Vector2(6, -22), Vector2(0, -16), Vector2(-6, -22), Vector2(0, -28)]), mark, 1.5)
+K2|scripts/slug.gd|992|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_arc(Vector2(0, -22), 6.0, 0.4, PI - 0.4, 8, mark, 1.5)
+K2|scripts/slug.gd|994|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(-6, -28), Vector2(6, -16), mark, 1.5)
+K2|scripts/slug.gd|995|不改|R6 只命中 P16 泛数字档・无空间语义|P16|draw_line(Vector2(6, -28), Vector2(-6, -16), mark, 1.5)
+K2|scripts/slug.gd|1031|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_summon_cd = 8.0
+K2|scripts/slug.gd|1040|不改|R6 只命中 P16 泛数字档・无空间语义|P16|for i in 8:
+K2|scripts/slug.gd|1041|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.main.spawn_enemy_bullet(global_position, dir.rotated(TAU * i / 8.0), 110.0, 2, Color(1.0, 0.45, 0.2))
+K2|scripts/slug.gd|1047|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Game.sfx("shoot", 0.5, -8.0)
+K2|scripts/slug.gd|1105|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# [S41-R99-V] 受击方向＝from_dir 入参既有面复用：sprite.scale 沿打击轴压扁 0.8、0.08s 与闪白同回调还原；⛔ 动 collision_shape；boss 只闪不扁。击退＝_knock += from_dir * knock_in（缺省 60.0＝老装备轨迹逐字不变）；⛔ apply_bla
+K2|scripts/slug.gd|1108|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P09,P16|sprite.scale = Vector2(0.8, 1.0)
+K2|scripts/slug.gd|1110|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P09,P16|sprite.scale = Vector2(1.0, 0.8)
+K2|scripts/slug.gd|1115|不改|R5 仅关键词命中・无尺度字面量・值由常量推导|P09|sprite.scale = Vector2.ONE)
+K2|scripts/slug.gd|1141|不改|R6 只命中 P16 泛数字档・无空间语义|P16|_r106_ai_assert(not _r106_segment_hits_for_probe(Vector2(50, 8), Vector2.ZERO, Vector2(100, 0), 7.0), "胶囊边界外侧不命中")
+K2|scripts/toxic_cloud.gd|7|不改|R6 只命中 P16 泛数字档・无空间语义|P16|var tick := 0.8
+K2|scripts/toxic_cloud.gd|39|待定|R4 关键词＋数字・但该数字是否＝像素尺度未证（需读赋值链）|P09,P16|s.scale = Vector2(0.28, 0.28) * (0.8 + i * 0.12)
+K2|scripts/trace_rank.gd|4|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## ⛔ 在任何第二处重算阶（实稿 §1.8／口径 V-06）——别的脚本只许调用本件。
+K2|scripts/turret.gd|8|不改|R6 只命中 P16 泛数字档・无空间语义|P16|Color(0.55, 0.62, 0.8),
+K2|scripts/turret.gd|86|不改|R6 只命中 P16 泛数字档・无空间语义|P16|from + dir * 8.0, dir, 230.0, TIER_DMG[tier], 1 if tier >= 3 else 0,
+K2|scripts/turret.gd|87|不改|R6 只命中 P16 泛数字档・无空间语义|P16|TIER_COLOR[tier], 0.8, 0, 1.4, 0, 0.0)
+K2|scripts/upgrade_panel.gd|70|不改|R6 只命中 P16 泛数字档・无空间语义|P16|sb.bg_color = Color(0.12, 0.11, 0.16, 0.97)
+K2|scripts/upgrade_panel.gd|78|不改|R6 只命中 P16 泛数字档・无空间语义|P16|vb.add_theme_constant_override("separation", 8)
+K2|scripts/upgrade_panel.gd|83|必改|R1 空间算术含尺度字面量|P01,P16|icon.custom_minimum_size = Vector2(64, 64)
+K2|scripts/upgrade_panel.gd|92|不改|R6 只命中 P16 泛数字档・无空间语义|P16|name_l.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
+K2|scripts/upgrades.gd|19|不改|R6 只命中 P16 泛数字档・无空间语义|P16|{"id": "dice", "name": "幸运骰", "desc": "暴击 +8%，掉落品质提升", "icon": "dice", "max": 3, "rarity": "common", "tag": "surv"},
+K2|scripts/validate.gd|506|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 A：誓约表与印记一一对应（锚点即装备印记）
+K2|scripts/validate.gd|514|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# Sprint 16 D：FLAVOR 覆盖三主题 Boss（防「表写了没接上」——文案不入分母/白名单）
+K2|scripts/validate.gd|763|不改|R6 只命中 P16 泛数字档・无空间语义|P16|if not (e is Dictionary) or String(e.get("key", "")).length() != 8 \
+K2|scripts/weapons.gd|9|不改|R6 只命中 P16 泛数字档・无空间语义|P16|const DROP_POOL := ["liechi","guanglei","fushe","ml_frostbite"]  # 「[S41-R99-D] DROP_POOL 3→4：+ml_frostbite；wd_cinnifuse 不入池、不走 BOSS_WEAPON（R99a §E 改道：_boss_weapon_drop
+K2|scripts/weapons.gd|14|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|## 形态集合（实稿 §3.8 表 ＋ §3.3/§3.6 两条裁定）：
+K2|scripts/weapons.gd|88|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"dmg": 0.8, "interval": 0.16, "count": 1, "spread": 0.0,
+K2|scripts/weapons.gd|106|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"ling_cost": 8,
+K2|scripts/weapons.gd|178|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"ling_cost": 8,
+K2|scripts/weapons.gd|200|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"life": 0.0, "explosive": 0.8,
+K2|scripts/weapons.gd|249|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# ---- SPR38 T-O：非弹幕形态族 6 条（数值取实稿 §3.2–§3.6 基准表，名字取 §3.8 原创命名表）----
+K2|scripts/weapons.gd|272|不改|R6 只命中 P16 泛数字档・无空间语义|P16|"mag": 7, "reload": 0.8,
+K2|scripts/weapons.gd|312|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# 「[S41-R99-W] 近战增量两支：寒髓杵·霜枝（ml_frostbite・melee・knock=55・slow_on_hit={0.5,1.0}）⇄燃符匣（wd_cinnifuse・wand・phase_boom={3,42.0,0.6}・dmg=2.60/interval=0.78 按 §C-8 校准式闭合）。icon 
+K2|scripts/weapons.gd|331|待定|注释行・是否随迁改写文字未有点单（⛔ 记「不改」会把腐烂的读数留在生产文件里）|P16|# [S41-R99-E] 定向掉落走 floor==8 守关 Boss 房早退（R99a §E-4），不入 BOSS_WEAPON⇒validate 反超闸与图鉴 surpass_note 均只遍历归属表，本把天然不在其作用域内；dmg/interval 维持 §C-8 校准式闭合（0.78×3.33≈2.60）。
+
+K2SUM|rows=602|必改=22|待定=146|不改=434|命中文件数=34
+K2SUM|词表原文|P01=Vector2\(\s*64・P02=Vector2i\(\s*64・P03=region_size・P04=\*\s*64\b・P05=/\s*64\b・P06=\bCELL・P07=\bTILE\b・P08=\bframe\b・P09=scale\s*=・P10=[Zz]oom・P11=Vector2\(\s*16・P12=Vector2i\(\s*16・P13=\*\s*16\b・P14=/\s*16\b・P15=%\s*16\b・P16=\b(8|16|32|64|128|256|512)\b・P17=tile_size・P18=Vector2\(\s*-\s*8
+
+K3|冻结表现读（⛔ 用单里的 34、⛔ 用 39，一律现读）
+K3|file=production/sprint-21/SPR21-FROZEN.md5|3ce6d326|2084 B|LF 39|CR 0|12-08 10:46:06
+K3|物理行数(含末行无换行)=40|非空行=39|.gd 结尾行=39|唯一路径=39
+K3|首枚=86c9466a751c0b932db142ae2626c891 *scripts/ally.gd|末枚=b80ef59d3b82c33f7e552dcf48d30d53 *scripts/weapons.gd
+K3|K2命中∩冻结=34 枚
+K3|FROZEN_HIT|scripts/ally.gd
+K3|FROZEN_HIT|scripts/answer_director.gd
+K3|FROZEN_HIT|scripts/assets.gd
+K3|FROZEN_HIT|scripts/attack_tell.gd
+K3|FROZEN_HIT|scripts/bomb.gd
+K3|FROZEN_HIT|scripts/boss.gd
+K3|FROZEN_HIT|scripts/boss3.gd
+K3|FROZEN_HIT|scripts/bullet.gd
+K3|FROZEN_HIT|scripts/crate.gd
+K3|FROZEN_HIT|scripts/data.gd
+K3|FROZEN_HIT|scripts/dev_overlay.gd
+K3|FROZEN_HIT|scripts/dungeon.gd
+K3|FROZEN_HIT|scripts/explosion.gd
+K3|FROZEN_HIT|scripts/faceless.gd
+K3|FROZEN_HIT|scripts/game_main.gd
+K3|FROZEN_HIT|scripts/game_state.gd
+K3|FROZEN_HIT|scripts/hud.gd
+K3|FROZEN_HIT|scripts/menu.gd
+K3|FROZEN_HIT|scripts/meta.gd
+K3|FROZEN_HIT|scripts/pickup.gd
+K3|FROZEN_HIT|scripts/player.gd
+K3|FROZEN_HIT|scripts/prop.gd
+K3|FROZEN_HIT|scripts/relics.gd
+K3|FROZEN_HIT|scripts/secret_wall.gd
+K3|FROZEN_HIT|scripts/shop_stand.gd
+K3|FROZEN_HIT|scripts/shrine_panel.gd
+K3|FROZEN_HIT|scripts/slug.gd
+K3|FROZEN_HIT|scripts/toxic_cloud.gd
+K3|FROZEN_HIT|scripts/trace_rank.gd
+K3|FROZEN_HIT|scripts/turret.gd
+K3|FROZEN_HIT|scripts/upgrade_panel.gd
+K3|FROZEN_HIT|scripts/upgrades.gd
+K3|FROZEN_HIT|scripts/validate.gd
+K3|FROZEN_HIT|scripts/weapons.gd
+K3|K2命中但不在冻结表=0 枚
+
+K3E1|SMOKE_META_FINGERPRINT 构成本文（逐字・±22 行）・判「含不含尺寸／图集项」
+K3E1|锚|scripts/game_main.gd:1840|if OS.get_environment("SMOKE_META_FINGERPRINT") == "":
+K3E1|   1818|		taboo_ids.append(String(keep))
+K3E1|   1819|	_taboo_memory_floor = floor_save
+K3E1|   1820|	_spawn_cd = spawn_save
+K3E1|   1821|	trace_events = 0
+K3E1|   1822|	trace_last_feel = ""
+K3E1|   1823|	trace_last_target = ""
+K3E1|   1824|	var declared := 26
+K3E1|   1825|	print("[SMOKE-INCENSE] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d sight=%.0f scatter=%.0f trace_events=%d" % [
+K3E1|   1826|		_ic_checked, declared, _ic_failed, int(Game.rng.seed), int(Game.rng.state), INCENSE_SIGHT_RADIUS, INCENSE_SCATTER_RADIUS, trace_events])
+K3E1|   1827|
+K3E1|   1828|# ---------------- 地牢流转 ----------------
+K3E1|   1829|
+K3E1|   1830|## 每层地图的派生 rng：种子只由 (run_seed, 层号) 决定
+K3E1|   1831|func _floor_rng(floor_num: int) -> RandomNumberGenerator:
+K3E1|   1832|	var r := RandomNumberGenerator.new()
+K3E1|   1833|	r.seed = int(hash("%d:%d" % [Game.run_seed, floor_num]))
+K3E1|   1834|	return r
+K3E1|   1835|
+K3E1|   1836|
+K3E1|   1837|## SMOKE 探针：每层地图指纹（房间坐标集 + 房型序列）
+K3E1|   1838|## 用于「解锁档 vs 默认档」的第 2 层及以后地图逐字比对（规格 §8.E）
+K3E1|   1839|func _smoke_fingerprint(floor_num: int) -> void:
+K3E1|   1840|	if OS.get_environment("SMOKE_META_FINGERPRINT") == "":
+K3E1|   1841|		return
+K3E1|   1842|	if dungeon == null:
+K3E1|   1843|		return
+K3E1|   1844|	var coords: Array = []
+K3E1|   1845|	for c in dungeon.rooms.keys():
+K3E1|   1846|		coords.append(c)
+K3E1|   1847|	coords.sort_custom(func(a, b): return str(a) < str(b))
+K3E1|   1848|	var rooms_s: Array = []
+K3E1|   1849|	var kinds_s: Array = []
+K3E1|   1850|	for c in coords:
+K3E1|   1851|		rooms_s.append(str(c))
+K3E1|   1852|		kinds_s.append(String(dungeon.rooms[c].get("kind", "?")))
+K3E1|   1853|	print("[SMOKE-META] fingerprint floor=%d rooms=%s kinds=%s" % [
+K3E1|   1854|		floor_num, ",".join(rooms_s), ",".join(kinds_s)])
+K3E1|   1855|
+K3E1|   1856|func start_run() -> void:
+K3E1|   1857|	# 局内状态归零：残响 / 击杀 / 升级已选次数 / 里程碑。
+K3E1|   1858|	# 必须早于 _roll_modifier()，否则 barren 因子的开局 +10 残响会被清零。
+K3E1|   1859|	Game.reset()
+K3E1|   1860|	Upgrades.reset()
+K3E1|   1861|	_run_settled = false
+K3E1|   1862|	campaign_complete = false
+
+K3DECL|探针 declared 计数原文（判「是否含图集条目数」）
+K3DECL|scripts/game_main.gd:262|var bl_declared := 7
+K3DECL|scripts/game_main.gd:306|print("[SMOKE-S43-BELL] done checked=%d declared=%d failed=%d old_name_hits=%d self_consistent=%s" % [
+K3DECL|scripts/game_main.gd:307|bl_checked, bl_declared, bl_failed, bl_old_hits, str(bl_checked == bl_declared)])
+K3DECL|scripts/game_main.gd:459|## ⛔ 不计进任何 `declared`（`ad_declared` 恒 8、`_LING_DECLARED` 恒 21）——护栏不是被测对象。
+K3DECL|scripts/game_main.gd:487|# 裁-245 门前提断言（⛔ 不占 `ad_declared` 计数——它是护栏、不是被验断言；那条恒为 8）：
+K3DECL|scripts/game_main.gd:504|var ad_declared := 8
+K3DECL|scripts/game_main.gd:546|print(("[SMOKE-S43-AUDIO] done checked=%d declared=%d failed=%d missing_hits=%d missing_keys=%s "
+K3DECL|scripts/game_main.gd:549|ad_checked, ad_declared, ad_failed, Game.sfx_missing_hits, str(Game.sfx_missing_keys),
+K3DECL|scripts/game_main.gd:553|Engine.time_scale, _smoke_frame, str(ad_checked == ad_declared)])
+K3DECL|scripts/game_main.gd:1090|var declared := 42
+K3DECL|scripts/game_main.gd:1091|print("[SMOKE-R106-TELL] done checked=%d declared=%d failed=%d shapes=5 phase=windup/active/recovery-metadata rng=unchanged" % [
+K3DECL|scripts/game_main.gd:1092|_r106_tell_checked, declared, _r106_tell_failed])
+K3DECL|scripts/game_main.gd:1145|var declared := 16
+K3DECL|scripts/game_main.gd:1146|print("[SMOKE-R106-GUARD] done checked=%d declared=%d failed=%d manual_first=True special_auto=False runtime=UNEXECUTED" % [
+K3DECL|scripts/game_main.gd:1147|_r106_guard_checked, declared, _r106_guard_failed])
+K3DECL|scripts/game_main.gd:1171|var declared := 5
+K3DECL|scripts/game_main.gd:1172|print("[SMOKE-R106-BOSS] done checked=%d declared=%d failed=%d phase_runtime=UNEXECUTED pending=C-slice" % [
+K3DECL|scripts/game_main.gd:1173|_r106_boss_checked, declared, _r106_boss_failed])
+K3DECL|scripts/game_main.gd:1178|## 命令不带 SMOKE_V12 ⇒ 整段跳过 ⇒ 三条探针对现网的同步语义与 declared=64 逐字不变（SPR44 前是 58）。
+K3DECL|scripts/game_main.gd:1457|# ══ s514 D-7｜V-12 像素腿（env 闸门：现网 46 套 canon 命令不设 SMOKE_V12 ⇒ v12_extra=0 ⇒ declared 恒 58）══
+K3DECL|scripts/game_main.gd:1624|var declared := 64 + v12_extra
+K3DECL|scripts/game_main.gd:1625|print("[SMOKE-TRACE_RANK] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d flavor_size=%d" % [
+K3DECL|scripts/game_main.gd:1626|_tr_checked, declared, _tr_failed, int(Game.rng.seed), int(Game.rng.state), Data.FLAVOR.size()])
+K3DECL|scripts/game_main.gd:1728|var declared := 23
+K3DECL|scripts/game_main.gd:1729|print("[SMOKE-TABOO] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d stun_beats=%d codex_bosses=%d record_now=%d" % [
+K3DECL|scripts/game_main.gd:1730|_tb_checked, declared, _tb_failed, int(Game.rng.seed), int(Game.rng.state), TABOO_STUN_BEATS, codex_n, pl.record.size()])
+K3DECL|scripts/game_main.gd:1824|var declared := 26
+K3DECL|scripts/game_main.gd:1825|print("[SMOKE-INCENSE] done checked=%d declared=%d failed=%d rng.seed=%d rng.state=%d sight=%.0f scatter=%.0f trace_events=%d" % [
+K3DECL|scripts/game_main.gd:1826|_ic_checked, declared, _ic_failed, int(Game.rng.seed), int(Game.rng.state), INCENSE_SIGHT_RADIUS, INCENSE_SCATTER_RADIUS, trace_events])
+K3DECL|scripts/game_main.gd:2201|## 故入口无条件打印、每条断言伴随无条件 #NN 行、末尾 done checked=… 并自校验 checked==declared。
+K3DECL|scripts/game_main.gd:2210|const _CT_DECLARED := 105
+K3DECL|scripts/game_main.gd:2232|#       若作者要重设计三档变体，须连同 ③B 五段一起补回，`_CT_DECLARED` 再 +5。
+K3DECL|scripts/game_main.gd:2243|const _S31_DECLARED := 11   # 🔴 SPR44 裁-186 删 A2t（12 → 11，删除理由见 `grep -n "裁-186 删除 A2t"`）：它测的 toxic tick 递减分支已随 裁-176 删除 ⇒ 不递减也绿＝恒绿尺，⛔ 不是红了才删
+K3DECL|scripts/game_main.gd:2402|#    `_CT_DECLARED` 台账 `:2126-2131`、④c 标题括号注 `:2482`——改表时三处一起改，⛔ 漏一处就静默过期。
+K3DECL|scripts/game_main.gd:2526|# 🔴 扫描行用 scan 前缀分流，禁用 #NN（否则污染 checked==declared 自校验，门控永久假绿）
+K3DECL|scripts/game_main.gd:2590|#    连带删除 2 行 setup（v_magma / v_ice 再无读者）。断言数 −1，_CT_DECLARED 同步。
+K3DECL|scripts/game_main.gd:2756|# 🔴 SPR44 裁-176 删除 ③B f5×ammo 段1..段5（5 条，`_CT_DECLARED` 110 → 105）。
+K3DECL|scripts/game_main.gd:3063|Dev.check(_ct_checked == _CT_DECLARED, "cal_theme",
+K3DECL|scripts/game_main.gd:3064|"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_ct_checked, _CT_DECLARED])
+K3DECL|scripts/game_main.gd:3065|print("[SMOKE-CAL-THEME] done checked=%d declared=%d" % [_ct_checked, _CT_DECLARED])
+K3DECL|scripts/game_main.gd:3124|# 🔴 SPR44 裁-186 删除 A2t「ammo 真实 toxic tick 至0.5 仍报-30%」（`_S31_DECLARED` 12 → 11）。
+K3DECL|scripts/game_main.gd:3197|Dev.check(_s31_checked == _S31_DECLARED, "cal_theme_s31",
+K3DECL|scripts/game_main.gd:3198|"自校验失败: s31 checked(%d) != declared(%d)" % [_s31_checked, _S31_DECLARED])
+K3DECL|scripts/game_main.gd:3199|print("[SMOKE-CAL-THEME-S31] done checked=%d declared=%d" % [_s31_checked, _S31_DECLARED])
+K3DECL|scripts/game_main.gd:3205|const _S32_DECLARED := 19
+K3DECL|scripts/game_main.gd:3548|Dev.check(_s32_checked == _S32_DECLARED, "s32_shrine",
+K3DECL|scripts/game_main.gd:3549|"自校验失败: s32 checked(%d) != declared(%d)" % [_s32_checked, _S32_DECLARED])
+K3DECL|scripts/game_main.gd:3550|print("[SMOKE-S32-SHRINE] done checked=%d declared=%d" % [_s32_checked, _S32_DECLARED])
+K3DECL|scripts/game_main.gd:3558|const _SCL_DECLARED := 9
+K3DECL|scripts/game_main.gd:3852|Dev.check(_scl_checked == _SCL_DECLARED, "shrine_cal",
+K3DECL|scripts/game_main.gd:3853|"自校验失败: shrine_cal checked(%d) != declared(%d)" % [_scl_checked, _SCL_DECLARED])
+K3DECL|scripts/game_main.gd:3854|print("[SMOKE-SHRINE-CAL] done checked=%d declared=%d" % [_scl_checked, _SCL_DECLARED])
+K3DECL|scripts/game_main.gd:4102|#    并且**打印出来**：没有分母的 `checked=N declared=N` 只是把静默跳过换了个说法。
+K3DECL|scripts/game_main.gd:4337|#    连带：`_CT_TICK_CELLS` 删 `[5, "scarce_ling"]`、③B 删该格 5 段、`_CT_DECLARED` 110 → 105、
+K3DECL|scripts/game_main.gd:6827|## 🔴 卫生规则（主理人核验 §一，V-H #2）：`declared` 必须是**循环展开后的实数**，
+K3DECL|scripts/game_main.gd:6833|const _ML_DECLARED := 92   # SPR44 裁-164：原 94，删 C3 两条（规则已被裁-112 取消）
+K3DECL|scripts/game_main.gd:7446|Dev.check(_ml_checked == _ML_DECLARED, "melee",
+K3DECL|scripts/game_main.gd:7447|"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_ml_checked, _ML_DECLARED])
+K3DECL|scripts/game_main.gd:7448|print("[SMOKE-MELEE] done checked=%d declared=%d swings_total=%d draws_total=%d" % [
+K3DECL|scripts/game_main.gd:7449|_ml_checked, _ML_DECLARED, Player.melee_swings - s_swings, Player.melee_rng_draws - s_draws])
+K3DECL|scripts/game_main.gd:7461|##    ④`declared` 是循环展开后的实数（V-H #2），末尾自校验不等即红，⛔ 静默漏断言。
+K3DECL|scripts/game_main.gd:7466|const _SW_DECLARED := 56
+K3DECL|scripts/game_main.gd:7544|print("[SMOKE-SWEEP] UNEXECUTED done checked=0 declared=%d" % _SW_DECLARED)
+K3DECL|scripts/game_main.gd:7819|Dev.check(_sw_checked == _SW_DECLARED, "sweep",
+K3DECL|scripts/game_main.gd:7820|"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_sw_checked, _SW_DECLARED])
+K3DECL|scripts/game_main.gd:7821|print("[SMOKE-SWEEP] done checked=%d declared=%d swept_total=%d swings_total=%d draws_total=%d" % [
+K3DECL|scripts/game_main.gd:7822|_sw_checked, _SW_DECLARED, Player.bullets_swept - s_sweep,
+K3DECL|scripts/game_main.gd:7835|##    ④`declared` 是循环展开后的实数，末尾自校验不等即红，⛔ 静默漏断言（V-H #2）。
+K3DECL|scripts/game_main.gd:7839|const _PD_DECLARED := 83
+K3DECL|scripts/game_main.gd:7867|print("[SMOKE-PARRY] UNEXECUTED done checked=0 declared=%d" % _PD_DECLARED)
+K3DECL|scripts/game_main.gd:8373|Dev.check(_pd_checked == _PD_DECLARED, "parry",
+K3DECL|scripts/game_main.gd:8374|"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_pd_checked, _PD_DECLARED])
+K3DECL|scripts/game_main.gd:8375|print("[SMOKE-PARRY] done checked=%d declared=%d parry_total=%d block_total=%d absorbed_total=%d hp_restored=%s" % [
+K3DECL|scripts/game_main.gd:8376|_pd_checked, _PD_DECLARED, Player.parry_count - p_parry0,
+K3DECL|scripts/game_main.gd:8464|## 43 条断言，declared 字面量 43。每条后无条件打印 #NN + 实测值。
+K3DECL|scripts/game_main.gd:8472|const _OG_DECLARED := 43
+K3DECL|scripts/game_main.gd:8511|Dev.check(_og_checked == _OG_DECLARED, "oath_grant",
+K3DECL|scripts/game_main.gd:8512|"自校验失败: checked(%d) != declared(%d)" % [_og_checked, _OG_DECLARED])
+K3DECL|scripts/game_main.gd:8515|print("[SMOKE-OATH-GRANT] done checked=%d declared=%d" % [_og_checked, _OG_DECLARED])
+K3DECL|scripts/game_main.gd:9055|## 28 条断言，declared 字面量 28（S28 原 24 + S33 的 A01b/A02b/A04b + A07）。每条后无条件打印 #NN + 实测值 + ok= 字段
+K3DECL|scripts/game_main.gd:9063|const _PC_DECLARED := 28
+K3DECL|scripts/game_main.gd:9359|Dev.check(_pc_checked == _PC_DECLARED, "purify_cost",
+K3DECL|scripts/game_main.gd:9360|"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_pc_checked, _PC_DECLARED])
+K3DECL|scripts/game_main.gd:9361|print("[SMOKE-PURIFY-COST] done checked=%d declared=%d" % [_pc_checked, _PC_DECLARED])
+K3DECL|scripts/game_main.gd:9366|## 15 条断言，declared 字面量 15（A4 + B3 + C3 + D2 + G2 + H1）。批二式格式：每条无条件
+K3DECL|scripts/game_main.gd:9376|const _SB_DECLARED := 15
+K3DECL|scripts/game_main.gd:9598|Dev.check(_sb_checked == _SB_DECLARED, "start_buffer",
+K3DECL|scripts/game_main.gd:9599|"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_sb_checked, _SB_DECLARED])
+K3DECL|scripts/game_main.gd:9600|print("[SMOKE-START-BUFFER] done checked=%d declared=%d cfg_restored_bytes=%d" % [
+K3DECL|scripts/game_main.gd:9601|_sb_checked, _SB_DECLARED, cfg0.length()])
+K3DECL|scripts/game_main.gd:9607|## 末尾 done checked=N declared=N 自校验。⛔ 与 SMOKE_MELEE 同进程双跑（两条都要改武器槽与近战计数器）。
+K3DECL|scripts/game_main.gd:9614|const _LING_DECLARED := 21
+K3DECL|scripts/game_main.gd:9657|# checked= declared=` 缺失兜底——churn C-b 比的就是 done 行）。
+K3DECL|scripts/game_main.gd:9782|#       两扇隔离窗口口径一致；⛔ 仍只判「隔离失效」，与 #02 的产品红分得开（`_LING_DECLARED` 21 不变）。
+K3DECL|scripts/game_main.gd:10049|Dev.check(_ling_checked == _LING_DECLARED, "ling",
+K3DECL|scripts/game_main.gd:10050|"自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [_ling_checked, _LING_DECLARED])
+K3DECL|scripts/game_main.gd:10051|print("[SMOKE-LING] done checked=%d declared=%d idle_frames=%d d_physics=%d d_process=%d" % [
+K3DECL|scripts/game_main.gd:10052|_ling_checked, _LING_DECLARED, _LING_IDLE_FRAMES, idle_dx, idle_dp])
+K3DECL|scripts/game_main.gd:10055|#    放前面会污染 #01～#21 里以生存态与蓝量窗口为前提的判据。⛔ 不计进 `_LING_DECLARED`（那是被测
+K3DECL|scripts/game_main.gd:10056|#    规则的分母），本块自带 checked/declared 自校验。修复本体见 `hud.gd:810-812` 的轮询三行（方案乙）。
+K3DECL|scripts/game_main.gd:10070|var hpc := [0, 4]   # [checked, declared]——数组装计数：⛔ 不用成员计数器（那要在 9529 附近加 var，
+K3DECL|scripts/game_main.gd:10144|Dev.err("hpbar", "自校验失败: checked(%d) != declared(%d)——有断言被跳过或死数错" % [hpc[0], hpc[1]])
+K3DECL|scripts/game_main.gd:10145|print("[SMOKE-HP] done checked=%d declared=%d hp=%d max=%d" % [hpc[0], hpc[1], player.hp, player.max_hp])
+K3DECL|scripts/game_main.gd:10151|## 不新增断言（`_LING_DECLARED` 仍是 21），只多一次 `frame_post_draw` 等待。
+K3DECL|scripts/game_main.gd:10208|## SPR44 单C · 血条断言的打印/计数件（⛔ 不复用 `_la`：那会计进 `_LING_DECLARED` 的 21 条分母）。
+K3DECL|scripts/game_main.gd:10216|## 末行格式：[SMOKE-FACING8] done checked=N declared=N
+K3DECL|scripts/game_main.gd:10218|const F8_DECLARED := 21
+K3DECL|scripts/game_main.gd:10347|# ---- C3：🔴 拆成两腿量两件事（主理人 台账 §四十六 裁定・原 SPR45 v3 §三-1 那份单已物理删除）・仍只计 1 条（F8_DECLARED 不变）----
+K3DECL|scripts/game_main.gd:10622|Dev.check(f8_checked == F8_DECLARED, "facing8", "自校验失败: checked(%d) != declared(%d)" % [f8_checked, F8_DECLARED])
+K3DECL|scripts/game_main.gd:10623|print("[SMOKE-FACING8] done checked=%d declared=%d failed=%d a2_changes=%d" % [
+K3DECL|scripts/game_main.gd:10624|f8_checked, F8_DECLARED, f8_failed, f8_changes])
+K3DECL|scripts/game_main.gd:10627|## SPR45 **v4 §四**・hero128 图集接线探针（不与 facing8 混计・自有 declared/done 行）・原 v3 §三-3 那份单已物理删除
+K3DECL|scripts/game_main.gd:10630|const _HA_DECLARED := 5
+K3DECL|scripts/game_main.gd:10753|Dev.check(_ha_checked == _HA_DECLARED, "hero-atlas", "自校验失败: checked(%d) != declared(%d)" % [_ha_checked, _HA_DECLARED])
+K3DECL|scripts/game_main.gd:10754|print("[SMOKE-HERO-ATLAS] done checked=%d declared=%d failed=%d real=%d static=%d degenerate=%d static_names=%s" % [
+K3DECL|scripts/game_main.gd:10755|_ha_checked, _HA_DECLARED, _ha_failed, n_real, n_static, degenerate.size(), ",".join(static_names)])
+K3DECL|scripts/game_state.gd:382|var declared := 12
+K3DECL|scripts/game_state.gd:383|print("[SMOKE-R106-BUFFER] done checked=%d declared=%d failed=%d depth=1 ttl=8 same_beat=dedupe runtime=UNEXECUTED" % [
+K3DECL|scripts/game_state.gd:384|_r106_buffer_probe_checked, declared, _r106_buffer_probe_failed])
+K3DECL|scripts/player.gd:236|const _STANCE_DECLARED := 7
+K3DECL|scripts/player.gd:1007|Dev.check(checked == _STANCE_DECLARED, "stance",
+K3DECL|scripts/player.gd:1008|"自校验失败: checked(%d) != declared(%d)——有断言被跳过" % [checked, _STANCE_DECLARED])
+K3DECL|scripts/player.gd:1009|print("[SMOKE-STANCE] shots=%d len=%.4f window=%d moving_window=%d leaks=%d blocks(idle/walk)=%d/%d released=%d 死亡打断=%d 闩锁未结算=%d done checked=%d declared=%d" % [
+K3DECL|scripts/player.gd:1012|1 if _sp_pending else 0, checked, _STANCE_DECLARED])
+K3DECL|scripts/slug.gd:1154|var declared := 12
+K3DECL|scripts/slug.gd:1155|print("[SMOKE-R106-AI] done checked=%d declared=%d failed=%d geometry=segment-capsule once_per_target=yes runtime=UNEXECUTED" % [
+K3DECL|scripts/slug.gd:1156|_r106_ai_checked, declared, _r106_ai_failed])
+
+EXIT|0
+MANIFEST|出口刻=2026-12-09 16:29:31・耗时=0.22s

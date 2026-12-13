@@ -1,0 +1,37 @@
+V6-LAMP|L|n=168|bbox=[46, 22, 61, 35]|cx=53.2976|cy=28.5238
+V6-LAMP|R|n=164|bbox=[261, 22, 276, 35]|cx=268.5061|cy=28.3780
+V6-LAMP|symmetry|cx_L+cx_R=321.80|img_center=159.5|dx=1.40|bbox_bottom_L=35_R=35
+V6-DOOR|A(darkest_largest)|bbox=[129, 70, 190, 130]|n=3264|area=3782
+V6-DOOR|B(two_darkest_in_x_band)|bbox=[129, 70, 190, 159]|n=5058|area=5580
+V6-DOOR|lum_mean_A=17.8885|lum_mean_B=20.3585|full_p05=17.0110|full_mean=34.0129
+V6-WEB|rule=mask{#39322F,#332A28}∩y_top<100∩n>=20∩y_top>0|n_web=9|n_chain_excluded=2
+V6-WEB|0|bbox=[17, 40, 34, 70]|n=285|cx=25.66|cy=53.61
+V6-WEB|1|bbox=[287, 43, 303, 73]|n=295|cx=293.78|cy=57.17
+V6-WEB|2|bbox=[8, 68, 19, 79]|n=61|cx=14.23|cy=74.74
+V6-WEB|3|bbox=[298, 72, 319, 89]|n=118|cx=306.32|cy=79.87
+V6-WEB|4|bbox=[310, 80, 319, 87]|n=37|cx=314.97|cy=83.32
+V6-WEB|5|bbox=[6, 81, 14, 88]|n=24|cx=9.17|cy=85.38
+V6-WEB|6|bbox=[18, 82, 46, 99]|n=148|cx=29.26|cy=90.33
+V6-WEB|7|bbox=[274, 90, 298, 105]|n=175|cx=283.90|cy=98.21
+V6-WEB|8|bbox=[48, 95, 66, 102]|n=36|cx=57.44|cy=98.64
+V6-CHAIN|excluded|bbox=[268, 0, 269, 21]|n=37|cx=268.59
+V6-CHAIN|excluded|bbox=[52, 0, 54, 21]|n=24|cx=53.00
+V6-WEB|alt_readings|W1_39322F_only=8|W2_plus_332A28=11|W3_plus_2F2826=13(并入墙・不可用)
+V5-DOMAIN|proposal|HW=16|y_gap=2|height=40|frame_pad=2
+V5-DOMAIN|lamp_l|rect=[37, 37, 68, 76]|area=1280|usable=1280|obj_hits=0|NONE
+V5-DOMAIN|lamp_r|rect=[252, 37, 283, 76]|area=1280|usable=1280|obj_hits=0|NONE
+V5-DOMAIN|door_frame|rect=[127, 68, 192, 161]|area=6204|usable=624|obj_hits=2|door_A@[129, 70, 190, 130]+3782px;door_B@[129, 70, 190, 159]+5580px
+V4-BUDGET|R-set-1|L=[10, 76, 130]|R=[9, 71, 130]|rings_total=426|door_frame_1px_edges≈186|grand≈612|in_band=True
+V4-BUDGET|R-set-2|L=[40, 103, 149]|R=[37, 104, 145]|rings_total=578|door_frame_1px_edges≈186|grand≈764|in_band=True
+V4-BUDGET|R-set-3|L=[0, 40, 103]|R=[0, 37, 104]|rings_total=284|door_frame_1px_edges≈186|grand≈470|in_band=True
+V4-BUDGET|door_frame_ring_area=300|note=刀二实改只动顶边1px+最下1行+最左1列
+R4565|coef=0.299R+0.587G+0.114B
+R4565|V1|色集合恰好10支且最亮=#A58266|baseline_assert=True|verdict=GREEN
+R4565|V2|IHDR 320x180/bd8/ct3/PLTE256/inter0|baseline_assert=True|verdict=GREEN
+R4565|V3|无 tRNS ⇒ alpha 恒 255|baseline_assert=True|verdict=GREEN
+R4565|V4|改动量带 [300,1728]（基准↔基准＝0 枚）|baseline_assert=n/a|verdict=NOT_APPLICABLE_ON_BASELINE
+R4565|V5|许可域外改动像素＝0（基准↔基准）|baseline_assert=True|verdict=GREEN
+R4565|V6|四组读数自等（同一件两次跑）|baseline_assert=True|verdict=GREEN
+R4565|V7|台阶单调（基准无环带⇒尺可跑・无判定对象）|baseline_assert=n/a|verdict=NOT_APPLICABLE_ON_BASELINE
+R4565|V8|洞内均值 ≤ 全图 5% 分位|baseline_assert=False|verdict=RED
+FINGERPRINT|file=_tools\s45v5_bg_baseline_v6.json|bytes=4209|md5_8=b23f796b

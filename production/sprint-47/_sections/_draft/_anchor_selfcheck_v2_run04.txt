@@ -1,0 +1,38 @@
+ANCHECK2|扫描・`sp46_quality/**/*.py` 里含 `doc_anchor` 的件＝**13 枚**（其中在盘正主・其余为归档快照／prevprobe）
+ANCHECK2|在册・源＝455819 B／md5-8 d6ecf492／LF 2867／CR 0
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-04d46b08.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-267a6bd7.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-53d79b8e.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-6e7db834.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-da826a9e.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_prevprobe/_s55_anchor_probe_v1.py・常量 10・调用点 0・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_prevprobe/_s55_anchor_probe_v1__gen1-d31ab178.py・常量 11・调用点 1・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/_r286v2_prevprobe/_s55_anchor_probe_v2.py・常量 10・调用点 0・在正稿有命中 3
+ANCHECK2|在册・抽取・_tools/sp46_quality/r286_slot65_audit_v2.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|在册・候选 M＝4・⛔ 本件内无手抄句表・⛔ 手写件清单（现扫含 `doc_anchor` 的 .py）
+ANCHECK2|在册・  ✔ :2612・[常量]・``measured` 块缺位`
+ANCHECK2|在册・  ✔ :2505・[调用点]・`本轮 rc=0 站得住，判认派生`
+ANCHECK2|在册・  ✔ :2432・[调用点]・`本轮只出事实、不 ABORT`
+ANCHECK2|在册・  ✔ :2500・[常量]・`62 515＝双解`
+ANCHECK2|在册・SUM・候选 M＝4・判定不符＝0・唯一命中＝4・rc＝0
+ANCHECK2|负控・源＝456363 B／md5-8 5c22f78a／LF 2869／CR 0
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-04d46b08.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-267a6bd7.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-53d79b8e.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-6e7db834.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_knife/r286_slot65_audit_v2__prev-da826a9e.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_prevprobe/_s55_anchor_probe_v1.py・常量 10・调用点 0・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_prevprobe/_s55_anchor_probe_v1__gen1-d31ab178.py・常量 11・调用点 1・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_prevprobe/_s55_anchor_probe_v2.py・常量 10・调用点 0・在正稿有命中 3
+ANCHECK2|负控・抽取・_tools/sp46_quality/_r286v2_prevprobe/_s60_anchor_precheck_v2.py・常量 3・调用点 0・在正稿有命中 1
+ANCHECK2|负控・抽取・_tools/sp46_quality/r286_slot65_audit_v2.py・常量 90・调用点 2・在正稿有命中 3
+ANCHECK2|负控・候选 M＝5・⛔ 本件内无手抄句表・⛔ 手写件清单（现扫含 `doc_anchor` 的 .py）
+ANCHECK2|负控・🔴 命中 2 处・[常量] [2612, 2869]・引句＝``measured` 块缺位`
+ANCHECK2|负控・  ✔ :2505・[调用点]・`本轮 rc=0 站得住，判认派生`
+ANCHECK2|负控・  ✔ :2432・[调用点]・`本轮只出事实、不 ABORT`
+ANCHECK2|负控・  ✔ :2500・[常量]・`62 515＝双解`
+ANCHECK2|负控・  ✔ :2869・[常量]・`（负控・故意整行重复一条在册锚句）`
+ANCHECK2|负控・SUM・候选 M＝5・判定不符＝1・唯一命中＝4・rc＝1
+ANCHECK2|NEG・复制锚＝``measured` 块缺位`・判定不符＝1・期望 ≥1・量具失明＝False
+ANCHECK2|NEG・临时件已删＝True
+ANCHECK2|VERDICT・在册 rc＝0・负控真报红＝True・**v2 上岗合格**

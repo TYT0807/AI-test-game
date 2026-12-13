@@ -135,6 +135,8 @@ RUST(194,114,58)  RUST_DIM(146,100,64)  LIT(232,178,96)  CYAN(95,140,134)  COPPE
 
 🔴 **腐烂指针更正（编程侧 2026-11-18 实测，本件照实改写）**：上面两格与 §9 禁改清单里写的 `W.png` **在现役正典里已不存在**。我本轮 `find` 实测：`W.png` 只活在 `_backup/spr18_p1/…`、`_backup/spr19_p1/…` 五个备份沙箱里；`resources/texture/` 下现役玩家图集是 **`shardbearer.png` IHDR (160, 288) ＝ 5 列 × 9 行 @32px**（真源：`assets.gd:4 T_SHARDBEARER` preload；`:39-46` 行号常量 `SHARDBEARER_CELL/ROW_IDLE/ROW_WALK_DOWN/ROW_WALK_UP/ROW_SIDE/ROW_ATTACK/ROW_DIE`）。⚠️ 历史成因：`spr25_art_gen.py:499` 这张图当年**是以文件名 `W.png` 落盘的**（`expected = {'W.png': (160, 288), '源石虫.png': …}`），后来改名换进了 `shardbearer.png`。⇒ **此后一切引用一律写 `shardbearer.png`**，⛔ 再往任何新文档里落 `W.png`——那是一条会指向备份目录的死指针。
 
+> 🔴 **12-09 二次腐烂更正（本窗现读・作者令在先）**：上面那句「此后一切引用一律写 `shardbearer.png`」**今天自己也烂了**——`shardbearer` 三图已在 SPR44 commit **`0f2c61a`「矿工（W8）与主角（shardbearer 三图）按作者令全删・主角换代码自绘占位方块」**中物理删除（现读：`git ls-tree -r HEAD` 内**无** shardbearer・`grep -rn shardbearer scripts/ resources/ scene/` **零命中**）。⇒ **现行主角图集＝`resources/texture/hero128_atlas.png`（`assets.gd:257 const HERO_ATLAS_PATH`・128×128 格）**；本节所有以 shardbearer 为对齐基准的做法（含 `:133` 的「idle 放末行・尾部整格全透明」）**只作历史成因保留・⛔ 当现行契约**。根因记档：**删了图，没删指向图的命令**。
+
 为什么不用 `shardbearer.png` 那种 5×9 大行表：那是玩家一人独占全套方向×动作，怪物没有转向需求（`sprite.flip_h` 承担朝向），行少才机检得动。
 
 🔴 **命名与落位**：新图集落 `resources/texture/monsters/atlas/<id>.png`（**新建子目录**），⛔ 直接覆写 `resources/texture/monsters/<id>.png`。理由见 §5 的回滚设计。

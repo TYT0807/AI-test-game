@@ -1,0 +1,459 @@
+{
+ "recon": {
+  "f5_pkg_objs": 491,
+  "e_packages": 491,
+  "f5_sum_clips": 4773,
+  "e_clips": 4773,
+  "e_clip_rows": 4773,
+  "joined_units": 491,
+  "agree_units": 491,
+  "disagree_examples": [],
+  "f5_only": [],
+  "e_only": []
+ },
+ "unit_clips_per_pkg": {
+  "n": 491,
+  "p10": 4,
+  "p50": 8,
+  "p90": 16,
+  "min": 1,
+  "max": 30,
+  "uniq": 26
+ },
+ "unit_clips_per_pkg_buckets": [
+  [
+   "微≤3",
+   40,
+   8.1
+  ],
+  [
+   "短4-6",
+   58,
+   11.8
+  ],
+  [
+   "中7-12",
+   265,
+   54.0
+  ],
+  [
+   "长13-24",
+   121,
+   24.6
+  ],
+  [
+   "极长25+",
+   7,
+   1.4
+  ]
+ ],
+ "e_frames_per_clip": {
+  "n": 4773,
+  "p10": 4,
+  "p50": 8,
+  "p90": 14,
+  "min": 1,
+  "max": 96,
+  "uniq": 44
+ },
+ "e_frames_buckets": [
+  [
+   "微≤3",
+   404,
+   8.5
+  ],
+  [
+   "短4-6",
+   1579,
+   33.1
+  ],
+  [
+   "中7-12",
+   2013,
+   42.2
+  ],
+  [
+   "长13-24",
+   717,
+   15.0
+  ],
+  [
+   "极长25+",
+   60,
+   1.3
+  ]
+ ],
+ "fx_spriteFrameAnim": {
+  "objs": 313,
+  "bundles": 210,
+  "views": {
+   "speed": "float",
+   "runningType": "int"
+  },
+  "frames": {
+   "n": 313,
+   "p10": 1,
+   "p50": 6,
+   "p90": 14,
+   "min": 0,
+   "max": 57,
+   "uniq": 30
+  },
+  "frames_buckets": [
+   [
+    "微≤3",
+    62,
+    19.8
+   ],
+   [
+    "短4-6",
+    97,
+    31.0
+   ],
+   [
+    "中7-12",
+    112,
+    35.8
+   ],
+   [
+    "长13-24",
+    21,
+    6.7
+   ],
+   [
+    "极长25+",
+    21,
+    6.7
+   ]
+  ],
+  "speed": {
+   "n": 313,
+   "p10": 12.0,
+   "p50": 12.0,
+   "p90": 17.0,
+   "min": 6.0,
+   "max": 36.0,
+   "uniq": 16
+  },
+  "speed_hist": [
+   [
+    12.0,
+    232
+   ],
+   [
+    15.0,
+    18
+   ],
+   [
+    16.0,
+    14
+   ],
+   [
+    24.0,
+    8
+   ],
+   [
+    8.0,
+    7
+   ],
+   [
+    10.0,
+    7
+   ],
+   [
+    32.0,
+    6
+   ],
+   [
+    36.0,
+    5
+   ],
+   [
+    18.0,
+    4
+   ],
+   [
+    17.0,
+    4
+   ],
+   [
+    30.0,
+    2
+   ],
+   [
+    20.0,
+    2
+   ]
+  ],
+  "runningType_hist": [
+   [
+    0,
+    192
+   ],
+   [
+    1,
+    97
+   ],
+   [
+    3,
+    21
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "frames_ge_unit_p50_pct": 47.6
+ },
+ "fx_by_group": {
+  "graphiceffectgroup": {
+   "objs": 146,
+   "frames": {
+    "n": 146,
+    "p10": 3,
+    "p50": 8,
+    "p90": 25,
+    "min": 0,
+    "max": 57,
+    "uniq": 21
+   },
+   "speed": {
+    "n": 146,
+    "p10": 12.0,
+    "p50": 12.0,
+    "p90": 12.0,
+    "min": 8.0,
+    "max": 24.0,
+    "uniq": 5
+   }
+  },
+  "skillreleasegroup": {
+   "objs": 132,
+   "frames": {
+    "n": 132,
+    "p10": 0,
+    "p50": 6,
+    "p90": 14,
+    "min": 0,
+    "max": 39,
+    "uniq": 22
+   },
+   "speed": {
+    "n": 132,
+    "p10": 12.0,
+    "p50": 12.0,
+    "p90": 25.0,
+    "min": 6.0,
+    "max": 36.0,
+    "uniq": 16
+   }
+  },
+  "charactereffectgroup": {
+   "objs": 26,
+   "frames": {
+    "n": 26,
+    "p10": 5,
+    "p50": 6,
+    "p90": 10,
+    "min": 4,
+    "max": 13,
+    "uniq": 7
+   },
+   "speed": {
+    "n": 26,
+    "p10": 12.0,
+    "p50": 12.0,
+    "p90": 12.0,
+    "min": 12.0,
+    "max": 24.0,
+    "uniq": 2
+   }
+  },
+  "buffprefabgroup": {
+   "objs": 9,
+   "frames": {
+    "n": 9,
+    "p10": 0,
+    "p50": 6,
+    "p90": 6,
+    "min": 0,
+    "max": 14,
+    "uniq": 5
+   },
+   "speed": {
+    "n": 9,
+    "p10": 12.0,
+    "p50": 12.0,
+    "p90": 12.0,
+    "min": 12.0,
+    "max": 12.0,
+    "uniq": 1
+   }
+  }
+ },
+ "driver_matrix": {
+  "graphiceffectgroup": {
+   "bundles": 2814,
+   "mb": 277.8,
+   "ps_objs": 11388,
+   "sprite_objs": 89552,
+   "has": [
+    [
+     "GraphicEffect",
+     2390
+    ],
+    [
+     "LevelRootScaleTool",
+     742
+    ],
+    [
+     "RandomPickGameObject",
+     141
+    ],
+    [
+     "GrabOpaqueTexture",
+     108
+    ],
+    [
+     "SpriteFrameAnim",
+     97
+    ],
+    [
+     "CompositeGraphicEffect",
+     39
+    ],
+    [
+     "LineRendererGraphicEffect",
+     17
+    ],
+    [
+     "ParticleEx_Audio",
+     17
+    ]
+   ]
+  },
+  "skillreleasegroup": {
+   "bundles": 569,
+   "mb": 40.0,
+   "ps_objs": 1610,
+   "sprite_objs": 13519,
+   "has": [
+    [
+     "SpriteFrameAnim",
+     86
+    ],
+    [
+     "LevelRootScaleTool",
+     58
+    ],
+    [
+     "GraphicEffect",
+     22
+    ],
+    [
+     "TransformShadow",
+     17
+    ],
+    [
+     "GrabOpaqueTexture",
+     12
+    ],
+    [
+     "RandomPickGameObject",
+     8
+    ]
+   ]
+  },
+  "graphiceffecttextureseparatelygroup": {
+   "bundles": 252,
+   "mb": 28.1,
+   "ps_objs": 0,
+   "sprite_objs": 16401,
+   "has": []
+  },
+  "charactereffectgroup": {
+   "bundles": 156,
+   "mb": 2.8,
+   "ps_objs": 249,
+   "sprite_objs": 352,
+   "has": [
+    [
+     "NetworkSprite",
+     24
+    ],
+    [
+     "SpriteFrameAnim",
+     21
+    ],
+    [
+     "TransformShadow",
+     11
+    ],
+    [
+     "GraphicEffect",
+     1
+    ]
+   ]
+  },
+  "buffprefabgroup": {
+   "bundles": 148,
+   "mb": 4.6,
+   "ps_objs": 155,
+   "sprite_objs": 1171,
+   "has": [
+    [
+     "SpriteFrameAnim",
+     6
+    ],
+    [
+     "LevelRootScaleTool",
+     3
+    ],
+    [
+     "GraphicEffect",
+     2
+    ],
+    [
+     "RandomPickGameObject",
+     1
+    ],
+    [
+     "GrabOpaqueTexture",
+     1
+    ],
+    [
+     "NetworkSprite",
+     1
+    ]
+   ]
+  },
+  "battletexteffectgroup": {
+   "bundles": 1,
+   "mb": 0.1,
+   "ps_objs": 2,
+   "sprite_objs": 0,
+   "has": []
+  },
+  "commoneffectspritesgroup": {
+   "bundles": 1,
+   "mb": 0.1,
+   "ps_objs": 0,
+   "sprite_objs": 114,
+   "has": []
+  },
+  "curseprefabgroup": {
+   "bundles": 1,
+   "mb": 0.0,
+   "ps_objs": 0,
+   "sprite_objs": 0,
+   "has": []
+  },
+  "meleffectprefabgroup": {
+   "bundles": 1,
+   "mb": 0.0,
+   "ps_objs": 1,
+   "sprite_objs": 1,
+   "has": []
+  }
+ }
+}

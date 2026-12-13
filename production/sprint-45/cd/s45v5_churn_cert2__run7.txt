@@ -1,0 +1,190 @@
+取数刻＝2026-12-09T09:33:23+0800・根＝D:/Create/Game/test-1・刀＝s45v5_churn_cmp2.py（v2・前置闸＋动态分母＋三态）
+==============================================================================
+### 方向 P1 改前↔改后・同条件 G1（本窗亲跑两侧）
+COND|base|file=_tools/s45v5_G1.log・md5-8=edbc9271/4177 B/mtime=09:18:08・provenance=measured(本窗亲跑)・env_names=SMOKE,SMOKE_FACING8,SMOKE_SEED・seed=12345・quit_after=1200 |obs{probes=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-AUDIO,SMOKE-S43-BELL facing8=True fp_lines=0 roundtrip=0 persist=0 max_frame=1185 script_err=0}
+COND|post|file=_tools/s45v5_postEdit_G1.log・md5-8=20261815/4450 B/mtime=09:30:01・provenance=measured(本窗亲跑)・env_names=SMOKE,SMOKE_FACING8,SMOKE_SEED・seed=12345・quit_after=1200 |obs{probes=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-AUDIO,SMOKE-S43-BELL facing8=True fp_lines=0 roundtrip=0 persist=0 max_frame=1064 script_err=0}
+前置闸＝通过（条件一致）・进入四类内容比对
+[对拍] 比对行数=17 EQ=16 NEQ=0 NO-SOURCE=1
+  A|validate problems           |0                       |0                       |EQ
+  B|SMOKE-FACING8.checked       |21                      |21                      |EQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |0                       |0                       |EQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fingerprint                 |枚=0                     |枚=0                     |NO-SOURCE
+  -- 无源域逐条（附基线取证行・⛔ 计入有牙面分母）--
+  NOSRC D|fingerprint                 |基线=枚=0|对岸=枚=0
+  基线取证行＝COND|base|file=_tools/s45v5_G1.log・md5-8=edbc9271/4177 B/mtime=09:18:08・provenance=measured(本窗亲跑)・env_names=SMOKE,SMOKE_FACING8,SMOKE_SEED・seed=12345・quit_after=1200 |obs{probes=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-AUDIO,SMOKE-S43-BELL facing8=True fp_lines=0 roundtrip=0 persist=0 max_frame=1185 script_err=0}
+有源域＝A,B,C（分母=3・⛔ 恒 4）
+[反证臂-A] 比对行数=17 EQ=15 NEQ=1 NO-SOURCE=1
+  A|validate problems           |1                       |0                       |NEQ
+  B|SMOKE-FACING8.checked       |21                      |21                      |EQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |0                       |0                       |EQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fingerprint                 |枚=0                     |枚=0                     |NO-SOURCE
+[反证臂-B] 比对行数=17 EQ=15 NEQ=1 NO-SOURCE=1
+  A|validate problems           |0                       |0                       |EQ
+  B|SMOKE-FACING8.checked       |999999                  |21                      |NEQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |0                       |0                       |EQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fingerprint                 |枚=0                     |枚=0                     |NO-SOURCE
+[反证臂-C] 比对行数=17 EQ=15 NEQ=1 NO-SOURCE=1
+  A|validate problems           |0                       |0                       |EQ
+  B|SMOKE-FACING8.checked       |21                      |21                      |EQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |99                      |0                       |NEQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fingerprint                 |枚=0                     |枚=0                     |NO-SOURCE
+反证臂结果＝A=True B=True C=True・有牙面=3/3
+VERDICT=CHURN_NOSOURCE（不可判・⛔ 当绿）・NEQ=0・域外叙述行未参与比对
+==============================================================================
+### 方向 P2 pre-wiring 基线↔改后带指纹（老窗件・inferred）
+COND|base|file=_tools/s45r66_g1.log・md5-8=5d7ab0d0/4582 B/mtime=08:57:08・provenance=inferred(非我亲跑・只用日志观测过闸)・env_names=-・seed=-・quit_after=- |obs{probes=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-AUDIO,SMOKE-S43-BELL facing8=True fp_lines=1 roundtrip=0 persist=0 max_frame=1184 script_err=0}
+COND|post|file=_tools/s45v5_postEdit_G1FP.log・md5-8=1fd43d52/4463 B/mtime=09:31:53・provenance=measured(本窗亲跑)・env_names=SMOKE,SMOKE_FACING8,SMOKE_META_FINGERPRINT,SMOKE_SEED・seed=12345・quit_after=1200 |obs{probes=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-AUDIO,SMOKE-S43-BELL facing8=True fp_lines=1 roundtrip=0 persist=0 max_frame=1186 script_err=0}
+前置闸＝通过（条件一致）・进入四类内容比对
+[对拍] 比对行数=17 EQ=17 NEQ=0 NO-SOURCE=0
+  A|validate problems           |0                       |0                       |EQ
+  B|SMOKE-FACING8.checked       |21                      |21                      |EQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |0                       |0                       |EQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fp#1                        |[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|EQ
+有源域＝A,B,C,D（分母=4・⛔ 恒 4）
+[反证臂-A] 比对行数=17 EQ=16 NEQ=1 NO-SOURCE=0
+  A|validate problems           |1                       |0                       |NEQ
+  B|SMOKE-FACING8.checked       |21                      |21                      |EQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |0                       |0                       |EQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fp#1                        |[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|EQ
+[反证臂-B] 比对行数=17 EQ=16 NEQ=1 NO-SOURCE=0
+  A|validate problems           |0                       |0                       |EQ
+  B|SMOKE-FACING8.checked       |999999                  |21                      |NEQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |0                       |0                       |EQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fp#1                        |[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|EQ
+[反证臂-C] 比对行数=17 EQ=16 NEQ=1 NO-SOURCE=0
+  A|validate problems           |0                       |0                       |EQ
+  B|SMOKE-FACING8.checked       |21                      |21                      |EQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |99                      |0                       |NEQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fp#1                        |[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|EQ
+[反证臂-D] 比对行数=17 EQ=16 NEQ=1 NO-SOURCE=0
+  A|validate problems           |0                       |0                       |EQ
+  B|SMOKE-FACING8.checked       |21                      |21                      |EQ
+  B|SMOKE-FACING8.declared      |21                      |21                      |EQ
+  B|SMOKE-FACING8.failed        |0                       |0                       |EQ
+  B|SMOKE-HERO-ATLAS.checked    |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.declared   |5                       |5                       |EQ
+  B|SMOKE-HERO-ATLAS.failed     |0                       |0                       |EQ
+  B|SMOKE-S43-AUDIO.checked     |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.declared    |8                       |8                       |EQ
+  B|SMOKE-S43-AUDIO.failed      |0                       |0                       |EQ
+  B|SMOKE-S43-BELL.checked      |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.declared     |7                       |7                       |EQ
+  B|SMOKE-S43-BELL.failed       |0                       |0                       |EQ
+  C|[ERR] 条数                    |0                       |0                       |EQ
+  C|ok=false 条数                 |0                       |0                       |EQ
+  C|SCRIPT ERROR 条数(附加)         |0                       |0                       |EQ
+  D|fp#1                        |[SMOKE-META] fingerprint BOGUS-ARM|[SMOKE-META] fingerprint floor=1 rooms=(-1, 0),(-1, 1),(0, -1),(0, 0),…|NEQ
+反证臂结果＝A=True B=True C=True D=True・有牙面=4/4
+VERDICT=CHURN_CLEAN・NEQ=0・域外叙述行未参与比对
+==============================================================================
+### 方向 P3 不合格基线（无 SMOKE-S43-AUDIO・无 fp）↔改后 G1・应被前置闸当场作废
+COND|base|file=_tmp/s45_r64_g1_after_swap.log・md5-8=eec4650a/3919 B/mtime=09:12:45・provenance=inferred(非我亲跑・只用日志观测过闸)・env_names=-・seed=-・quit_after=- |obs{probes=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-BELL facing8=True fp_lines=0 roundtrip=0 persist=0 max_frame=None script_err=0}
+COND|post|file=_tools/s45v5_postEdit_G1.log・md5-8=20261815/4450 B/mtime=09:30:01・provenance=measured(本窗亲跑)・env_names=SMOKE,SMOKE_FACING8,SMOKE_SEED・seed=12345・quit_after=1200 |obs{probes=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-AUDIO,SMOKE-S43-BELL facing8=True fp_lines=0 roundtrip=0 persist=0 max_frame=1064 script_err=0}
+  前置闸不合格＝探针集合不等：基线=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-BELL ／ 对岸=SMOKE-FACING8,SMOKE-HERO-ATLAS,SMOKE-S43-AUDIO,SMOKE-S43-BELL（缺项＝静默无覆盖的形状・采集条件不匹配）
+VERDICT=BASELINE_INVALID・该向作废・未进入内容比对（改1 生效处）
+==============================================================================
+出口刻＝2026-12-09T09:33:23+0800・各向退出码＝[2, 0, 3]・最劣＝3

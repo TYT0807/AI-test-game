@@ -1,0 +1,86 @@
+PGP|MODE|两态常驻（⛔ 开关才测洞）・命令行参数＝--selftest・本件＝§63.3-① 点单的外部夹具・自身＝md5-8 52006f65／20583 B／LF 316／CR 0／mtime 2026-12-10T23:49:07+0800
+PGP|SRC|被测件＝_tools/sp46_quality/r286_slot65_audit_v2.py・md5-8 6e7db834／109991 B／LF 1909／CR 0／mtime 2026-12-10T23:09:25+0800・手法＝ast 现摘＋compile・**⛔ import 整件**（模块级副作用）・⛔ 动被测件本体
+PGP|EXTRACT|闭包＝**函数 4 枚（_mt_s／a／post_assert／snap）＋顶层赋值 16 枚**・源段共 95 行（占在盘 1910 行的 4%）・⛔ 现摘不到的种子名＝无・拼接按 `lineno` 原序＝依赖顺序由盘上源码自己保证（⛔ 我手排）・🔴 摘取跨度＝PINNED:992–999 RES_PNG:1000–1001 SEEN:1005–1005 snap:1008–1013 _mt_s:1041–1043 post_assert:1099–1149
+PGP|GLOBALS|手搭最小 globals 只给了两个：`__name__`（防摘出段里 `if __name__` 走真分支）・`__file__`＝被测件路径（让摘出的 `HERE` 指回刀自身目录）・其余一律**由刀体自己的导入前言产出**（下行）
+PGP|PREAMBLE|不手抄模块清单・而是把刀体自己的导入语句**原样** exec 进夹具命名空间＝顶层 import 节点 13 枚（跨度 :23–:87）・前言 md5-8＝d7f7cae4・🔴 手抄一份 import 清单＝刀加依赖时我这边静默缺名（同 §63.5-① 那条「文件名会腐烂」搬到依赖层）・⛔ 摘刀体那句 `sys.path.insert(0, HERE)`（它引用的 `HERE` 是赋值节点、不在导入前言里・按**语句文本**现指认・⛔ 写行号——§58 令・行号会腐烂）・改为本件先把刀目录 `K` 插进 `sys.path`（`K`＝dirname(被测件)＝刀内 `HERE` 的同一口径）＝True・插完＝sys.path[0] 是本目录还是刀目录＝True
+PGP|DEPS|前言跑完：`os`／`time` 在位＝True・`DE` 在位＝True・`V1` 在位＝True・`V1_ERR`＝None・🔴 刀体钉的 `V1_PIN`＝a75a9797 ⇄ 盘上现算＝a75a9797・相符＝True（不相符＝刀在跑一枚它自己没钉的库）・`V1` 三入口齐备＝True・`DE`＝md5-8 4aad166a／14449 B／LF 286／CR 0／mtime 2026-12-10T21:09:05+0800
+PGP|COMPILE|现摘段 compile＋exec＝OK・现摘文本 md5-8＝a2d47a9f・**两函数 code 对象指纹＝e1e55eb7**（下面两态各回显・三次相等才叫「同一份被测代码」）・被摘函数定义跨度＝snap :1008–1013／post_assert :1099–1149
+PGP|TABLES|在册表长现算＝PINNED 13 ＋ RES_PNG 2＝**预期枚数 M＝15**・`DOC_MD` 现读存在＝True・`TAB_DIR` 现读是目录＝True・在册表里盘上已查无的枚数＝0
+V65|POST-GATE|§58.2-3 硬门・口径名＝`PINNED`＋`RES_PNG` 两表现算长度・**预期枚数 M＝15 ⇄ 命中 N＝15**・N＝M＝True・盘上查无＝0 枚・🔴 查无的枚即便 pre⇄post 同值（都是 `None`）也⛔ 算「未变」・N≠M 时下方逐枚「与 pre-snap 一致＝是」⛔ 计入绿（⛔ 拿未覆盖当通过）・**本行语义（§60.4 新登记・⛔ 拿「门没响」当「没病」）**：本轮查无＝0・故**未触发**・此处「响不响」只证 `snap()` 逐枚读到了非 `None`（覆盖在跑）・**⛔ 构成本门红分支走得通的证据**——`miss>0` 那半截至本趟仍⛔ 无负控自证（区别于 `doc_anchor()` 四态已由 `_s55_anchor_probe_v2.py` 夹具跑通）・**缺口如实登记、⛔ 记成已通过**
+V65|POST|只读件后置断言：锚点 15 枚・未变＝15・被改动＝0 枚・`resources/**` 写次数＝0・CAW／ZQ／色基准／登记／备份／生产 `.gd` 未进入写路径・⛔ commit／push・⛔ 起 Godot・⛔ emit
+V65|POST-TAB|目录现扫＝6 件（口径名＝`_tools/spr47_art/trials_s47_v2/tables` 一层文件名）・六张真表逐枚 md5 复扫＝e4cf1bcb b1e86b36 fb32afed 27d5aa90 e8b326df 75f7d0cc
+V65|POST-ANCHOR|01／15・production/sprint-47/SPR47_设计实稿_世界尺度换代与真点同轴_v1.md・md5-8 2478ab28・466242 B・mtime 2026-12-10T23:45:57+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|02／15・production/sprint-47/SPR47_映射表_三层桥_中文槽名与英文渲染器槽_v1.md・md5-8 721c3ba4・11623 B・mtime 2026-12-10T17:57:07+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|03／15・_tools/spr42_gemini_inbox/audit_frame_table.py・md5-8 7c0da3ae・16759 B・mtime 2026-12-08T21:57:28+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|04／15・_tools/sp46_quality/r286_slot65_audit_v1.py・md5-8 a75a9797・56083 B・mtime 2026-12-10T17:43:18+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|05／15・production/sprint-47/SPR47_编程侧交回_65槽独立审计刀_v1.md・md5-8 f7a34e5c・42651 B・mtime 2026-12-10T17:40:48+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|06／15・production/sprint-47/SPR47_编程侧交回_65槽独立审计刀_v2.md・md5-8 281ee5ec・39915 B・mtime 2026-12-10T17:43:36+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|07／15・_tools/spr47_art/trials_s47_v2/tables/GEN_bell_a2.json・md5-8 e4cf1bcb・3319 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|08／15・_tools/spr47_art/trials_s47_v2/tables/GEN_bell_v2.json・md5-8 b1e86b36・2647 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|09／15・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_a.json・md5-8 fb32afed・1330 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|10／15・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_b.json・md5-8 27d5aa90・1416 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|11／15・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_c.json・md5-8 e8b326df・1575 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|12／15・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_d.json・md5-8 75f7d0cc・1392 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|13／15・_tools/spr42_gemini_inbox/_palette/project_baseline_v4.json・md5-8 cd90b18d・54942 B・mtime 2026-12-10T16:38:48+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|14／15・resources/texture/瓦片.png・md5-8 fabc85c1・1234 B・mtime 2026-03-03T16:01:23+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|15／15・resources/texture/浮游炮.png・md5-8 3a0d293a・361 B・mtime 2026-11-15T18:50:09+0800・与 pre-snap 逐枚一致＝是
+V65|POST-DOC|正稿＝production/sprint-47/SPR47_设计实稿_世界尺度换代与真点同轴_v1.md・md5-8 **2478ab28**・466242 B・mtime 2026-12-10T23:45:57+0800・LF 2912・CR 0・pre-snap＝2478ab28／466242 B／2026-12-10T23:45:57+0800・与 pre-snap 一致＝True・本件⛔ 约定号（正稿归他窗写权区）・**快照内一致不能证快照前未变**・逐枚身份供外部现扫对账（§46-G）
+PGP|STATE|在册・发出 POST-* 行＝19（POST-GATE＝1・POST-ANCHOR＝15／预期 15）・查无＝0・绿＝15・返回＝True・code 指纹＝e1e55eb7・与本件基线相等＝True・🔴 从刀体 `POST|` 行**现抠**的「未变」＝15・门侧应＝15（＝预期 15 − 查无 0）・相符＝True・同现抠「被改动」＝0 枚
+PGP|GATE-LINE|在册・V65|POST-GATE|§58.2-3 硬门・口径名＝`PINNED`＋`RES_PNG` 两表现算长度・**预期枚数 M＝15 ⇄ 命中 N＝15**・N＝M＝True・盘上查无＝0 枚・🔴 查无的枚即便 pre⇄post 同值（都是 `None`）也⛔ 算「未变」・N≠M 时下方逐枚「与 pre-snap 一致＝是」⛔ 计入绿（⛔ 拿未覆盖当通过）・**本行语义（§60.4 新登记・⛔ 拿「门没响」当「没病」）**：本轮查无＝0・故**未触发**・此处「响不响」只证 `snap()` 逐枚读到了非 `None`（覆盖在跑）・**⛔ 构成本门红分支走得通的证据**——`miss>0` 那半截至本趟仍⛔ 无负控自证（区别于 `doc_anchor()` 四态已由 `_s55_anchor_probe_v2.py` 夹具跑通）・**缺口如实登记、⛔ 记成已通过**
+PGP|HOLE|洞＝**夹具侧表里追加**一枚必然不存在路径（⛔ 动刀・⛔ 落盘）・注入＝`_pg_no_such_52006f65.bin`・盘上存在＝False・表长 15 → 16・路径名含百分号派生段＝由本件 md5 现拼（⛔ 写死字面量）
+V65|POST-GATE|§58.2-3 硬门・口径名＝`PINNED`＋`RES_PNG` 两表现算长度・**预期枚数 M＝16 ⇄ 命中 N＝15**・N＝M＝False・盘上查无＝1 枚（_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin）・🔴 查无的枚即便 pre⇄post 同值（都是 `None`）也⛔ 算「未变」・N≠M 时下方逐枚「与 pre-snap 一致＝是」⛔ 计入绿（⛔ 拿未覆盖当通过）・**本行语义（§60.4 新登记・⛔ 拿「门没响」当「没病」）**：本轮**已触发**＝盘上查无 1 枚・红分支真走到过・非装饰
+V65|POST|只读件后置断言：锚点 16 枚・未变＝16・被改动＝0 枚・`resources/**` 写次数＝0・CAW／ZQ／色基准／登记／备份／生产 `.gd` 未进入写路径・⛔ commit／push・⛔ 起 Godot・⛔ emit
+V65|POST-TAB|目录现扫＝6 件（口径名＝`_tools/spr47_art/trials_s47_v2/tables` 一层文件名）・六张真表逐枚 md5 复扫＝e4cf1bcb b1e86b36 fb32afed 27d5aa90 e8b326df 75f7d0cc
+V65|POST-ANCHOR|01／16・production/sprint-47/SPR47_设计实稿_世界尺度换代与真点同轴_v1.md・md5-8 2478ab28・466242 B・mtime 2026-12-10T23:45:57+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|02／16・production/sprint-47/SPR47_映射表_三层桥_中文槽名与英文渲染器槽_v1.md・md5-8 721c3ba4・11623 B・mtime 2026-12-10T17:57:07+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|03／16・_tools/spr42_gemini_inbox/audit_frame_table.py・md5-8 7c0da3ae・16759 B・mtime 2026-12-08T21:57:28+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|04／16・_tools/sp46_quality/r286_slot65_audit_v1.py・md5-8 a75a9797・56083 B・mtime 2026-12-10T17:43:18+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|05／16・production/sprint-47/SPR47_编程侧交回_65槽独立审计刀_v1.md・md5-8 f7a34e5c・42651 B・mtime 2026-12-10T17:40:48+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|06／16・production/sprint-47/SPR47_编程侧交回_65槽独立审计刀_v2.md・md5-8 281ee5ec・39915 B・mtime 2026-12-10T17:43:36+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|07／16・_tools/spr47_art/trials_s47_v2/tables/GEN_bell_a2.json・md5-8 e4cf1bcb・3319 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|08／16・_tools/spr47_art/trials_s47_v2/tables/GEN_bell_v2.json・md5-8 b1e86b36・2647 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|09／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_a.json・md5-8 fb32afed・1330 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|10／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_b.json・md5-8 27d5aa90・1416 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|11／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_c.json・md5-8 e8b326df・1575 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|12／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_d.json・md5-8 75f7d0cc・1392 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|13／16・_tools/spr42_gemini_inbox/_palette/project_baseline_v4.json・md5-8 cd90b18d・54942 B・mtime 2026-12-10T16:38:48+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|14／16・_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin・🔴 **盘上查无**（pre-snap＝无）
+V65|POST-ANCHOR|15／16・resources/texture/瓦片.png・md5-8 fabc85c1・1234 B・mtime 2026-03-03T16:01:23+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|16／16・resources/texture/浮游炮.png・md5-8 3a0d293a・361 B・mtime 2026-11-15T18:50:09+0800・与 pre-snap 逐枚一致＝是
+V65|POST-DOC|正稿＝production/sprint-47/SPR47_设计实稿_世界尺度换代与真点同轴_v1.md・md5-8 **2478ab28**・466242 B・mtime 2026-12-10T23:45:57+0800・LF 2912・CR 0・pre-snap＝2478ab28／466242 B／2026-12-10T23:45:57+0800・与 pre-snap 一致＝True・本件⛔ 约定号（正稿归他窗写权区）・**快照内一致不能证快照前未变**・逐枚身份供外部现扫对账（§46-G）
+PGP|STATE|洞・发出 POST-* 行＝20（POST-GATE＝1・POST-ANCHOR＝16／预期 16）・查无＝1・绿＝15・返回＝False・code 指纹＝e1e55eb7・与本件基线相等＝True・🔴 从刀体 `POST|` 行**现抠**的「未变」＝16・门侧应＝15（＝预期 16 − 查无 1）・相符＝False・同现抠「被改动」＝0 枚
+PGP|GATE-LINE|洞・V65|POST-GATE|§58.2-3 硬门・口径名＝`PINNED`＋`RES_PNG` 两表现算长度・**预期枚数 M＝16 ⇄ 命中 N＝15**・N＝M＝False・盘上查无＝1 枚（_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin）・🔴 查无的枚即便 pre⇄post 同值（都是 `None`）也⛔ 算「未变」・N≠M 时下方逐枚「与 pre-snap 一致＝是」⛔ 计入绿（⛔ 拿未覆盖当通过）・**本行语义（§60.4 新登记・⛔ 拿「门没响」当「没病」）**：本轮**已触发**＝盘上查无 1 枚・红分支真走到过・非装饰
+PGP|MISS|洞・V65|POST-ANCHOR|14／16・_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin・🔴 **盘上查无**（pre-snap＝无）
+V65|POST-GATE|§58.2-3 硬门・口径名＝`PINNED`＋`RES_PNG` 两表现算长度・**预期枚数 M＝16 ⇄ 命中 N＝15**・N＝M＝False・盘上查无＝1 枚（_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin）・🔴 查无的枚即便 pre⇄post 同值（都是 `None`）也⛔ 算「未变」・N≠M 时下方逐枚「与 pre-snap 一致＝是」⛔ 计入绿（⛔ 拿未覆盖当通过）・**本行语义（§60.4 新登记・⛔ 拿「门没响」当「没病」）**：本轮**已触发**＝盘上查无 1 枚・红分支真走到过・非装饰
+V65|POST|只读件后置断言：锚点 16 枚・未变＝15・被改动＝_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin・`resources/**` 写次数＝0・CAW／ZQ／色基准／登记／备份／生产 `.gd` 未进入写路径・⛔ commit／push・⛔ 起 Godot・⛔ emit
+V65|POST-TAB|目录现扫＝6 件（口径名＝`_tools/spr47_art/trials_s47_v2/tables` 一层文件名）・六张真表逐枚 md5 复扫＝e4cf1bcb b1e86b36 fb32afed 27d5aa90 e8b326df 75f7d0cc
+V65|POST-ANCHOR|01／16・production/sprint-47/SPR47_设计实稿_世界尺度换代与真点同轴_v1.md・md5-8 2478ab28・466242 B・mtime 2026-12-10T23:45:57+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|02／16・production/sprint-47/SPR47_映射表_三层桥_中文槽名与英文渲染器槽_v1.md・md5-8 721c3ba4・11623 B・mtime 2026-12-10T17:57:07+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|03／16・_tools/spr42_gemini_inbox/audit_frame_table.py・md5-8 7c0da3ae・16759 B・mtime 2026-12-08T21:57:28+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|04／16・_tools/sp46_quality/r286_slot65_audit_v1.py・md5-8 a75a9797・56083 B・mtime 2026-12-10T17:43:18+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|05／16・production/sprint-47/SPR47_编程侧交回_65槽独立审计刀_v1.md・md5-8 f7a34e5c・42651 B・mtime 2026-12-10T17:40:48+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|06／16・production/sprint-47/SPR47_编程侧交回_65槽独立审计刀_v2.md・md5-8 281ee5ec・39915 B・mtime 2026-12-10T17:43:36+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|07／16・_tools/spr47_art/trials_s47_v2/tables/GEN_bell_a2.json・md5-8 e4cf1bcb・3319 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|08／16・_tools/spr47_art/trials_s47_v2/tables/GEN_bell_v2.json・md5-8 b1e86b36・2647 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|09／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_a.json・md5-8 fb32afed・1330 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|10／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_b.json・md5-8 27d5aa90・1416 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|11／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_c.json・md5-8 e8b326df・1575 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|12／16・_tools/spr47_art/trials_s47_v2/tables/GEN_tile_v2_d.json・md5-8 75f7d0cc・1392 B・mtime 2026-12-10T18:01:04+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|13／16・_tools/spr42_gemini_inbox/_palette/project_baseline_v4.json・md5-8 cd90b18d・54942 B・mtime 2026-12-10T16:38:48+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|14／16・_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin・🔴 **盘上查无**（pre-snap＝有）
+V65|POST-ANCHOR|15／16・resources/texture/瓦片.png・md5-8 fabc85c1・1234 B・mtime 2026-03-03T16:01:23+0800・与 pre-snap 逐枚一致＝是
+V65|POST-ANCHOR|16／16・resources/texture/浮游炮.png・md5-8 3a0d293a・361 B・mtime 2026-11-15T18:50:09+0800・与 pre-snap 逐枚一致＝是
+V65|POST-DOC|正稿＝production/sprint-47/SPR47_设计实稿_世界尺度换代与真点同轴_v1.md・md5-8 **2478ab28**・466242 B・mtime 2026-12-10T23:45:57+0800・LF 2912・CR 0・pre-snap＝2478ab28／466242 B／2026-12-10T23:45:57+0800・与 pre-snap 一致＝True・本件⛔ 约定号（正稿归他窗写权区）・**快照内一致不能证快照前未变**・逐枚身份供外部现扫对账（§46-G）
+PGP|STATE|洞·中途消失・发出 POST-* 行＝20（POST-GATE＝1・POST-ANCHOR＝16／预期 16）・查无＝1・绿＝15・返回＝False・code 指纹＝e1e55eb7・与本件基线相等＝True・🔴 从刀体 `POST|` 行**现抠**的「未变」＝15・门侧应＝15（＝预期 16 − 查无 1）・相符＝True・同现抠「被改动」＝_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin
+PGP|GATE-LINE|洞·中途消失・V65|POST-GATE|§58.2-3 硬门・口径名＝`PINNED`＋`RES_PNG` 两表现算长度・**预期枚数 M＝16 ⇄ 命中 N＝15**・N＝M＝False・盘上查无＝1 枚（_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin）・🔴 查无的枚即便 pre⇄post 同值（都是 `None`）也⛔ 算「未变」・N≠M 时下方逐枚「与 pre-snap 一致＝是」⛔ 计入绿（⛔ 拿未覆盖当通过）・**本行语义（§60.4 新登记・⛔ 拿「门没响」当「没病」）**：本轮**已触发**＝盘上查无 1 枚・红分支真走到过・非装饰
+PGP|MISS|洞·中途消失・V65|POST-ANCHOR|14／16・_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin・🔴 **盘上查无**（pre-snap＝有）
+PGP|STATE|洞·中途消失・🔴 **本态 pre 侧被夹具在内存里改过**＝_pg_no_such_52006f65.bin→('ffffffff', 1, 1.0)・该值是**手搭假元组**（⛔ 盘上量到的）・本态只证「pre 有值／post 查无」这条 `changed` 分支在代码上走得通・⛔ 当「真实改动被门接住」的实证（真改动要真写盘・⛔ 本件不落盘）
+PGP|RESTORE|洞跑完表还原＝15 枚・🔴 **被测件跑前跑后逐字节同值＝True**（前 md5-8 6e7db834 ⇄ 后 6e7db834）・本件对刀体只做了一次 `ast.parse` ＋ 两次 `open(rb)`・写次数＝0
+PGP|TWOLINE|同一函数里**两行数字不同源**・逐态现抠（⛔ 我按公式心算）・口径名＝`POST-GATE` 侧 N＝`len(now)−len(miss)` ⇄ `POST` 汇总行「未变」＝`len(now)−len(changed)`：在册：未变＝15・门侧＝15−0＝15・两数相等＝True　｜　洞：未变＝16・门侧＝16−1＝15・两数相等＝False　｜　洞·中途消失：未变＝15・门侧＝16−1＝15・两数相等＝True
+PGP|TWOLINE|🔴 差异只落在**两枚快照都查无**那一形（洞态）・不在「pre 有值／post 查无」那一形（中途消失态・该枚同时进 `miss` 与 `changed`・汇总行会掉下来）・机理＝`now[p] != pre[p]` 对`None != None` 求值为假・⇒ 汇总行「未变」把**从没量到过**的在册枚记成量到了・这正是门行警告语现扫到的那一处（短语＝`算「未变」`・被测件内现读行＝1107／共 1 处・⛔ 我写死行号）・而门行自己接住了（N≠M・`ret=False`）・故本条＝**同一趟里两行表述不同源**・⛔ 谎报（红在门行）・⛔ 由我改刀・报主理人判
+PGP|VERDICT-CHECK|①在册：M＝N＝True・查无＝0・返回＝True；②洞：查无＝1・**门报 N≠M＝True**・返回 False＝True；③洞态绿枚数＝15 ⇄ 应＝16−1＝15・**查无那枚⛔ 计入绿＝True**；④两态门行都印到＝True；⑤两态跑的是同一份 code 对象＝True；⑥附加态「中途消失」：汇总行「被改动」现抠＝_tools/sp46_quality/_r286v2_prevprobe/_pg_no_such_52006f65.bin・**`changed` 分支走到＝True**・该态汇总行「未变」与门侧相等＝True（洞态＝False）・⇒ 汇总行那个口径漏洞**只吃「两枚快照都查无」的在册枚**
+PGP|MEANING|洞真报红＝True・在册真报绿＝True・🔴 洞不报红＝红分支从未走到＝**本夹具当场失明**・rc＝3（§61.3）・至此「门没响」第一次有了独立的红分支证据（§60.4 那个缺口的正面一半）・⛔ 拿本件顶替刀体任何一趟（§62.3 两把尺各量各的）
+PGP|SELFCHECK|带 flag・两态＋附加态是否都印到＝在册 True／洞 True／中途消失 True・🔴 缺任一＝尺自身失效（§63.3-① 原话）・本件**⛔ 拿 flag 当开关**・不带 flag 也照跑三态
+PGP|VERDICT|rc＝1・待判条目＝1・本件⛔ 占 run 号・⛔ 写日志册・⛔ 动刀・⛔ 入在册件・🔴 rc 语义＝**3**：§63.3-① 那份两态合同不成立（洞不报红／绿没排除）＝夹具自身失明・**1**：合同成立但有待判条目・**0**：合同成立且零待判・第三态「中途消失」＝**附加**（⛔ 顶替前两态・只为把汇总行那条口径漏洞钉到「两枚快照都查无」这一形）
+PGP|NOTE|待主理人判・🔴 **量到被测件的一处表述口径**：洞态门侧「命中 N＝15」vs 汇总行现抠「未变＝16」・差 1 枚＝查无那枚被汇总行记成「未变」（`None != None` 为假）・红在门行已接住・故⛔ 谎报、但**同一趟两行数字不同源**・由主理人判要不要给汇总行也补一句
+PGP|EXIT|rc＝1・本件末行自带退出码（§63.4-（A） 落盘约定）・日志名由**外部重定向**决定・本件⛔ 自己写日志册（63.5-② 号段与命名归主理人）・此刻本地钟＝23:51:48

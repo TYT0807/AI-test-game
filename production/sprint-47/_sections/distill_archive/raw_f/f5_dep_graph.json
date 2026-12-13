@@ -1,0 +1,160 @@
+{
+ "cab_index": 10213,
+ "dep_rows": 4476,
+ "per_source": {
+  "battletexteffectgroup": {
+   "rows": 1,
+   "zero_dep": 0,
+   "dep_total": 4,
+   "unresolved": 0,
+   "assets": 26,
+   "err": 0
+  },
+  "buffprefabgroup": {
+   "rows": 148,
+   "zero_dep": 59,
+   "dep_total": 222,
+   "unresolved": 0,
+   "assets": 148,
+   "err": 0
+  },
+  "charactereffectgroup": {
+   "rows": 156,
+   "zero_dep": 45,
+   "dep_total": 294,
+   "unresolved": 0,
+   "assets": 156,
+   "err": 0
+  },
+  "commoneffectspritesgroup": {
+   "rows": 1,
+   "zero_dep": 1,
+   "dep_total": 0,
+   "unresolved": 0,
+   "assets": 71,
+   "err": 0
+  },
+  "curseprefabgroup": {
+   "rows": 1,
+   "zero_dep": 1,
+   "dep_total": 0,
+   "unresolved": 0,
+   "assets": 6,
+   "err": 0
+  },
+  "graphiceffectgroup": {
+   "rows": 2814,
+   "zero_dep": 87,
+   "dep_total": 8475,
+   "unresolved": 0,
+   "assets": 2814,
+   "err": 0
+  },
+  "graphiceffecttextureseparatelygroup": {
+   "rows": 252,
+   "zero_dep": 242,
+   "dep_total": 15,
+   "unresolved": 0,
+   "assets": 1406,
+   "err": 0
+  },
+  "meleffectprefabgroup": {
+   "rows": 1,
+   "zero_dep": 0,
+   "dep_total": 1,
+   "unresolved": 0,
+   "assets": 17,
+   "err": 0
+  },
+  "skillreleasegroup": {
+   "rows": 569,
+   "zero_dep": 51,
+   "dep_total": 1870,
+   "unresolved": 0,
+   "assets": 569,
+   "err": 0
+  },
+  "unit-family": {
+   "rows": 533,
+   "zero_dep": 495,
+   "dep_total": 95,
+   "unresolved": 0,
+   "assets": 1985,
+   "err": 0
+  }
+ },
+ "matrix": {
+  "battletexteffectgroup": {
+   "commonatlasspritegroup": 1,
+   "graphiceffecttextureseparatelygroup": 1,
+   "shadergroup": 1,
+   "materialsgroup": 1
+  },
+  "buffprefabgroup": {
+   "materialsgroup": 81,
+   "graphiceffecttextureseparatelygroup": 51,
+   "(flat)": 51,
+   "meshgroup": 10,
+   "shadergroup": 8,
+   "commonatlasspritegroup": 7,
+   "commonmaterialsgroup": 5,
+   "commoneffectspritesgroup": 4,
+   "animationcontollergroup": 2,
+   "unitspritesgroup": 2,
+   "colorrampgroup": 1
+  },
+  "charactereffectgroup": {
+   "graphiceffecttextureseparatelygroup": 86,
+   "materialsgroup": 84,
+   "(flat)": 66,
+   "commoneffectspritesgroup": 25,
+   "commonatlasspritegroup": 16,
+   "shadergroup": 10,
+   "scenedestroyprefabgroup": 4,
+   "meshgroup": 3
+  },
+  "graphiceffectgroup": {
+   "materialsgroup": 3245,
+   "graphiceffecttextureseparatelygroup": 2031,
+   "(flat)": 1206,
+   "commonmaterialsgroup": 686,
+   "meshgroup": 579,
+   "shadergroup": 427,
+   "colorrampgroup": 135,
+   "commoneffectspritesgroup": 117,
+   "commonatlasspritegroup": 20,
+   "animationcontollergroup": 12,
+   "modelgroup": 8,
+   "unitspritesgroup": 5
+  },
+  "graphiceffecttextureseparatelygroup": {
+   "graphiceffecttextureseparatelygroup": 14,
+   "(flat)": 1
+  },
+  "meleffectprefabgroup": {
+   "(flat)": 1
+  },
+  "skillreleasegroup": {
+   "materialsgroup": 737,
+   "graphiceffecttextureseparatelygroup": 404,
+   "(flat)": 303,
+   "shadergroup": 142,
+   "commonmaterialsgroup": 75,
+   "commonatlasspritegroup": 73,
+   "meshgroup": 63,
+   "colorrampgroup": 32,
+   "commoneffectspritesgroup": 23,
+   "modelgroup": 8,
+   "unitspritesgroup": 8,
+   "animationcontollergroup": 1
+  },
+  "unit-family": {
+   "graphiceffecttextureseparatelygroup": 36,
+   "materialsgroup": 29,
+   "unitspritesgroup": 15,
+   "shadergroup": 11,
+   "(flat)": 3,
+   "commoneffectspritesgroup": 1
+  }
+ }
+}

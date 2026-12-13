@@ -1,0 +1,146 @@
+[
+ {
+  "core": "unit_firedance_butterflyboss.asset",
+  "walk_exact": true,
+  "w": 424,
+  "h": 344,
+  "complete_image_size": 145856,
+  "format": 48,
+  "mip_count": 1,
+  "image_count": 1,
+  "color_space": 1,
+  "platform_blob": 0,
+  "stream_data": {
+   "offset": [
+    "<c921>",
+    0
+   ],
+   "<c795>": [
+    "<c934>",
+    0
+   ],
+   "path": [
+    "string",
+    ""
+   ]
+  },
+  "obj_byte_size": 146000,
+  "blob_start": 21776,
+  "blob_size": 145856,
+  "blob_head_hex": "fcfdffffffffffffc1c1000035350000428081826d005e6a00000000fffff0ff",
+  "etc2_expect": 145856,
+  "rgba32_expect": 583424,
+  "match_etc2": true,
+  "match_rgba32": false,
+  "match_complete": true,
+  "tail_after_blob": 16
+ },
+ {
+  "core": "unit_hero_youzi.asset",
+  "walk_exact": true,
+  "w": 740,
+  "h": 1000,
+  "complete_image_size": 740000,
+  "format": 48,
+  "mip_count": 1,
+  "image_count": 1,
+  "color_space": 1,
+  "platform_blob": 0,
+  "stream_data": {
+   "offset": [
+    "<c921>",
+    0
+   ],
+   "<c795>": [
+    "<c934>",
+    0
+   ],
+   "path": [
+    "string",
+    ""
+   ]
+  },
+  "obj_byte_size": 740140,
+  "blob_start": 27956,
+  "blob_size": 740000,
+  "blob_head_hex": "fcfdffffffffffffffffffffffff0000fcfdffffffffffffffffffffffff0000",
+  "etc2_expect": 740000,
+  "rgba32_expect": 2960000,
+  "match_etc2": true,
+  "match_rgba32": false,
+  "match_complete": true,
+  "tail_after_blob": 16
+ },
+ {
+  "core": "unit_hero_hillding_warrior_black.psd",
+  "walk_exact": true,
+  "w": 640,
+  "h": 1068,
+  "complete_image_size": 683520,
+  "format": 48,
+  "mip_count": 1,
+  "image_count": 1,
+  "color_space": 1,
+  "platform_blob": 0,
+  "stream_data": {
+   "offset": [
+    "<c921>",
+    0
+   ],
+   "<c795>": [
+    "<c934>",
+    0
+   ],
+   "path": [
+    "string",
+    ""
+   ]
+  },
+  "obj_byte_size": 683668,
+  "blob_start": 65748,
+  "blob_size": 683520,
+  "blob_head_hex": "fcfdffffffffffff7676000000000000fcfdffffffffffff7676000000000000",
+  "etc2_expect": 683520,
+  "rgba32_expect": 2734080,
+  "match_etc2": true,
+  "match_rgba32": false,
+  "match_complete": true,
+  "tail_after_blob": 16
+ },
+ {
+  "core": "unit_magic_bossdemonform.asset",
+  "walk_exact": true,
+  "w": 1552,
+  "h": 2452,
+  "complete_image_size": 3805504,
+  "format": 48,
+  "mip_count": 1,
+  "image_count": 1,
+  "color_space": 1,
+  "platform_blob": 0,
+  "stream_data": {
+   "offset": [
+    "<c921>",
+    0
+   ],
+   "<c795>": [
+    "<c934>",
+    0
+   ],
+   "path": [
+    "string",
+    ""
+   ]
+  },
+  "obj_byte_size": 3805644,
+  "blob_start": 47540,
+  "blob_size": 3805504,
+  "blob_head_hex": "fcfdffffffffffffffffffffffff0000fcfdffffffffffffffffffffffff0000",
+  "etc2_expect": 3805504,
+  "rgba32_expect": 15222016,
+  "match_etc2": true,
+  "match_rgba32": false,
+  "match_complete": true,
+  "tail_after_blob": 16
+ }
+]

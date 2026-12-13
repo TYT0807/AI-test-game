@@ -1,0 +1,78 @@
+all  obj=126  ver=22
+      4    #4                           x35
+      1    #1                           x35
+      114  #114                         x28
+      115  #115                         x13
+      212  SpriteRenderer               x7
+      21   Material                     x2
+      199  ParticleSystemRenderer       x2
+      198  ParticleSystem               x2
+      142  AssetBundle                  x1
+      48   Shader                       x1
+assets/needdynamicloadresources/buffprefabs/accumulateconfused.prefab  obj=14  ver=22
+      1    #1                           x3
+      4    #4                           x3
+      198  ParticleSystem               x2
+      199  ParticleSystemRenderer       x2
+      21   Material                     x1
+      142  AssetBundle                  x1
+      115  #115                         x1
+      114  #114                         x1
+assets/needdynamicloadresources/charactereffects/amber.prefab  obj=40  ver=22
+      213  Sprite                       x10
+      4    #4                           x7
+      1    #1                           x7
+      198  ParticleSystem               x3
+      199  ParticleSystemRenderer       x3
+      114  #114                         x3
+      212  SpriteRenderer               x2
+      115  #115                         x2
+      28   #28                          x1
+      21   Material                     x1
+      142  AssetBundle                  x1
+all  obj=133  ver=22
+      213  Sprite                       x114
+      28   #28                          x17
+      142  AssetBundle                  x1
+      687078895 SpriteAtlas                  x1
+all  obj=25  ver=22
+      115  #115                         x6
+      114  #114                         x6
+      4    #4                           x6
+      1    #1                           x6
+      142  AssetBundle                  x1
+assets/needdynamicloadresources/graphiceffects/aimibackjump_queen.prefab  obj=9  ver=22
+      4    #4                           x2
+      1    #1                           x2
+      114  #114                         x1
+      198  ParticleSystem               x1
+      142  AssetBundle                  x1
+      115  #115                         x1
+      199  ParticleSystemRenderer       x1
+assets/_particletextureresources/assistantmagiccircle.png  obj=3  ver=22
+      213  Sprite                       x1
+      142  AssetBundle                  x1
+      28   #28                          x1
+all  obj=76  ver=22
+      4    #4                           x18
+      1    #1                           x18
+      115  #115                         x17
+      114  #114                         x17
+      21   Material                     x1
+      198  ParticleSystem               x1
+      199  ParticleSystemRenderer       x1
+      28   #28                          x1
+      142  AssetBundle                  x1
+      213  Sprite                       x1
+assets/needdynamicloadresources/skillreleaseprefabs/adelineblackholerelease.prefab  obj=37  ver=22
+      4    #4                           x8
+      1    #1                           x8
+      198  ParticleSystem               x7
+      199  ParticleSystemRenderer       x7
+      21   Material                     x1
+      115  #115                         x1
+      75   ConstantForce                x1
+      142  AssetBundle                  x1
+      114  #114                         x1
+      54   Rigidbody                    x1
+      135  SphereCollider               x1

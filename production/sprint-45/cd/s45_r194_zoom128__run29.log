@@ -1,0 +1,52 @@
+[A] 视口与 ZOOM 现读（⛔ 抄编程侧的号）
+[A]|project.godot:29| window/size/viewport_width=1280
+[A]|project.godot:30| window/size/viewport_height=720
+[A]|project.godot:31| window/stretch/mode="canvas_items"
+[A]|project.godot:32| window/stretch/aspect="keep"
+[A]|game_main.gd|7a536120/544790 B/LF 10756/CR 10756
+[A]|game_main.gd:59| const ARENA_W := 44
+[A]|game_main.gd:60| const ARENA_H := 28
+[A]|game_main.gd:61| const TILE := 16
+[A]|game_main.gd:67| const ZOOM := 3.0
+
+[B] 现盘源格普查（全仓 PNG・我自己解 IHDR）
+[B]|全仓 PNG 枚数=113（编程侧报 113）
+[B]|  nonsquare   |27 枚
+[B]|  square:12   |1 枚
+[B]|  square:16   |56 枚
+[B]|  square:32   |27 枚
+[B]|  square:64   |1 枚
+[B]|  square:512  |1 枚
+[B]|16×16=56・32×32=27・非方=27・边长≥64=10
+[B]|  >=64| 512x768| resources/texture/hero128_atlas.png
+[B]|  >=64| 512x512| resources/texture/icon.png
+[B]|  >=64| 96x192| resources/texture/wraithswarm.png
+[B]|  >=64| 64x96| resources/texture/动态瓦片.png
+[B]|  >=64| 384x32| resources/texture/浮游炮.png
+[B]|  >=64| 240x48| resources/texture/爆炸特效.png
+[B]|  >=64| 64x64| resources/texture/瓦片.png
+[B]|  >=64| 64x80| resources/texture/道具ui.png
+[B]|  >=64| 320x180| resources/texture/generated/cellar_bg.png
+[B]|  >=64| 96x192| resources/texture/generated/虫群2.png
+
+[C] 世界格 128 下的视野算术（ZOOM 扫描）
+[C]|屏上每格 px = 128 × ZOOM）・视野格数 = floor(1280/每格) × floor(720/每格)
+[C]|现状基准 TILE=16 ZOOM=3.0|每格 48.0 屏 px|视野 26.67×15.00 格＝400.0 格・可见世界 426.67×240.00 世界 px
+[C]|ZOOM=1.0000|每格 128.00 屏 px|视野 10.00×5.62 格（floor 10×5＝50 格）|源→屏比 整数 1.0
+[C]|ZOOM=0.7500|每格  96.00 屏 px|视野 13.33×7.50 格（floor 13×7＝91 格）|源→屏比 非整数比→⛔ 硬边破
+[C]|ZOOM=0.5000|每格  64.00 屏 px|视野 20.00×11.25 格（floor 20×11＝220 格）|源→屏比 整数 2.0
+[C]|ZOOM=0.3750|每格  48.00 屏 px|视野 26.67×15.00 格（floor 26×15＝390 格）|源→屏比 非整数比→⛔ 硬边破
+[C]|ZOOM=0.2500|每格  32.00 屏 px|视野 40.00×22.50 格（floor 40×22＝880 格）|源→屏比 整数 4.0
+[C]|ZOOM=0.1875|每格  24.00 屏 px|视野 53.33×30.00 格（floor 53×30＝1590 格）|源→屏比 非整数比→⛔ 硬边破
+[C]|视野等同现状（400 格）所需 ZOOM=0.3750|每格 48.00 屏 px
+[C]|硬边律：Godot 纹理缩放只在 **整数比** 下保硬边（÷2 ÷4 ÷1）；128→48 非整数比 ⇒ 需另定过滤/重采样口径
+
+[D] 重画规模（按族估枚数・只数不改）
+[D]|monsters/                 |21 枚
+[D]|generated/                |83 枚
+[D]|瓦片/浮游炮等 texture 根         |8 枚
+[D]|hero128_atlas             |1 枚
+[D]|其它                        |0 枚
+[D]|⇒ 16 档（50% 的在盘枚数）是「世界格 128」最直接的重画面
+
+[done] r194

@@ -1,0 +1,1327 @@
+{
+ "bundles_total": 3943,
+ "bundles_scanned": 3943,
+ "errors": 0,
+ "groups": {
+  "graphiceffectgroup": {
+   "bundles": 2814,
+   "mb": 277.8,
+   "objs": 159929,
+   "has_particle": 2561,
+   "pct_particle": 91.0,
+   "n_particle": 11388,
+   "has_sprite": 799,
+   "pct_sprite": 28.4,
+   "n_sprite": 89552,
+   "has_spriteRenderer": 233,
+   "pct_spriteRenderer": 8.3,
+   "n_spriteRenderer": 499,
+   "has_texture": 1004,
+   "pct_texture": 35.7,
+   "n_texture": 1270,
+   "has_material": 1532,
+   "pct_material": 54.4,
+   "n_material": 1960,
+   "has_shader": 164,
+   "pct_shader": 5.8,
+   "n_shader": 240,
+   "has_mesh": 86,
+   "pct_mesh": 3.1,
+   "n_mesh": 93,
+   "has_meshFilter": 62,
+   "pct_meshFilter": 2.2,
+   "n_meshFilter": 80,
+   "has_meshRenderer": 62,
+   "pct_meshRenderer": 2.2,
+   "n_meshRenderer": 80,
+   "has_spriteAtlas": 531,
+   "pct_spriteAtlas": 18.9,
+   "n_spriteAtlas": 543,
+   "has_monoBehaviour": 2702,
+   "pct_monoBehaviour": 96.0,
+   "n_monoBehaviour": 4147,
+   "scripts_uniq": 172,
+   "scripts_top": [
+    [
+     "GraphicEffect|GameLogic",
+     2390
+    ],
+    [
+     "LevelRootScaleTool|GameLogic",
+     742
+    ],
+    [
+     "RandomPickGameObject|GameLogic",
+     141
+    ],
+    [
+     "GrabOpaqueTexture|GameLogic",
+     108
+    ],
+    [
+     "SpriteFrameAnim|GameLogic",
+     97
+    ],
+    [
+     "LevelRootPosTool|GameLogic",
+     40
+    ],
+    [
+     "CompositeGraphicEffect|GameLogic",
+     39
+    ],
+    [
+     "LineRendererGraphicEffect|GameLogic",
+     17
+    ],
+    [
+     "ParticleEx_Audio|GameLogic",
+     17
+    ],
+    [
+     "HilldingWarriorRageSwitchingGraphicEffect|GameLogic",
+     14
+    ],
+    [
+     "RandomRotation|GameLogic",
+     13
+    ],
+    [
+     "FeiyuComboMoveAlongPointsVFX|GameLogic",
+     10
+    ],
+    [
+     "AttackAlertEffect|GameLogic",
+     9
+    ],
+    [
+     "MagicBossDemonFormCollectEnergiaVFX|GameLogic",
+     9
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 147,
+    "max": 543,
+    "ge2_bundles": 699,
+    "ge2_pct": 24.8
+   },
+   "ps_per_bundle": {
+    "p50": 3,
+    "p90": 9,
+    "max": 107
+   }
+  },
+  "skillreleasegroup": {
+   "bundles": 569,
+   "mb": 40.0,
+   "objs": 28333,
+   "has_particle": 385,
+   "pct_particle": 67.7,
+   "n_particle": 1610,
+   "has_sprite": 208,
+   "pct_sprite": 36.6,
+   "n_sprite": 13519,
+   "has_spriteRenderer": 284,
+   "pct_spriteRenderer": 49.9,
+   "n_spriteRenderer": 550,
+   "has_texture": 257,
+   "pct_texture": 45.2,
+   "n_texture": 414,
+   "has_material": 370,
+   "pct_material": 65.0,
+   "n_material": 640,
+   "has_shader": 71,
+   "pct_shader": 12.5,
+   "n_shader": 111,
+   "has_mesh": 11,
+   "pct_mesh": 1.9,
+   "n_mesh": 11,
+   "has_meshFilter": 50,
+   "pct_meshFilter": 8.8,
+   "n_meshFilter": 72,
+   "has_meshRenderer": 51,
+   "pct_meshRenderer": 9.0,
+   "n_meshRenderer": 73,
+   "has_spriteAtlas": 69,
+   "pct_spriteAtlas": 12.1,
+   "n_spriteAtlas": 70,
+   "has_monoBehaviour": 559,
+   "pct_monoBehaviour": 98.2,
+   "n_monoBehaviour": 885,
+   "scripts_uniq": 351,
+   "scripts_top": [
+    [
+     "SpriteFrameAnim|GameLogic",
+     86
+    ],
+    [
+     "LevelRootScaleTool|GameLogic",
+     58
+    ],
+    [
+     "DefaultArrowRelease|GameLogic",
+     34
+    ],
+    [
+     "DefaultBulletRelease|GameLogic",
+     23
+    ],
+    [
+     "GraphicEffect|GameLogic",
+     22
+    ],
+    [
+     "KatherineFireBallRelease|GameLogic",
+     19
+    ],
+    [
+     "TransformShadow|GameLogic",
+     17
+    ],
+    [
+     "GrabOpaqueTexture|GameLogic",
+     12
+    ],
+    [
+     "RandomPickGameObject|GameLogic",
+     8
+    ],
+    [
+     "DrillingMonkeyRelease|GameLogic",
+     8
+    ],
+    [
+     "QuanhuyingLeicha2Release|GameLogic",
+     7
+    ],
+    [
+     "AsuraShouDaoWindBladeRelease|GameLogic",
+     6
+    ],
+    [
+     "HannahRevolverBulletRelease|GameLogic",
+     6
+    ],
+    [
+     "ObjectShake|GameLogic",
+     6
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 118,
+    "max": 333,
+    "ge2_bundles": 125,
+    "ge2_pct": 22.0
+   },
+   "ps_per_bundle": {
+    "p50": 1,
+    "p90": 8,
+    "max": 26
+   }
+  },
+  "graphiceffecttextureseparatelygroup": {
+   "bundles": 252,
+   "mb": 28.1,
+   "objs": 17017,
+   "has_particle": 0,
+   "pct_particle": 0.0,
+   "n_particle": 0,
+   "has_sprite": 220,
+   "pct_sprite": 87.3,
+   "n_sprite": 16401,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 248,
+   "pct_texture": 98.4,
+   "n_texture": 251,
+   "has_material": 2,
+   "pct_material": 0.8,
+   "n_material": 2,
+   "has_shader": 2,
+   "pct_shader": 0.8,
+   "n_shader": 2,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 109,
+   "pct_spriteAtlas": 43.3,
+   "n_spriteAtlas": 109,
+   "has_monoBehaviour": 0,
+   "pct_monoBehaviour": 0.0,
+   "n_monoBehaviour": 0,
+   "scripts_uniq": 0,
+   "scripts_top": [],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 14,
+    "p90": 183,
+    "max": 2176,
+    "ge2_bundles": 166,
+    "ge2_pct": 65.9
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+   }
+  },
+  "charactereffectgroup": {
+   "bundles": 156,
+   "mb": 2.8,
+   "objs": 2997,
+   "has_particle": 63,
+   "pct_particle": 40.4,
+   "n_particle": 249,
+   "has_sprite": 34,
+   "pct_sprite": 21.8,
+   "n_sprite": 352,
+   "has_spriteRenderer": 71,
+   "pct_spriteRenderer": 45.5,
+   "n_spriteRenderer": 230,
+   "has_texture": 38,
+   "pct_texture": 24.4,
+   "n_texture": 43,
+   "has_material": 75,
+   "pct_material": 48.1,
+   "n_material": 78,
+   "has_shader": 2,
+   "pct_shader": 1.3,
+   "n_shader": 2,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 5,
+   "pct_meshFilter": 3.2,
+   "n_meshFilter": 6,
+   "has_meshRenderer": 5,
+   "pct_meshRenderer": 3.2,
+   "n_meshRenderer": 6,
+   "has_spriteAtlas": 1,
+   "pct_spriteAtlas": 0.6,
+   "n_spriteAtlas": 1,
+   "has_monoBehaviour": 151,
+   "pct_monoBehaviour": 96.8,
+   "n_monoBehaviour": 224,
+   "scripts_uniq": 153,
+   "scripts_top": [
+    [
+     "NetworkSprite|GameLogic",
+     24
+    ],
+    [
+     "SpriteFrameAnim|GameLogic",
+     21
+    ],
+    [
+     "TransformShadow|GameLogic",
+     11
+    ],
+    [
+     "YamatoJadeGhost|GameLogic",
+     3
+    ],
+    [
+     "SelfRotation|GameLogic",
+     2
+    ],
+    [
+     "CE_ZeroElement|GameLogic",
+     2
+    ],
+    [
+     "Tengo2TengoStoneRelease|GameLogic",
+     2
+    ],
+    [
+     "CE_Amber|GameLogic",
+     1
+    ],
+    [
+     "CE_AncientSpiritStone|GameLogic",
+     1
+    ],
+    [
+     "CE_AngryPufferFish|GameLogic",
+     1
+    ],
+    [
+     "CE_ArcaneSledgeHammer|GameLogic",
+     1
+    ],
+    [
+     "CE_AttributePrism|GameLogic",
+     1
+    ],
+    [
+     "CE_ConsumeCell|GameLogic",
+     1
+    ],
+    [
+     "CE_DoNotMerge|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 10,
+    "max": 58,
+    "ge2_bundles": 28,
+    "ge2_pct": 17.9
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 8,
+    "max": 8
+   }
+  },
+  "buffprefabgroup": {
+   "bundles": 148,
+   "mb": 4.6,
+   "objs": 3015,
+   "has_particle": 71,
+   "pct_particle": 48.0,
+   "n_particle": 155,
+   "has_sprite": 42,
+   "pct_sprite": 28.4,
+   "n_sprite": 1171,
+   "has_spriteRenderer": 27,
+   "pct_spriteRenderer": 18.2,
+   "n_spriteRenderer": 64,
+   "has_texture": 45,
+   "pct_texture": 30.4,
+   "n_texture": 56,
+   "has_material": 56,
+   "pct_material": 37.8,
+   "n_material": 67,
+   "has_shader": 4,
+   "pct_shader": 2.7,
+   "n_shader": 6,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 1,
+   "pct_meshFilter": 0.7,
+   "n_meshFilter": 2,
+   "has_meshRenderer": 2,
+   "pct_meshRenderer": 1.4,
+   "n_meshRenderer": 5,
+   "has_spriteAtlas": 8,
+   "pct_spriteAtlas": 5.4,
+   "n_spriteAtlas": 8,
+   "has_monoBehaviour": 145,
+   "pct_monoBehaviour": 98.0,
+   "n_monoBehaviour": 180,
+   "scripts_uniq": 155,
+   "scripts_top": [
+    [
+     "SpriteFrameAnim|GameLogic",
+     6
+    ],
+    [
+     "LevelRootScaleTool|GameLogic",
+     3
+    ],
+    [
+     "BaseDamageUpDebuff|GameLogic",
+     3
+    ],
+    [
+     "StoneEyeMoonArrayBuff|GameLogic",
+     2
+    ],
+    [
+     "GraphicEffect|GameLogic",
+     2
+    ],
+    [
+     "PenhaligonDeBuff|GameLogic",
+     2
+    ],
+    [
+     "AccumulateConfusedDebuff|GameLogic",
+     1
+    ],
+    [
+     "AdiraAlwaysPowerAttackBuff|GameLogic",
+     1
+    ],
+    [
+     "GrabOpaqueTexture|GameLogic",
+     1
+    ],
+    [
+     "RandomPickGameObject|GameLogic",
+     1
+    ],
+    [
+     "AdiraSunMarkDebuff|GameLogic",
+     1
+    ],
+    [
+     "AirKissDebuff|GameLogic",
+     1
+    ],
+    [
+     "AkaishaTrapElementalDebuff|GameLogic",
+     1
+    ],
+    [
+     "AkaishaTrapEnhancedBuff|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 8,
+    "max": 291,
+    "ge2_bundles": 22,
+    "ge2_pct": 14.9
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 3,
+    "max": 17
+   }
+  },
+  "battletexteffectgroup": {
+   "bundles": 1,
+   "mb": 0.1,
+   "objs": 126,
+   "has_particle": 1,
+   "pct_particle": 100.0,
+   "n_particle": 2,
+   "has_sprite": 0,
+   "pct_sprite": 0.0,
+   "n_sprite": 0,
+   "has_spriteRenderer": 1,
+   "pct_spriteRenderer": 100.0,
+   "n_spriteRenderer": 7,
+   "has_texture": 0,
+   "pct_texture": 0.0,
+   "n_texture": 0,
+   "has_material": 1,
+   "pct_material": 100.0,
+   "n_material": 2,
+   "has_shader": 1,
+   "pct_shader": 100.0,
+   "n_shader": 1,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 0,
+   "pct_spriteAtlas": 0.0,
+   "n_spriteAtlas": 0,
+   "has_monoBehaviour": 1,
+   "pct_monoBehaviour": 100.0,
+   "n_monoBehaviour": 28,
+   "scripts_uniq": 13,
+   "scripts_top": [
+    [
+     "Conduction_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "LeftSprite_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "PileHeal_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Heal_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "PlumBlossom_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "HolyLight_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Crit_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Burn_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Poison_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "BillboardShaderScaleSetter|GameLogic",
+     1
+    ],
+    [
+     "ChargingJar_BattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "PoisonMidBattleTextEffect|GameLogic",
+     1
+    ],
+    [
+     "Chill_BattleTextEffect|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0,
+    "ge2_bundles": 0,
+    "ge2_pct": 0.0
+   },
+   "ps_per_bundle": {
+    "p50": 2,
+    "p90": 2,
+    "max": 2
+   }
+  },
+  "commoneffectspritesgroup": {
+   "bundles": 1,
+   "mb": 0.1,
+   "objs": 133,
+   "has_particle": 0,
+   "pct_particle": 0.0,
+   "n_particle": 0,
+   "has_sprite": 1,
+   "pct_sprite": 100.0,
+   "n_sprite": 114,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 1,
+   "pct_texture": 100.0,
+   "n_texture": 17,
+   "has_material": 0,
+   "pct_material": 0.0,
+   "n_material": 0,
+   "has_shader": 0,
+   "pct_shader": 0.0,
+   "n_shader": 0,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 1,
+   "pct_spriteAtlas": 100.0,
+   "n_spriteAtlas": 1,
+   "has_monoBehaviour": 0,
+   "pct_monoBehaviour": 0.0,
+   "n_monoBehaviour": 0,
+   "scripts_uniq": 0,
+   "scripts_top": [],
+   "sprite_per_bundle": {
+    "p10": 114,
+    "p50": 114,
+    "p90": 114,
+    "max": 114,
+    "ge2_bundles": 1,
+    "ge2_pct": 100.0
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+   }
+  },
+  "curseprefabgroup": {
+   "bundles": 1,
+   "mb": 0.0,
+   "objs": 25,
+   "has_particle": 0,
+   "pct_particle": 0.0,
+   "n_particle": 0,
+   "has_sprite": 0,
+   "pct_sprite": 0.0,
+   "n_sprite": 0,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 0,
+   "pct_texture": 0.0,
+   "n_texture": 0,
+   "has_material": 0,
+   "pct_material": 0.0,
+   "n_material": 0,
+   "has_shader": 0,
+   "pct_shader": 0.0,
+   "n_shader": 0,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 0,
+   "pct_spriteAtlas": 0.0,
+   "n_spriteAtlas": 0,
+   "has_monoBehaviour": 1,
+   "pct_monoBehaviour": 100.0,
+   "n_monoBehaviour": 6,
+   "scripts_uniq": 6,
+   "scripts_top": [
+    [
+     "CurseHeartthrob|GameLogic",
+     1
+    ],
+    [
+     "CurseBlind|GameLogic",
+     1
+    ],
+    [
+     "CurseTransform|GameLogic",
+     1
+    ],
+    [
+     "CurseScourge|GameLogic",
+     1
+    ],
+    [
+     "CurseTimeAcceleration|GameLogic",
+     1
+    ],
+    [
+     "CurseVulnerability|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0,
+    "ge2_bundles": 0,
+    "ge2_pct": 0.0
+   },
+   "ps_per_bundle": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+   }
+  },
+  "meleffectprefabgroup": {
+   "bundles": 1,
+   "mb": 0.0,
+   "objs": 76,
+   "has_particle": 1,
+   "pct_particle": 100.0,
+   "n_particle": 1,
+   "has_sprite": 1,
+   "pct_sprite": 100.0,
+   "n_sprite": 1,
+   "has_spriteRenderer": 0,
+   "pct_spriteRenderer": 0.0,
+   "n_spriteRenderer": 0,
+   "has_texture": 1,
+   "pct_texture": 100.0,
+   "n_texture": 1,
+   "has_material": 1,
+   "pct_material": 100.0,
+   "n_material": 1,
+   "has_shader": 0,
+   "pct_shader": 0.0,
+   "n_shader": 0,
+   "has_mesh": 0,
+   "pct_mesh": 0.0,
+   "n_mesh": 0,
+   "has_meshFilter": 0,
+   "pct_meshFilter": 0.0,
+   "n_meshFilter": 0,
+   "has_meshRenderer": 0,
+   "pct_meshRenderer": 0.0,
+   "n_meshRenderer": 0,
+   "has_spriteAtlas": 0,
+   "pct_spriteAtlas": 0.0,
+   "n_spriteAtlas": 0,
+   "has_monoBehaviour": 1,
+   "pct_monoBehaviour": 100.0,
+   "n_monoBehaviour": 17,
+   "scripts_uniq": 17,
+   "scripts_top": [
+    [
+     "MelLowestTraitRequireLess|GameLogic",
+     1
+    ],
+    [
+     "Trail_Disciple|GameLogic",
+     1
+    ],
+    [
+     "MelCharacterEffectLoseEffect|GameLogic",
+     1
+    ],
+    [
+     "MelGivesTrait|GameLogic",
+     1
+    ],
+    [
+     "Trail_Dwarf|GameLogic",
+     1
+    ],
+    [
+     "Trail_FireIce|GameLogic",
+     1
+    ],
+    [
+     "MelUpgradeAllEquipedItem|GameLogic",
+     1
+    ],
+    [
+     "Trail_Gold|GameLogic",
+     1
+    ],
+    [
+     "MelMergeItemAlwaysSuccess|GameLogic",
+     1
+    ],
+    [
+     "MelGivesExtraTrait|GameLogic",
+     1
+    ],
+    [
+     "Trail_Titan|GameLogic",
+     1
+    ],
+    [
+     "Trail_Rage|GameLogic",
+     1
+    ],
+    [
+     "MelHighestTraitRequireLess|GameLogic",
+     1
+    ],
+    [
+     "Trail_Venom|GameLogic",
+     1
+    ]
+   ],
+   "sprite_per_bundle": {
+    "p10": 1,
+    "p50": 1,
+    "p90": 1,
+    "max": 1,
+    "ge2_bundles": 0,
+    "ge2_pct": 0.0
+   },
+   "ps_per_bundle": {
+    "p50": 1,
+    "p90": 1,
+    "max": 1
+   }
+  }
+ },
+ "sprite_only_bundles": 874,
+ "scripts_all_uniq": 840,
+ "scripts_all_top": [
+  [
+   "GraphicEffect|GameLogic",
+   2415
+  ],
+  [
+   "LevelRootScaleTool|GameLogic",
+   803
+  ],
+  [
+   "SpriteFrameAnim|GameLogic",
+   210
+  ],
+  [
+   "RandomPickGameObject|GameLogic",
+   150
+  ],
+  [
+   "GrabOpaqueTexture|GameLogic",
+   121
+  ],
+  [
+   "LevelRootPosTool|GameLogic",
+   41
+  ],
+  [
+   "CompositeGraphicEffect|GameLogic",
+   39
+  ],
+  [
+   "DefaultArrowRelease|GameLogic",
+   34
+  ],
+  [
+   "TransformShadow|GameLogic",
+   28
+  ],
+  [
+   "NetworkSprite|GameLogic",
+   25
+  ],
+  [
+   "DefaultBulletRelease|GameLogic",
+   23
+  ],
+  [
+   "KatherineFireBallRelease|GameLogic",
+   19
+  ],
+  [
+   "LineRendererGraphicEffect|GameLogic",
+   17
+  ],
+  [
+   "ParticleEx_Audio|GameLogic",
+   17
+  ],
+  [
+   "HilldingWarriorRageSwitchingGraphicEffect|GameLogic",
+   15
+  ],
+  [
+   "RandomRotation|GameLogic",
+   13
+  ],
+  [
+   "ObjectShake|GameLogic",
+   12
+  ],
+  [
+   "FeiyuComboMoveAlongPointsVFX|GameLogic",
+   10
+  ],
+  [
+   "AttackAlertEffect|GameLogic",
+   9
+  ],
+  [
+   "MagicBossDemonFormCollectEnergiaVFX|GameLogic",
+   9
+  ],
+  [
+   "KatherineSnowStormEffect|GameLogic",
+   8
+  ],
+  [
+   "DrillingMonkeyRelease|GameLogic",
+   8
+  ],
+  [
+   "SelfRotation|GameLogic",
+   7
+  ],
+  [
+   "QuanhuyingLeicha2Release|GameLogic",
+   7
+  ],
+  [
+   "Image|UnityEngine.UI",
+   6
+  ],
+  [
+   "GainEnergyOrbEffectTrigger|GameLogic",
+   6
+  ],
+  [
+   "AsuraShouDaoWindBladeRelease|GameLogic",
+   6
+  ],
+  [
+   "HannahRevolverBulletRelease|GameLogic",
+   6
+  ],
+  [
+   "GrenadesRelease|GameLogic",
+   6
+  ],
+  [
+   "TriggerEventDetector|GameLogic",
+   6
+  ],
+  [
+   "DefaultNeedleRelease|GameLogic",
+   6
+  ],
+  [
+   "UIParticleSystem|GameLogic",
+   5
+  ],
+  [
+   "SingleLaserGraphicEffect|GameLogic",
+   5
+  ],
+  [
+   "LaserRibbonGraphicEffect|GameLogic",
+   5
+  ],
+  [
+   "LaserRibbonParticleSystem|GameLogic",
+   5
+  ],
+  [
+   "AsuraGuidaoMagicBallRelease|GameLogic",
+   5
+  ],
+  [
+   "BigNeedleRelease|GameLogic",
+   5
+  ],
+  [
+   "QuanhuyingLeichaRelease|GameLogic",
+   5
+  ],
+  [
+   "SawRelease|GameLogic",
+   5
+  ],
+  [
+   "NumberTextSprites|GameLogic",
+   4
+  ],
+  [
+   "chargingEnergyEffect|GameLogic",
+   4
+  ],
+  [
+   "ThoughtBubbleGraphicEffect|GameLogic",
+   4
+  ],
+  [
+   "AdiraUpSlashStyle2ReleaseGraphicEffect|GameLogic",
+   4
+  ],
+  [
+   "hilldingFoodShadowBuffEffect|GameLogic",
+   4
+  ],
+  [
+   "SawDisappearGraphicEffect|GameLogic",
+   4
+  ],
+  [
+   "YoikoYinYangBuffEffect|GameLogic",
+   4
+  ],
+  [
+   "AdiraUpSlashStyle3StoneProjectile|GameLogic",
+   4
+  ],
+  [
+   "SunWineBoom|GameLogic",
+   4
+  ],
+  [
+   "ArtilleryBombRelease|GameLogic",
+   4
+  ],
+  [
+   "BloodSputterBallRelease|GameLogic",
+   4
+  ],
+  [
+   "NetworkIdentity|Mirror",
+   4
+  ],
+  [
+   "ErdeneEagleFeatherRelease|GameLogic",
+   4
+  ],
+  [
+   "GroundPointFlag|GameLogic",
+   4
+  ],
+  [
+   "HannahSniperBulletRelease|GameLogic",
+   4
+  ],
+  [
+   "HayfaTuDuFirePoisonBallRelease|GameLogic",
+   4
+  ],
+  [
+   "LinxiaoHorizontalSpearRelease|GameLogic",
+   4
+  ],
+  [
+   "YouziPillarParam|GameLogic",
+   4
+  ],
+  [
+   "YouziPillarRelease|GameLogic",
+   4
+  ],
+  [
+   "BaseDamageUpDebuff|GameLogic",
+   3
+  ],
+  [
+   "CanvasScaler|UnityEngine.UI",
+   3
+  ]
+ ],
+ "assemblies": [
+  [
+   "GameLogic",
+   5107
+  ],
+  [
+   "UnityEngine.UI",
+   9
+  ],
+  [
+   "Mirror",
+   4
+  ],
+  [
+   "Unity.TextMeshPro",
+   3
+  ],
+  [
+   "Mirror.Components",
+   3
+  ],
+  [
+   "Assembly-CSharp-firstpass",
+   1
+  ]
+ ],
+ "classes_all": [
+  [
+   "213|Sprite",
+   121110
+  ],
+  [
+   "1|#1",
+   20019
+  ],
+  [
+   "4|#4",
+   19988
+  ],
+  [
+   "199|ParticleSystemRenderer",
+   13410
+  ],
+  [
+   "198|ParticleSystem",
+   13405
+  ],
+  [
+   "114|#114",
+   5487
+  ],
+  [
+   "115|#115",
+   5127
+  ],
+  [
+   "142|AssetBundle",
+   3943
+  ],
+  [
+   "21|Material",
+   2750
+  ],
+  [
+   "28|#28",
+   2052
+  ],
+  [
+   "212|SpriteRenderer",
+   1350
+  ],
+  [
+   "687078895|SpriteAtlas",
+   732
+  ],
+  [
+   "54|Rigidbody",
+   456
+  ],
+  [
+   "48|Shader",
+   362
+  ],
+  [
+   "75|ConstantForce",
+   213
+  ],
+  [
+   "65|BoxCollider",
+   172
+  ],
+  [
+   "96|TrailRenderer",
+   166
+  ],
+  [
+   "23|MeshRenderer",
+   164
+  ],
+  [
+   "33|MeshFilter",
+   160
+  ],
+  [
+   "135|SphereCollider",
+   146
+  ],
+  [
+   "43|Mesh",
+   104
+  ],
+  [
+   "120|LineRenderer",
+   67
+  ],
+  [
+   "111|Animation",
+   38
+  ],
+  [
+   "82|AudioSource",
+   35
+  ],
+  [
+   "83|AudioClip",
+   33
+  ],
+  [
+   "224|RectTransform",
+   31
+  ],
+  [
+   "222|CanvasRenderer",
+   22
+  ],
+  [
+   "134|PhysicMaterial",
+   22
+  ],
+  [
+   "136|CapsuleCollider",
+   21
+  ],
+  [
+   "74|#74",
+   17
+  ],
+  [
+   "330|ParticleSystemForceField",
+   13
+  ],
+  [
+   "210|SortingGroup",
+   12
+  ],
+  [
+   "187|Texture2DArray",
+   8
+  ],
+  [
+   "223|Canvas",
+   3
+  ],
+  [
+   "331|SpriteMask",
+   3
+  ],
+  [
+   "91|AnimatorController",
+   3
+  ],
+  [
+   "95|Animator",
+   3
+  ],
+  [
+   "225|CanvasGroup",
+   2
+  ],
+  [
+   "128|#128",
+   1
+  ],
+  [
+   "64|MeshCollider",
+   1
+  ]
+ ],
+ "id_field_sig": {
+  "1": [
+   [
+    "m_Component,m_Layer,?,m_Tag,m_IsActive",
+    3690
+   ]
+  ],
+  "4": [
+   [
+    "?,m_LocalRotation,m_LocalPosition,m_LocalScale,m_Children,m_Father",
+    3687
+   ]
+  ],
+  "28": [
+   [
+    "?,m_ForcedFallbackFormat,m_DownscaleFallback,m_IsAlphaChannelOptional,m_Width,m_Height,m_CompleteImageSize,m_MipsStripped,m_TextureFormat,m_MipCount,m_IsReadable,m_IsPreProcessed,m_IgnoreMipmapLimit,m_MipmapLimitGroupName",
+    1594
+   ]
+  ],
+  "74": [
+   [
+    "?,m_Legacy,m_Compressed,m_UseHighQualityCurve,m_RotationCurves,m_CompressedRotationCurves,m_EulerCurves,m_PositionCurves,m_ScaleCurves,m_FloatCurves,m_PPtrCurves,m_SampleRate,m_WrapMode,m_Bounds",
+    17
+   ]
+  ],
+  "114": [
+   [
+    "?,?,?,?,graphicEffectName,SetToLevelScaleOnLeap,enableRecordOriginalData,isBeingDestroy,ManualControlPS,ManualControlSpriteFrameAnims,SpriteFrameAnimFadeTime,onLeap,onDown",
+    2516
+   ],
+   [
+    "?,?,?,?,changeX,changeY,changeZ,inverse,scale",
+    803
+   ]
+  ],
+  "115": [
+   [
+    "?,m_ExecutionOrder,m_PropertiesHash,m_ClassName,m_Namespace,m_AssemblyName",
+    3559
+   ]
+  ],
+  "128": [
+   [
+    "?,m_LineSpacing,m_DefaultMaterial,m_FontSize,m_Texture,m_AsciiStartOffset,m_Tracking,m_CharacterSpacing,m_CharacterPadding,m_ConvertCase,m_CharacterRects,m_KerningValues,m_PixelScale,m_FontData",
+    1
+   ]
+  ]
+ }
+}

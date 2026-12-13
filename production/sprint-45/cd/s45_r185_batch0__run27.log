@@ -1,0 +1,151 @@
+
+==============================================================================
+[0] 当次现扫身份（血账：⛔ 从任何上一份报告抄号）
+==============================================================================
+[0]|HEAD-doc          |tools/art_pipeline/ART_PIPELINE.md|4607c4b1 10012 B/LF 109/CR 0
+[0]|copy  pngio.py              |165d8a86 7566 B/LF 221/CR 0
+[0]|copy  spr25_art_gen.py      |6cebb4ac 20076 B/LF 516/CR 0
+[0]|copy  spr26_art_gen.py      |3d5e6951 19187 B/LF 502/CR 0
+[0]|copy  build_hero128.py      |777d518c 8895 B/LF 202/CR 0
+[0]|copy  verify_pipeline.py    |3c2c99ac 10574 B/LF 212/CR 0
+[0]|_tools s46_artpipe_verify_run2.log       |15137f0e 2862 B/LF 33/CR 33
+[0]|_tools s46_artpipe_verify_run3.log       |a4b9ae13 2875 B/LF 33/CR 33
+[0]|_tools s46_artpipe_verify_run4.log       |15137f0e 2862 B/LF 33/CR 33
+[0]|_tools s46_artpipe_baseline_run2.log     |5c1d4584 5158 B/LF 63/CR 0
+[0]|_tools s46_artpipe_baseline.py           |65b1a572 11771 B/LF 260/CR 0
+
+==============================================================================
+[1] 提交面：HEAD / 在册枚数 / 是否 push
+==============================================================================
+[1]|git log -1|4cfaa3e 12-09 17:15:09 SPR46 受控美术产线：生成器四件收编 + ART_PIPELINE 口径 + verify_pipeline|rc=0
+[1]|git ls-files tools/art_pipeline = 6 枚
+[1]|  tracked| tools/art_pipeline/ART_PIPELINE.md
+[1]|  tracked| tools/art_pipeline/build_hero128.py
+[1]|  tracked| tools/art_pipeline/pngio.py
+[1]|  tracked| tools/art_pipeline/spr25_art_gen.py
+[1]|  tracked| tools/art_pipeline/spr26_art_gen.py
+[1]|  tracked| tools/art_pipeline/verify_pipeline.py
+[1]|origin/main tip|c7ec34b 12-05 16:13:53 SPR43 台账 §十八 回写：HUD 第二刀四条验收对盘 + 裁-113/115/117 处置 + ③④ 查无此件
+[1]|⇒ HEAD 与 origin tip 不同（⛔ 未 push 判据：两者不同且 origin tip 早于本批）
+
+==============================================================================
+[2] V-5 双侧比对：baseline 件非空 + 实跑 --against（血账 41 基线非空律）
+==============================================================================
+[2]|baseline 行数=64|B1|porcelain| 命中=13（非空=True）
+[2]|  原文| B1|porcelain|rc=0|rows=221|digest=f074e0be
+[2]|  原文| B1|porcelain|scripts/|rows=12|digest=a31669a2
+[2]|  原文| B1|porcelain|   M scripts/assets.gd
+[2]|  原文| B1|porcelain|   M scripts/crate.gd
+[2]|  原文| B1|porcelain|   M scripts/game_main.gd
+[2]|  原文| B1|porcelain|   M scripts/game_state.gd
+[2]|  原文| B1|porcelain|  …另 8 条未列
+[2]|  原文| B1|porcelain|resources/|rows=3|digest=38935ff7
+[2]|  原文| B1|porcelain|   M resources/texture/generated/cellar_bg.png
+[2]|  原文| B1|porcelain|  ?? resources/texture/hero128_atlas.png
+[2]|  原文| B1|porcelain|  ?? resources/texture/hero128_atlas.png.import
+[2]|  原文| B1|porcelain|scene/|rows=0|digest=d41d8cd9
+[2]|  原文| B1|porcelain|project.godot|rows=0|digest=d41d8cd9
+[2]|可解析基线域数=4|['project.godot', 'resources/', 'scene/', 'scripts/']
+[2]|实跑 rc=0|V5 行 11 条
+[2]|  V5|现网零改动・git status --porcelain 四项集合
+[2]|  V5|porcelain_rows=221
+[2]|  V5|scripts/|rows=12|digest=a31669a2
+[2]|  V5|resources/|rows=3|digest=38935ff7
+[2]|  V5|scene/|rows=0|digest=d41d8cd9
+[2]|  V5|project.godot|rows=0|digest=d41d8cd9
+[2]|  V5|against=s46_artpipe_baseline_run2.log|基线域数=4
+[2]|  V5|scripts/|基线 rows=12/a31669a2 现读 rows=12/a31669a2|逐字相同=True
+[2]|  V5|resources/|基线 rows=3/38935ff7 现读 rows=3/38935ff7|逐字相同=True
+[2]|  V5|scene/|基线 rows=0/d41d8cd9 现读 rows=0/d41d8cd9|逐字相同=True
+[2]|  V5|project.godot|基线 rows=0/d41d8cd9 现读 rows=0/d41d8cd9|逐字相同=True
+[2]|VERDICT|ALL_GREEN|fails=0
+[2]|scripts/|基线=(12, 'a31669a2') 现读=(12, 'a31669a2')|逐字相同=True
+[2]|resources/|基线=(3, '38935ff7') 现读=(3, '38935ff7')|逐字相同=True
+[2]|scene/|基线=(0, 'd41d8cd9') 现读=(0, 'd41d8cd9')|逐字相同=True
+[2]|project.godot|基线=(0, 'd41d8cd9') 现读=(0, 'd41d8cd9')|逐字相同=True
+
+==============================================================================
+[3] V-1 我自己算（⛔ 跑它的脚本、⛔ 采信它的数）
+==============================================================================
+[3]|pngio.py|EQUAL|md5=165d8a86/165d8a86 bytes=7566/7566 LF=221/221 CR=0/0|bytes_eq=True
+[3]|spr25_art_gen.py|EQUAL|md5=6cebb4ac/6cebb4ac bytes=20076/20076 LF=516/516 CR=0/0|bytes_eq=True
+[3]|spr26_art_gen.py|EQUAL|md5=3d5e6951/3d5e6951 bytes=19187/19187 LF=502/502 CR=0/0|bytes_eq=True
+[3]|build_hero128.py|EQUAL|md5=777d518c/777d518c bytes=8895/8895 LF=202/202 CR=0/0|bytes_eq=True
+[3]|DRIFT 枚数=0（我单 §五-1 要求 ⛔ 移动 ⇒ 原件必须在原地）
+[3]|_tools porcelain 行数=0（gitignore 域，应 0 被跟踪）
+[3]|git ls-files _tools = 0 枚（我单 §一 说 =0）
+
+==============================================================================
+[4] 反证三态是否真在盘（run3 必须含 DRIFT）
+==============================================================================
+[4]|s46_artpipe_verify_run2.log|LF=33|DRIFT 行=0|VERDICT=VERDICT|ALL_GREEN|fails=0
+[4]|s46_artpipe_verify_run3.log|LF=33|DRIFT 行=2|VERDICT=VERDICT|RED|fails=1|V1-DRIFT:pngio.py
+[4]|   原文| V1|pngio.py|DRIFT|copy=804a489d/7566 B/LF 221/CR 0|orig=165d8a86/7566 B/LF 221/CR 0|bytes_eq=False
+[4]|   原文| VERDICT|RED|fails=1|V1-DRIFT:pngio.py
+[4]|s46_artpipe_verify_run4.log|LF=33|DRIFT 行=0|VERDICT=VERDICT|ALL_GREEN|fails=0
+
+==============================================================================
+[5] 我单 §八 四票落文字情况（ASCII 锚点打原文・⛔ 拿 CJK 当查找键）
+==============================================================================
+[5]|锚点 'CC0' 命中 0 行
+[5]|锚点 'ZOOM' 命中 0 行
+[5]|锚点 'monsters' 命中 1 行
+[5]|   L59  | `monsters/` 21 枚：可见 RGB **1（`shadow.png`）..9（`goblin.png`）**・含半透明 1 枚；
+[5]|锚点 'PIL' 命中 1 行
+[5]|   L26  | **已知违例（如实登记・⛔ 顺手重写）**：`build_hero128.py:23 from PIL import Image`——V-4 现读该枚「集外第三方=PIL」。
+[5]|锚点 '19.4' 命中 1 行
+[5]|   L54  | | `resources/texture/道具ui.png` | 94 | 26 | 89 | **87** | **19.4%** |
+[5]|锚点 '6.1' 命中 1 行
+[5]|   L55  | | `resources/texture/动态瓦片.png` | 28 | 22 | 26 | **23** | **6.1%** |
+[5]|锚点 'hero128_atlas' 命中 6 行
+[5]|   L52  | | `resources/texture/hero128_atlas.png` | 293 | **292** | 292 | 292 | **0.0%**（393 216 px・全透明 334 280・ct=6） |
+[5]|   L80  | ——**绝对路径硬编码**（现读该图在架），受控副本换机/换盘即失效；`:196 atlas.save('hero128_atlas_v1.png')`・
+[5]|   L81  | `:197 json.dump(..., open('hero128_atlas_v1.json', 'w'), ...)` 走 **CWD 相对**，产出不落在 `resources/`。
+[5]|   L82  | - `build_hero128.py:12` 自带脱钩告警，逐字：「⛔ 本件是 hero128_atlas_v1.png 的产出器，⛔ 是盘上任一枚在架图集的产出器」，
+[5]|   L83  | 并注「实测脱钩……`rows` 段里 `('die', [idle] * 4)` 那一行声明不同源帧＝1，而 `resources/texture/hero128_atlas.png(c8e6dc5f)`
+[5]|   L84  | 与 `_tools/spr42_gemini_inbox/hero/hero128_atlas_v4.png(4dc9d24b)` 的 die 带实测都＝3 形」
+[5]|锚点 'wpn_bw' 命中 0 行
+[5]|锚点 'ORPHAN' 命中 0 行
+[5]|锚点 'generated/' 命中 2 行
+[5]|   L53  | | `resources/texture/generated/cellar_bg.png` | 10 | 10 | 10 | 10 | 0.0%（**ct=3 索引**・恰 10 色） |
+[5]|   L60  | `generated/` 83 枚：可见 RGB **2（`icon_affix_death.png`）..25（`虫群2.png`）**・含半透明 0 枚。
+[5]|锚点 'scale' 命中 0 行
+
+==============================================================================
+[6] 孤儿产物必收（18:3x 追写的升级规）在不在第〇批交付里
+==============================================================================
+[6]|目录实有 6 件|['ART_PIPELINE.md', 'build_hero128.py', 'pngio.py', 'spr25_art_gen.py', 'spr26_art_gen.py', 'verify_pipeline.py']
+[6]|⇒ 追写规命中文件次=0（0＝本批未接，因 commit 17:15 早于追写 18:3x）
+
+==============================================================================
+[7] 门控未跑（本批 ⛔ 动 .gd）・只登记现读事实
+==============================================================================
+[7]|porcelain 总行数=221
+[7]|其中 .gd 脏行=12|.png 脏行=53
+[7]|  gd|  M scripts/assets.gd
+[7]|  gd|  M scripts/crate.gd
+[7]|  gd|  M scripts/game_main.gd
+[7]|  gd|  M scripts/game_state.gd
+[7]|  gd|  M scripts/hud.gd
+[7]|  gd|  M scripts/pickup.gd
+[7]|  gd|  M scripts/player.gd
+[7]|  gd|  M scripts/prop.gd
+[7]|  gd|  M scripts/secret_wall.gd
+[7]|  gd|  M scripts/slug.gd
+[7]|  gd|  M scripts/validate.gd
+[7]|  gd|  M scripts/weapons.gd
+[7]|  png|  M resources/texture/generated/cellar_bg.png
+[7]|  png| ?? production/sprint-41/boss_keyframes/liudao_abyss_lord_qoder_keyframes_v1.png
+[7]|  png| ?? production/sprint-41/boss_keyframes/liudao_prism_warden_qoder_keyframes_v1.png
+[7]|  png| ?? production/sprint-41/boss_keyframes/liudao_pyrothalassian_qoder_keyframes_v1.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/contact_sheet_palette16.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/contact_sheet_palette16_v2.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/liudao_abyss_attack_board_flare_palette16.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/liudao_abyss_lord_flare_palette16.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/liudao_player_concept_flare_palette16.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/liudao_prism_attack_board_flare_palette16.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/liudao_prism_warden_flare_palette16.png
+[7]|  png| ?? production/sprint-41/concepts/derivatives/liudao_pyro_attack_board_flare_palette16.png
+[7]|tools/art_pipeline vs HEAD 差异|无（工作区与 commit 一致）
+
+[done] r185 只读复现结束

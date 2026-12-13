@@ -1,0 +1,210 @@
+====================================================================================================
+_tools/spr25_art_gen.py  6cebb4ac / 20076 / LF 516 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """
+    SPR25 批一 · 原创图集程序化生成（纯标准库：struct + zlib，无 Pillow / 无 AI 文生图）
+    
+    覆盖式生成 3 张像素图集，同名同路径同尺寸同格式，换图不改代码：
+      W.png       160x288   5x9 格 32px
+      源石虫.png   96x192    3x6 格 32px
+  -- png 字面量 15 个，去重前 6：["'W.png'", "'浮游炮.png'", "'源石虫.png'"]
+  -- "wb" 出现 1 次 | verify/self-check 函数：['verify']
+  -- 冻结/口径关键字：['10 色', '索引色', '硬边', '抗锯齿', '图集', 'IHDR']
+====================================================================================================
+_tools/spr26_art_gen.py  3d5e6951 / 19187 / LF 502 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """
+    SPR26-ART-01 · 六道卷调性图集程序化生成（纯标准库 struct + zlib，无 Pillow / 无文生图）
+    
+    在 S25「去第三方」的矿窟调基础上二次赋魂，同名同路径同尺寸同格式覆盖：
+      W.png       160x288  5x9 格 32px （col0-3；行 0/1/2/3/6/8 用，行 4/5/7 + 第4列空）
+      源石虫.png   96x192   3x6 格 32px （行0-4 三帧行走；行5 GIB 共享死亡）
+  -- png 字面量 12 个，去重前 6：["'W.png'", "'浮游炮.png'", "'源石虫.png'"]
+  -- "wb" 出现 1 次 | verify/self-check 函数：['verify']
+  -- 冻结/口径关键字：['10 色', '硬边', '抗锯齿', '图集', 'IHDR']
+====================================================================================================
+_tools/spr34_gen.py  b248ebbd / 21135 / LF 298 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # S34 换皮线：ComfyUI 本地 SDXL 概念稿生成器（中间态，永不入库）。
+    # 临时件，落 _tools/（已 gitignore）。用法：
+    #   python _tools/spr34_gen.py --family monster --all
+    #   python _tools/spr34_gen.py --family prop --only chest_closed,chest_open
+    #   python _tools/spr34_gen.py --check-doc      # 框架句／SUBJECT 与实稿逐字节对账（实稿 §4.1.3 的核验口径）
+    # 三条纪律（实稿 §4.1）：①一族一句框架，只替换 <SUBJECT> 一个槽位；②负面词沿用怪物族那套，
+    # 各族尾部追加的专属排除项必须写明理由；③框架常量与实稿本节逐字节相同——所以本文件不折行拼字符串。
+  -- png 字面量 2 个，去重前 6：['"%s.png"']
+  -- "wb" 出现 1 次 | verify/self-check 函数：['check_doc']
+  -- 冻结/口径关键字：[]
+====================================================================================================
+_tools/spr34_pixel.py  e5d4108d / 19030 / LF 395 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # S34 换皮线：SDXL 概念稿 → 像素参考图 后处理器（中间态，永不入库）。
+    # 产物只落 _tools/_artgen/（gitignore 内）；⛔ 不写 resources/texture/，不覆盖任何现用图。
+    # 作者 2026-11-17 硬指标：怪物／人物／道具三族**各自风格成套**。
+    #   软统一＝同族共用一句同式 prompt＋同 checkpoint＋同种子（spr34_gen.py 侧）。
+    #   硬统一＝本件三条：
+    #     ① 全项目**一张**固定基准色表（spr25 十色）——实稿 §5.2 改判：屏上面积最大的 shardbearer／
+    #        wraithswarm 本批不动且已出自这十色，「一族一 median-cut」会得到三套互不相干的色表，反而更花。
+  -- png 字面量 9 个，去重前 6：['"%s.png"', '"%s_%s.png"', '"%s_sheet.png"', '"_selftest.png"', '"master_%s.png"', '"resources/texture/generated/%s.png"']
+  -- "wb" 出现 0 次 | verify/self-check 函数：['verify']
+  -- 冻结/口径关键字：['10 色', 'IHDR']
+====================================================================================================
+_tools/spr35_frames.py  253b1c1c / 20343 / LF 444 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # S35 动作帧管线探针：一张概念稿 → 抠图 → 量化到基准表 → 程序化派生 walk/die 各 3 帧 → 图集。
+    # 依据是实测的本项目帧标准，不是"AI 能画出一致的四帧"这种假设：
+    #   _tools/spr25_art_gen.py:228  push = [0, 1, 2][frame]      （8 虫 walk 三帧＝逐帧前移 1px）
+    #   _tools/spr25_art_gen.py:83-86 bob/lshift/rshift           （玩家 walk＝±1px 抬脚 + 1px 起伏）
+    #   resources/texture/wraithswarm.png 行0 实测：opaque 95/92/93，bbox y 三帧同为 12-24，x 6-25→6-27
+    # 临时件，落 _tools/（已 gitignore），不进版本库、不写 resources/。
+    import argparse
+  -- png 字面量 11 个，去重前 6：['"%s.png"', '"%s_atlas.png"', '"%s_atlas_prev.png"', '"_atlas.png"', '"monster_%s.png"', '"spr37_neg_%d.png"']
+  -- "wb" 出现 0 次 | verify/self-check 函数：['check']
+  -- 冻结/口径关键字：['CELL', '索引色', 'atlas', '图集', 'IHDR']
+====================================================================================================
+_tools/spr40_wpn_icons.py  2a22becc / 14753 / LF 296 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    # S40 B12：四枚基础武器图标的**程序化**重绘（实稿 §3.1 规格：32×16 横排、枪口朝右、柄左锋右）。
+    #
+    # 为什么是新件而不是改 `_tools/spr34_gen.py`／`spr38_icons.py`：那两件分别在 SDXL 通路和 S38 近战族上，
+    # 本批只换四枚**基础槽**的器型；改共享生成器＝把已验收的 22 枚一起拖回未验收态（实施单 B12 明令 ⛔）。
+    # 但机器**复用**：`write_png`＋十色索引基准从 `spr25_art_gen` 只读导入（⛔ 复制第二份 PNG 编码／色表，
+    # 那是"两处各自腐烂"的标准形状）。
+  -- png 字面量 2 个，去重前 6：['"%s.png"']
+  -- "wb" 出现 0 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['IHDR']
+====================================================================================================
+_tools/spr41_r112c/s410_age_atlases.py  f453aef1 / 7458 / LF 180 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    from __future__ import annotations
+    
+    import argparse
+    import hashlib
+    import json
+    from pathlib import Path
+    import sys
+  -- png 字面量 4 个，去重前 6：['"jie_shou_overlay.png"', '"shardbearer.png"', '"shardbearer_middle.png"', '"shardbearer_old.png"']
+  -- "wb" 出现 0 次 | verify/self-check 函数：['verify']
+  -- 冻结/口径关键字：['CELL', 'atlas']
+====================================================================================================
+_tools/spr42_gemini_inbox/wf_TK_hero128_v3_rebuild_v1.py  4a1fdfcc / 13035 / LF 266 / CR 0
+  -- head 8 --
+    # -*- coding: utf-8 -*-
+    """wf_TK_hero128_v3_rebuild_v1.py · 主理人 2026-12-09 裁定「重拼 v3・本批只交内容重拼」的执行件。
+    
+    依据（逐字）：
+      · 裁-1（上一封）＝零 API・零额度・不动 `resources/`・**网格与行序逐字不变（512×768・4×6・CELL=128）**
+      · 本封 6 ＝「本批先交**内容重拼**（die 换 E、attack 换 C0/C2/C3/C4），位移烘培排在其后」
+      · 本封 1/2 ＝ die 序 **E1→E3→E4（＋E4 定格重复一次）**・attack 序 **C0→C2→C3→C4**
+      · 本封 3 ＝ 朝向：B/C/E 三带全部朝右 ⇒ ⛔ 镜像重拼、⛔ 另加左格（本件确实⛔ 做任何镜像）
+  -- png 字面量 2 个，去重前 6：["'hero128_atlas_v2.png'", "'hero128_atlas_v3.png'"]
+  -- "wb" 出现 0 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['CELL', 'atlas', 'IHDR']
+====================================================================================================
+_tools/spr42_r114/_s511_art_gate.py  8fdcff7d / 27973 / LF 546 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """R114 s511 · 美术门禁四档（G-NEW / G-OLD / G-MENU-BG / G-BG-LEVEL）只读实现.
+    
+    派单：`SPR42_实施单_编程侧_s511.md` §2/§3 + `..._s511_ADD1.md` §1—§3（ADD1 局部取代原 §2 尺名表、
+    §3 第 2—4 条、§4 全节）。
+    
+    相对上一版的三处结构变更（全部按 ADD1，⛔ 自行加减）：
+  -- png 字面量 13 个，去重前 6：['"%s/fx_level_tileable.png"', '".png"', '"/**/*.png"', '"fx_level_borderless.png"', '"fx_level_nearempty.png"', '"fx_level_overcolor.png"']
+  -- "wb" 出现 0 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['CELL', '图集']
+====================================================================================================
+_tools/spr44_scene/art_palette_audit.py  22de30b3 / 21893 / LF 499 / CR 0
+  -- head 8 --
+    # -*- coding: utf-8 -*-
+    """art_palette_audit.py — S44 美术侧・现网贴图色板三方对账（**只读普查**）
+    
+    约束（主理人 15:5x 单）：纯标准库・⛔ Pillow・⛔ 网络・只写本目录 logs/・⛔ 碰任何在册 PNG 的字节・
+    ⛔ 手填任何数字：五套在册色板全部**从盘上解析**（源码常量 / JSON / markdown 表格）。
+    
+    口径名沿用 AGENTS.md §10 已正名的轴名（⛔ 自创）：
+      CENSUS-A ＝只有 a==255 的像素进色集・键＝exact RGB・⛔ 分桶                     （AGENTS.md:370）
+  -- png 字面量 2 个，去重前 6：['".png"', '"_selftest_negative_40x24.png"']
+  -- "wb" 出现 1 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['硬边', 'IHDR']
+====================================================================================================
+_tools/spr45_relay/postquant_bg_v1.py  8441f257 / 34908 / LF 605 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """
+    postquant_bg_v1.py ・SPR45 件一后处理链（B 族・⛔ 手抄色值）
+    
+    链路（正档 §三-1）：等比裁 → 目标分辨率 → 索引色量化到出厂基线槽 → 硬边（⛔ 抖动）→ verify() 逐字段
+    
+    真相源：
+  -- png 字面量 2 个，去重前 6：['"cellar_bg.png"', '"cellar_bg_v2_%s_320x180.png"']
+  -- "wb" 出现 0 次 | verify/self-check 函数：['verify']
+  -- 冻结/口径关键字：['10 色', '索引色', '硬边', 'IHDR']
+====================================================================================================
+_tools/zhuliren_scratch/build_hero128.py  777d518c / 8895 / LF 202 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """从概念图切出新主角 128x128 图集（第一版）。
+    
+    源：`production/sprint-44/hero/liudao_player_concept_flare.png`
+    做法：按排检测每帧 → 抠掉石地背景 → 归一化（身体等高、脚底对齐同一地面线）→
+          墨水色相青绿转蓝 → 只对人物像素做 64 色量化 → 拼 4 列 × 6 行图集。
+    
+  -- png 字面量 5 个，去重前 6：["'D:/Create/Game/test-1/production/sprint-44/hero/liudao_player_concept_flare.png'", "'hero128_atlas_v1.png'", "'图集 hero128_atlas_v1.png'"]
+  -- "wb" 出现 0 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['CELL', 'atlas', '图集']
+====================================================================================================
+_tools/zhuliren_scratch/z_verify.py  1315dc6f / 8327 / LF 229 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """主理人独立核验脚本（scratch，gitignored，⛔ 入生产）。
+    
+    用法：
+      python z_verify.py opkeys     # 帧表里色名到底挂在哪些 op 键上
+      python z_verify.py atlas      # 在册图集 W8.png 的实际颜色 vs 渲染器 11 名
+      python z_verify.py renderer   # 渲染器出处行号 / PNG_SIG 当色的后果
+  -- png 字面量 1 个，去重前 6：['"W8.png"']
+  -- "wb" 出现 0 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['atlas', '图集', 'IHDR']
+====================================================================================================
+_tools/zhuliren_scratch/check_hero128.py  6c48b251 / 1265 / LF 28 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """检查图集：各帧贴边像素（被裁掉的迹象）+ 渲染预览。"""
+    from PIL import Image
+    
+    A = Image.open('hero128_atlas_v1.png').convert('RGBA')
+    C, COLS, ROWS = 128, 4, 6
+    names = ['idle', 'walk_down', 'walk_up', 'walk_side', 'attack', 'die']
+  -- png 字面量 3 个，去重前 6：["'hero128_atlas_v1.png'", "'hero128_atlas_v1_preview.png'", "'预览 hero128_atlas_v1_preview.png'"]
+  -- "wb" 出现 0 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['atlas', '图集']
+====================================================================================================
+_tools/spr25_art_proof.py  3508c724 / 3251 / LF 83 / CR 0
+  -- head 8 --
+    #!/usr/bin/env python3
+    # -*- coding: utf-8 -*-
+    """
+    SPR25 批一 · rect 切片视觉对照（只读，不改仓库内任何 PNG）
+    按 scripts/assets.gd 的逐字常量，把运行时真正被 AtlasTexture 裁出来的帧
+    拼成一张 6x 放大对照图，写到系统临时目录，供人工逐格核对。
+      W:      w_rect(0,2),(1,2) / _row_rects(0),(1),(3),(6),(8) 首帧
+      SLUG:   slug_rect(0,row) row=0..5
+  -- png 字面量 4 个，去重前 6：["'W.png'", "'proof_%s.png'", "'浮游炮.png'", "'源石虫.png'"]
+  -- "wb" 出现 0 次 | verify/self-check 函数：[]
+  -- 冻结/口径关键字：['CELL']

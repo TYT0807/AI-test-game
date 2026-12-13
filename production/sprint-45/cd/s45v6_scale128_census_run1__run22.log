@@ -1,0 +1,718 @@
+== S45/S46 K1 资产尺度普查（只读）==
+MANIFEST|cmd=_tools/s45v6_scale128/s45v6_scale128_census.py 1
+MANIFEST|cwd_at_start=D:\Create\Game\test-1
+MANIFEST|python=3.15.1
+MANIFEST|env={PYTHONIOENCODING=<unset>,PYTHONUTF8=<unset>}
+MANIFEST|被量域=resources/**.png（含子目录，⛔ 跟 .import 同名件）・引用面=scripts/scene 全 .gd/.tscn
+MANIFEST|取数刻=2026-12-09 16:27:34
+CORPUS|files=40
+SCAN|png_files=113
+
+K1|cols=md5-8|bytes|WxH|bd|ct|inter|mtime|path
+K1|fccb1e55|202|24x32|8|6|0|11-07 22:28:49|resources/texture/generated/boss_prism_core.png
+K1|8fa6523a|201|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/boss_prism_death_shard.png
+K1|b7d94b5e|173|12x12|8|6|0|11-07 22:28:49|resources/texture/generated/boss_prism_shard.png
+K1|e02568f0|7347|320x180|8|3|0|12-08 18:11:48|resources/texture/generated/cellar_bg.png
+K1|32997077|189|20x16|8|6|0|11-07 22:28:49|resources/texture/generated/chest_closed.png
+K1|0d31a7bf|174|20x16|8|6|0|11-07 22:28:49|resources/texture/generated/chest_open.png
+K1|2488f051|227|32x28|8|6|0|11-07 22:28:49|resources/texture/generated/door_closed.png
+K1|47db7ccd|237|32x28|8|6|0|11-07 22:28:49|resources/texture/generated/door_open.png
+K1|ee30aa7f|165|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_affix_armor.png
+K1|ad0025d9|236|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_affix_boom.png
+K1|86d30bea|169|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_affix_death.png
+K1|987a87d5|184|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/icon_affix_mender.png
+K1|647d7176|193|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_affix_ranged.png
+K1|8f1ca34d|163|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_affix_shield.png
+K1|fe4b0a63|147|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_affix_swift.png
+K1|fcac2433|161|16x16|8|6|0|11-05 13:43:04|resources/texture/generated/icon_chain.png
+K1|8eb33820|180|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/icon_codex.png
+K1|39b572ea|202|16x16|8|6|0|11-05 21:42:16|resources/texture/generated/icon_crit.png
+K1|8523b6fe|150|16x16|8|6|0|11-05 13:43:04|resources/texture/generated/icon_dice.png
+K1|cc412fd4|160|16x16|8|6|0|11-05 13:43:04|resources/texture/generated/icon_guard.png
+K1|73fa7f6f|194|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_mod_barren.png
+K1|01abd335|163|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_mod_glass.png
+K1|2ac33c06|182|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_mod_overload.png
+K1|1685e65e|195|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_mod_rage.png
+K1|1cc356fa|199|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_mod_silent.png
+K1|5c78f2ab|167|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_mod_swarm.png
+K1|0ec66d04|188|16x16|8|6|0|11-05 21:42:16|resources/texture/generated/icon_pierce.png
+K1|289bdebe|223|16x16|8|6|0|11-05 19:06:17|resources/texture/generated/icon_resonance.png
+K1|82904f8c|206|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/icon_suffix.png
+K1|25f272c0|170|16x16|8|6|0|11-05 13:43:04|resources/texture/generated/icon_venom.png
+K1|28e394b2|329|32x40|8|6|0|11-05 13:43:04|resources/texture/generated/merchant_0.png
+K1|0c03f64b|324|32x40|8|6|0|11-05 13:43:04|resources/texture/generated/merchant_1.png
+K1|2d20de90|325|32x40|8|6|0|11-05 13:43:04|resources/texture/generated/merchant_2.png
+K1|ad157e0e|179|16x22|8|6|0|11-07 22:28:49|resources/texture/generated/pedestal.png
+K1|75cd2770|242|32x32|8|6|0|11-05 13:43:04|resources/texture/generated/prop_barrel.png
+K1|d49af37f|282|32x32|8|6|0|11-05 13:43:04|resources/texture/generated/prop_barrel_hit.png
+K1|91525c78|214|32x32|8|6|0|11-05 13:43:04|resources/texture/generated/prop_pillar.png
+K1|c5aa0c49|151|32x16|8|6|0|11-05 13:43:04|resources/texture/generated/prop_spike.png
+K1|23e185ea|265|32x32|8|6|0|11-05 13:43:04|resources/texture/generated/prop_totem.png
+K1|f309af65|225|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/prop_vine.png
+K1|e402ccaf|162|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_bigbullet.png
+K1|47b2730c|129|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_bounce.png
+K1|cb70b987|140|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_drone.png
+K1|c5501826|145|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_eye.png
+K1|a4cb6074|163|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_fang.png
+K1|71e15258|206|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_frost.png
+K1|b39cb745|186|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_heart.png
+K1|01f00817|149|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_mag.png
+K1|ea8dd35f|169|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_radar.png
+K1|18607aef|151|16x16|8|6|0|11-07 22:28:49|resources/texture/generated/relic_thorn.png
+K1|ef796222|255|32x32|8|6|0|11-05 13:43:04|resources/texture/generated/secret_wall.png
+K1|0381d731|261|32x32|8|6|0|11-07 22:28:49|resources/texture/generated/stairs.png
+K1|b3329bdc|175|16x16|8|6|0|11-05 21:42:16|resources/texture/generated/wpn_arc.png
+K1|e236757a|143|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_beat.png
+K1|11c060d5|148|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_dial.png
+K1|e4e84ac0|143|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_fang.png
+K1|0b4712e4|134|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_hammer.png
+K1|063a8536|141|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_key.png
+K1|d24719ba|132|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_latch.png
+K1|d4a0b521|138|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_ledger.png
+K1|5f9d932a|150|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_quiet.png
+K1|96f80f23|138|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_rake.png
+K1|be7ce843|143|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_ring.png
+K1|666768a8|137|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_seam.png
+K1|8b9bba8b|146|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_silt.png
+K1|e1d94513|130|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_slack.png
+K1|7b78156c|134|16x16|8|6|0|11-17 18:10:35|resources/texture/generated/wpn_bw_tide.png
+K1|56768808|166|32x16|8|6|0|11-18 22:07:38|resources/texture/generated/wpn_fushe.png
+K1|285b6017|109|32x16|8|6|0|11-18 22:07:38|resources/texture/generated/wpn_guanglei.png
+K1|98d26a49|218|32x16|8|6|0|11-07 22:28:49|resources/texture/generated/wpn_launcher.png
+K1|aa534dc9|133|32x16|8|6|0|11-18 22:07:38|resources/texture/generated/wpn_liechi.png
+K1|d7aaf2f9|108|16x16|8|6|0|11-17 20:26:23|resources/texture/generated/wpn_ml_cleaver.png
+K1|82205762|111|16x16|8|6|0|11-17 20:26:23|resources/texture/generated/wpn_ml_needle.png
+K1|e6785606|238|32x16|8|6|0|11-07 22:28:49|resources/texture/generated/wpn_railgun.png
+K1|874a419f|219|32x16|8|6|0|11-07 22:28:49|resources/texture/generated/wpn_rifle.png
+K1|df8f9983|133|16x16|8|6|0|11-17 20:26:23|resources/texture/generated/wpn_sh_bulwark.png
+K1|9e22cd0b|175|32x16|8|6|0|11-07 22:28:49|resources/texture/generated/wpn_shotgun.png
+K1|cdb7a9e6|113|16x16|8|6|0|11-17 20:26:23|resources/texture/generated/wpn_sp_thorn.png
+K1|afbba697|153|16x16|8|6|0|11-05 21:42:16|resources/texture/generated/wpn_swarm.png
+K1|db8061ad|105|16x16|8|6|0|11-17 20:26:23|resources/texture/generated/wpn_th_kunai.png
+K1|04fecb04|126|16x16|8|6|0|11-17 20:26:23|resources/texture/generated/wpn_wd_whisper.png
+K1|00c5513a|113|32x16|8|6|0|11-18 22:07:38|resources/texture/generated/wpn_zhushan.png
+K1|70e07de2|1867|96x192|8|6|0|11-05 13:43:04|resources/texture/generated/虫群2.png
+K1|c8e6dc5f|49317|512x768|8|6|0|12-09 09:12:07|resources/texture/hero128_atlas.png
+K1|5786de5f|4127|512x512|8|6|0|03-24 02:07:06|resources/texture/icon.png
+K1|6c9b98ca|261|32x32|8|6|0|11-28 16:13:17|resources/texture/jie_shou_overlay.png
+K1|4339cf5e|413|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/beholder.png
+K1|20ffcf24|350|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/demon.png
+K1|32a6ae08|372|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/dragon.png
+K1|ba04a4dc|407|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/faerie.png
+K1|04cd8117|402|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/flameskull.png
+K1|2d203821|402|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/goblin.png
+K1|b302d545|357|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/imp.png
+K1|4dcfc910|403|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/knight.png
+K1|aedc5b92|388|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/minotaur.png
+K1|d4e7e554|363|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/mush.png
+K1|d263e51f|344|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/ogre.png
+K1|4c571a70|358|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/orc.png
+K1|7f1ae4fc|404|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/plant.png
+K1|025672bf|119|20x8|8|6|0|11-05 13:49:29|resources/texture/monsters/shadow.png
+K1|11fc8cb1|368|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/skeleton.png
+K1|d74138ca|393|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/skeleton_king.png
+K1|8c7f4354|344|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/slime.png
+K1|45479a3a|414|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/vampire.png
+K1|3f631663|423|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/wolf.png
+K1|ab21df0e|291|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/wraith.png
+K1|a791796d|333|32x32|8|6|0|11-05 13:49:29|resources/texture/monsters/zombie.png
+K1|9910b7c6|1062|96x192|8|6|0|11-15 18:50:09|resources/texture/wraithswarm.png
+K1|14ca9c33|1371|64x96|8|6|0|03-03 16:15:22|resources/texture/动态瓦片.png
+K1|3a0d293a|361|384x32|8|6|0|11-15 18:50:09|resources/texture/浮游炮.png
+K1|38eeba29|2207|240x48|8|6|0|03-03 15:43:22|resources/texture/爆炸特效.png
+K1|fabc85c1|1234|64x64|8|6|0|03-03 16:01:23|resources/texture/瓦片.png
+K1|5b0c316e|2962|64x80|8|6|0|03-03 15:55:15|resources/texture/道具ui.png
+
+K1BUCKET|按方图边长分档（非方单列）
+K1BUCKET|side=12|n=1
+K1BUCKET|side=16|n=56
+K1BUCKET|side=32|n=27
+K1BUCKET|side=64|n=1
+K1BUCKET|side=512|n=1
+K1BUCKET|non_square=27
+K1BUCKET|NONSQ|24x32|resources/texture/generated/boss_prism_core.png
+K1BUCKET|NONSQ|320x180|resources/texture/generated/cellar_bg.png
+K1BUCKET|NONSQ|20x16|resources/texture/generated/chest_closed.png
+K1BUCKET|NONSQ|20x16|resources/texture/generated/chest_open.png
+K1BUCKET|NONSQ|32x28|resources/texture/generated/door_closed.png
+K1BUCKET|NONSQ|32x28|resources/texture/generated/door_open.png
+K1BUCKET|NONSQ|32x40|resources/texture/generated/merchant_0.png
+K1BUCKET|NONSQ|32x40|resources/texture/generated/merchant_1.png
+K1BUCKET|NONSQ|32x40|resources/texture/generated/merchant_2.png
+K1BUCKET|NONSQ|16x22|resources/texture/generated/pedestal.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/prop_spike.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_fushe.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_guanglei.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_launcher.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_liechi.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_railgun.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_rifle.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_shotgun.png
+K1BUCKET|NONSQ|32x16|resources/texture/generated/wpn_zhushan.png
+K1BUCKET|NONSQ|96x192|resources/texture/generated/虫群2.png
+K1BUCKET|NONSQ|512x768|resources/texture/hero128_atlas.png
+K1BUCKET|NONSQ|20x8|resources/texture/monsters/shadow.png
+K1BUCKET|NONSQ|96x192|resources/texture/wraithswarm.png
+K1BUCKET|NONSQ|64x96|resources/texture/动态瓦片.png
+K1BUCKET|NONSQ|384x32|resources/texture/浮游炮.png
+K1BUCKET|NONSQ|240x48|resources/texture/爆炸特效.png
+K1BUCKET|NONSQ|64x80|resources/texture/道具ui.png
+
+K1REF|逐枚反查（引用面＝scripts/＋scene/）・hits=file:line|原文
+K1REF|fccb1e55|resources/texture/generated/boss_prism_core.png|hits=2
+K1REF|   scripts/assets.gd:139|"boss_prism_core", "boss_prism_shard", "boss_prism_death_shard",
+K1REF|   scripts/boss.gd:126|core.texture = Assets.g("boss_prism_core")
+K1REF|8fa6523a|resources/texture/generated/boss_prism_death_shard.png|hits=2
+K1REF|   scripts/assets.gd:139|"boss_prism_core", "boss_prism_shard", "boss_prism_death_shard",
+K1REF|   scripts/boss.gd:923|s.texture = Assets.g("boss_prism_death_shard")
+K1REF|b7d94b5e|resources/texture/generated/boss_prism_shard.png|hits=3
+K1REF|   scripts/ally.gd:28|sprite.texture = Assets.g("boss_prism_shard")
+K1REF|   scripts/assets.gd:139|"boss_prism_core", "boss_prism_shard", "boss_prism_death_shard",
+K1REF|   scripts/boss.gd:131|s.texture = Assets.g("boss_prism_shard")
+K1REF|e02568f0|resources/texture/generated/cellar_bg.png|hits=1
+K1REF|   scripts/menu.gd:40|bg.texture = load("res://resources/texture/generated/cellar_bg.png")
+K1REF|32997077|resources/texture/generated/chest_closed.png|hits=2
+K1REF|   scripts/assets.gd:111|"door_closed", "door_open", "stairs", "chest_closed", "chest_open", "pedestal",
+K1REF|   scripts/pickup.gd:51|_sprite.texture = Assets.g("chest_closed")
+K1REF|0d31a7bf|resources/texture/generated/chest_open.png|hits=2
+K1REF|   scripts/assets.gd:111|"door_closed", "door_open", "stairs", "chest_closed", "chest_open", "pedestal",
+K1REF|   scripts/pickup.gd:49|_open_tex = "chest_open"
+K1REF|2488f051|resources/texture/generated/door_closed.png|hits=3
+K1REF|   scripts/assets.gd:111|"door_closed", "door_open", "stairs", "chest_closed", "chest_open", "pedestal",
+K1REF|   scripts/door.gd:25|_sprite.texture = Assets.g("door_closed")
+K1REF|   scripts/door.gd:50|_sprite.texture = Assets.g("door_closed" if v else "door_open")
+K1REF|47db7ccd|resources/texture/generated/door_open.png|hits=2
+K1REF|   scripts/assets.gd:111|"door_closed", "door_open", "stairs", "chest_closed", "chest_open", "pedestal",
+K1REF|   scripts/door.gd:50|_sprite.texture = Assets.g("door_closed" if v else "door_open")
+K1REF|ee30aa7f|resources/texture/generated/icon_affix_armor.png|hits=1
+K1REF|   scripts/assets.gd:122|"icon_affix_swift", "icon_affix_armor", "icon_affix_boom",
+K1REF|ad0025d9|resources/texture/generated/icon_affix_boom.png|hits=1
+K1REF|   scripts/assets.gd:122|"icon_affix_swift", "icon_affix_armor", "icon_affix_boom",
+K1REF|86d30bea|resources/texture/generated/icon_affix_death.png|hits=1
+K1REF|   scripts/assets.gd:123|"icon_affix_death", "icon_affix_ranged", "icon_affix_shield", "icon_affix_mender",
+K1REF|987a87d5|resources/texture/generated/icon_affix_mender.png|hits=1
+K1REF|   scripts/assets.gd:123|"icon_affix_death", "icon_affix_ranged", "icon_affix_shield", "icon_affix_mender",
+K1REF|647d7176|resources/texture/generated/icon_affix_ranged.png|hits=1
+K1REF|   scripts/assets.gd:123|"icon_affix_death", "icon_affix_ranged", "icon_affix_shield", "icon_affix_mender",
+K1REF|8f1ca34d|resources/texture/generated/icon_affix_shield.png|hits=1
+K1REF|   scripts/assets.gd:123|"icon_affix_death", "icon_affix_ranged", "icon_affix_shield", "icon_affix_mender",
+K1REF|fe4b0a63|resources/texture/generated/icon_affix_swift.png|hits=1
+K1REF|   scripts/assets.gd:122|"icon_affix_swift", "icon_affix_armor", "icon_affix_boom",
+K1REF|fcac2433|resources/texture/generated/icon_chain.png|hits=1
+K1REF|   scripts/assets.gd:117|"icon_chain", "icon_guard", "icon_dice", "icon_venom",
+K1REF|8eb33820|resources/texture/generated/icon_codex.png|hits=6
+K1REF|   scripts/assets.gd:137|"icon_codex",
+K1REF|   scripts/menu.gd:175|_add_main_button(right, "图鉴", "icon_codex", func() -> void: show_page("codex", "main"), false)
+K1REF|   scripts/player.gd:2217|# ③ kind 写成复数则播报键查不到（单数 shrine 的存在依据——icon_codex 同型静默坑的负向对照）
+K1REF|   scripts/validate.gd:478|# （与 icon_codex 同根的防漏门；计数按 "/" 前缀分桶）
+K1REF|   scripts/validate.gd:489|if Assets.g("icon_codex") == null:
+K1REF|   scripts/validate.gd:490|problems.append("icon_codex 已生成但未登记 GEN_NAMES（Assets.g 返回 null → 主菜单图鉴按钮静默白框）")
+K1REF|39b572ea|resources/texture/generated/icon_crit.png|hits=1
+K1REF|   scripts/assets.gd:125|"icon_pierce", "icon_crit", "wpn_swarm", "wpn_arc",
+K1REF|8523b6fe|resources/texture/generated/icon_dice.png|hits=1
+K1REF|   scripts/assets.gd:117|"icon_chain", "icon_guard", "icon_dice", "icon_venom",
+K1REF|cc412fd4|resources/texture/generated/icon_guard.png|hits=5
+K1REF|   scripts/assets.gd:117|"icon_chain", "icon_guard", "icon_dice", "icon_venom",
+K1REF|   scripts/menu.gd:167|_add_main_button(right, _abyss_text, "icon_guard", func() -> void:
+K1REF|   scripts/menu.gd:176|_add_main_button(right, "设置", "icon_guard", func() -> void: show_page("settings", "main"), false)
+K1REF|   scripts/meta.gd:47|"icon": "icon_guard", "max": 1,
+K1REF|   scripts/relics.gd:21|"icon": "icon_guard", "meta": "u_mr_resoshield"},
+K1REF|73fa7f6f|resources/texture/generated/icon_mod_barren.png|hits=1
+K1REF|   scripts/assets.gd:120|"icon_mod_rage", "icon_mod_barren", "icon_mod_overload", "icon_mod_glass",
+K1REF|01abd335|resources/texture/generated/icon_mod_glass.png|hits=1
+K1REF|   scripts/assets.gd:120|"icon_mod_rage", "icon_mod_barren", "icon_mod_overload", "icon_mod_glass",
+K1REF|2ac33c06|resources/texture/generated/icon_mod_overload.png|hits=1
+K1REF|   scripts/assets.gd:120|"icon_mod_rage", "icon_mod_barren", "icon_mod_overload", "icon_mod_glass",
+K1REF|1685e65e|resources/texture/generated/icon_mod_rage.png|hits=1
+K1REF|   scripts/assets.gd:120|"icon_mod_rage", "icon_mod_barren", "icon_mod_overload", "icon_mod_glass",
+K1REF|1cc356fa|resources/texture/generated/icon_mod_silent.png|hits=1
+K1REF|   scripts/assets.gd:121|"icon_mod_swarm", "icon_mod_silent",
+K1REF|5c78f2ab|resources/texture/generated/icon_mod_swarm.png|hits=1
+K1REF|   scripts/assets.gd:121|"icon_mod_swarm", "icon_mod_silent",
+K1REF|0ec66d04|resources/texture/generated/icon_pierce.png|hits=2
+K1REF|   scripts/assets.gd:125|"icon_pierce", "icon_crit", "wpn_swarm", "wpn_arc",
+K1REF|   scripts/menu.gd:174|_add_main_button(right, "解锁", "icon_pierce", func() -> void: show_page("unlocks", "main"), false)
+K1REF|289bdebe|resources/texture/generated/icon_resonance.png|hits=1
+K1REF|   scripts/assets.gd:119|"icon_resonance",
+K1REF|82904f8c|resources/texture/generated/icon_suffix.png|hits=5
+K1REF|   scripts/assets.gd:135|"icon_suffix",
+K1REF|   scripts/menu.gd:153|_add_main_button(right, "每日挑战", "icon_suffix", func() -> void:
+K1REF|   scripts/menu.gd:173|_add_main_button(right, "印记", "icon_suffix", func() -> void: show_page("sigils", "main"), false)
+K1REF|   scripts/menu.gd:763|ic.texture = Assets.g("icon_suffix")
+K1REF|   scripts/pickup.gd:58|_sprite.texture = Assets.g("icon_suffix")
+K1REF|25f272c0|resources/texture/generated/icon_venom.png|hits=1
+K1REF|   scripts/assets.gd:117|"icon_chain", "icon_guard", "icon_dice", "icon_venom",
+K1REF|28e394b2|resources/texture/generated/merchant_0.png|hits=2
+K1REF|   scripts/assets.gd:116|"merchant_0", "merchant_1", "merchant_2",
+K1REF|   scripts/validate.gd:835|"prop_pillar", "secret_wall", "merchant_0", "merchant_1", "merchant_2"]
+K1REF|0c03f64b|resources/texture/generated/merchant_1.png|hits=2
+K1REF|   scripts/assets.gd:116|"merchant_0", "merchant_1", "merchant_2",
+K1REF|   scripts/validate.gd:835|"prop_pillar", "secret_wall", "merchant_0", "merchant_1", "merchant_2"]
+K1REF|2d20de90|resources/texture/generated/merchant_2.png|hits=2
+K1REF|   scripts/assets.gd:116|"merchant_0", "merchant_1", "merchant_2",
+K1REF|   scripts/validate.gd:835|"prop_pillar", "secret_wall", "merchant_0", "merchant_1", "merchant_2"]
+K1REF|ad157e0e|resources/texture/generated/pedestal.png|hits=2
+K1REF|   scripts/assets.gd:111|"door_closed", "door_open", "stairs", "chest_closed", "chest_open", "pedestal",
+K1REF|   scripts/shop_stand.gd:32|base.texture = Assets.g("pedestal")
+K1REF|75cd2770|resources/texture/generated/prop_barrel.png|hits=3
+K1REF|   scripts/assets.gd:115|"prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike", "prop_pillar", "secret_wall",
+K1REF|   scripts/prop.gd:73|_sprite.texture = Assets.g("prop_barrel_hit")
+K1REF|   scripts/validate.gd:834|var need := ["prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike",
+K1REF|d49af37f|resources/texture/generated/prop_barrel_hit.png|hits=3
+K1REF|   scripts/assets.gd:115|"prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike", "prop_pillar", "secret_wall",
+K1REF|   scripts/prop.gd:73|_sprite.texture = Assets.g("prop_barrel_hit")
+K1REF|   scripts/validate.gd:834|var need := ["prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike",
+K1REF|91525c78|resources/texture/generated/prop_pillar.png|hits=2
+K1REF|   scripts/assets.gd:115|"prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike", "prop_pillar", "secret_wall",
+K1REF|   scripts/validate.gd:835|"prop_pillar", "secret_wall", "merchant_0", "merchant_1", "merchant_2"]
+K1REF|c5aa0c49|resources/texture/generated/prop_spike.png|hits=2
+K1REF|   scripts/assets.gd:115|"prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike", "prop_pillar", "secret_wall",
+K1REF|   scripts/validate.gd:834|var need := ["prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike",
+K1REF|23e185ea|resources/texture/generated/prop_totem.png|hits=2
+K1REF|   scripts/assets.gd:115|"prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike", "prop_pillar", "secret_wall",
+K1REF|   scripts/validate.gd:834|var need := ["prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike",
+K1REF|f309af65|resources/texture/generated/prop_vine.png|hits=1
+K1REF|   scripts/boss.gd:782|# 全向阻挡藤蔓：复用既有 prop_vine 生成路径
+K1REF|e402ccaf|resources/texture/generated/relic_bigbullet.png|hits=2
+K1REF|   scripts/assets.gd:112|"relic_fang", "relic_thorn", "relic_bounce", "relic_frost", "relic_bigbullet",
+K1REF|   scripts/relics.gd:13|{"id": "bigbullet", "name": "巨魄", "desc": "光霰更大，伤害 +15%", "icon": "relic_bigbullet"},
+K1REF|47b2730c|resources/texture/generated/relic_bounce.png|hits=2
+K1REF|   scripts/assets.gd:112|"relic_fang", "relic_thorn", "relic_bounce", "relic_frost", "relic_bigbullet",
+K1REF|   scripts/relics.gd:11|{"id": "bounce", "name": "折影", "desc": "光霰可折返 +1 次", "icon": "relic_bounce"},
+K1REF|cb70b987|resources/texture/generated/relic_drone.png|hits=4
+K1REF|   scripts/assets.gd:113|"relic_mag", "relic_eye", "relic_radar", "relic_drone", "relic_heart",
+K1REF|   scripts/meta.gd:53|"icon": "relic_drone", "max": 1,
+K1REF|   scripts/relics.gd:17|{"id": "drone", "name": "双悬铃", "desc": "再悬一枚残响之铃", "icon": "relic_drone"},
+K1REF|   scripts/relics.gd:23|"icon": "relic_drone", "meta": "u_mr_kinetic"},
+K1REF|c5501826|resources/texture/generated/relic_eye.png|hits=2
+K1REF|   scripts/assets.gd:113|"relic_mag", "relic_eye", "relic_radar", "relic_drone", "relic_heart",
+K1REF|   scripts/relics.gd:15|{"id": "eye", "name": "猎手印记", "desc": "暴击率 +10%", "icon": "relic_eye"},
+K1REF|a4cb6074|resources/texture/generated/relic_fang.png|hits=2
+K1REF|   scripts/assets.gd:112|"relic_fang", "relic_thorn", "relic_bounce", "relic_frost", "relic_bigbullet",
+K1REF|   scripts/relics.gd:9|{"id": "fang", "name": "吸血獠牙", "desc": "击杀 8% 概率回复 1 生命", "icon": "relic_fang"},
+K1REF|71e15258|resources/texture/generated/relic_frost.png|hits=2
+K1REF|   scripts/assets.gd:112|"relic_fang", "relic_thorn", "relic_bounce", "relic_frost", "relic_bigbullet",
+K1REF|   scripts/relics.gd:12|{"id": "frost", "name": "冰霜涂层", "desc": "命中 15% 减速敌人 2 秒", "icon": "relic_frost"},
+K1REF|b39cb745|resources/texture/generated/relic_heart.png|hits=2
+K1REF|   scripts/assets.gd:113|"relic_mag", "relic_eye", "relic_radar", "relic_drone", "relic_heart",
+K1REF|   scripts/relics.gd:18|{"id": "heart", "name": "黄金心脏", "desc": "生命上限 +1 并回满", "icon": "relic_heart"},
+K1REF|01f00817|resources/texture/generated/relic_mag.png|hits=2
+K1REF|   scripts/assets.gd:113|"relic_mag", "relic_eye", "relic_radar", "relic_drone", "relic_heart",
+K1REF|   scripts/relics.gd:14|{"id": "mag", "name": "深膛", "desc": "所有武器器膛 +4", "icon": "relic_mag"},
+K1REF|ea8dd35f|resources/texture/generated/relic_radar.png|hits=2
+K1REF|   scripts/assets.gd:113|"relic_mag", "relic_eye", "relic_radar", "relic_drone", "relic_heart",
+K1REF|   scripts/relics.gd:16|{"id": "radar", "name": "六感警报", "desc": "无敌时间延长，移速 +8%", "icon": "relic_radar"},
+K1REF|18607aef|resources/texture/generated/relic_thorn.png|hits=2
+K1REF|   scripts/assets.gd:112|"relic_fang", "relic_thorn", "relic_bounce", "relic_frost", "relic_bigbullet",
+K1REF|   scripts/relics.gd:10|{"id": "thorn", "name": "荆棘装甲", "desc": "撞你的虫子受到 1 点反伤", "icon": "relic_thorn"},
+K1REF|ef796222|resources/texture/generated/secret_wall.png|hits=12
+K1REF|   scripts/assets.gd:115|"prop_barrel", "prop_barrel_hit", "prop_totem", "prop_spike", "prop_pillar", "secret_wall",
+K1REF|   scripts/game_main.gd:13|const SecretWallScript := preload("res://scripts/secret_wall.gd")
+K1REF|   scripts/game_main.gd:5831|for wall in get_tree().get_nodes_in_group("secret_walls"):
+K1REF|   scripts/game_main.gd:7193|# 暗墙同一断言（`secret_wall.gd` 只有 `bomb_hit()` 一条受伤入口，近战既不调它也不进 explode）
+K1REF|   scripts/game_main.gd:7204|#    不许出现破坏通路的目标组名／入口（crates / secret_walls / bomb_hit）。注释行剔除，
+K1REF|   scripts/game_main.gd:7208|and not swing_body.contains("secret_walls") and not swing_body.contains("bomb_hit"),
+K1REF|   …另 6 条未列（全量见 K1REF 计数）
+K1REF|0381d731|resources/texture/generated/stairs.png|hits=19
+K1REF|   scripts/assets.gd:111|"door_closed", "door_open", "stairs", "chest_closed", "chest_open", "pedestal",
+K1REF|   scripts/boss2.gd:18|variant = "boss"   # 击杀走 Boss 掉落路径（宝箱），stairs 由 _room_cleared 发放
+K1REF|   scripts/boss3.gd:20|variant = "boss"   # 击杀走 Boss 掉落路径（宝箱/词缀必掉/震屏），stairs 由 _room_cleared 发放
+K1REF|   scripts/game_main.gd:745|var stairs := get_tree().get_first_node_in_group("stairs_target")
+K1REF|   scripts/game_main.gd:746|if stairs != null:
+K1REF|   scripts/game_main.gd:747|player.global_position = stairs.global_position
+K1REF|   …另 13 条未列（全量见 K1REF 计数）
+K1REF|b3329bdc|resources/texture/generated/wpn_arc.png|hits=3
+K1REF|   scripts/assets.gd:125|"icon_pierce", "icon_crit", "wpn_swarm", "wpn_arc",
+K1REF|   scripts/meta.gd:65|"icon": "wpn_arc", "max": 1,
+K1REF|   scripts/weapons.gd:101|"tint": Color(0.50, 0.80, 1.0), "icon": "wpn_arc",
+K1REF|e236757a|resources/texture/generated/wpn_bw_beat.png|hits=2
+K1REF|   scripts/assets.gd:129|"wpn_bw_fang", "wpn_bw_slack", "wpn_bw_rake", "wpn_bw_dial", "wpn_bw_ledger", "wpn_bw_beat",
+K1REF|   scripts/weapons.gd:229|"tint": Color(0.56, 0.60, 0.72), "icon": "wpn_bw_beat",
+K1REF|11c060d5|resources/texture/generated/wpn_bw_dial.png|hits=2
+K1REF|   scripts/assets.gd:129|"wpn_bw_fang", "wpn_bw_slack", "wpn_bw_rake", "wpn_bw_dial", "wpn_bw_ledger", "wpn_bw_beat",
+K1REF|   scripts/weapons.gd:211|"tint": Color(1.0, 0.38, 0.30), "icon": "wpn_bw_dial",
+K1REF|e4e84ac0|resources/texture/generated/wpn_bw_fang.png|hits=2
+K1REF|   scripts/assets.gd:129|"wpn_bw_fang", "wpn_bw_slack", "wpn_bw_rake", "wpn_bw_dial", "wpn_bw_ledger", "wpn_bw_beat",
+K1REF|   scripts/weapons.gd:183|"tint": Color(1.0, 0.55, 0.25), "icon": "wpn_bw_fang",
+K1REF|0b4712e4|resources/texture/generated/wpn_bw_hammer.png|hits=2
+K1REF|   scripts/assets.gd:128|"wpn_bw_latch", "wpn_bw_seam", "wpn_bw_hammer", "wpn_bw_ring", "wpn_bw_quiet", "wpn_bw_tide",
+K1REF|   scripts/weapons.gd:147|"tint": Color(0.90, 0.70, 0.40), "icon": "wpn_bw_hammer",
+K1REF|063a8536|resources/texture/generated/wpn_bw_key.png|hits=2
+K1REF|   scripts/assets.gd:130|"wpn_bw_silt", "wpn_bw_key",
+K1REF|   scripts/weapons.gd:247|"tint": Color(0.74, 0.68, 0.50), "icon": "wpn_bw_key",
+K1REF|d24719ba|resources/texture/generated/wpn_bw_latch.png|hits=2
+K1REF|   scripts/assets.gd:128|"wpn_bw_latch", "wpn_bw_seam", "wpn_bw_hammer", "wpn_bw_ring", "wpn_bw_quiet", "wpn_bw_tide",
+K1REF|   scripts/weapons.gd:128|"tint": Color(0.62, 0.86, 1.0), "icon": "wpn_bw_latch",
+K1REF|d4a0b521|resources/texture/generated/wpn_bw_ledger.png|hits=2
+K1REF|   scripts/assets.gd:129|"wpn_bw_fang", "wpn_bw_slack", "wpn_bw_rake", "wpn_bw_dial", "wpn_bw_ledger", "wpn_bw_beat",
+K1REF|   scripts/weapons.gd:220|"tint": Color(0.48, 0.52, 0.66), "icon": "wpn_bw_ledger",
+K1REF|5f9d932a|resources/texture/generated/wpn_bw_quiet.png|hits=2
+K1REF|   scripts/assets.gd:128|"wpn_bw_latch", "wpn_bw_seam", "wpn_bw_hammer", "wpn_bw_ring", "wpn_bw_quiet", "wpn_bw_tide",
+K1REF|   scripts/weapons.gd:165|"tint": Color(0.58, 0.62, 0.70), "icon": "wpn_bw_quiet",
+K1REF|96f80f23|resources/texture/generated/wpn_bw_rake.png|hits=2
+K1REF|   scripts/assets.gd:129|"wpn_bw_fang", "wpn_bw_slack", "wpn_bw_rake", "wpn_bw_dial", "wpn_bw_ledger", "wpn_bw_beat",
+K1REF|   scripts/weapons.gd:201|"tint": Color(0.86, 0.52, 0.30), "icon": "wpn_bw_rake",
+K1REF|be7ce843|resources/texture/generated/wpn_bw_ring.png|hits=2
+K1REF|   scripts/assets.gd:128|"wpn_bw_latch", "wpn_bw_seam", "wpn_bw_hammer", "wpn_bw_ring", "wpn_bw_quiet", "wpn_bw_tide",
+K1REF|   scripts/weapons.gd:156|"tint": Color(0.66, 0.88, 0.98), "icon": "wpn_bw_ring",
+K1REF|666768a8|resources/texture/generated/wpn_bw_seam.png|hits=2
+K1REF|   scripts/assets.gd:128|"wpn_bw_latch", "wpn_bw_seam", "wpn_bw_hammer", "wpn_bw_ring", "wpn_bw_quiet", "wpn_bw_tide",
+K1REF|   scripts/weapons.gd:137|"tint": Color(0.72, 0.92, 1.0), "icon": "wpn_bw_seam",
+K1REF|8b9bba8b|resources/texture/generated/wpn_bw_silt.png|hits=2
+K1REF|   scripts/assets.gd:130|"wpn_bw_silt", "wpn_bw_key",
+K1REF|   scripts/weapons.gd:238|"tint": Color(0.42, 0.44, 0.48), "icon": "wpn_bw_silt",
+K1REF|e1d94513|resources/texture/generated/wpn_bw_slack.png|hits=2
+K1REF|   scripts/assets.gd:129|"wpn_bw_fang", "wpn_bw_slack", "wpn_bw_rake", "wpn_bw_dial", "wpn_bw_ledger", "wpn_bw_beat",
+K1REF|   scripts/weapons.gd:192|"tint": Color(0.94, 0.72, 0.44), "icon": "wpn_bw_slack",
+K1REF|7b78156c|resources/texture/generated/wpn_bw_tide.png|hits=2
+K1REF|   scripts/assets.gd:128|"wpn_bw_latch", "wpn_bw_seam", "wpn_bw_hammer", "wpn_bw_ring", "wpn_bw_quiet", "wpn_bw_tide",
+K1REF|   scripts/weapons.gd:174|"tint": Color(1.0, 0.66, 0.36), "icon": "wpn_bw_tide",
+K1REF|56768808|resources/texture/generated/wpn_fushe.png|hits=8
+K1REF|   scripts/assets.gd:110|"wpn_zhushan", "wpn_liechi", "wpn_guanglei", "wpn_fushe",
+K1REF|   scripts/menu.gd:177|_add_main_button(right, "退出游戏", "wpn_fushe", func() -> void: get_tree().quit(), false)
+K1REF|   scripts/meta.gd:71|"icon": "wpn_fushe", "max": 1,
+K1REF|   scripts/validate.gd:858|# 判的是「登记过 ＋ 解析得出」，不是一图标一武器——mw_cluster 复用 wpn_fushe 是合法先例。
+K1REF|   scripts/weapons.gd:81|"tint": Color(0.6, 1.0, 0.55), "icon": "wpn_fushe",
+K1REF|   scripts/weapons.gd:111|"tint": Color(1.0, 0.75, 0.35), "icon": "wpn_fushe",
+K1REF|   …另 2 条未列（全量见 K1REF 计数）
+K1REF|285b6017|resources/texture/generated/wpn_guanglei.png|hits=2
+K1REF|   scripts/assets.gd:110|"wpn_zhushan", "wpn_liechi", "wpn_guanglei", "wpn_fushe",
+K1REF|   scripts/weapons.gd:72|"tint": Color(0.5, 0.9, 1.0), "icon": "wpn_guanglei",
+K1REF|98d26a49|resources/texture/generated/wpn_launcher.png|hits=0
+K1REF|aa534dc9|resources/texture/generated/wpn_liechi.png|hits=2
+K1REF|   scripts/assets.gd:110|"wpn_zhushan", "wpn_liechi", "wpn_guanglei", "wpn_fushe",
+K1REF|   scripts/weapons.gd:63|"tint": Color(1.0, 0.82, 0.5), "icon": "wpn_liechi",
+K1REF|d7aaf2f9|resources/texture/generated/wpn_ml_cleaver.png|hits=4
+K1REF|   scripts/assets.gd:133|"wpn_ml_cleaver", "wpn_ml_needle", "wpn_sp_thorn", "wpn_sh_bulwark", "wpn_th_kunai", "wpn_wd_whisper",
+K1REF|   scripts/weapons.gd:265|"tint": Color(0.98, 0.70, 0.40), "icon": "wpn_ml_cleaver",
+K1REF|   scripts/weapons.gd:312|# 「[S41-R99-W] 近战增量两支：寒髓杵·霜枝（ml_frostbite・melee・knock=55・slow_on_hit={0.5,1.0}）⇄燃符匣（wd_cinnifuse・wand・phase_boom={3,42.0,0.6}・dmg=2.60/interval=0.78 按
+K1REF|   scripts/weapons.gd:320|"tint": Color(0.66, 0.84, 0.94), "icon": "wpn_ml_cleaver",
+K1REF|82205762|resources/texture/generated/wpn_ml_needle.png|hits=2
+K1REF|   scripts/assets.gd:133|"wpn_ml_cleaver", "wpn_ml_needle", "wpn_sp_thorn", "wpn_sh_bulwark", "wpn_th_kunai", "wpn_wd_whisper",
+K1REF|   scripts/weapons.gd:273|"tint": Color(0.72, 0.86, 0.92), "icon": "wpn_ml_needle",
+K1REF|e6785606|resources/texture/generated/wpn_railgun.png|hits=0
+K1REF|874a419f|resources/texture/generated/wpn_rifle.png|hits=0
+K1REF|df8f9983|resources/texture/generated/wpn_sh_bulwark.png|hits=2
+K1REF|   scripts/assets.gd:133|"wpn_ml_cleaver", "wpn_ml_needle", "wpn_sp_thorn", "wpn_sh_bulwark", "wpn_th_kunai", "wpn_wd_whisper",
+K1REF|   scripts/weapons.gd:289|"tint": Color(0.62, 0.66, 0.74), "icon": "wpn_sh_bulwark",
+K1REF|9e22cd0b|resources/texture/generated/wpn_shotgun.png|hits=0
+K1REF|cdb7a9e6|resources/texture/generated/wpn_sp_thorn.png|hits=2
+K1REF|   scripts/assets.gd:133|"wpn_ml_cleaver", "wpn_ml_needle", "wpn_sp_thorn", "wpn_sh_bulwark", "wpn_th_kunai", "wpn_wd_whisper",
+K1REF|   scripts/weapons.gd:281|"tint": Color(0.86, 0.62, 0.34), "icon": "wpn_sp_thorn",
+K1REF|afbba697|resources/texture/generated/wpn_swarm.png|hits=3
+K1REF|   scripts/assets.gd:125|"icon_pierce", "icon_crit", "wpn_swarm", "wpn_arc",
+K1REF|   scripts/meta.gd:59|"icon": "wpn_swarm", "max": 1,
+K1REF|   scripts/weapons.gd:91|"tint": Color(0.70, 1.0, 0.55), "icon": "wpn_swarm",
+K1REF|db8061ad|resources/texture/generated/wpn_th_kunai.png|hits=2
+K1REF|   scripts/assets.gd:133|"wpn_ml_cleaver", "wpn_ml_needle", "wpn_sp_thorn", "wpn_sh_bulwark", "wpn_th_kunai", "wpn_wd_whisper",
+K1REF|   scripts/weapons.gd:300|"tint": Color(0.80, 0.74, 0.58), "icon": "wpn_th_kunai",
+K1REF|04fecb04|resources/texture/generated/wpn_wd_whisper.png|hits=2
+K1REF|   scripts/assets.gd:133|"wpn_ml_cleaver", "wpn_ml_needle", "wpn_sp_thorn", "wpn_sh_bulwark", "wpn_th_kunai", "wpn_wd_whisper",
+K1REF|   scripts/weapons.gd:310|"tint": Color(0.66, 0.78, 1.00), "icon": "wpn_wd_whisper",
+K1REF|00c5513a|resources/texture/generated/wpn_zhushan.png|hits=2
+K1REF|   scripts/assets.gd:110|"wpn_zhushan", "wpn_liechi", "wpn_guanglei", "wpn_fushe",
+K1REF|   scripts/weapons.gd:54|"tint": Color(1.0, 0.62, 0.25), "icon": "wpn_zhushan",
+K1REF|70e07de2|resources/texture/generated/虫群2.png|hits=2
+K1REF|   scripts/assets.gd:12|const T_ENEMY2 := preload("res://resources/texture/generated/虫群2.png")
+K1REF|   scripts/validate.gd:840|problems.append("缺少贴图 虫群2.png")
+K1REF|c8e6dc5f|resources/texture/hero128_atlas.png|hits=1
+K1REF|   scripts/assets.gd:257|const HERO_ATLAS_PATH := "res://resources/texture/hero128_atlas.png"
+K1REF|5786de5f|resources/texture/icon.png|hits=255
+K1REF|   scripts/assets.gd:58|const ICON_RECTS := {
+K1REF|   scripts/assets.gd:117|"icon_chain", "icon_guard", "icon_dice", "icon_venom",
+K1REF|   scripts/assets.gd:119|"icon_resonance",
+K1REF|   scripts/assets.gd:120|"icon_mod_rage", "icon_mod_barren", "icon_mod_overload", "icon_mod_glass",
+K1REF|   scripts/assets.gd:121|"icon_mod_swarm", "icon_mod_silent",
+K1REF|   scripts/assets.gd:122|"icon_affix_swift", "icon_affix_armor", "icon_affix_boom",
+K1REF|   …另 249 条未列（全量见 K1REF 计数）
+K1REF|6c9b98ca|resources/texture/jie_shou_overlay.png|hits=2
+K1REF|   scripts/assets.gd:5|const T_JIE_SHOU_OVERLAY := preload("res://resources/texture/jie_shou_overlay.png")
+K1REF|   scripts/slug.gd:143|_life_borrow_overlay.texture = Assets.T_JIE_SHOU_OVERLAY
+K1REF|4339cf5e|resources/texture/monsters/beholder.png|hits=9
+K1REF|   scripts/assets.gd:105|"knight", "ogre", "minotaur", "beholder",
+K1REF|   scripts/data.gd:74|"beholder": {"name": "眼魔", "tex": "beholder", "ai": "spitter",
+K1REF|   scripts/data.gd:320|"beholder": 1, "knight": 1, "minotaur": 1},
+K1REF|   scripts/data.gd:330|6: {"name": "高压层", "rule": "pressure", "pool": 4, "elite": "beholder",
+K1REF|   scripts/data.gd:340|11: {"name": "藤蔓阻挡", "rule": "vines", "pool": 2, "elite": "beholder",
+K1REF|   scripts/data.gd:363|const ELITE_FALLBACK := "beholder"
+K1REF|   …另 3 条未列（全量见 K1REF 计数）
+K1REF|20ffcf24|resources/texture/monsters/demon.png|hits=16
+K1REF|   scripts/assets.gd:106|"skeleton_king", "demon", "dragon", "shadow",
+K1REF|   scripts/data.gd:81|"demon": {"name": "炎魔", "tex": "demon", "ai": "boss", "summon": "imp",
+K1REF|   scripts/data.gd:329|"boss": "demon", "tint": Color(0.62, 0.85, 0.55), "mark": "●"},
+K1REF|   scripts/data.gd:335|"boss": "demon", "tint": Color(1.0, 0.62, 0.42), "mark": "★"},
+K1REF|   scripts/data.gd:339|"boss": "demon", "tint": Color(0.68, 0.92, 0.62), "mark": "▽"},
+K1REF|   scripts/data.gd:364|const BOSS_BY_FLOOR := {1: "boss", 2: "skeleton_king", 3: "demon"}
+K1REF|   …另 10 条未列（全量见 K1REF 计数）
+K1REF|32a6ae08|resources/texture/monsters/dragon.png|hits=22
+K1REF|   scripts/assets.gd:106|"skeleton_king", "demon", "dragon", "shadow",
+K1REF|   scripts/data.gd:83|"dragon": {"name": "黑龙", "tex": "dragon", "ai": "boss", "summon": "goblin",
+K1REF|   scripts/data.gd:331|"boss": "dragon", "tint": Color(0.95, 0.58, 0.5), "mark": "▲"},
+K1REF|   scripts/data.gd:341|"boss": "dragon", "tint": Color(0.52, 0.85, 0.56), "mark": "■"},
+K1REF|   scripts/data.gd:365|const BOSS_FALLBACK := "dragon"
+K1REF|   scripts/data.gd:503|"dragon": {"ai_dash": 260.0, "ai_dash_time": 0.42, "ai_cd": 3.8, "ai_burst": 4,
+K1REF|   …另 16 条未列（全量见 K1REF 计数）
+K1REF|ba04a4dc|resources/texture/monsters/faerie.png|hits=6
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/data.gd:46|"faerie": {"name": "妖精", "tex": "faerie", "ai": "erratic", "float": true,
+K1REF|   scripts/data.gd:318|"faerie": 2, "wolf": 2, "wraith": 2, "imp": 2},
+K1REF|   scripts/data.gd:358|"wraith": 2, "flameskull": 1, "faerie": 1, "vampire": 2, "plant": 1,
+K1REF|   scripts/data.gd:497|"faerie": {"ai_sway": 2.6, "ai_sway_amp": 0.6},
+K1REF|   scripts/data.gd:670|"enemies/faerie": "妖精。异常·妖，飘忽，别追，等它过来。",
+K1REF|04cd8117|resources/texture/monsters/flameskull.png|hits=10
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/data.gd:43|"flameskull": {"name": "火骷髅", "tex": "flameskull", "ai": "turret",
+K1REF|   scripts/data.gd:316|"wraith": 2, "flameskull": 2, "slime": 2},
+K1REF|   scripts/data.gd:319|4: {"wraith": 3, "flameskull": 3, "vampire": 3, "mush": 3, "plant": 2,
+K1REF|   scripts/data.gd:358|"wraith": 2, "flameskull": 1, "faerie": 1, "vampire": 2, "plant": 1,
+K1REF|   scripts/data.gd:394|{"id": "flameskull", "count": 2, "front": false},
+K1REF|   …另 4 条未列（全量见 K1REF 计数）
+K1REF|2d203821|resources/texture/monsters/goblin.png|hits=57
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/data.gd:26|"goblin": {"name": "地精", "tex": "goblin", "ai": "chase",
+K1REF|   scripts/data.gd:83|"dragon": {"name": "黑龙", "tex": "dragon", "ai": "boss", "summon": "goblin",
+K1REF|   scripts/data.gd:314|1: {"rusher": 6, "goblin": 5, "skeleton": 3, "wolf": 2, "zombie": 1},
+K1REF|   scripts/data.gd:315|2: {"rusher": 3, "goblin": 3, "orc": 3, "skeleton": 2, "imp": 3,
+K1REF|   scripts/data.gd:357|"rusher": 3, "goblin": 3, "skeleton": 2, "zombie": 2, "orc": 3, "imp": 2,
+K1REF|   …另 51 条未列（全量见 K1REF 计数）
+K1REF|b302d545|resources/texture/monsters/imp.png|hits=29
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/attack_tell.gd:7|const VALID_SHAPES := ["line", "fan", "broken_ring", "impact", "old_path"]
+K1REF|   scripts/attack_tell.gd:172|"impact":
+K1REF|   scripts/attack_tell.gd:173|_draw_impact(fill, edge)
+K1REF|   scripts/attack_tell.gd:310|func _draw_impact(fill: Color, edge: Color) -> void:
+K1REF|   scripts/bullet.gd:155|_impact()
+K1REF|   …另 23 条未列（全量见 K1REF 计数）
+K1REF|4dcfc910|resources/texture/monsters/knight.png|hits=13
+K1REF|   scripts/assets.gd:105|"knight", "ogre", "minotaur", "beholder",
+K1REF|   scripts/data.gd:65|"knight": {"name": "盾骑士", "tex": "knight", "ai": "chase", "armor": 0.7,
+K1REF|   scripts/data.gd:100|"hui_jin": {"name": "灰烬匠", "tex": "knight", "ai": "signature", "signature": true,
+K1REF|   scripts/data.gd:320|"beholder": 1, "knight": 1, "minotaur": 1},
+K1REF|   scripts/data.gd:326|4: {"name": "往生脉", "rule": "vein", "pool": 4, "elite": "knight",
+K1REF|   scripts/data.gd:336|9: {"name": "冰面打滑", "rule": "ice", "pool": 2, "elite": "knight",
+K1REF|   …另 7 条未列（全量见 K1REF 计数）
+K1REF|aedc5b92|resources/texture/monsters/minotaur.png|hits=9
+K1REF|   scripts/assets.gd:105|"knight", "ogre", "minotaur", "beholder",
+K1REF|   scripts/data.gd:71|"minotaur": {"name": "牛头人", "tex": "minotaur", "ai": "leap",
+K1REF|   scripts/data.gd:320|"beholder": 1, "knight": 1, "minotaur": 1},
+K1REF|   scripts/data.gd:332|7: {"name": "静默层", "rule": "silent", "pool": 2, "elite": "minotaur",
+K1REF|   scripts/data.gd:334|8: {"name": "岩浆灼烧", "rule": "magma", "pool": 4, "elite": "minotaur",
+K1REF|   scripts/data.gd:362|const ELITE_BY_FLOOR := {1: "ogre", 2: "knight", 3: "minotaur"}
+K1REF|   …另 3 条未列（全量见 K1REF 计数）
+K1REF|d4e7e554|resources/texture/monsters/mush.png|hits=9
+K1REF|   scripts/assets.gd:104|"vampire", "plant", "mush", "slime", "wolf",
+K1REF|   scripts/data.gd:54|"mush": {"name": "蘑菇人", "tex": "mush", "ai": "summon",
+K1REF|   scripts/data.gd:317|3: {"zombie": 3, "orc": 3, "vampire": 2, "plant": 2, "mush": 2,
+K1REF|   scripts/data.gd:319|4: {"wraith": 3, "flameskull": 3, "vampire": 3, "mush": 3, "plant": 2,
+K1REF|   scripts/data.gd:359|"mush": 1, "slime": 2, "wolf": 2, "knight": 1,
+K1REF|   scripts/data.gd:386|{"id": "mush", "count": 1, "front": false},
+K1REF|   …另 3 条未列（全量见 K1REF 计数）
+K1REF|d263e51f|resources/texture/monsters/ogre.png|hits=29
+K1REF|   scripts/assets.gd:105|"knight", "ogre", "minotaur", "beholder",
+K1REF|   scripts/data.gd:68|"ogre": {"name": "食人魔", "tex": "ogre", "ai": "chase", "armor": 0.85,
+K1REF|   scripts/data.gd:328|5: {"name": "毒巢", "rule": "toxic", "pool": 3, "elite": "ogre",
+K1REF|   scripts/data.gd:338|10: {"name": "毒沼减速", "rule": "swamp", "pool": 3, "elite": "ogre",
+K1REF|   scripts/data.gd:362|const ELITE_BY_FLOOR := {1: "ogre", 2: "knight", 3: "minotaur"}
+K1REF|   scripts/data.gd:677|"enemies/ogre": "食人魔。异常·妖，减伤更多，别跟它对射。",
+K1REF|   …另 23 条未列（全量见 K1REF 计数）
+K1REF|4c571a70|resources/texture/monsters/orc.png|hits=46
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/assets.gd:344|func _hero_placeholder_tex(force := false) -> ImageTexture:
+K1REF|   scripts/assets.gd:345|if not force and _cache.has("hero_ph_tex"):
+K1REF|   scripts/assets.gd:356|if not force:
+K1REF|   scripts/boss.gd:39|var _reinforced := [false, false, false]
+K1REF|   scripts/boss.gd:558|_call_reinforcement(k)
+K1REF|   …另 40 条未列（全量见 K1REF 计数）
+K1REF|7f1ae4fc|resources/texture/monsters/plant.png|hits=9
+K1REF|   scripts/assets.gd:104|"vampire", "plant", "mush", "slime", "wolf",
+K1REF|   scripts/data.gd:51|"plant": {"name": "食人花", "tex": "plant", "ai": "turret",
+K1REF|   scripts/data.gd:114|"man_lei": {"name": "蔓傀", "tex": "plant", "ai": "signature", "signature": true,
+K1REF|   scripts/data.gd:317|3: {"zombie": 3, "orc": 3, "vampire": 2, "plant": 2, "mush": 2,
+K1REF|   scripts/data.gd:319|4: {"wraith": 3, "flameskull": 3, "vampire": 3, "mush": 3, "plant": 2,
+K1REF|   scripts/data.gd:358|"wraith": 2, "flameskull": 1, "faerie": 1, "vampire": 2, "plant": 1,
+K1REF|   …另 3 条未列（全量见 K1REF 计数）
+K1REF|025672bf|resources/texture/monsters/shadow.png|hits=15
+K1REF|   scripts/assets.gd:106|"skeleton_king", "demon", "dragon", "shadow",
+K1REF|   scripts/attack_tell.gd:317|var shadow := _origin + Vector2(0, -_radius - 12.0)
+K1REF|   scripts/attack_tell.gd:318|draw_arc(shadow, _radius * 0.32, 0.0, TAU, 32, edge, LINE_WIDTH, false)
+K1REF|   scripts/attack_tell.gd:319|_dashed_line(shadow + Vector2(0, _radius * 0.32), _origin - Vector2(0, _radius), edge, 4.0, 5.0)
+K1REF|   scripts/data.gd:85|"echo": {"name": "回响", "tex": "shadow", "ai": "echo",
+K1REF|   scripts/data.gd:105|"jing_tong": {"name": "镜童", "tex": "shadow", "ai": "signature", "signature": true, "float": true,
+K1REF|   …另 9 条未列（全量见 K1REF 计数）
+K1REF|11fc8cb1|resources/texture/monsters/skeleton.png|hits=44
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/assets.gd:106|"skeleton_king", "demon", "dragon", "shadow",
+K1REF|   scripts/data.gd:29|"skeleton": {"name": "骷髅兵", "tex": "skeleton", "ai": "chase",
+K1REF|   scripts/data.gd:79|"skeleton_king": {"name": "骷髅王", "tex": "skeleton_king", "ai": "boss", "summon": "skeleton",
+K1REF|   scripts/data.gd:88|"xiang_hui": {"name": "香灰童", "tex": "skeleton", "ai": "signature", "signature": true,
+K1REF|   scripts/data.gd:314|1: {"rusher": 6, "goblin": 5, "skeleton": 3, "wolf": 2, "zombie": 1},
+K1REF|   …另 38 条未列（全量见 K1REF 计数）
+K1REF|d74138ca|resources/texture/monsters/skeleton_king.png|hits=15
+K1REF|   scripts/assets.gd:106|"skeleton_king", "demon", "dragon", "shadow",
+K1REF|   scripts/data.gd:79|"skeleton_king": {"name": "骷髅王", "tex": "skeleton_king", "ai": "boss", "summon": "skeleton",
+K1REF|   scripts/data.gd:327|"boss": "skeleton_king", "tint": Color(0.95, 0.85, 0.6), "mark": "◆"},
+K1REF|   scripts/data.gd:337|"boss": "skeleton_king", "tint": Color(0.72, 0.86, 1.0), "mark": "◇"},
+K1REF|   scripts/data.gd:364|const BOSS_BY_FLOOR := {1: "boss", 2: "skeleton_king", 3: "demon"}
+K1REF|   scripts/data.gd:499|"skeleton_king": {"ai_dash": 260.0, "ai_dash_time": 0.44, "ai_cd": 3.6, "ai_burst": 4,
+K1REF|   …另 9 条未列（全量见 K1REF 计数）
+K1REF|8c7f4354|resources/texture/monsters/slime.png|hits=5
+K1REF|   scripts/assets.gd:104|"vampire", "plant", "mush", "slime", "wolf",
+K1REF|   scripts/data.gd:57|"slime": {"name": "史莱姆", "tex": "slime", "ai": "chase", "split": "mini",
+K1REF|   scripts/data.gd:316|"wraith": 2, "flameskull": 2, "slime": 2},
+K1REF|   scripts/data.gd:359|"mush": 1, "slime": 2, "wolf": 2, "knight": 1,
+K1REF|   scripts/data.gd:674|"enemies/slime": "史莱姆。异常·妖，打死会裂，跟分裂虫一个路数。",
+K1REF|45479a3a|resources/texture/monsters/vampire.png|hits=7
+K1REF|   scripts/assets.gd:104|"vampire", "plant", "mush", "slime", "wolf",
+K1REF|   scripts/data.gd:48|"vampire": {"name": "吸血鬼", "tex": "vampire", "ai": "leap", "drain": true,
+K1REF|   scripts/data.gd:317|3: {"zombie": 3, "orc": 3, "vampire": 2, "plant": 2, "mush": 2,
+K1REF|   scripts/data.gd:319|4: {"wraith": 3, "flameskull": 3, "vampire": 3, "mush": 3, "plant": 2,
+K1REF|   scripts/data.gd:358|"wraith": 2, "flameskull": 1, "faerie": 1, "vampire": 2, "plant": 1,
+K1REF|   scripts/data.gd:492|"vampire": {"ai_dash": 320.0, "ai_dash_time": 0.24, "ai_cd": 2.8, "ai_range": 240.0},
+K1REF|   …另 1 条未列（全量见 K1REF 计数）
+K1REF|3f631663|resources/texture/monsters/wolf.png|hits=9
+K1REF|   scripts/assets.gd:104|"vampire", "plant", "mush", "slime", "wolf",
+K1REF|   scripts/data.gd:60|"wolf": {"name": "狼", "tex": "wolf", "ai": "leap",
+K1REF|   scripts/data.gd:314|1: {"rusher": 6, "goblin": 5, "skeleton": 3, "wolf": 2, "zombie": 1},
+K1REF|   scripts/data.gd:318|"faerie": 2, "wolf": 2, "wraith": 2, "imp": 2},
+K1REF|   scripts/data.gd:359|"mush": 1, "slime": 2, "wolf": 2, "knight": 1,
+K1REF|   scripts/data.gd:391|{"id": "wolf", "count": 2, "front": true},
+K1REF|   …另 3 条未列（全量见 K1REF 计数）
+K1REF|ab21df0e|resources/texture/monsters/wraith.png|hits=11
+K1REF|   scripts/assets.gd:6|const T_SLUG := preload("res://resources/texture/wraithswarm.png")
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/data.gd:40|"wraith": {"name": "怨灵", "tex": "wraith", "ai": "spitter", "float": true,
+K1REF|   scripts/data.gd:87|"jie_shou": {"name": "借寿鬼", "tex": "wraith", "ai": "chase", "float": true, "hp": 4.0, "speed": 36.0, "dmg": 0, "xp": 0, "score": 0, "scale": 1.0, "con
+K1REF|   scripts/data.gd:96|"tun_sheng": {"name": "吞声鬼", "tex": "wraith", "ai": "signature", "signature": true, "float": true,
+K1REF|   scripts/data.gd:316|"wraith": 2, "flameskull": 2, "slime": 2},
+K1REF|   …另 5 条未列（全量见 K1REF 计数）
+K1REF|a791796d|resources/texture/monsters/zombie.png|hits=10
+K1REF|   scripts/assets.gd:103|"goblin", "skeleton", "zombie", "orc", "imp", "wraith", "flameskull", "faerie",
+K1REF|   scripts/data.gd:32|"zombie": {"name": "腐尸", "tex": "zombie", "ai": "chase",
+K1REF|   scripts/data.gd:110|"fu_dai": {"name": "负袋鬼", "tex": "zombie", "ai": "signature", "signature": true,
+K1REF|   scripts/data.gd:314|1: {"rusher": 6, "goblin": 5, "skeleton": 3, "wolf": 2, "zombie": 1},
+K1REF|   scripts/data.gd:317|3: {"zombie": 3, "orc": 3, "vampire": 2, "plant": 2, "mush": 2,
+K1REF|   scripts/data.gd:357|"rusher": 3, "goblin": 3, "skeleton": 2, "zombie": 2, "orc": 3, "imp": 2,
+K1REF|   …另 4 条未列（全量见 K1REF 计数）
+K1REF|9910b7c6|resources/texture/wraithswarm.png|hits=1
+K1REF|   scripts/assets.gd:6|const T_SLUG := preload("res://resources/texture/wraithswarm.png")
+K1REF|14ca9c33|resources/texture/动态瓦片.png|hits=2
+K1REF|   scripts/assets.gd:10|const T_DYN := preload("res://resources/texture/动态瓦片.png")
+K1REF|   scripts/assets.gd:77|# ---- 动态瓦片：64x96，2×6 格 32x16 ----
+K1REF|3a0d293a|resources/texture/浮游炮.png|hits=5
+K1REF|   scripts/assets.gd:7|const T_TURRET := preload("res://resources/texture/浮游炮.png")
+K1REF|   scripts/assets.gd:91|# 浮游炮帧区（48x32 单元格内：左侧大炮体 + 右侧小型炮体）
+K1REF|   scripts/game_main.gd:4705|# 清场： entities 里除玩家/浮游炮外全是临时实体
+K1REF|   scripts/turret.gd:3|## 浮游炮：环绕玩家自动索敌开火；Mk1-4 用颜色区分（红→铁灰→紫→金）。
+K1REF|   scripts/turret.gd:21|var _unit_angles: Array = [0.0]  # 炮位相位；双浮游炮遗物追加
+K1REF|38eeba29|resources/texture/爆炸特效.png|hits=2
+K1REF|   scripts/assets.gd:8|const T_BOOM := preload("res://resources/texture/爆炸特效.png")
+K1REF|   scripts/assets.gd:74|# ---- 爆炸特效：240x48，5 帧 48px：尘点/闪光/中爆/大爆/烟雾 ----
+K1REF|fabc85c1|resources/texture/瓦片.png|hits=5
+K1REF|   scripts/assets.gd:9|const T_TILES := preload("res://resources/texture/瓦片.png")
+K1REF|   scripts/assets.gd:10|const T_DYN := preload("res://resources/texture/动态瓦片.png")
+K1REF|   scripts/assets.gd:77|# ---- 动态瓦片：64x96，2×6 格 32x16 ----
+K1REF|   scripts/assets.gd:82|# ---- 瓦片：64x64，4×4 格 16px ----
+K1REF|   scripts/game_main.gd:5176|# 每个房间重建瓦片层（含门口豁口）；旧门/装饰一并清掉
+K1REF|5b0c316e|resources/texture/道具ui.png|hits=1
+K1REF|   scripts/assets.gd:11|const T_UI := preload("res://resources/texture/道具ui.png")
+K1REF|未被任何 .gd/.tscn 提到=4
+K1REF|ORPHAN|resources/texture/generated/wpn_launcher.png (32x16・98d26a49)
+K1REF|ORPHAN|resources/texture/generated/wpn_railgun.png (32x16・e6785606)
+K1REF|ORPHAN|resources/texture/generated/wpn_rifle.png (32x16・874a419f)
+K1REF|ORPHAN|resources/texture/generated/wpn_shotgun.png (32x16・9e22cd0b)
+
+K6A|同屏精度分布（按边长档列被引用件）・⛔ 结论，只列事实
+K6A|side=12|files=1|其中被引用=1
+K6A|   resources/texture/generated/boss_prism_shard.png|b7d94b5e|refs=3
+K6A|side=16|files=56|其中被引用=56
+K6A|   resources/texture/generated/boss_prism_death_shard.png|8fa6523a|refs=2
+K6A|   resources/texture/generated/icon_affix_armor.png|ee30aa7f|refs=1
+K6A|   resources/texture/generated/icon_affix_boom.png|ad0025d9|refs=1
+K6A|   resources/texture/generated/icon_affix_death.png|86d30bea|refs=1
+K6A|   resources/texture/generated/icon_affix_mender.png|987a87d5|refs=1
+K6A|   resources/texture/generated/icon_affix_ranged.png|647d7176|refs=1
+K6A|   resources/texture/generated/icon_affix_shield.png|8f1ca34d|refs=1
+K6A|   resources/texture/generated/icon_affix_swift.png|fe4b0a63|refs=1
+K6A|   resources/texture/generated/icon_chain.png|fcac2433|refs=1
+K6A|   resources/texture/generated/icon_codex.png|8eb33820|refs=6
+K6A|   resources/texture/generated/icon_crit.png|39b572ea|refs=1
+K6A|   resources/texture/generated/icon_dice.png|8523b6fe|refs=1
+K6A|   resources/texture/generated/icon_guard.png|cc412fd4|refs=5
+K6A|   resources/texture/generated/icon_mod_barren.png|73fa7f6f|refs=1
+K6A|   resources/texture/generated/icon_mod_glass.png|01abd335|refs=1
+K6A|   resources/texture/generated/icon_mod_overload.png|2ac33c06|refs=1
+K6A|   resources/texture/generated/icon_mod_rage.png|1685e65e|refs=1
+K6A|   resources/texture/generated/icon_mod_silent.png|1cc356fa|refs=1
+K6A|   resources/texture/generated/icon_mod_swarm.png|5c78f2ab|refs=1
+K6A|   resources/texture/generated/icon_pierce.png|0ec66d04|refs=2
+K6A|   resources/texture/generated/icon_resonance.png|289bdebe|refs=1
+K6A|   resources/texture/generated/icon_suffix.png|82904f8c|refs=5
+K6A|   resources/texture/generated/icon_venom.png|25f272c0|refs=1
+K6A|   resources/texture/generated/prop_vine.png|f309af65|refs=1
+K6A|   resources/texture/generated/relic_bigbullet.png|e402ccaf|refs=2
+K6A|   resources/texture/generated/relic_bounce.png|47b2730c|refs=2
+K6A|   resources/texture/generated/relic_drone.png|cb70b987|refs=4
+K6A|   resources/texture/generated/relic_eye.png|c5501826|refs=2
+K6A|   resources/texture/generated/relic_fang.png|a4cb6074|refs=2
+K6A|   resources/texture/generated/relic_frost.png|71e15258|refs=2
+K6A|   resources/texture/generated/relic_heart.png|b39cb745|refs=2
+K6A|   resources/texture/generated/relic_mag.png|01f00817|refs=2
+K6A|   resources/texture/generated/relic_radar.png|ea8dd35f|refs=2
+K6A|   resources/texture/generated/relic_thorn.png|18607aef|refs=2
+K6A|   resources/texture/generated/wpn_arc.png|b3329bdc|refs=3
+K6A|   resources/texture/generated/wpn_bw_beat.png|e236757a|refs=2
+K6A|   resources/texture/generated/wpn_bw_dial.png|11c060d5|refs=2
+K6A|   resources/texture/generated/wpn_bw_fang.png|e4e84ac0|refs=2
+K6A|   resources/texture/generated/wpn_bw_hammer.png|0b4712e4|refs=2
+K6A|   resources/texture/generated/wpn_bw_key.png|063a8536|refs=2
+K6A|   resources/texture/generated/wpn_bw_latch.png|d24719ba|refs=2
+K6A|   resources/texture/generated/wpn_bw_ledger.png|d4a0b521|refs=2
+K6A|   resources/texture/generated/wpn_bw_quiet.png|5f9d932a|refs=2
+K6A|   resources/texture/generated/wpn_bw_rake.png|96f80f23|refs=2
+K6A|   resources/texture/generated/wpn_bw_ring.png|be7ce843|refs=2
+K6A|   resources/texture/generated/wpn_bw_seam.png|666768a8|refs=2
+K6A|   resources/texture/generated/wpn_bw_silt.png|8b9bba8b|refs=2
+K6A|   resources/texture/generated/wpn_bw_slack.png|e1d94513|refs=2
+K6A|   resources/texture/generated/wpn_bw_tide.png|7b78156c|refs=2
+K6A|   resources/texture/generated/wpn_ml_cleaver.png|d7aaf2f9|refs=4
+K6A|   resources/texture/generated/wpn_ml_needle.png|82205762|refs=2
+K6A|   resources/texture/generated/wpn_sh_bulwark.png|df8f9983|refs=2
+K6A|   resources/texture/generated/wpn_sp_thorn.png|cdb7a9e6|refs=2
+K6A|   resources/texture/generated/wpn_swarm.png|afbba697|refs=3
+K6A|   resources/texture/generated/wpn_th_kunai.png|db8061ad|refs=2
+K6A|   resources/texture/generated/wpn_wd_whisper.png|04fecb04|refs=2
+K6A|side=32|files=27|其中被引用=27
+K6A|   resources/texture/generated/prop_barrel.png|75cd2770|refs=3
+K6A|   resources/texture/generated/prop_barrel_hit.png|d49af37f|refs=3
+K6A|   resources/texture/generated/prop_pillar.png|91525c78|refs=2
+K6A|   resources/texture/generated/prop_totem.png|23e185ea|refs=2
+K6A|   resources/texture/generated/secret_wall.png|ef796222|refs=12
+K6A|   resources/texture/generated/stairs.png|0381d731|refs=19
+K6A|   resources/texture/jie_shou_overlay.png|6c9b98ca|refs=2
+K6A|   resources/texture/monsters/beholder.png|4339cf5e|refs=9
+K6A|   resources/texture/monsters/demon.png|20ffcf24|refs=16
+K6A|   resources/texture/monsters/dragon.png|32a6ae08|refs=22
+K6A|   resources/texture/monsters/faerie.png|ba04a4dc|refs=6
+K6A|   resources/texture/monsters/flameskull.png|04cd8117|refs=10
+K6A|   resources/texture/monsters/goblin.png|2d203821|refs=57
+K6A|   resources/texture/monsters/imp.png|b302d545|refs=29
+K6A|   resources/texture/monsters/knight.png|4dcfc910|refs=13
+K6A|   resources/texture/monsters/minotaur.png|aedc5b92|refs=9
+K6A|   resources/texture/monsters/mush.png|d4e7e554|refs=9
+K6A|   resources/texture/monsters/ogre.png|d263e51f|refs=29
+K6A|   resources/texture/monsters/orc.png|4c571a70|refs=46
+K6A|   resources/texture/monsters/plant.png|7f1ae4fc|refs=9
+K6A|   resources/texture/monsters/skeleton.png|11fc8cb1|refs=44
+K6A|   resources/texture/monsters/skeleton_king.png|d74138ca|refs=15
+K6A|   resources/texture/monsters/slime.png|8c7f4354|refs=5
+K6A|   resources/texture/monsters/vampire.png|45479a3a|refs=7
+K6A|   resources/texture/monsters/wolf.png|3f631663|refs=9
+K6A|   resources/texture/monsters/wraith.png|ab21df0e|refs=11
+K6A|   resources/texture/monsters/zombie.png|a791796d|refs=10
+K6A|side=64|files=1|其中被引用=1
+K6A|   resources/texture/瓦片.png|fabc85c1|refs=5
+K6A|side=512|files=1|其中被引用=1
+K6A|   resources/texture/icon.png|5786de5f|refs=255
+
+EXIT|0
+MANIFEST|出口刻=2026-12-09 16:27:35・耗时=1.08s・行数=718

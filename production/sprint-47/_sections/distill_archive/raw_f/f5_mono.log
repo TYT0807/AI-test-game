@@ -1,0 +1,29 @@
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 0 objs] 0s err=0
+[mono 500 objs] 9s err=0
+[mono 1000 objs] 18s err=0
+[mono 1500 objs] 26s err=0
+[mono 2000 objs] 35s err=0
+[mono 2500 objs] 41s err=0
+mono objs=2762 err=0 truncated=False in 56s -> C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\f5_mono.jsonl / C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\f5_mono_census.json
+  ?walk                        objs=2762 arr={}

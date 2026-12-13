@@ -1,0 +1,17 @@
+== 全仓 .gd 注释引用的文件名：存在性 + 证书号是否腐烂 ==
+   ROT       2
+   DANGLING  3
+   NOCERT    12
+   OK        2
+
+-- ROT --
+   assets.gd:245   _s45r67_v3b_check_v1.py  现实=4a33c2ac  注释写=c8e6dc5f
+   assets.gd:245   _s45r47_silent_gate_v1.py  现实=a9271e6d  注释写=c8e6dc5f
+-- DANGLING --
+   assets.gd:126   spr36_icons.py  现实=  注释写=
+   game_main.gd:3685  s34c_shrinecal.log  现实=  注释写=
+   game_main.gd:9190  s33_r2_purify.log  现实=  注释写=
+
+-- 已坐实无腐烃（OK）逐条 --
+   assets.gd:242   SPR45_实施单_编程侧_hero128接线v5.md = 0bd9acc6
+   assets.gd:243   SPR45_实施单_编程侧_hero128接线v4.md = f63fe5cb

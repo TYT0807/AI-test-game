@@ -1,0 +1,26 @@
+{
+ "generated_local": "13:52:43",
+ "knife": "_tools/s45v6_a_prime_v8.py",
+ "coef_string": "0.299R+0.587G+0.114B",
+ "baseline": {
+  "md5_8": "e02568f0",
+  "bytes": 7347
+ },
+ "door_core": {
+  "box": [
+   139,
+   80,
+   180,
+   120
+  ],
+  "closed": true,
+  "area": 1722,
+  "mean": 17.0531,
+  "bound": 17.0631,
+  "colors": {
+   "#131011": 1711,
+   "#1B1617": 11
+  },
+  "verdict": "GREEN"
+ }
+}

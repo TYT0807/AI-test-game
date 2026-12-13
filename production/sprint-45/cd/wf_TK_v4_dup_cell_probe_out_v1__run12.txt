@@ -1,0 +1,96 @@
+== S45 §八十五 补发・v3 尺面前置实测（重复格）==
+计数路径＝本件对交付件本体的现读扫描・⛔ 旁证・⛔ 采信任何自报数
+
+【0・身份闸】
+   交付件＝_tools/spr42_gemini_inbox/hero/hero128_atlas_v4.png・50278 B・md5-8 4dc9d24b・sha256-8 cc033144・LF 189・CR 181
+   ⇒ 身份闸 ✅（须＝4dc9d24b／50278 B）・本尺所有数都在这一枚件上算
+   盘外另有一把（⛔ 参与取数・只登记存在）＝_tmp/s45_r131_atlas_dup_scan.py・3042 B・md5-8 8795efb2・LF 63・CR 0（gitignored・随清理即失效）
+   cd 趟次计数器现读＝production/sprint-45/cd/SPR45_cd_证据身份表_v1.md・含 `__runN` 的表体行数＝47・已用趟次＝[1, 2, 3, 4, 5, 6, 7, 8, 9] ⇒ 最大＝run9 ⇒ 我这批下一趟＝run10
+
+【1・24 格逐格像素指纹】口径＝整格 128×128 RGBA 字节流的 md5-8（含 alpha）・色数＝alpha>0 的不透明 RGB 去重
+   r0c0  hash8=cc3e6b0b  色数=64  不透明px=2846    y0=0    box=(0,0,127,127)
+   r0c1  hash8=cc3e6b0b  色数=64  不透明px=2846    y0=0    box=(128,0,255,127)
+   r0c2  hash8=fcd6bcb5  色数=0   不透明px=0       y0=0    box=(256,0,383,127)
+   r0c3  hash8=fcd6bcb5  色数=0   不透明px=0       y0=0    box=(384,0,511,127)
+   r1c0  hash8=cc3e6b0b  色数=64  不透明px=2846    y0=128  box=(0,128,127,255)
+   r1c1  hash8=cc3e6b0b  色数=64  不透明px=2846    y0=128  box=(128,128,255,255)
+   r1c2  hash8=cc3e6b0b  色数=64  不透明px=2846    y0=128  box=(256,128,383,255)
+   r1c3  hash8=cc3e6b0b  色数=64  不透明px=2846    y0=128  box=(384,128,511,255)
+   r2c0  hash8=ffbcfd9c  色数=64  不透明px=2479    y0=256  box=(0,256,127,383)
+   r2c1  hash8=ffbcfd9c  色数=64  不透明px=2479    y0=256  box=(128,256,255,383)
+   r2c2  hash8=ffbcfd9c  色数=64  不透明px=2479    y0=256  box=(256,256,383,383)
+   r2c3  hash8=ffbcfd9c  色数=64  不透明px=2479    y0=256  box=(384,256,511,383)
+   r3c0  hash8=beebfcc2  色数=40  不透明px=2850    y0=384  box=(0,384,127,511)
+   r3c1  hash8=c96c9437  色数=41  不透明px=2800    y0=384  box=(128,384,255,511)
+   r3c2  hash8=0940c72b  色数=41  不透明px=2706    y0=384  box=(256,384,383,511)
+   r3c3  hash8=47fd5f2c  色数=40  不透明px=2819    y0=384  box=(384,384,511,511)
+   r4c0  hash8=2ed22f73  色数=33  不透明px=3173    y0=512  box=(0,512,127,639)
+   r4c1  hash8=272e2455  色数=37  不透明px=2705    y0=512  box=(128,512,255,639)
+   r4c2  hash8=8f1c32c1  色数=38  不透明px=3324    y0=512  box=(256,512,383,639)
+   r4c3  hash8=33cb3ea0  色数=38  不透明px=3416    y0=512  box=(384,512,511,639)
+   r5c0  hash8=5ebe5036  色数=41  不透明px=2737    y0=640  box=(0,640,127,767)
+   r5c1  hash8=d3319ab8  色数=42  不透明px=2386    y0=640  box=(128,640,255,767)
+   r5c2  hash8=a3907bf0  色数=44  不透明px=2337    y0=640  box=(256,640,383,767)
+   r5c3  hash8=a3907bf0  色数=44  不透明px=2337    y0=640  box=(384,640,511,767)
+   ⇒ 全 24 格不同像素（按整格指纹）＝14 种
+   ⇒ 重复组＝4 组（成员≥2）・入组格数合计＝14・单例格＝10
+      组 hash8=cc3e6b0b ×6 ＝ r0c0,r0c1,r1c0,r1c1,r1c2,r1c3 ・逐格色数=64,64,64,64,64,64
+      组 hash8=ffbcfd9c ×4 ＝ r2c0,r2c1,r2c2,r2c3 ・逐格色数=64,64,64,64
+      组 hash8=fcd6bcb5 ×2 ＝ r0c2,r0c3 ・逐格色数=0,0
+      组 hash8=a3907bf0 ×2 ＝ r5c2,r5c3 ・逐格色数=44,44
+
+【2・逐行两口径】per_cell_max（含重复）vs distinct_max（去重后）・union_all vs union_distinct
+   idle       r0(y0=   0) 逐格=[64, 64, 0, 0]         per_cell_max=64  distinct_max=64  ・并集 all=64  distinct=64  ・本行不同图=2・重复组=2
+   walk_down  r1(y0= 128) 逐格=[64, 64, 64, 64]       per_cell_max=64  distinct_max=64  ・并集 all=64  distinct=64  ・本行不同图=1・重复组=1
+   walk_up    r2(y0= 256) 逐格=[64, 64, 64, 64]       per_cell_max=64  distinct_max=64  ・并集 all=64  distinct=64  ・本行不同图=1・重复组=1
+   walk_side  r3(y0= 384) 逐格=[40, 41, 41, 40]       per_cell_max=41  distinct_max=41  ・并集 all=50  distinct=50  ・本行不同图=4・重复组=0
+   attack     r4(y0= 512) 逐格=[33, 37, 38, 38]       per_cell_max=38  distinct_max=38  ・并集 all=57  distinct=57  ・本行不同图=4・重复组=0
+   die        r5(y0= 640) 逐格=[41, 42, 44, 44]       per_cell_max=44  distinct_max=44  ・并集 all=61  distinct=61  ・本行不同图=3・重复组=1
+   ⇒ 恒等验证：六行 per_cell_max ≡ distinct_max ＝ True・union_all ≡ union_distinct ＝ True
+      （证明：像素全等 ⇒ 色集全等 ⇒ 从多重集里删掉重复元素不改变最大值、也不改变并集）
+
+【3・§八十五 二那五条断言・逐条对账（只对我上面的现读数）】
+   ✅ 全 24 格只有 14 种不同像素 ・实测 14 种
+   ✅ r0c0,r0c1,r1c0..r1c3 六格同图 ・六格组存在＝True
+   ✅ r2c0..c3 四格同图 ・四格组存在＝True
+   ✅ r0c2,r0c3 同图 ・两格组存在＝True
+   ✅ r0c2,r0c3 无任何槽位引用 ・不透明 px＝0／0（全透明）⇒ 出厂只 paste 两格，见【4】
+   ✅ r5c2,r5c3 同图 ・两格组存在＝True
+   ⚠ 反证臂（同色数 ⇏ 同图）：r4c2 与 r4c3 色数同为 38，整格指纹却＝8f1c32c1 / 33cb3ea0 ⇒ 不同图。
+      ⇒ 「色数相同」永远不能当「同一张图」的证据；判重只认像素指纹。这一条正是 §八十五 二 那处混淆的镜像。
+
+【4・重复组的来源＝出厂占位行（现读 build_hero128.py・⛔ 凭记忆）】
+      _tools/zhuliren_scratch/build_hero128.py:170 ＝ ('idle', [idle, idle]),
+      _tools/zhuliren_scratch/build_hero128.py:171 ＝ ('walk_down', [idle] * 4),          # 占位：概念图没有正面走
+      _tools/zhuliren_scratch/build_hero128.py:172 ＝ ('walk_up', [back] * 4),            # 概念图只有背面一帧，暂静态
+      _tools/zhuliren_scratch/build_hero128.py:173 ＝ ('walk_side', side),
+      _tools/zhuliren_scratch/build_hero128.py:174 ＝ ('attack', atk),
+      _tools/zhuliren_scratch/build_hero128.py:175 ＝ ('die', [idle] * 4),                # 占位：概念图没有倒地
+      _tools/zhuliren_scratch/build_hero128.py:142 ＝ out = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); op = out.load() ⇒ 未 paste 的格＝全透明・无槽位
+      _tools/zhuliren_scratch/build_hero128.py:177 ＝ atlas = Image.new('RGBA', (CELL * 4, CELL * 6), (0, 0, 0, 0)) ⇒ 未 paste 的格＝全透明・无槽位
+   ⇒ r0/r1（idle＋walk_down＝[idle]*4）与 r2（walk_up＝[back]*4）的重复是**设计使然**（概念图缺帧的占位），
+      不是量化器造出来的巧合；die 行 v4 已换成真帧，只剩 r5c2≡r5c3 一枚重复。
+
+【5・上界 列数×K 不因为重复而收紧（两条理由＋反证臂）】
+   K 现读＝build_hero128.py:24「K = 64」⇒ K=64・现上界＝4×64＝256
+   理由①：并板后两格像素全等 ⇏ 并板前两格全等（quantize 把不同源格映到同一共享色板是允许的结果），
+          所以「不同图数 × K」不是 union_before 的有效上界——它推不出来。
+   理由②（真件代入・律②）：若把上界换成 n_distinct×K ⇒
+          r1（walk_down・四格全拷贝）n_distinct=1 ⇒ 上界 64，而该行诚实并板前并集必然 >64（四格各自 64 色自造板可互异）⇒ **一装就假红**；
+          r5（die 行）n_distinct=3 ⇒ 上界 192，与声明 192 **逐字相等** ⇒ 一装就压线、零余量。
+   ⇒ 结论：dup_groups 只作**披露列**（看穿占位行），⛔ 参与上界。
+
+【6・v3 尺面加什么】
+   加：`cell_hash8`（逐格・整格 RGBA 指纹）・`n_distinct_cells`（每行）・`dup_groups`（每行・成员坐标）・`dup_kind`（占位行 vs 真重复）
+   ⛔ 加 `union_max_distinct_cells`：见【2】恒等验证＝去重前后最大值与并集**可证恒等**（重复元素不新增色），
+      加进去是一枚永不与主列分叉的装饰列・违反「⛔ 装饰件／一趟一枚」。要看穿拷贝，`dup_groups` 一枚就够。
+
+【7・确定性自证】同一入参独立构造正文两次・逐字节相同＝True
+   上一次同路径落盘件 md5-8＝5546fdc1・9145 B ⇒ 本次把它的 md5 打进本行・⛔ 另写副本件
+
+【8・结论】
+   ① 他那组数（14 种／四组重复／r0c2-c3 空槽）我这边实测＝逐条相符（见【3】）・计数路径＝我这把。
+   ② v3 尺面：加 dup_groups／n_distinct_cells／cell_hash8・⛔ 加 union_max_distinct_cells（可证恒等）。
+   ③ 下界 44 的语义更正采认：它只证「至少一格含 44 色」，⛔ 当「列内各格互不重复」的证据——出厂就有 3 行是占位拷贝。
+   ④ 上界仍＝列数×K＝256・声明 192 ∈ [44,256] ⇒ 绿（与 v2 闸同数・本件不改判据）。
+   ⑤ 趟次后缀：cd 表已用趟次与最大值见【0】现读・⛔ 我在这里写死数字・我这批走「最大值＋1」那一趟；受控 cd/ 由你切，我只在 gitignored 源件 append＋同回合报行号与新 md5。

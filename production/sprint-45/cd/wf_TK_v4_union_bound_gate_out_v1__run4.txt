@@ -1,0 +1,59 @@
+== S45 §七十九 一·1 替换式区间闸・独立复现尺 ==
+取数尺＝_tools/spr42_gemini_inbox/wf_TK_v4_union_bound_gate_v1.py・口径＝128 格・局部坐标・alpha>0・不透明 RGB 去重
+交付件＝_tools/spr42_gemini_inbox/hero/hero128_atlas_v4.png・50278 B・md5-8 4dc9d24b・sha256-8 cc033144
+   ⇒ 身份闸通过（须＝4dc9d24b／50278 B）・本尺所有数都在这一枚件上算，⛔ 旁证路径
+K 现读＝_tools/zhuliren_scratch/build_hero128.py:24「K = 64」⇒ K=64（件身份 7427 B・md5-8 731d3ebc・LF 190）
+执行件输入集现读（⛔ 凭文件名推定）：
+   _tools/spr42_gemini_inbox/wf_TK_v4_die_frame_table_v1.py:156 ＝ W.CUT = B.load()（取切片）
+   _tools/spr42_gemini_inbox/wf_TK_v4_die_frame_table_v1.py:157 ＝ assert hashlib.md5(open(V3, 'rb').read()).hexdigest()[:8] == W.V3_MD5, 'v3 底件身份不符・⛔ 继续'（底件身份闸）
+   _tools/zhuliren_scratch/build_hero128.py:19 ＝ SRC = 'D:/Create/Game/test-1/production/sprint-44/hero/liudao_player_concept_flare.png' ⇒ **执行件的像素源＝概念图本身**
+   ⇒ 结论：执行件的像素源＝概念图・并板前那批格⛔ 落盘（本尺现扫目录：preboard 命名件＝0 枚）
+   「会造新色」的两处工序现读（本尺⛔ 凭记忆）：
+      wf_TK_v4_die_frame_table_v1.py:87 ＝ pre_s, al_s = pre.resize((nw, nh), Image.LANCZOS), al.resize((nw, nh), Image.LANCZOS)
+      wf_TK_v4_die_frame_table_v1.py:105 ＝ cp[x, y] = B.to_blue((min(255, c[0] * 255 // a), min(255, c[1] * 255 // a),
+      build_hero128.py:134 ＝ def quantize(cell, cell_a, k=K):
+      build_hero128.py:140 ＝ pal = s.quantize(colors=k, method=Image.MEDIANCUT, dither=Image.NONE).getpalette()[:k * 3]
+   ⇒ 故「Σ(源件色数)」式上界在本体论上就错：并板前色数⛔ 被源件色数之和界住（插值＋自造板都会造新色）
+
+== 臂 1・真阳＝当前真交付件代入（主理人新律②：真件报红 ⇒ 判闸错・⛔ 判件错）==
+   交付件尺寸＝512x768・row5 逐格并板后不透明 RGB 色数＝[41, 42, 44, 44]・该行并集＝61
+   下界 max(逐格)＝44・上界 列数×K＝4×64＝256
+   union_before 声明值现读＝_tools/spr42_gemini_inbox/SPR45_hero128_v4_die_帧表_v1.json:154「"union_before": 192,」
+   并板.board 现读＝同件:156「"board": 61,」
+   （帧表身份 4616 B・md5-8 0cc1d788）
+   ⇒ ✅ 绿（44 ≤ 192 ≤ 256・两端等号放过）
+
+== 臂 1b・board 自洽（替换式的配套：声明 board 须＝交付件该行回读并集）==
+   board 声明 61 vs 交付件回读并集 61 ⇒ ✅ 合
+
+== 臂 2・真阴＝诚实未并板轮（两端等号必须放过・⛔ 用 <）==
+   下界取等号：声明 41・区间 [41, 256] ⇒ ✅ 绿（41 ≤ 41 ≤ 256・两端等号放过）
+   上界取等号：声明 256・区间 [44, 256] ⇒ ✅ 绿（44 ≤ 256 ≤ 256・两端等号放过）
+   ⇒ 真阴臂 ✅ 两端等号都放过・无假红
+
+== 臂 3・反证＝谎报 400（必须跑得出红，跑不出＝臂是空的）==
+   ⇒ 🔴 抓到・🔴 声明 400 > 上界 256（每格过 quantize(k=64)・4 格并集不可能超过 4×64）
+
+== 臂 4・互锁检查：替换式与「条件版自相矛盾闸」不能互相打架 ==
+   条件版措辞（§七十七 一・§七十九 采认）：仅当该轮并板.标注 请求 N/A-BY-DESIGN 时生效；
+   此时 union_before ≤ 该行回读色集 ⇒ 🔴 自相矛盾；未请求豁免的轮走真字段、等号不红。
+   本件并板.标注 是否请求豁免＝True（标注键＝['T', 'board', 'union_before']）
+   声明 192  ・条件版「≤ 回读并集 61」不成立 ・闸不响・本件声明
+   声明 44   ・条件版「≤ 回读并集 61」成立 ・🔴 自相矛盾闸响・取下界等号
+   声明 61   ・条件版「≤ 回读并集 61」成立 ・🔴 自相矛盾闸响・取回读并集
+   声明 60   ・条件版「≤ 回读并集 61」成立 ・🔴 自相矛盾闸响・取回读并集-1
+   ⇒ 两闸关系：替换式管「声明值落在可能区间内」，条件版管「声称并板却给出不大于结果的并集」；
+      本件 union_before=192 > 回读并集=61 ⇒ 条件版不响 ✓・替换式绿 ✓・互不打架
+
+== 限度（照抄进任何引用本尺的正文・⛔ 当成已闭合）==
+   ① 本闸只排**不可能的数**，不排**可能但不真的数**：谎报 190 落在 [44, 256] 内 ⇒ ✅ 绿（44 ≤ 190 ≤ 256・两端等号放过）
+      ⇒ 该谎只有靠「同源可回读的逐格并板前色数」才抓得住，而那批格从未落盘（见输入集现读）。
+   ② 上界 256 的成立前提＝每格都过了 quantize(k=64)（现读＝build_hero128.py:134／:140）；
+      若某轮换量化器或改 K，上界须随 K 现读重算，⛔ 沿用本件的 256。
+   ③ 本尺⛔ 判 union_before 真不真；它只判「这个数还可不可能」。
+
+== 结论 ==
+   复现三数：max(逐格并板后色数)＝44・列数×K＝4×64＝256・结论＝声明 192 落界内＝绿
+   四臂汇总：真阳 ✅・board 自洽 ✅・真阴（等号）✅・反证（400 报红）✅
+   ⇒ 替换式 [44, 256] 在真交付件上复现主理人 §七十九 一·1 的三个数（44／256／绿）＝是
+   ⛔ 交付件字节变动・⛔ 动执行件／对账刀・⛔ 写 production/・resources/・scripts/・scene/（本件只落下面这枚 stdout）

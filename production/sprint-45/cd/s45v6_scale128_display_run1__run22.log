@@ -1,0 +1,365 @@
+== S46 K5′ 逐族显示尺寸换算口（只读）==
+MANIFEST|cmd=_tools/s45v6_scale128/s45v6_scale128_display.py 1
+MANIFEST|cwd_at_start=D:\Create\Game\test-1
+MANIFEST|被量域=scripts/*.gd 全 39 枚（逐件报 CR/LF 形制）・resources/texture 图源实测
+MANIFEST|取数刻=2026-12-09 16:34:25
+
+D0|逐件行形制（🔴 CRLF 件与 LF 件混存・编辑必须逐件保持）
+D0|86c9466a|ally.gd|2292 B|LF 72|CR 0|LF
+D0|f63cd989|answer_director.gd|10006 B|LF 370|CR 0|LF
+D0|909bdb1e|assets.gd|27846 B|LF 668|CR 0|LF
+D0|019ab7c9|attack_tell.gd|11769 B|LF 340|CR 0|LF
+D0|fa7acbc3|bomb.gd|1755 B|LF 70|CR 0|LF
+D0|0bab1e33|boss.gd|32927 B|LF 937|CR 0|LF
+D0|8ad6222d|boss2.gd|1737 B|LF 39|CR 0|LF
+D0|f91cc17f|boss3.gd|2138 B|LF 43|CR 0|LF
+D0|6e0a019d|bullet.gd|8388 B|LF 247|CR 0|LF
+D0|38d83769|crate.gd|1441 B|LF 59|CR 0|LF
+D0|ac37e52d|data.gd|48586 B|LF 835|CR 0|LF
+D0|b8499a95|dev_log.gd|1348 B|LF 55|CR 0|LF
+D0|e10b4dcc|dev_overlay.gd|2714 B|LF 85|CR 0|LF
+D0|24c4b7e2|door.gd|1472 B|LF 61|CR 0|LF
+D0|96d44e6b|dungeon.gd|9733 B|LF 267|CR 0|LF
+D0|9248ff72|explosion.gd|717 B|LF 25|CR 0|LF
+D0|f5a3e74f|faceless.gd|4252 B|LF 163|CR 0|LF
+D0|7a536120|game_main.gd|544790 B|LF 10756|CR 10756|CRLF
+D0|97352406|game_state.gd|58322 B|LF 1406|CR 0|LF
+D0|8abd1b9f|hud.gd|40309 B|LF 1020|CR 0|LF
+D0|3b07fb70|menu.gd|46059 B|LF 1101|CR 0|LF
+D0|92242d06|merchant.gd|943 B|LF 32|CR 0|LF
+D0|003da5b4|merchant_ledger.gd|3031 B|LF 94|CR 0|LF
+D0|d065748b|meta.gd|6969 B|LF 176|CR 0|LF
+D0|a6ec1598|pickup.gd|7081 B|LF 218|CR 0|LF
+D0|163a94d5|player.gd|169999 B|LF 3314|CR 0|LF
+D0|abfb0a9e|prop.gd|2633 B|LF 96|CR 0|LF
+D0|213bc5f4|relics.gd|4026 B|LF 102|CR 0|LF
+D0|38e2ff0b|secret_wall.gd|878 B|LF 36|CR 0|LF
+D0|371f9d33|shop_stand.gd|2465 B|LF 93|CR 0|LF
+D0|49ab2fc7|shrine_panel.gd|7224 B|LF 200|CR 0|LF
+D0|5d16310a|slug.gd|47659 B|LF 1218|CR 0|LF
+D0|79166587|toxic_cloud.gd|3429 B|LF 91|CR 0|LF
+D0|04011044|trace_rank.gd|2796 B|LF 64|CR 0|LF
+D0|8a6e78d8|turret.gd|2585 B|LF 101|CR 0|LF
+D0|7768f40e|upgrade_panel.gd|9243 B|LF 276|CR 0|LF
+D0|6360f916|upgrades.gd|8840 B|LF 222|CR 0|LF
+D0|402b4c44|validate.gd|63695 B|LF 1280|CR 0|LF
+D0|b80ef59d|weapons.gd|18317 B|LF 419|CR 419|CRLF
+
+D1|所有 .scale= 赋值（换算口的全集）・分族归属
+D1|scripts/bullet.gd:76|未归类|s.scale = Vector2.ONE * 0.9
+D1|scripts/explosion.gd:22|未归类|sprite.scale = Vector2.ONE * scale_f
+D1|scripts/game_main.gd:5448|未归类|mark.scale = Vector2(0.35, 0.35)
+D1|scripts/game_main.gd:5818|未归类|ex.scale = Vector2.ONE * (radius / 20.0)
+D1|scripts/hud.gd:921|未归类|_combo.scale = Vector2(1.25, 1.25)
+D1|scripts/pickup.gd:52|未归类|_sprite.scale = Vector2(1.4, 1.4)
+D1|scripts/pickup.gd:59|未归类|_sprite.scale = Vector2(1.3, 1.3)
+D1|scripts/pickup.gd:70|未归类|_sprite.scale = Vector2(1.1, 1.1)
+D1|scripts/pickup.gd:80|未归类|_sprite.scale = Vector2(0.6, 0.6)
+D1|scripts/pickup.gd:89|未归类|_sprite.scale = Vector2(0.75, 0.75)
+D1|scripts/player.gd:267|hero|sprite.scale = Vector2(_hero_scale(), _hero_scale())
+D1|scripts/player.gd:1641|未归类|s.scale = Vector2(1.1, 1.1)
+D1|scripts/secret_wall.gd:23|未归类|_sprite.scale = Vector2(1.5, 1.0)
+D1|scripts/shop_stand.gd:40|ui/hud|_icon.scale = Vector2.ONE
+D1|scripts/slug.gd:249|未归类|ic.scale = Vector2(0.7, 0.7)
+D1|scripts/slug.gd:387|未归类|_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+D1|scripts/slug.gd:442|未归类|_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+D1|scripts/slug.gd:1108|未归类|sprite.scale = Vector2(0.8, 1.0)
+D1|scripts/slug.gd:1110|未归类|sprite.scale = Vector2(1.0, 0.8)
+D1|scripts/slug.gd:1115|未归类|sprite.scale = Vector2.ONE)
+D1|scripts/toxic_cloud.gd:39|未归类|s.scale = Vector2(0.28, 0.28) * (0.8 + i * 0.12)
+
+D2|贴图与 region 指定处（源格尺寸从哪来）
+D2|scripts/ally.gd:28|monster/enemy|sprite.texture = Assets.g("boss_prism_shard")
+D2|scripts/assets.gd:5|ui/hud|const T_JIE_SHOU_OVERLAY := preload("res://resources/texture/jie_shou_overlay.png")
+D2|scripts/assets.gd:6|projectile|const T_SLUG := preload("res://resources/texture/wraithswarm.png")
+D2|scripts/assets.gd:7|ui/hud|const T_TURRET := preload("res://resources/texture/浮游炮.png")
+D2|scripts/assets.gd:8|vfx|const T_BOOM := preload("res://resources/texture/爆炸特效.png")
+D2|scripts/assets.gd:9|tile/world|const T_TILES := preload("res://resources/texture/瓦片.png")
+D2|scripts/assets.gd:10|tile/world|const T_DYN := preload("res://resources/texture/动态瓦片.png")
+D2|scripts/assets.gd:11|ui/hud|const T_UI := preload("res://resources/texture/道具ui.png")
+D2|scripts/assets.gd:12|monster/enemy|const T_ENEMY2 := preload("res://resources/texture/generated/虫群2.png")
+D2|scripts/assets.gd:158|未归类|gen[n] = load("res://resources/texture/generated/%s.png" % n)
+D2|scripts/assets.gd:162|monster/enemy|monsters[n] = load("res://resources/texture/monsters/%s.png" % n)
+D2|scripts/assets.gd:203|未归类|func at(tex: Texture2D, rect: Rect2) -> AtlasTexture:
+D2|scripts/assets.gd:204|未归类|var a := AtlasTexture.new()
+D2|scripts/assets.gd:206|未归类|a.region = rect
+D2|scripts/assets.gd:210|ui/hud|func icon(key: String) -> AtlasTexture:
+D2|scripts/assets.gd:251|未归类|## ⇒ `AtlasTexture` **没有 `offset`**（4.7.2 自有属性只有 `atlas`／`region`／`margin`／`filter_clip`）・
+D2|scripts/assets.gd:291|未归类|## 一帧＝一张 `AtlasTexture`（**只有 `atlas`＋`region`**）・⛔ 复制像素・⛔ 拿 margin／负 region 冒充位移。
+D2|scripts/assets.gd:298|未归类|var a := AtlasTexture.new()
+D2|scripts/assets.gd:300|hero|a.region = Rect2(c * HERO_ATLAS_CELL, row * HERO_ATLAS_CELL, HERO_ATLAS_CELL, HERO_ATLAS_CELL)
+D2|scripts/assets.gd:463|未归类|func crate_tex(frame: int) -> AtlasTexture:
+D2|scripts/bomb.gd:23|ui/hud|_sprite.texture = Assets.icon("bomb")
+D2|scripts/boss.gd:126|monster/enemy|core.texture = Assets.g("boss_prism_core")
+D2|scripts/boss.gd:131|monster/enemy|s.texture = Assets.g("boss_prism_shard")
+D2|scripts/boss.gd:923|monster/enemy|s.texture = Assets.g("boss_prism_death_shard")
+D2|scripts/bullet.gd:75|projectile|s.texture = Assets.at(Assets.T_TURRET, Assets.TURRET_SHOT_RECT)
+D2|scripts/crate.gd:23|未归类|_sprite.texture = Assets.crate_tex(0)
+D2|scripts/crate.gd:38|未归类|_sprite.texture = Assets.crate_tex(1)
+D2|scripts/door.gd:25|prop|_sprite.texture = Assets.g("door_closed")
+D2|scripts/door.gd:50|prop|_sprite.texture = Assets.g("door_closed" if v else "door_open")
+D2|scripts/game_main.gd:284|ui/hud|var bl_at: AtlasTexture = bl_icon as AtlasTexture
+D2|scripts/game_main.gd:285|ui/hud|var bl_icon_ok: bool = bl_at != null and bl_at.atlas == Assets.T_TURRET and bl_at.region == Assets.TURRET_FRAME_A
+D2|scripts/game_main.gd:5196|tile/world|src.texture = Assets.T_TILES
+D2|scripts/game_main.gd:5447|未归类|mark.texture = Assets.at(Assets.T_BOOM, Rect2(0, 0, Assets.BOOM_FRAME, Assets.BOOM_FRAME))
+D2|scripts/game_main.gd:8448|未归类|if t is AtlasTexture:
+D2|scripts/game_main.gd:10310|未归类|var f8_ca := f8_page.get_region(Rect2i(0, f8_i * 128, 32, 32))
+D2|scripts/game_main.gd:10311|未归类|var f8_cb := f8_page.get_region(Rect2i(0, f8_j * 128, 32, 32))
+D2|scripts/game_main.gd:10324|未归类|var f8_cell := f8_page.get_region(Rect2i(0, f8_i2 * 128 + f8_m2 * 32, 32, 32))
+D2|scripts/game_main.gd:10363|未归类|var f8_reg := f8_page.get_region(Rect2i(f8_rx, f8_ry, 32, 32))
+D2|scripts/game_main.gd:10384|未归类|var f8_at: AtlasTexture = f8.get_frame_texture(f8_an, f8_kb) as AtlasTexture
+D2|scripts/game_main.gd:10396|未归类|f8_cells[f8_cr] = f8_apage.get_region(Rect2i(f8_cr.x * 128, f8_cr.y * 128, 128, 128)) \
+D2|scripts/game_main.gd:10674|未归类|var at2: AtlasTexture = f.get_frame_texture(an, k) as AtlasTexture
+D2|scripts/game_main.gd:10697|未归类|var b0: AtlasTexture = fr[i3]
+D2|scripts/game_main.gd:10698|未归类|var b1: AtlasTexture = fr[i3 + 1]
+D2|scripts/game_main.gd:10722|未归类|var d0: AtlasTexture = frd[i4]
+D2|scripts/game_main.gd:10723|未归类|var d1: AtlasTexture = frd[i4 + 1]
+D2|scripts/game_main.gd:10724|未归类|if d0 != null and d1 != null and d0.region == d1.region:
+D2|scripts/game_main.gd:10729|未归类|var e0: AtlasTexture = frs[i5]
+D2|scripts/game_main.gd:10730|未归类|var e1: AtlasTexture = frs[i5 + 1]
+D2|scripts/game_main.gd:10743|未归类|and (r0[0] as AtlasTexture).region == (r0[1] as AtlasTexture).region
+D2|scripts/game_main.gd:10745|未归类|and (r3[0] as AtlasTexture).region != (r3[1] as AtlasTexture).region
+D2|scripts/hud.gd:108|ui/hud|face.texture = Assets.icon("face")
+D2|scripts/hud.gd:437|ui/hud|icon.texture = Assets.xicon(String(def["key"]))
+D2|scripts/hud.gd:545|ui/hud|_modifier_icon.texture = Assets.xicon("mod_silent")
+D2|scripts/hud.gd:561|ui/hud|ri.texture = Assets.xicon("resonance")
+D2|scripts/hud.gd:642|ui/hud|_modifier_icon.texture = Assets.xicon(String(m.get("icon", "mod_silent")))
+D2|scripts/hud.gd:686|ui/hud|_slot_icons[i].texture = null
+D2|scripts/hud.gd:689|ui/hud|_slot_icons[i].texture = Weapons.icon(id)
+D2|scripts/hud.gd:849|ui/hud|t.texture = Assets.icon(key)
+D2|scripts/menu.gd:40|未归类|bg.texture = load("res://resources/texture/generated/cellar_bg.png")
+D2|scripts/menu.gd:763|ui/hud|ic.texture = Assets.g("icon_suffix")
+D2|scripts/menu.gd:869|ui/hud|icon_rect.texture = tex
+D2|scripts/merchant.gd:11|prop|body.texture = Assets.g("merchant_%d" % skin)
+D2|scripts/pickup.gd:51|prop|_sprite.texture = Assets.g("chest_closed")
+D2|scripts/pickup.gd:58|ui/hud|_sprite.texture = Assets.g("icon_suffix")
+D2|scripts/pickup.gd:65|未归类|_sprite.texture = Assets.g("stairs")
+D2|scripts/pickup.gd:69|ui/hud|_sprite.texture = Weapons.icon(payload)
+D2|scripts/pickup.gd:74|ui/hud|_sprite.texture = Assets.g(Relics.by_id(payload)["icon"])
+D2|scripts/pickup.gd:79|未归类|_sprite.texture = Assets.at(Assets.T_BOOM, Rect2(Assets.BOOM_FRAME * 4, 0, Assets.BOOM_FRAME, Assets.BOOM_FRAME))
+D2|scripts/pickup.gd:87|ui/hud|_sprite.texture = Assets.icon("diamond")
+D2|scripts/pickup.gd:92|ui/hud|_sprite.texture = Assets.icon(TEX_KEY.get(kind, "diamond"))
+D2|scripts/player.gd:263|未归类|# 图集侧无逐帧位移机制（4.7.2 的 AtlasTexture 没有 offset）・静帧行如实静止（SPR45 v4）。
+D2|scripts/player.gd:1640|ui/hud|s.texture = Assets.xicon("guard")
+D2|scripts/prop.gd:39|未归类|_sprite.texture = Assets.g("prop_" + kind)
+D2|scripts/prop.gd:73|未归类|_sprite.texture = Assets.g("prop_barrel_hit")
+D2|scripts/secret_wall.gd:22|tile/world|_sprite.texture = Assets.g("secret_wall")
+D2|scripts/shop_stand.gd:32|prop|base.texture = Assets.g("pedestal")
+D2|scripts/shop_stand.gd:39|ui/hud|_icon.texture = Weapons.icon(payload)
+D2|scripts/shop_stand.gd:42|ui/hud|_icon.texture = Assets.g(Relics.by_id(payload)["icon"])
+D2|scripts/shop_stand.gd:44|ui/hud|_icon.texture = Assets.icon("face")
+D2|scripts/slug.gd:116|monster/enemy|_shadow.texture = Assets.monster("shadow")
+D2|scripts/slug.gd:143|ui/hud|_life_borrow_overlay.texture = Assets.T_JIE_SHOU_OVERLAY
+D2|scripts/slug.gd:247|ui/hud|ic.texture = Assets.xicon(String(Data.AFFIXES[affix_id].get("icon", "")))
+D2|scripts/toxic_cloud.gd:38|未归类|s.texture = Assets.at(Assets.T_BOOM, Rect2(Assets.BOOM_FRAME * 4, 0, Assets.BOOM_FRAME, Assets.BOOM_FRAME))
+D2|scripts/upgrade_panel.gd:149|ui/hud|_icons[i].texture = _icon_for(up["icon"])
+
+D3|_hero_scale 本体＋全部调用点原文
+D3|scripts/player.gd:267|sprite.scale = Vector2(_hero_scale(), _hero_scale())
+D3|scripts/player.gd:705|## 左侧三向**不注册槽**（B1）⇒ 复用右三向同名槽 ＋ `flip_h`（A4）。
+D3|scripts/player.gd:706|## 主角显示缩放双态（源格 128 现依 SPR45 **v4 §一·五**・此开关沿自上一代施工单、该单已由主理人删除）：128 vs 现网 `TILE=16`／`ZOOM=3.0` 是 8 倍差。
+D3|scripts/player.gd:707|## `SMOKE_HERO_SCALE` 缺省 `0.25`（＝4:1 抽点・只够判剪形与是否是同一个人，**不够判画风**），
+D3|scripts/player.gd:708|## 另一取值 `1.0`（够看画）。⛔ 新持久字段・⛔ 存盘项・⛔ 影响碰撞／相机（只动 sprite.scale）。
+D3|scripts/player.gd:709|func _hero_scale() -> float:
+D3|scripts/player.gd:710|var s: String = OS.get_environment("SMOKE_HERO_SCALE")
+D3|scripts/player.gd:711|if s == "":
+D3|scripts/player.gd:712|return 0.25
+D3|scripts/player.gd:713|var v: float = s.to_float()
+D3|scripts/player.gd:714|return v if v > 0.0 else 0.25
+D3|scripts/player.gd:715|
+D3|scripts/player.gd:716|
+
+D4|图源逐枚实测（被 D2 引到的 png）・源 px・是否方图
+D4|resources/texture/jie_shou_overlay.png|32x32|方
+D4|resources/texture/wraithswarm.png|96x192|非方
+D4|resources/texture/浮游炮.png|384x32|非方
+D4|resources/texture/爆炸特效.png|240x48|非方
+D4|resources/texture/瓦片.png|64x64|方
+D4|resources/texture/动态瓦片.png|64x96|非方
+D4|resources/texture/道具ui.png|64x80|非方
+D4|resources/texture/generated/虫群2.png|96x192|非方
+D4|resources/texture/generated/%s.png|MISSING
+D4|resources/texture/monsters/%s.png|MISSING
+D4|resources/texture/hero128_atlas.png|512x768|非方
+D4|resources/texture/generated/cellar_bg.png|320x180|非方
+
+D5|UI 是否绕开相机（CanvasLayer／Control 树证据）
+D5|scripts/crate.gd:18|rect.size = Vector2(26, 12)
+D5|scripts/dev_overlay.gd:1|extends CanvasLayer
+D5|scripts/dev_overlay.gd:18|_panel.custom_minimum_size = Vector2(430, 250)
+D5|scripts/dev_overlay.gd:29|_label.add_theme_font_size_override("font_size", 13)
+D5|scripts/door.gd:20|rect.size = Vector2(40, 34)
+D5|scripts/door.gd:33|br.size = Vector2(44, 36)
+D5|scripts/game_main.gd:94|var hud: CanvasLayer
+D5|scripts/game_main.gd:95|var upgrade_panel: CanvasLayer
+D5|scripts/game_main.gd:96|var shrine_panel: CanvasLayer
+D5|scripts/game_main.gd:106|var menu: CanvasLayer
+D5|scripts/game_main.gd:5402|var fx_layer := CanvasLayer.new()
+D5|scripts/game_main.gd:5411|var fade_layer := CanvasLayer.new()
+D5|scripts/game_main.gd:6046|l.add_theme_font_size_override("font_size", 22 if crit else 16)
+D5|scripts/hud.gd:1|extends CanvasLayer
+D5|scripts/hud.gd:109|face.custom_minimum_size = Vector2(44, 44)
+D5|scripts/hud.gd:118|_hp_bar.custom_minimum_size = Vector2(170, 14)
+D5|scripts/hud.gd:123|_xp_bar.custom_minimum_size = Vector2(170, 6)
+D5|scripts/hud.gd:131|_mana_bar.custom_minimum_size = Vector2(170, 8)
+D5|scripts/hud.gd:136|_mana_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:139|_hp_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:152|_score_label.add_theme_font_size_override("font_size", _fs(14))
+D5|scripts/hud.gd:174|_banner.add_theme_font_size_override("font_size", _fs(30))
+D5|scripts/hud.gd:191|boss_name.add_theme_font_size_override("font_size", _fs(13))
+D5|scripts/hud.gd:194|_boss_bar.custom_minimum_size = Vector2(0, 10)
+D5|scripts/hud.gd:205|_combo.add_theme_font_size_override("font_size", _fs(22))
+D5|scripts/hud.gd:220|_hint_label.add_theme_font_size_override("font_size", _fs(14))
+D5|scripts/hud.gd:242|_stats_label.add_theme_font_size_override("font_size", _fs(18))
+D5|scripts/hud.gd:247|_crystal_label.add_theme_font_size_override("font_size", _fs(20))
+D5|scripts/hud.gd:252|_balance_label.add_theme_font_size_override("font_size", _fs(16))
+D5|scripts/hud.gd:258|_unlock_label.custom_minimum_size = Vector2(420, 0)
+D5|scripts/hud.gd:259|_unlock_label.add_theme_font_size_override("font_size", _fs(16))
+D5|scripts/hud.gd:265|retry.add_theme_font_size_override("font_size", _fs(16))
+D5|scripts/hud.gd:274|to_menu.custom_minimum_size = Vector2(160, 36)
+D5|scripts/hud.gd:276|to_menu.add_theme_font_size_override("font_size", _fs(16))
+D5|scripts/hud.gd:288|p2.add_theme_font_size_override("font_size", _fs(16))
+D5|scripts/hud.gd:341|_minimap.custom_minimum_size = Vector2(130, 96)
+D5|scripts/hud.gd:359|_skill_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:364|_skill_bar.custom_minimum_size = Vector2(110, 8)
+D5|scripts/hud.gd:383|p.custom_minimum_size = Vector2(46, 26)
+D5|scripts/hud.gd:394|swap_hint.add_theme_font_size_override("font_size", _fs(11))
+D5|scripts/hud.gd:403|_suffix_label.add_theme_font_size_override("font_size", _fs(11))
+D5|scripts/hud.gd:416|_toast.add_theme_font_size_override("font_size", _fs(17))
+D5|scripts/hud.gd:438|icon.custom_minimum_size = Vector2(20, 20)
+D5|scripts/hud.gd:444|lbl.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:459|_incense_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:465|_trace_label.add_theme_font_size_override("font_size", _fs(16))
+D5|scripts/hud.gd:546|_modifier_icon.custom_minimum_size = Vector2(16, 16)
+D5|scripts/hud.gd:552|_modifier_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:562|ri.custom_minimum_size = Vector2(16, 16)
+D5|scripts/hud.gd:568|_resonance_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:580|l.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:590|_theme_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:598|_floor_sign_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:606|_floor_sign_sub_label.add_theme_font_size_override("font_size", _fs(11))
+D5|scripts/hud.gd:615|_abyss_tier_label.add_theme_font_size_override("font_size", _fs(12))
+D5|scripts/hud.gd:766|r.size = Vector2(11, 9)
+D5|scripts/hud.gd:780|l.add_theme_font_size_override("font_size", _fs(9))
+D5|scripts/hud.gd:840|l.add_theme_font_size_override("font_size", size)
+D5|scripts/hud.gd:850|t.custom_minimum_size = Vector2(16, 16)
+D5|scripts/hud.gd:896|t.add_theme_font_size_override("font_size", _fs(42))
+D5|scripts/menu.gd:1|extends CanvasLayer
+D5|scripts/menu.gd:54|_title.add_theme_font_size_override("font_size", 40)
+D5|scripts/menu.gd:110|big.add_theme_font_size_override("font_size", 58)
+D5|scripts/menu.gd:117|en.add_theme_font_size_override("font_size", 16)
+D5|scripts/menu.gd:122|rule.custom_minimum_size = Vector2(320, 2)
+D5|scripts/menu.gd:127|tag.add_theme_font_size_override("font_size", 15)
+D5|scripts/menu.gd:136|best_label.add_theme_font_size_override("font_size", 13)
+D5|scripts/menu.gd:144|right.custom_minimum_size = Vector2(268, 0)
+D5|scripts/menu.gd:180|foot.add_theme_font_size_override("font_size", 13)
+D5|scripts/menu.gd:193|share_label.add_theme_font_size_override("font_size", 13)
+D5|scripts/menu.gd:200|hist_label.add_theme_font_size_override("font_size", 12)
+D5|scripts/menu.gd:207|edit.custom_minimum_size = Vector2(188, 28)
+D5|scripts/menu.gd:208|edit.add_theme_font_size_override("font_size", 13)
+D5|scripts/menu.gd:212|copy_btn.custom_minimum_size = Vector2(52, 28)
+D5|scripts/menu.gd:217|load_btn.custom_minimum_size = Vector2(52, 28)
+D5|scripts/menu.gd:248|band.size = Vector2(430, 720)
+D5|scripts/menu.gd:255|ln.size = Vector2(1100, 1)
+D5|scripts/menu.gd:261|sep.size = Vector2(1, 310)
+D5|scripts/menu.gd:268|r.size = Vector2(sz, sz)
+D5|scripts/menu.gd:278|r2.size = Vector2(sz2, sz2)
+D5|scripts/menu.gd:290|b.custom_minimum_size = Vector2(268, 50)
+D5|scripts/menu.gd:291|b.add_theme_font_size_override("font_size", 19)
+D5|scripts/menu.gd:331|_title.add_theme_font_size_override("font_size", 40)
+D5|scripts/menu.gd:423|replay.add_theme_font_size_override("font_size", 15)
+D5|scripts/menu.gd:434|ol.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:450|sl.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:459|bl.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:470|el.add_theme_font_size_override("font_size", 13)
+D5|scripts/menu.gd:507|head.add_theme_font_size_override("font_size", 16)
+D5|scripts/menu.gd:516|bar.custom_minimum_size = Vector2(560, 6)
+D5|scripts/menu.gd:530|body.custom_minimum_size = Vector2(560, 0)
+D5|scripts/menu.gd:531|body.add_theme_font_size_override("font_size", 13)
+D5|scripts/menu.gd:549|fl_l.custom_minimum_size = Vector2(560, 0)
+D5|scripts/menu.gd:550|fl_l.add_theme_font_size_override("font_size", 12)
+D5|scripts/menu.gd:571|head.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:576|scroll.custom_minimum_size = Vector2(430, 208)
+D5|scripts/menu.gd:592|l.custom_minimum_size = Vector2(110, 0)
+D5|scripts/menu.gd:593|l.add_theme_font_size_override("font_size", 15)
+D5|scripts/menu.gd:597|b.custom_minimum_size = Vector2(230, 26)
+D5|scripts/menu.gd:598|b.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:605|reset.custom_minimum_size = Vector2(150, 30)
+D5|scripts/menu.gd:702|balance.add_theme_font_size_override("font_size", 20)
+D5|scripts/menu.gd:717|ol.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:730|sl2.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:740|eq_label.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:745|scroll.custom_minimum_size = Vector2(560, 280)
+D5|scripts/menu.gd:764|ic.custom_minimum_size = Vector2(24, 24)
+D5|scripts/menu.gd:774|nm.add_theme_font_size_override("font_size", 16)
+D5|scripts/menu.gd:778|ds.add_theme_font_size_override("font_size", 12)
+D5|scripts/menu.gd:785|b.custom_minimum_size = Vector2(170, 32)
+D5|scripts/menu.gd:813|balance.add_theme_font_size_override("font_size", 20)
+D5|scripts/menu.gd:818|scroll.custom_minimum_size = Vector2(560, 330)
+D5|scripts/menu.gd:870|icon_rect.custom_minimum_size = Vector2(32, 32)
+D5|scripts/menu.gd:877|name_l.custom_minimum_size = Vector2(110, 0)
+D5|scripts/menu.gd:878|name_l.add_theme_font_size_override("font_size", 17)
+D5|scripts/menu.gd:883|desc.custom_minimum_size = Vector2(240, 0)
+D5|scripts/menu.gd:885|desc.add_theme_font_size_override("font_size", 13)
+D5|scripts/menu.gd:896|state.custom_minimum_size = Vector2(104, 0)
+D5|scripts/menu.gd:897|state.add_theme_font_size_override("font_size", 14)
+D5|scripts/menu.gd:915|btn.custom_minimum_size = Vector2(86, 32)
+D5|scripts/menu.gd:916|btn.add_theme_font_size_override("font_size", 15)
+D5|scripts/menu.gd:978|lock.add_theme_font_size_override("font_size", 18)
+D5|scripts/menu.gd:986|sub.add_theme_font_size_override("font_size", 16)
+D5|scripts/menu.gd:1005|b.custom_minimum_size = Vector2(240, 44)
+D5|scripts/menu.gd:1006|b.add_theme_font_size_override("font_size", 20)
+D5|scripts/menu.gd:1033|l.custom_minimum_size = Vector2(120, 0)
+D5|scripts/menu.gd:1034|l.add_theme_font_size_override("font_size", 18)
+D5|scripts/menu.gd:1041|s.custom_minimum_size = Vector2(220, 26)
+D5|scripts/menu.gd:1045|val.custom_minimum_size = Vector2(60, 0)
+D5|scripts/menu.gd:1046|val.add_theme_font_size_override("font_size", 16)
+D5|scripts/menu.gd:1060|l.custom_minimum_size = Vector2(120, 0)
+D5|scripts/menu.gd:1061|l.add_theme_font_size_override("font_size", 18)
+D5|scripts/menu.gd:1069|o.custom_minimum_size = Vector2(220, 30)
+D5|scripts/menu.gd:1080|l.custom_minimum_size = Vector2(120, 0)
+D5|scripts/menu.gd:1081|l.add_theme_font_size_override("font_size", 18)
+D5|scripts/merchant.gd:20|label.add_theme_font_size_override("font_size", 12)
+D5|scripts/prop.gd:34|rect.size = Vector2(26, 22)
+D5|scripts/secret_wall.gd:17|rect.size = Vector2(46, 30)
+D5|scripts/shop_stand.gd:52|_price_label.add_theme_font_size_override("font_size", 10)
+D5|scripts/shrine_panel.gd:1|extends CanvasLayer
+D5|scripts/shrine_panel.gd:45|title.add_theme_font_size_override("font_size", 22)
+D5|scripts/shrine_panel.gd:66|card.custom_minimum_size = Vector2(220, 220)
+D5|scripts/shrine_panel.gd:82|name_l.add_theme_font_size_override("font_size", 20)
+D5|scripts/shrine_panel.gd:89|desc.custom_minimum_size = Vector2(190, 0)
+D5|scripts/shrine_panel.gd:90|desc.add_theme_font_size_override("font_size", 14)
+D5|scripts/shrine_panel.gd:95|cost.add_theme_font_size_override("font_size", 15)
+D5|scripts/shrine_panel.gd:103|flavor.custom_minimum_size = Vector2(190, 0)
+D5|scripts/shrine_panel.gd:104|flavor.add_theme_font_size_override("font_size", 11)
+D5|scripts/shrine_panel.gd:111|hint.add_theme_font_size_override("font_size", 13)
+D5|scripts/upgrade_panel.gd:1|extends CanvasLayer
+D5|scripts/upgrade_panel.gd:62|_reroll_label.add_theme_font_size_override("font_size", 14)
+D5|scripts/upgrade_panel.gd:68|card.custom_minimum_size = Vector2(210, 280)
+D5|scripts/upgrade_panel.gd:83|icon.custom_minimum_size = Vector2(64, 64)
+D5|scripts/upgrade_panel.gd:91|name_l.add_theme_font_size_override("font_size", 20)
+D5|scripts/upgrade_panel.gd:98|desc.custom_minimum_size = Vector2(180, 0)
+D5|scripts/upgrade_panel.gd:99|desc.add_theme_font_size_override("font_size", 14)
+D5|scripts/upgrade_panel.gd:110|set_hint.custom_minimum_size = Vector2(180, 0)
+D5|scripts/upgrade_panel.gd:111|set_hint.add_theme_font_size_override("font_size", 12)
+D5|scripts/upgrade_panel.gd:116|rarity.add_theme_font_size_override("font_size", 12)
+D5|scripts/upgrade_panel.gd:121|hint.add_theme_font_size_override("font_size", 13)
+D5|scripts/upgrade_panel.gd:221|l.add_theme_font_size_override("font_size", 12)
+
+D6|ZOOM 与 TILE 的行数口径双计（⛔ 单一口径冒充）
+D6|game_main.gd TILE|命中行=25|出现次=34|非注释行=25
+D6|ZOOM|scripts/game_main.gd|出现次=7|命中行=5
+D6|ZOOM|scripts/player.gd|出现次=1|命中行=1
+D6|ZOOM 全仓出现次合计=8
+D6|HERO_ATLAS_CELL|出现次=5|assets.gd:5
+D6|S_CELL|出现次=5|assets.gd:5
+D6|HERO_CELL|出现次=20|assets.gd:20
+
+D9|屏幕像素算式（按现读常量代入）・屏 px = 源 px × sprite.scale × ZOOM（UI 除外）
+D9|hero: 128 × 0.25 × 3.0 = 96.0 屏 px（世界占 2.00 格 @TILE=16）
+D9|敌人群（源 32・无 scale）: 32 × 1.00 × 3.0 = 96.0 屏 px
+D9|瓦片（源 16・无 scale）: 16 × 1.00 × 3.0 = 48.0 屏 px
+D9|UI（Control・不吃相机 zoom）: 尺寸即 layout px × stretch 系数 1.00（1280×720 固定视口）= 屏 px 1:1
+
+EXIT|0
+MANIFEST|出口刻=2026-12-09 16:34:25・耗时=0.19s

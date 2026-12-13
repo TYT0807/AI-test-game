@@ -1,0 +1,95 @@
+=== V1 敌族群有没有「倍数口」（region / scale） ===
+[V1] add_frame 命中 3 [(180, 'f.add_frame("walk", tex)'), (182, 'f.add_frame("die", tex)'), (492, 'f.add_frame(anim, r if r is Texture2D else at(tex, r))')]
+[V1] scripts\game_main.gd 2 [(5448, 'mark.scale = Vector2(0.35, 0.35)'), (5818, 'ex.scale = Vector2.ONE * (radius / 20.0)')]
+[V1] 用 region/AtlasTexture 的件 {'scripts\\assets.gd': 9, 'scripts\\game_main.gd': 14, 'scripts\\player.gd': 1}
+
+=== V2 瓦片：TileSet 是否代码构建 + TILE + 碰撞 ±8 ===
+   5186 		_floor_layer.queue_free()
+   5187 	if _wall_layer:
+   5188 		_wall_layer.queue_free()
+   5190 	var ts := TileSet.new()
+   5191 	ts.tile_size = Vector2i(TILE, TILE)
+   5192 	ts.add_physics_layer(0)
+   5193 	ts.set_physics_layer_collision_layer(0, 1)
+   5194 	ts.set_physics_layer_collision_mask(0, 0)
+   5195 	var src := TileSetAtlasSource.new()
+   5196 	src.texture = Assets.T_TILES
+   5197 	src.texture_region_size = Vector2i(TILE, TILE)
+   5198 	var used: Array[Vector2i] = []
+   5199 	for c in Assets.TILE_FLOORS:
+   5200 		used.append(c)
+   5201 	for c in [HAZARD_COORD, CABLE_COORD, Assets.TILE_TRIM, WALL_COORD, VOID_COORD]:
+   5202 		used.append(c)
+   5203 	for c in used:
+   5204 		src.create_tile(c)
+   5205 	ts.add_source(src, 0)
+   5206 	var td := src.get_tile_data(WALL_COORD, 0)
+   5207 	td.add_collision_polygon(0)
+   5208 	td.set_collision_polygon_points(0, 0, PackedVector2Array([
+   5209 		Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)]))
+   5211 	_floor_layer = TileMapLayer.new()
+   5212 	_floor_layer.tile_set = ts
+   5213 	_floor_layer.z_index = -10  # entities 容器先于本层创建，必须压到最底
+   5214 	_wall_layer = TileMapLayer.new()
+   5215 	_wall_layer.tile_set = ts
+[V2] tile_size / texture_region_size / ±8 计数： 1 1 3
+
+=== V3 发射物 region 与 scale ===
+[V3] scripts/weapons.gd []
+[V3] scripts/bullet.gd [(76, 's.scale = Vector2.ONE * 0.9')]
+[V3] scripts/assets.gd [(94, 'const TURRET_SHOT_RECT := Rect2(34, 2, 12, 18)')]
+[V3] scripts/game_main.gd [(3117, 'ling_mult = 0.9'), (3902, 'player.speed_base *= 0.9')]
+
+=== V4 UI 是否 CanvasLayer（不吃 zoom） ===
+[V4] scripts\ally.gd 1 [(19, 'collision_layer = 0')]
+[V4] scripts\answer_director.gd 1 [(44, 'page_area.collision_layer = 0')]
+[V4] scripts\boss.gd 2 [(114, 'collision_layer = 4'), (916, 'collision_layer = 0')]
+[V4] scripts\bullet.gd 2 [(60, 'collision_layer = 8'), (63, 'collision_layer = 16')]
+[V4] scripts\crate.gd 1 [(12, 'collision_layer = 64  # layer 7：独立于墙(1)，敌人爬得过、子弹和玩家会被挡')]
+[V4] scripts\dev_overlay.gd 2 [(1, 'extends CanvasLayer'), (13, 'layer = 60')]
+[V4] scripts\door.gd 2 [(14, 'collision_layer = 0'), (29, '_blocker.collision_layer = 1')]
+[V4] scripts\faceless.gd 2 [(24, 'collision_layer = 4'), (141, 'collision_layer = 0')]
+[V4] scripts\game_main.gd 9 [(94, 'var hud: CanvasLayer'), (95, 'var upgrade_panel: CanvasLayer')]
+[V4] scripts\hud.gd 2 [(1, 'extends CanvasLayer'), (90, 'layer = 10')]
+[V4] scripts\menu.gd 2 [(1, 'extends CanvasLayer'), (28, 'layer = 200')]
+[V4] scripts\pickup.gd 1 [(40, 'collision_layer = 32')]
+[V4] scripts\player.gd 1 [(249, 'collision_layer = 2')]
+[V4] scripts\prop.gd 1 [(25, 'collision_layer = 1 if kind == "pillar" or kind == "vine" else (64 if solid else 0)')]
+[V4] scripts\secret_wall.gd 1 [(11, 'collision_layer = 64')]
+[V4] scripts\shop_stand.gd 1 [(22, 'collision_layer = 0')]
+[V4] scripts\shrine_panel.gd 2 [(1, 'extends CanvasLayer'), (24, 'layer = 21   # 高于升级面板（20）：圣所选「残响淬炼」时先关本面板再弹升级面板')]
+[V4] scripts\slug.gd 5 [(105, 'collision_layer = 4'), (471, 'collision_layer = 0')]
+[V4] scripts\upgrade_panel.gd 2 [(1, 'extends CanvasLayer'), (27, 'layer = 20')]
+
+=== V5 全部 39 枚冻结件 + 全仓 scripts 的 CRLF 真相 ===
+[V5] scripts/*.gd 总数 39 带 CR 的件 2
+    ('scripts\\game_main.gd', 10756, 10756, True)
+    ('scripts\\weapons.gd', 419, 419, True)
+[V5] weapons.gd ('b80ef59d', 18317, 419, 419)
+
+=== V6 project icon 与 icon.png 引用面 ===
+[V6] project.godot 里 icon 行 ['config/icon="res://icon.svg"']
+[V6] 文本里出现 icon 的件 ['scripts\\assets.gd', 'scripts\\bomb.gd', 'scripts\\data.gd', 'scripts\\game_main.gd', 'scripts\\hud.gd', 'scripts\\menu.gd'] 共 16
+
+=== V7 计数两种口径并报（血账 39 双向律） ===
+[V7] \bTILE\b                     命中行 26 / 出现次 35
+[V7] \bZOOM\b                     命中行  6 / 出现次  8
+[V7] HERO_ATLAS_CELL|S_CELL|HERO_CELL 命中行 16 / 出现次 30
+[V7] game_main 内 TILE: 行 25 / 次 34
+
+=== V8 它自报的 8 件产物是否真在盘 ===
+[V8] _tools/s45v6_scale128 共 8 件
+    ('b0f1c44f', 8047, 185, 0) s45v6_scale128_bind.py
+    ('4f9aa67f', 126452, 842, 0) s45v6_scale128_bind_run1.log
+    ('884331a9', 6144, 176, 0) s45v6_scale128_census.py
+    ('1857cfb8', 58339, 718, 0) s45v6_scale128_census_run1.log
+    ('d3aee3ce', 8351, 192, 0) s45v6_scale128_display.py
+    ('5298b720', 25670, 365, 0) s45v6_scale128_display_run1.log
+    ('db11b423', 10577, 224, 0) s45v6_scale128_tile.py
+    ('04ea6546', 10945, 153, 0) s45v6_scale128_tile_run1.log
+[V8] py/log 是否成对: py=4 log=4
+
+=== V9 它给的行号是否坐得住（行号腐烂律） ===
+[V9] assets.gd HERO_ATLAS_CELL 行 [255]
+[V9] player.gd SMOKE_HERO_SCALE / _hero_scale 行 [706, 708, 709]
+[V9] player.gd 265 附近: '\tsprite.offset = Vector2(-64, -118)'

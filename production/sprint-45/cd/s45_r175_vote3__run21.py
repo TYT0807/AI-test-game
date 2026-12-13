@@ -1,0 +1,119 @@
+# -*- coding: utf-8 -*-
+# s45_r175_vote3.py —— 第二十一趟（12-09）：作者第三轮三票落档 ＋ AGENTS §10 假口径就地改
+#  A) AGENTS.md:370 那行「已裁升 64px…」就地改成「已裁・盘上未执行」（作者明文：就地改成待执行）
+#  B) 正档 §九十七：源格轴全栈 128・程序化重画全部 30 枚・生成器收编＝S46 第〇批
+#  ⛔ 零生产代码写入・零 git
+import hashlib, struct, os, re
+
+DOC = 'production/sprint-45/SPR45_裁定_生图中转站准入与首单_v1.md'
+AG = 'AGENTS.md'
+K173 = '_tmp/s45_r173_knife.py'
+K173B = '_tmp/s45_r173b_cd.py'
+K173C = '_tmp/s45_r173c_note.py'
+K174 = '_tmp/s45_r174_scale.py'
+K174B = '_tmp/s45_r174b_renum.py'
+
+def ident(p):
+    b = open(p, 'rb').read()
+    return hashlib.md5(b).hexdigest()[:8], len(b), b.count(b'\n'), b.count(b'\r')
+def wh(p):
+    b = open(p, 'rb').read(26)
+    return struct.unpack('>II', b[16:24])
+
+for f in [DOC, AG, K173, K173B, K173C, K174, K174B]:
+    print('[0]', f, ident(f))
+assert ident(DOC) == ('28ed45ef', 533361, 4048, 0), ident(DOC)
+assert ident(AG) == ('0eff5c42', 193471, 561, 0), ident(AG)
+
+# ---- 现扫：30 枚手工件族清单 ----
+mons = sorted(f for f in os.listdir('resources/texture/monsters') if f.endswith('.png'))
+
+m_sizes = set()
+for f in mons:
+    m_sizes.add(wh('resources/texture/monsters/' + f))
+root = sorted(f for f in os.listdir('resources/texture') if f.endswith('.png'))
+r_list = [(f, wh('resources/texture/' + f)) for f in root]
+print('[S] monsters', len(mons), sorted(m_sizes), '\n[S] root', r_list)
+assert len(mons) == 21 and len(root) == 9
+gen = sum(1 for r, ds, fs in os.walk('resources/texture/generated') for f in fs if f.endswith('.png'))
+print('[S] generated', gen)
+
+# ---- A) AGENTS §10 就地改 ----
+a = open(AG, 'rb').read().decode('utf-8')
+OLD = [l for l in a.split('\n') if '\u7cbe\u7075\u683c\u5bbd 32px' in l]
+assert len(OLD) == 1
+OLD = OLD[0]
+NEW = ('| \u7cbe\u7075\u683c\u5bbd 32px \u662f\u5b9a\u6848\uff08\u4e5f\u5305\u62ec\u672c\u884c**\u65e7\u7248\u5199\u7684\u300c\u5df2\u88c1\u5347 64px\u300d**\u8bf4\u6cd5\uff09 | '
+       '**\u5df2\u88c1\u3001\u76d8\u4e0a\u672a\u6267\u884c**\uff0812-09 \u73b0\u8bfb\u9010\u5b57\uff1a`game_main.gd const TILE := 16`\u3001'
+       '`const ZOOM := 3.0` \u5747\u672a\u52a8\uff09\u3002\u26d4 \u518d\u628a\u5b83\u5f53\u300c\u73b0\u72b6\u300d\u5f15\u3002'
+       '\u2705 \u4f46\u91cc\u9762\u90a3\u6761**\u914d\u5bf9\u5f8b\u6709\u6548\u3001\u4e14\u662f 128 \u7684\u6b63\u89e3**\uff1a'
+       '**\u6e90\u683c\u7ffb\u500d\u00b1\u5c4f\u4e0a\u5c3a\u5bf8\u4e0d\u53d8**\uff08`TILE`\u00d72 \uff0b `ZOOM`\u00f72\uff09\u3002'
+       '\U0001f534 **\u4f5c\u8005 12-09 \u7b2c\u4e09\u8f6e\u4e09\u7968\u5df2\u6b63\u5f0f\u63a5\u73ed\uff1aS46 \u8d77\u300c\u6e90\u683c\u8f74\u5168\u6808 128'
+       '\uff08\u542b\u654c\u4eba\uff0f\u74e6\u7247\uff09\uff0b\u5386\u53f2\u624b\u5de5\u4ef6\u7a0b\u5e8f\u5316\u91cd\u753b\u5168\u90e8\u300d\uff0c\u672c\u884c\u6539\u6807\u5f85\u6267\u884c**\u3002'
+       '\u26d4 \u524d\u7f6e\uff08\u4ecd\u7136\u672a\u6d88\uff09\uff1a**\u751f\u6210\u5668\u6536\u7f16**\u2014\u2014`git ls-files _tools` \u73b0\u8bfb **0**\uff0c'
+       '\u800c\u53d7\u63a7 `tools/` \u5df2\u6709 **47 \u679a**\uff08\u53ea\u6709 audio / vfx / attack_timeline \u4e09\u6761\u6d41\u6c34\u7ebf\uff0c'
+       '**\u65e0\u4e00\u679a\u7f8e\u672f\u751f\u6210\u5668**\uff09\uff1b\u26d4 \u80fd\u91cd\u8dd1\u7684\u4e1c\u897f\u26d4 \u80fd\u7ffb\u500d |')
+assert a.count(OLD) == 1
+a2 = a.replace(OLD, NEW, 1)
+assert a2.count('\n') == a.count('\n')
+open(AG, 'wb').write(a2.encode('utf-8'))
+print('[W] AGENTS', ident(AG))
+
+# ---- B) 正档 §九十七 ----
+d = open(DOC, 'rb').read().decode('utf-8')
+assert '## \u00a7\u4e5d\u5341\u4e03' not in d
+MONS32 = len([f for f in mons if wh('resources/texture/monsters/' + f) == (32, 32)])
+ROOTNEW = [f for f, s in r_list if f not in ('hero128_atlas.png', 'icon.png')]
+H = ('\n## \u00a7\u4e5d\u5341\u4e03\u3001\u4f5c\u8005\u7b2c\u4e09\u8f6e\u4e09\u7968\uff1a\u6e90\u683c\u8f74\u5168\u6808 128\u3001\u7a0b\u5e8f\u5316\u91cd\u753b\u5168\u90e8\u3001AGENTS \u5047\u53e3\u5f84\u5c31\u5730\u6539\u5f85\u6267\u884c\uff082026-12-09\uff09\n\n'
+     '> \u4e09\u7968\u90fd\u662f\u6211\u7684\u63a8\u8350\u9879\u3002\u4e09\u7968\u4e00\u843d\uff0c**S46 \u7684\u5f62\u72b6\u5c31\u5b9a\u4e86**\uff1a\u4e0d\u662f\u300c\u628a\u753b\u9762\u505a\u5927\u300d\uff0c'
+     '\u800c\u662f\u300c**\u628a\u6bcf\u4e00\u683c\u753b\u5230 128\u3001\u5c4f\u4e0a\u5927\u5c0f\u4e0d\u53d8**\u3002\n\n'
+     '### \u4e00\u3001\u4e09\u7968\u539f\u6587\u4e0e\u843d\u5b50\n\n'
+     '| \u7968 | **\u4f5c\u8005** | \u843d\u5b50 |\n|---|---|---|\n'
+     '| 128 \u6307\u54ea\u4e00\u8f74 | \u300c**\u6e90\u683c\u8f74\uff08\u63a8\u8350\uff09**\u300d | \u5c4f\u4e0a\u5c3a\u5bf8\u4e0d\u53d8\u3001**\u7ec6\u8282\u5347\u7ea7**\u3002'
+     '\u914d\u5bf9\u5f8b\u76f4\u63a5\u6cbf\u7528\u4e3b\u89d2\u5df2\u8d70\u901a\u7684\u90a3\u6761\uff1a**128 \u00d7 scale \u00d7 ZOOM = \u539f\u6765\u7684\u50cf\u7d20\u5360\u4f4d**'
+     '\uff08\u4e3b\u89d2\u73b0\u7b97 128\u00d70.25\u00d73.0 = \u5c4f\u4e0a **96 px**\uff09\u3002**\u955c\u5934\u3001\u6218\u6597\u8ddd\u79bb\u3001\u623f\u95f4\u5c3a\u5bf8\u26d4 \u52a8** |\n'
+     '| \u5386\u53f2\u624b\u5de5\u4ef6 | \u300c**\u7a0b\u5e8f\u5316\u91cd\u753b\u5168\u90e8\uff08\u63a8\u8350\uff09**\u300d | \u65e0\u4e00\u4f8b\u5916\u6302\u8d26\u3002'
+     '\u672c\u5200\u73b0\u626b\uff1a`monsters/` **21 \u679a**\uff08\u5176\u4e2d **32\u00d732 = ' + str(MONS32) + ' \u679a**\uff0c'
+     '\u53e6\u4e00\u679a\u5f02\u5f62 `shadow.png 20\u00d78`\uff09\uff0b`texture/` \u6839 **9 \u679a**'
+     '\uff08`hero128_atlas.png 512\u00d7768` \u5df2\u8fbe\u6807\u3001`icon.png 512\u00d7512` \u4e0d\u5c5e\u6e38\u620f\u5185\u7cbe\u7075\uff0c'
+     '\u5269 **\u5f85\u91cd\u753b = ' + str(len(ROOTNEW)) + ' \u679a**\uff1a' + ' / '.join('`%s %d\u00d7%d`' % (f, s[0], s[1]) for f, s in r_list if f in ROOTNEW) + '\u3002'
+     '\u21d2 \u91cd\u753b\u8d26\u603b\u6570\uff1a**monsters 21\uff0b\u6839\u5f85\u91cd\u753b ' + str(len(ROOTNEW)) + '\uff0bgenerated ' + str(gen) + ' \u679a\uff08\u6539\u500d\u7387\u91cd\u51fa\uff09** |\n'
+     '| AGENTS \u90a3\u884c\u5047\u53e3\u5f84 | \u300c**\u5c31\u5730\u6539\u6210\u5f85\u6267\u884c\uff08\u63a8\u8350\uff09**\u300d | **\u672c\u5200\u5df2\u6539**\uff1a'
+     '`AGENTS.md` \u00a710 \u90a3\u884c\u4ece\u300c**\u5df2\u88c1\u5347 64px**\u300d\u6539\u4e3a\u300c**\u5df2\u88c1\u3001\u76d8\u4e0a\u672a\u6267\u884c**\uff08\u9010\u5b57\u9644 `TILE := 16`\u3001'
+     '`ZOOM := 3.0` \u73b0\u8bfb\u503c\uff09\u300d\uff0c**\u4f46\u4fdd\u7559\u914d\u5bf9\u5f8b**\uff08\u5b83\u662f 128 \u7684\u6b63\u89e3\uff09\uff0c'
+     '\u5e76\u628a\u4e09\u7968\u4e0e\u300c\u751f\u6210\u5668\u6536\u7f16\u300d\u524d\u7f6e\u4e00\u5e76\u5199\u8fdb\u53bb\u3002\u26d4 \u5220\u884c\uff08\u4f5c\u8005\u9009\u7684\u662f\u6539\u4e0d\u662f\u5220\uff09 |\n\n'
+     '### \u4e8c\u3001\U0001f534 \u4e09\u7968\u8fde\u5e26\u51fa\u6765\u7684**\u786c\u524d\u7f6e**\uff1a\u751f\u6210\u5668\u6536\u7f16\uff08\u672c\u56de\u5408\u73b0\u626b\uff09\n\n'
+     '\u300c\u7a0b\u5e8f\u5316\u91cd\u753b\u5168\u90e8\u300d\u8981\u6210\u7acb\uff0c**\u751f\u6210\u5668\u5fc5\u987b\u5148\u80fd\u53ef\u590d\u73b0\u5730\u91cd\u8dd1**\u3002\u73b0\u72b6\uff1a\n'
+     '- `git ls-files _tools` = **0**\uff08\u6574\u4e2a `_tools/` gitignored\uff09\uff1b**\u7f8e\u672f\u751f\u6210\u5668\u5168\u5728\u90a3\u91cc**\uff1a'
+       '`_tools/spr25_art_gen.py`\uff08\u73b0\u5b58\uff09\u3001`_tools/zhuliren_scratch/build_hero128.py`\uff08\u73b0\u5b58\uff09\u3002\n'
+     '- \u53d7\u63a7\u4fa7 `tools/` \u5df2\u6709 **47 \u679a**\uff0c\u4f46\u53ea\u6709\u4e09\u6761\u6d41\u6c34\u7ebf\uff1a`tools/audio_pipeline/`\u3001'
+       '`tools/vfx_pipeline/`\u3001`tools/attack_timeline/`\u2014\u2014**\u4e00\u679a\u7f8e\u672f\u751f\u6210\u5668\u4e5f\u6ca1\u6709**\u3002\n'
+     '- \u21d2 **S46 \u7b2c\u2460\u6279\uff1a\u65b0\u5efa\u53d7\u63a7 `tools/art_pipeline/`\uff0c\u628a\u4e24\u4e2a\u751f\u6210\u5668\u4e0e\u5176\u81ea\u68c0\uff08`verify()`\uff09'
+       '\u4e00\u5e76\u6536\u7f16**\uff0c\u4e0e\u73b0\u6709\u4e09\u6761\u6d41\u6c34\u7ebf\u540c\u6784\u3002\u26d4 \u6536\u7f16\u524d\u5f00\u59cb\u91cd\u753b\u2014\u2014'
+       '\u5426\u5219 128 \u7248\u53ea\u80fd\u4f4f\u5728 gitignored \u76ee\u5f55\u91cc\uff0c\u4e0b\u6b21\u673a\u5668\u6362\u4e86\u5c31\u6c38\u8fdc\u91cd\u4e0d\u51fa\u6765'
+       '\uff08\u6b63\u662f\u6211\u81ea\u5df1\u7acb\u7684\u300c\u5b58\u6d3b\u671f\u5f8b\u300d\u7684\u73b0\u884c\u6848\u4f8b\uff09\u3002\n'
+     '- \u26a0 \u4f46**\u6536\u7f16\u8981\u843d\u5728\u53d7\u63a7\u76ee\u5f55\u7684\u63d0\u4ea4\u624d\u771f\u6b63\u751f\u6548**\uff0c\u800c\u63d0\u4ea4\u5728\u672c\u9879\u76ee\u5f52\u4f5c\u8005\u2014\u2014'
+       '\u6211\u4e0e\u7f16\u7a0b\u4fa7\u5747 **\u26d4 commit \u00b7 \u26d4 push**\u3002\u21d2 **\u8fd9\u4e00\u6761\u8981\u4f60\u53e6\u7ed9\u4e00\u53e5\u6388\u6743**\uff08\u8be6\u89c1\u672c\u8f6e\u53f0\u8d26\uff09\u3002\n\n'
+     '### \u4e09\u3001\u968f\u672c\u5200\u5165\u518c\u7684\u4e24\u679a\u786c\u4e8b\u5b9e\n'
+     '- **\u51bb\u7ed3\u8868\u73b0\u8bfb\uff1a39 \u679a \u00b7 36 \u679a\u76f8\u7b26**\uff1b\u4e0d\u7b26\u7684\u6b63\u662f S45 \u52a8\u8fc7\u7684 `assets.gd`/`game_main.gd`/'
+       '`player.gd`\uff08\u5728\u518c `8192729d`/`3c40c29c`/`699b63bc` \u2192 \u73b0 `909bdb1e`/`7a536120`/`163a94d5`\uff09'
+       '\u3002\u21d2 \u6536\u5b98\u5237\u8868\u65f6\u8fd9\u4e09\u679a\u5fc5\u987b\u91cd\u5f55\uff1b\u5728\u6b64\u4e4b\u524d\u8c01\u62ff\u51bb\u7ed3\u8868\u7684\u7eff\u5f53\u73b0\u72b6\uff0c\u54ea\u91cc\u5fc5\u7ea2\u3002\n'
+     '- **`scripts/game_main.gd` \u662f CRLF\uff08CR = LF = 10756\uff09**\uff0c`assets.gd`/`player.gd` CR=0'
+       '\u21d2 \u6279\u91cf\u6539\u5199\u5fc5\u987b**\u9010\u4ef6\u4fdd\u884c\u5f62\u5236**\uff0c\u4e00\u628a\u5199\u6210 LF \u5c31\u662f\u6574\u4ef6\u53d8\u5316\u3001\u51bb\u7ed3\u5168\u7ea2'
+       '\uff08\u5df2\u5199\u8fdb\u76d8\u70b9\u5355\u968f\u4ee4\uff09\u3002\n\n'
+     '### \u56db\u3001\u4e0b\u4e00\u6b65\uff08\u987a\u5e8f\u5df2\u88ab\u4e09\u7968\u9501\u6b7b\uff09\n'
+     '1. \u7b49\u7f16\u7a0b\u4fa7\u76d8\u70b9\u56de\u4ef6\uff08K1\uff0fK2\uff0fK5 \u4f18\u5148\uff0cK5\u2032 \u95ee\u7684\u662f\u300c\u6e90\u683c\u2194\u5c4f\u4e0a\u300d\u6362\u7b97\u53e3\u662f\u5426\u552f\u4e00\uff09'
+       '\u2014\u2014\u6211\u9010\u679a\u91cd\u8dd1\u518d\u91c7\u4fe1\u3002\n'
+     '2. \u5199 **`SPR46_\u8bbe\u8ba1\u5b9e\u7a3f_\u5c3a\u5ea6\u7edf\u4e00_\u6e90\u683c\u8f74128_v1.md`**\uff1a\u4e09\u8f74\u5b9a\u4e49\u3001\u914d\u5bf9\u5f8b\u3001\u6bcf\u65cf\u76ee\u6807\u6e90\u683c'
+       '\u4e0e\u76ee\u6807 scale\u3001**\u9a8c\u6536\u53e3\u5f84\u5199\u6210\u300c\u770b\u4e0d\u770b\u5f97\u6e05\u662f\u5426\u540c\u4e00\u4e2a\u4eba\u300d\u800c\u4e0d\u662f\u50cf\u7d20\u6570**\u3002\n'
+     '3. **\u7b2c\u2460\u6279\uff1a\u751f\u6210\u5668\u6536\u7f16**\uff08\u9700\u4f60\u4e00\u53e5\u63d0\u4ea4\u6388\u6743\uff09\u3002\n'
+     '4. \u5e27\u8868\u5de5\u574a\u90a3\u5c01\u6539\u4ee4\u51fd\u4ecd\u5f85\u8865\u53d1\uff08\u59d4\u6d3e\u56de\u5408\u62e6\u622a\uff0c\u5185\u5bb9\u5df2\u5728\u70b9\u5355\u5934\u90e8 \U0001f6a9\uff09\u3002\n\n---\n\n')
+open(DOC, 'wb').write((d.rstrip('\n') + '\n\n' + H).encode('utf-8'))
+for f in [DOC, AG]:
+    print('[W]', f, ident(f))
+dd = open(DOC, 'rb').read().decode('utf-8').split('\n')
+print('[V] N96', next((i for i, l in enumerate(dd) if l.startswith('## \u00a7\u4e5d\u5341\u516d')), -1),
+      'N97', next((i for i, l in enumerate(dd) if l.startswith('## \u00a7\u4e5d\u5341\u4e03')), -1))
+print('[V] this knife', ident('_tmp/s45_r175_vote3.py') if os.path.exists('_tmp/s45_r175_vote3.py') else 'n/a')
+ag2 = open(AG, 'rb').read().decode('utf-8')
+print('[V] AG \u65e7\u53e5\u5df2\u6d88:', '\u5df2\u88c1\u5347 64px' not in ag2, ' \u65b0\u53e5\u5728:', '\u76d8\u4e0a\u672a\u6267\u884c' in ag2, ' LF', ag2.count('\n'))

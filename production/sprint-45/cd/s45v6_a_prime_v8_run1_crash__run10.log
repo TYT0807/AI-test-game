@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\Create\Game\test-1\_tools\s45v6_a_prime_v8.py", line 247, in <module>
+    main()
+    ~~~~^^
+  File "D:\Create\Game\test-1\_tools\s45v6_a_prime_v8.py", line 161, in main
+    g = load_index_grid(PNG)
+  File "D:\Create\Game\test-1\_tools\s45v6_a_prime_v8.py", line 72, in load_index_grid
+    w, h, bd, ct, comp, filt, inter = ihdr_of(cs)
+                                      ~~~~~~~^^^^
+  File "D:\Create\Game\test-1\_tools\s45v6_a_prime_v8.py", line 67, in ihdr_of
+    return struct.unpack(">IIBBBBB", dict(cs)["IHDR"][0])
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: a bytes-like object is required, not 'int'

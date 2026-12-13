@@ -1,0 +1,455 @@
+PROV|writes_found=444|scanned_files=25
+--- 2026-11-16 ---
+2026-11-16T06:56:47  sess=c0397fa0  game_main.gd   Edit      | ## 23 条断言，declared 字面量 23。每条后无条件打印 #NN + 实测值 + ok= 字段
+2026-11-16T06:56:50  sess=c0397fa0  game_main.gd   Edit      | const _PC_DECLARED := 23
+2026-11-16T06:56:56  sess=c0397fa0  game_main.gd   Edit      | func _pc_purify_offer() -> Dictionary:\n	var o: Dictionary = Data.SHRIN
+2026-11-16T06:57:33  sess=c0397fa0  game_main.gd   Edit      | 	# ---- A 状态（5）----
+2026-11-16T06:57:43  sess=c0397fa0  game_main.gd   Edit      | 	_pc_assert(String(Data.SHRINE_OFFERS["purify"].get("cost_kind", "x"))
+2026-11-16T06:58:58  sess=c0397fa0  game_main.gd   Edit      | 	_shrine_execute(offer)
+2026-11-16T06:59:20  sess=c0397fa0  game_main.gd   Edit      | 	_shrine_execute(offer); Game.set("purified_run", true)   # 变异刀三（临时）：任
+2026-11-16T07:03:50  sess=c0397fa0  game_main.gd   Edit      | 	# ---- C 跨局（3）----\n	Game.reset()\n	Game.calamity_floors = [2]\n	Game.se
+2026-11-16T07:05:05  sess=c0397fa0  game_main.gd   Edit      | 	_shrine_execute(offer)
+2026-11-16T08:11:08  sess=c0397fa0  game_main.gd   Edit      | 			"suffix":\n				player.attach_suffix(_codex_boon_suffix())\n	if _smoke
+2026-11-16T08:11:12  sess=c0397fa0  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_PURIFY_COST") != "":\n			_test_purify_co
+2026-11-16T08:16:53  sess=c0397fa0  game_main.gd   Edit      | 	Dev.check(_pc_checked == _PC_DECLARED, "purify_cost",\n		"自校验失败: check
+2026-11-16T08:17:08  sess=c0397fa0  game_main.gd   Edit      | 		if hs >= 0:\n			h_hi = hl.size()\n			for i in range(hs + 1, hl.size())
+2026-11-16T13:11:16  sess=c0397fa0  game_main.gd   Edit      | const _S32_FROZEN_F3 := "(3,4)=[blood_relic,ore_upgrade,heal]
+2026-11-16T13:11:22  sess=c0397fa0  game_main.gd   Edit      | const _S32_FROZEN_SEED := 12345\nconst _S32_FROZEN_F3 := "(3,4)=[blood_
+2026-11-16T13:11:36  sess=c0397fa0  game_main.gd   Edit      | 	# D3 零偏好等价（f=3 N=5 八坐标逐字 == 冻结串；f=1/2 返回 []）\n	var svf3 := Game.floor_
+--- 2026-11-17 ---
+2026-11-17T05:34:22  sess=c0397fa0  game_main.gd   Edit      | 			_clear_calamity_effects()\n			_calamity = ""\n			Game.purified_run = 
+2026-11-17T05:35:34  sess=c0397fa0  game_main.gd   Edit      | ## 表按 id 键存（同 RELIC_SUFFIXES 范式）；流动中的 offer 一律带 id 字段（面板/执行/探针统一）
+2026-11-17T05:35:41  sess=c0397fa0  game_main.gd   Edit      | 		var dn: Array = td[1]
+2026-11-17T05:35:48  sess=c0397fa0  game_main.gd   Edit      | 			if String(o["id"]) != String(p0["id"]) and String(o["id"]) != Strin
+2026-11-17T05:35:54  sess=c0397fa0  game_main.gd   Edit      | 		# 三段定向池：p0 取偏好子集（首槽）= 地形可读；p1 排除 p0+down（压低低偏好）；p2 只排 p0/p1（down 靠不进
+2026-11-17T05:40:28  sess=c0397fa0  game_main.gd   Edit      | 		# 三段定向池：p0 取偏好子集（首槽）= 地形可读；p1 排除 p0+down（压低低偏好）；p2 排除 p0/p1+down（S33
+2026-11-17T05:40:33  sess=c0397fa0  game_main.gd   Edit      | ## 🔴 只收窄第二/三槽候选（并进 dn），pool 的构造与顺序、派生 key、三个 hash 后缀逐字不动
+2026-11-17T05:43:23  sess=c0397fa0  game_main.gd   Edit      | 	var floors0: Array = Game.calamity_floors.duplicate()
+2026-11-17T05:43:34  sess=c0397fa0  game_main.gd   Edit      | 		Game.calamity_floors = floors0
+2026-11-17T05:43:45  sess=c0397fa0  game_main.gd   Edit      | 	Game.calamity_floors = floors0
+2026-11-17T05:44:12  sess=c0397fa0  game_main.gd   Edit      | 	_pc_assert(Game.purified_run == false, "A01", "新局开局 purified_run=fals
+2026-11-17T05:44:22  sess=c0397fa0  game_main.gd   Edit      | 	_pc_assert(Game.calamity_floors.has(2) == false, "A04", "erase 保留：本层已
+2026-11-17T05:44:41  sess=c0397fa0  game_main.gd   Edit      | 	var a06_shield0: int = player.shield_charges\n	var a06_dia0: int = Gam
+2026-11-17T05:45:18  sess=c0397fa0  game_main.gd   Edit      | 	# ---- B 结算（6，M=10；META_RATE=2.0 → 基线 20 / ×1.5 = 30）----\n	Game.calam
+2026-11-17T05:45:27  sess=c0397fa0  game_main.gd   Edit      | 	_pc_assert(c03a == 20 and c03b == 20, "C03", "连续两次净化不叠加（布尔被写成计数即红）", 
+2026-11-17T05:46:00  sess=c0397fa0  game_main.gd   Edit      | 		f01_cnt = 0\n		var pc_sym := "Game.purified_run " + "= true"\n		for i 
+2026-11-17T05:46:19  sess=c0397fa0  game_main.gd   Edit      | const _PC_DECLARED := 24
+2026-11-17T05:47:06  sess=c0397fa0  game_main.gd   Edit      | 	var f01_cnt := -1\n	var f02_ok := false
+2026-11-17T05:47:15  sess=c0397fa0  game_main.gd   Edit      | 		var rc_sym := "redeemed_" + "floors.append"   # 拆开写：探针自身不得含模式完整字面（自戒
+2026-11-17T06:23:07  sess=c0397fa0  game_main.gd   Edit      | 	Dev.check(_s32_checked == _S32_DECLARED, "s32_shrine",\n		"自校验失败: s32 
+2026-11-17T06:23:19  sess=c0397fa0  game_main.gd   Edit      | const _SCL_DECLARED := 9\nvar _scl_checked := 0
+2026-11-17T06:23:22  sess=c0397fa0  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_S32_SHRINE") != "":\n			_smoke_s32_shrin
+2026-11-17T06:23:39  sess=c0397fa0  game_main.gd   Edit      | 	var sv_purified: bool = Game.purified_run\n	var sv_shards: int = int(G
+2026-11-17T06:23:45  sess=c0397fa0  game_main.gd   Edit      | 	Game.set("purified_run", sv_purified)   # 记账赋值走 Game.set（F01 静态门自戒）\n	
+2026-11-17T06:25:21  sess=c0397fa0  game_main.gd   Edit      | 	var all_src := _scl_scripts_text()\n	var bad_suf: Array[String] = []\n	
+2026-11-17T06:25:42  sess=c0397fa0  game_main.gd   Edit      | 	# ---- SC2 四灾祸两两可分（V-C6）：floor9(ice,pr=[ward_boon]) 同 seed 同 8 坐标，仅换灾
+2026-11-17T06:26:04  sess=c0397fa0  game_main.gd   Edit      | const _SCL_FROZEN_F3C := "PENDING-CAPTURE"
+2026-11-17T06:37:23  sess=c0397fa0  game_main.gd   Edit      | 	return out\n\n\n## 圣所交互点坐标（核验 #4）：距玩家 2–5 格、落点可通行、与已有点曼哈顿距离≥2
+2026-11-17T06:38:03  sess=c0397fa0  game_main.gd   Edit      | 		var p2: Dictionary = c2[Game.stable_hash("%s#2" % key) % c2.size()]\n
+2026-11-17T06:38:31  sess=c0397fa0  game_main.gd   Edit      | 	# ---- SC4 dn 并集真实生效（V-B3，M-2/M-3 的正向依赖）：整网格存在 slot1/2 ≠ 无灾祸同坐标取值 ---
+2026-11-17T06:38:49  sess=c0397fa0  game_main.gd   Edit      | 		for i in lines_s.size():\n			var ls := lines_s[i]\n			if ls.contains("
+2026-11-17T06:38:58  sess=c0397fa0  game_main.gd   Edit      | 			if ls.contains("and not purified_run"):\n				f02_ok = false   # 旧的一刀
+2026-11-17T06:39:51  sess=c0397fa0  game_main.gd   Edit      | 	Game.diamonds = a06_dia0\n	player.shield_charges = a06_shield0
+2026-11-17T06:39:59  sess=c0397fa0  game_main.gd   Edit      | const _PC_DECLARED := 27
+2026-11-17T06:40:04  sess=c0397fa0  game_main.gd   Edit      | 	# ---- A 状态（6）----
+2026-11-17T06:53:11  sess=c0397fa0  game_main.gd   Edit      | ## 24 条断言，declared 字面量 24。每条后无条件打印 #NN + 实测值 + ok= 字段
+2026-11-17T07:08:10  sess=c0397fa0  game_main.gd   Edit      | 	_pc_assert(String(Data.SHRINE_OFFERS["purify"]["desc"]).contains("本局 
+2026-11-17T08:51:31  sess=c0397fa0  game_main.gd   Edit      | 	# 3 把新武器：行为标志必须真的从 DEFS 传到子弹上\n	for w in ["mw_swarm", "mw_arc", "mw_cl
+2026-11-17T08:59:51  sess=c0397fa0  game_main.gd   Edit      | const DungeonClass := preload("res://scripts/dungeon.gd")
+2026-11-17T09:00:04  sess=c0397fa0  game_main.gd   Edit      | 	if OS.get_environment("SMOKE_META_POOLASSERT") != "":\n		for kind in [
+2026-11-17T09:04:11  sess=c0397fa0  game_main.gd   Edit      | ## MG-PW1（GUARD-3）武器可用集基线：主理人 2026-11-17 在**干净工作树**实测给定\n## （`productio
+2026-11-17T09:59:21  sess=c0397fa0  game_main.gd   Edit      | 			drop_pickup(_arena_center() + Vector2(0, 30), "stairs")\n			drop_pic
+2026-11-17T09:59:30  sess=c0397fa0  game_main.gd   Edit      | func _random_weapon() -> String:\n	return Weapons.random_unlocked()
+2026-11-17T09:59:35  sess=c0397fa0  game_main.gd   Edit      | func give_player_weapon(id: String) -> void:\n	player.give_weapon(id)\n	
+2026-11-17T10:04:27  sess=c0397fa0  assets.gd      Edit      | 	# Sprint 7：局外解锁内容专用图标（PNG 已生成，未登记 = Assets.g() 返回 null → 静默白框）\n	"icon
+2026-11-17T10:28:34  sess=c0397fa0  game_main.gd   Edit      | ## ⚠️ 已知代价（实稿 §6.2）：shotgun/railgun/launcher 从此不出主题 Boss 房——按裁定接受，勿加补偿
+2026-11-17T10:34:52  sess=c0397fa0  game_main.gd   Edit      | func _boss_weapon_drop() -> String:\n	var ids := Weapons.boss_weapon_id
+2026-11-17T10:41:15  sess=c0397fa0  player.gd      Edit      | var _last_facing := "down"\nvar _turn_t := 0.0
+2026-11-17T10:41:32  sess=c0397fa0  player.gd      Edit      | 	_turn_t = maxf(0.0, _turn_t - delta)\n	sprite.speed_scale = 2.0 if _tu
+2026-11-17T10:41:38  sess=c0397fa0  player.gd      Edit      | 	sprite.play("attack")
+2026-11-17T10:42:07  sess=c0397fa0  player.gd      Edit      | var _dbg_t := 0.0
+2026-11-17T10:42:14  sess=c0397fa0  player.gd      Edit      | 	elif sprite.animation != "idle" and sprite.animation != "attack":\n		s
+2026-11-17T10:42:31  sess=c0397fa0  player.gd      Edit      | ## 置位窗口——枪械开火与近战 `_swing()` 共用这一个入口（实施单 P0 的「窗口」定义在此）。\nfunc _open_stan
+2026-11-17T10:42:35  sess=c0397fa0  player.gd      Edit      | 	if OS.get_environment("SMOKE_THIRD_BOSS") != "":\n		_third_boss_probe.
+2026-11-17T10:45:29  sess=c0397fa0  player.gd      Edit      | func _stance_probe_report() -> void:\n	await get_tree().create_timer(5.
+2026-11-17T10:46:04  sess=c0397fa0  player.gd      Edit      | func _open_stance() -> void:\n	_stance_t = _attack_anim_len()\n	if _stan
+2026-11-17T10:46:13  sess=c0397fa0  player.gd      Edit      | var _sp_idle_flag := false
+2026-11-17T10:46:21  sess=c0397fa0  player.gd      Edit      | 	if _stance_probe:\n		_sp_shots += 1\n		_sp_len = _stance_t
+2026-11-17T10:46:25  sess=c0397fa0  player.gd      Edit      | 	print("[SMOKE-STANCE] shots=%d window=%d moving_window=%d leaks=%d id
+2026-11-17T10:46:56  sess=c0397fa0  player.gd      Edit      | func _attack_anim_len() -> float:\n	if sprite.frames == null or not spr
+2026-11-17T10:47:02  sess=c0397fa0  player.gd      Edit      | 			var nf := 0\n			var fpsv := 0.0\n			if sprite.frames != null and spri
+2026-11-17T10:51:18  sess=c0397fa0  player.gd      Edit      | var _sp_idle_flag := false\nvar _sp_len := 0.0\nconst _STANCE_DECLARED :
+2026-11-17T10:51:24  sess=c0397fa0  player.gd      Edit      | func _sample_stance(moving: bool) -> void:\n	var in_window := _stance_t
+2026-11-17T10:51:29  sess=c0397fa0  player.gd      Edit      | 		if moving:\n			_sp_moving_window += 1\n			if _sp_last_frame >= 0 and s
+2026-11-17T10:51:36  sess=c0397fa0  player.gd      Edit      | 	if _stance_probe:\n		_sample_stance(moving)
+2026-11-17T10:52:01  sess=c0397fa0  player.gd      Edit      | func _stance_probe_report() -> void:\n	# 12s 才收口：开局那几秒 autopilot 在没有目标的
+2026-11-17T10:52:14  sess=c0397fa0  player.gd      Edit      | const _STANCE_DECLARED := 4
+2026-11-17T10:52:38  sess=c0397fa0  player.gd      Edit      | 			if _sp_last_frame >= 0 and sprite.frame >= _sp_last_frame:\n				_sp_
+2026-11-17T10:59:21  sess=c0397fa0  player.gd      Edit      | func _open_stance() -> void:\n	_stance_t = _attack_anim_len()\n	if _stan
+2026-11-17T10:59:27  sess=c0397fa0  player.gd      Edit      | var _sp_frame_max := -1
+2026-11-17T10:59:31  sess=c0397fa0  player.gd      Edit      | 	if in_window:\n		_sp_window += 1
+2026-11-17T10:59:37  sess=c0397fa0  player.gd      Edit      | 	await get_tree().create_timer(12.0, true).timeout\n	var mean_delta := 
+2026-11-17T10:59:41  sess=c0397fa0  player.gd      Edit      | 	_sp_win_min = mini(_sp_win_min, _sp_win_last)   # 末发的窗口也在收口时结算，⛔ min 
+2026-11-17T10:59:50  sess=c0397fa0  player.gd      Edit      | 	print("[SMOKE-STANCE] 帧账：samples=%d mean_delta=%.4f（1/60=%.4f, time_s
+2026-11-17T11:03:02  sess=c0397fa0  player.gd      Edit      | func _open_stance() -> void:\n	_stance_t = _attack_anim_len()\n	if _stan
+2026-11-17T11:03:07  sess=c0397fa0  player.gd      Edit      | var _sp_frame_max := -1\nvar _sp_win_last := 0\nvar _sp_win_min := 1 << 
+2026-11-17T11:03:22  sess=c0397fa0  player.gd      Edit      | 	if in_window:\n		_sp_window += 1\n		_sp_win_last += 1\n		_sp_delta_win_m
+2026-11-17T11:03:43  sess=c0397fa0  player.gd      Edit      | func _stance_probe_report() -> void:\n	# 12s 才收口：开局那几秒 autopilot 在没有目标的
+2026-11-17T11:04:07  sess=c0397fa0  player.gd      Edit      | 	# 帧账：把「为什么 window/shots 只有个位数」写在同一条日志里，⛔ 留给下一轮猜。\n	# 实测 smoke 里 mean d
+2026-11-17T11:04:15  sess=c0397fa0  player.gd      Edit      | 	print("[SMOKE-STANCE] 发间隔（物理帧）min=%d max=%d 末段=%d／被下一发截断的开火=%d／%d（动画 
+2026-11-17T11:04:19  sess=c0397fa0  player.gd      Edit      | const _STANCE_DECLARED := 5
+2026-11-17T11:04:25  sess=c0397fa0  player.gd      Edit      | ## SMOKE_STANCE=1：V-G2「移动中挥砍仍能播完 attack」的机器验收。\n## 🔴 前两条是覆盖前提：没跑到「窗口内＋移
+2026-11-17T11:06:48  sess=c0397fa0  player.gd      Edit      | 	# 🔴 收口条件＝「跑到够多帧」，⛔「等够几秒」：实测战斗到第 337 物理帧（≈11.2s 游戏时间）\n	#    才开第一枪，早先钉死
+2026-11-17T11:06:54  sess=c0397fa0  player.gd      Edit      | 	Dev.check(_sp_shots >= 12, "stance",\n		"覆盖不足：窗口只置位 %d 次（须 ≥12 次连续开火，等
+2026-11-17T11:08:46  sess=c0397fa0  player.gd      Edit      | ## 置位窗口——枪械开火与近战 `_swing()` 共用这一个入口（实施单 P0 的「窗口」定义在此）。\nfunc _open_stan
+2026-11-17T11:09:24  sess=c0397fa0  player.gd      Edit      | 	sprite.speed_scale = 2.0 if _turn_t > 0.0 else 1.0\n	_stance_t = maxf(
+2026-11-17T11:09:58  sess=c0397fa0  player.gd      Edit      | 	sprite.speed_scale = 2.0 if _turn_t > 0.0 else 1.0\n\n	# 架式窗口（B2a「未完不切走
+2026-11-17T11:10:20  sess=c0397fa0  player.gd      Edit      | 	sprite.speed_scale = 2.0 if _turn_t > 0.0 else 1.0\n	_stance_t = maxf(
+2026-11-17T11:10:28  sess=c0397fa0  player.gd      Edit      | 	if sprite.animation == "attack" and not sprite.is_playing() and not h
+2026-11-17T11:10:32  sess=c0397fa0  player.gd      Edit      | 		if want_walk and not halted_mid:\n			sprite.play(anim)\n			sprite.fram
+2026-11-17T11:11:19  sess=c0397fa0  player.gd      Edit      | func _probe_stance_shot() -> void:\n	if _stance_probe:\n		if _sp_last_fr
+2026-11-17T11:12:01  sess=c0397fa0  player.gd      Edit      | 	if _sp_idle_flag:\n		_sp_idle_flag = false   # 上一段「两次开火之间」确实漏过 idle，才计
+2026-11-17T11:13:09  sess=c0397fa0  player.gd      Edit      | func _sample_stance(delta: float, moving: bool) -> void:\n	# 帧账两件套：mean
+2026-11-17T11:15:03  sess=c0397fa0  player.gd      Edit      | 	checked += 1\n	Dev.check(_sp_leaks == 0, "stance",\n		"窗口内动画被切走 %d 帧（第一
+2026-11-17T11:15:57  sess=c0397fa0  player.gd      Edit      | var _last_facing := "down"\nvar _turn_t := 0.0\nvar _stance_t := 0.0   #
+2026-11-17T11:16:06  sess=c0397fa0  player.gd      Edit      | 	if _sp_shots == 1:\n		# 窗口时长是这条判据的分母：图集没登记 attack／格数为 0 ⇒ 守卫等于没上，\n		# 
+2026-11-17T11:16:17  sess=c0397fa0  player.gd      Edit      | 	print("[SMOKE-STANCE] 帧账：samples=%d mean_delta=%.4f（1/60=%.4f, time_s
+2026-11-17T11:16:30  sess=c0397fa0  player.gd      Edit      | 	_open_stance()   # B2a：这一发开始了架式窗口，动画没走完前⛔ 被移动/idle 分支切走
+2026-11-17T11:16:39  sess=c0397fa0  player.gd      Edit      | ## 架式窗口时长：跟着图集走（4 格 ÷ 12fps = 0.333s），⛔ 写死秒数——\n## 动画名缺失或零格时返回 0 ⇒ 窗口不置
+2026-11-17T11:16:52  sess=c0397fa0  player.gd      Edit      | 	#    只有拦截次数 &gt; 0，leaks=0 才是证据而不是空转（实施单禁止事项 16：⛔ 恒真断言不标注就交）。
+2026-11-17T11:17:11  sess=c0397fa0  player.gd      Edit      | 	var halted_mid := sprite.animation == "attack" and not sprite.is_play
+2026-11-17T11:17:17  sess=c0397fa0  player.gd      Edit      | 	if _sp_pending:\n		_sp_truncated += 1   # 上一发还没走到最后一格就被这一发重新 play("att
+2026-11-17T11:18:44  sess=c0397fa0  player.gd      Edit      | 	var swing := _swing_open()
+2026-11-17T11:20:23  sess=c0397fa0  player.gd      Edit      | 	elif sprite.animation != "idle" and sprite.animation != "attack":\n		s
+2026-11-17T11:24:10  sess=c0397fa0  player.gd      Edit      | var _buffs := {}\nvar _wander := Vector2.ZERO\nvar _wander_t := 0.0\nvar 
+2026-11-17T11:24:21  sess=c0397fa0  player.gd      Edit      | 	# 🔴 采样必须排在两处切口**之前**：闩锁要表达的是「这一帧开始时这一刀还没挥完」，\n	#    放到切口之后就分不清「半路被切走（真
+2026-11-17T11:24:30  sess=c0397fa0  player.gd      Edit      | ## 「这一刀还没挥完」＝ 正在播 attack，或已停在 attack 却没走到最后一格。\n## 🔴 为什么不是计时器：E6 明令「新增计
+2026-11-17T11:24:43  sess=c0397fa0  player.gd      Edit      | ## 置位观测——枪械开火用，近战 B1 的 `_swing()` 落地后共用这一个入口（实施单 P0）。\n## ⛔ 在这里挂计时器：窗口长
+2026-11-17T11:25:21  sess=c0397fa0  player.gd      Edit      | func _sample_stance(delta: float, moving: bool) -> void:\n	# 帧账两件套：mean
+2026-11-17T11:25:25  sess=c0397fa0  player.gd      Edit      | 	# 🔴 发间隔用「物理帧数」量
+2026-11-17T11:25:35  sess=c0397fa0  player.gd      Edit      | 	# 🔴 发间隔用「物理帧数」量：实测 skill 生效时 _interval() = 0.30×0.35 ÷ 射速倍率 ≈ 0.067s
+2026-11-17T11:25:44  sess=c0397fa0  player.gd      Edit      | 	if _sp_idle_flag:\n		_sp_idle_flag = false   # 上一段「两次开火之间」确实漏过 idle，才计
+2026-11-17T11:25:50  sess=c0397fa0  player.gd      Edit      | 	sprite.play("attack")\n	_probe_stance_shot()   # B2a 记账：这一发开始挥；窗口本身由 _
+2026-11-17T11:25:50  sess=c0397fa0  player.gd      Edit      | var _sp_leaks_dead := 0\nvar _sp_idle_between := 0\nvar _sp_idle_flag :=
+2026-11-17T11:26:05  sess=c0397fa0  player.gd      Edit      | 	checked += 1\n	Dev.check(_sp_idle_between == 0, "stance",\n		"两次开火之间出现 
+2026-11-17T11:26:11  sess=c0397fa0  player.gd      Edit      | ## SMOKE_STANCE=1：V-G2「移动中挥砍仍能播完 attack」的机器验收。\n## 🔴 前三条是覆盖前提：没跑到「够多帧的窗
+2026-11-17T11:28:42  sess=c0397fa0  player.gd      Edit      | 	var waited := 0.0\n	while _sp_samples < 1200 and (_sp_shots < 12 or _s
+2026-11-17T11:29:05  sess=c0397fa0  player.gd      Edit      | 	var waited := 0.0\n	while _sp_samples < 1200 and (_sp_shots < 12 or _s
+2026-11-17T11:29:20  sess=c0397fa0  player.gd      Edit      | func _stance_probe_report() -> void:\n	# 🔴 收口条件＝「跑到够多帧」，⛔「等够几秒」：实测战斗到第 
+2026-11-17T11:29:29  sess=c0397fa0  player.gd      Edit      | 	Dev.check(_sp_released > 0, "stance",\n		"架式窗口到期后动画从未交还（交还帧=%d）⇒ 守卫过量：
+2026-11-17T11:38:55  sess=c0397fa0  player.gd      Edit      | 	# 架式窗口（B2a「未完不切走」）：这一刀的动画没走到最后一格，两处切走 attack 的分支一律按住。\n	# ⛔ 改帧数、⛔ 改 in
+2026-11-17T12:16:14  sess=c0397fa0  player.gd      Edit      | var _reload_t := 0.0\nvar _swap_t := 0.0\nvar _fire_cd := 0.0\n
+2026-11-17T12:16:25  sess=c0397fa0  player.gd      Edit      | 	_fire_cd -= delta\n	if want_shoot and _fire_cd <= 0.0 and _reload_t <=
+2026-11-17T12:16:47  sess=c0397fa0  player.gd      Edit      | func _start_reload() -> void:\n	if _reload_t > 0.0 or mag() >= mag_cap(
+2026-11-17T12:17:01  sess=c0397fa0  player.gd      Edit      | func mag_cap() -> int:\n	return maxi(1, int((int(cur_def()["mag"]) + ma
+2026-11-17T12:17:17  sess=c0397fa0  player.gd      Edit      | 			int(d.get("cluster", 0)))\n	if not skill_active() and mag() <= 0:\n		
+2026-11-17T12:17:36  sess=c0397fa0  game_main.gd   Edit      | var _theme_t := 0.0\nvar _room_spawned := 0\n
+2026-11-17T12:26:45  sess=c0397fa0  assets.gd      Edit      | 	"wpn_bw_silt", "wpn_bw_key",
+2026-11-17T12:31:09  sess=c0397fa0  game_main.gd   Edit      | func _smoke_rngcount_probe() -> void:\n	Upgrades.rng_draws = 0\n	Relics.
+2026-11-17T12:31:41  sess=c0397fa0  game_main.gd   Edit      | 	# 带行为位的武器：名单不写死（旧版把「3 把」当数量前提，新增条目不会让它变红）。\n	# 两段断言各咬各的：非零段咬 DEFS 里的哑行
+2026-11-17T12:33:54  sess=c0397fa0  game_main.gd   Edit      | 	# S38 T-K K3：攻击动作侧的抽取入口以前看不见。近战这一路走 `_melee_probe_swing`，\n	# 🔴 两档（默认／
+2026-11-17T12:34:34  sess=c0397fa0  game_main.gd   Edit      | 	var tier_a := _melee_tier_line("default")\n	var tier_b := _melee_tier_
+2026-11-17T12:34:50  sess=c0397fa0  game_main.gd   Edit      | 	# 🔴 两档必须**两行都真跑真打**：⛔ 只跑默认档然后声称"全解锁档同理"——那是把结论写进前提。\n	#    full 档按最坏值压
+2026-11-17T12:42:22  sess=c0397fa0  game_main.gd   Edit      | 	return {"ok": true, "id": id, "count": count, "swings": d_sw, "draws"
+2026-11-17T12:44:25  sess=c0397fa0  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_S32_SHRINE") != "":\n			_smoke_s32_shrin
+2026-11-17T12:46:44  sess=c0397fa0  game_main.gd   Edit      | func _ml_stats() -> Dictionary:\n	var pl = player\n	return {"dmg_mult": 
+2026-11-17T12:47:04  sess=c0397fa0  game_main.gd   Edit      | 	pl.mag_bonus = int(s["mbonus"])\n	pl.autopilot = bool(s["auto"])\n	pl.s
+2026-11-17T12:47:11  sess=c0397fa0  game_main.gd   Edit      | func _ml_equip(id: String, mag_left: int) -> void:\n	var pl = player\n	v
+2026-11-17T12:47:18  sess=c0397fa0  game_main.gd   Edit      | func _ml_shot(id: String, spots: Array, face := "right", variant := "g
+2026-11-17T12:47:37  sess=c0397fa0  game_main.gd   Edit      | 	pl.crit_chance = 0.0\n	var rd2a := _ml_shot("ml_cleaver", [[40.0, 0.0]
+2026-11-17T12:48:55  sess=c0397fa0  game_main.gd   Edit      | 	var spots := [[70.0, 0.0], [70.0, 25.0], [70.0, -25.0]]\n	var n_sp := 
+2026-11-17T12:49:00  sess=c0397fa0  game_main.gd   Edit      | 	var e2_zero := _ml_shot("ml_cleaver", [])["state"]\n	var e2_one := _ml
+2026-11-17T12:50:10  sess=c0397fa0  game_main.gd   Edit      | 	pl.mag_bonus = 0\n	pl.mag_cap_mult = 1.0\n	pl.skill_t = 0.0\n	pl.crit_ch
+2026-11-17T12:50:17  sess=c0397fa0  game_main.gd   Edit      | 	# 🔴 实测教训（首轮 8 条红）：SMOKE 局的玩家乘区不是 1.0——开局 `damage_mult × bullet_dmg_mu
+2026-11-17T12:50:24  sess=c0397fa0  game_main.gd   Edit      | func _ml_shot(id: String, spots: Array, face := "right", variant := "g
+2026-11-17T12:50:30  sess=c0397fa0  game_main.gd   Edit      | 	var spots := [[70.0, 0.0], [70.0, 25.0], [70.0, -25.0]]\n	var n_sp: Ar
+2026-11-17T12:50:39  sess=c0397fa0  game_main.gd   Edit      | 	# ── V-D1／D2｜乘区与暴击（⛔ bullet_scale 参与；抽取次数不随暴击结果变）────\n	pl.damage_mult
+2026-11-17T12:50:46  sess=c0397fa0  game_main.gd   Edit      | 	_spawn_cd = 1.0e9		# 异步段防刷怪混进扇形（跑完还原）\n	_ml_clear()
+2026-11-17T12:50:50  sess=c0397fa0  game_main.gd   Edit      | const _ML_DECLARED := 76
+2026-11-17T12:52:00  sess=c0397fa0  game_main.gd   Edit      | 	# 🔴 实测教训（首轮 8 条红）：SMOKE 局的玩家乘区不是 1.0——开局 `damage_mult × bullet_dmg_mu
+2026-11-17T13:06:24  sess=c0397fa0  game_main.gd   Edit      | 	# ── V-B1／B2｜阔刃扇形边界（半角 55°、reach 46）───────────────────────────
+2026-11-17T13:06:35  sess=c0397fa0  game_main.gd   Edit      | 	_ml_assert(int(crate.hp) == 3, "B9 木箱在 reach 内挨三刀血量不变", crate.hp, 3)\n
+2026-11-17T13:06:47  sess=c0397fa0  game_main.gd   Edit      | 	# 🔴 反证面（⛔ 让 B9 停在"恒真"）：`_swing` 的源码段里根本不许出现破坏通路的目标组名——\n	#    木箱／暗墙血量不
+2026-11-17T13:06:55  sess=c0397fa0  game_main.gd   Edit      | 	_ml_assert(_ml_close(float(eY.hp), eY.max_hp) or eY.hp > 0.0, "C2 复位期
+2026-11-17T13:07:03  sess=c0397fa0  game_main.gd   Edit      | const _ML_DECLARED := 74
+2026-11-17T13:07:47  sess=c0397fa0  game_main.gd   Edit      | 	# ── 异步段：C2 复位／C4 切换窗／E3 autopilot／D4 反向弹幕（各自 await，刷怪已顶高）──\n	_ml_cle
+2026-11-17T13:36:27  sess=c0397fa0  game_main.gd   Edit      | ## T-B1（14 把 bw_* 进 DEFS）会让「无节点＝默认可用」的专武也涌进这一路，届时由主理人重新登记整串，\n## 编程侧不就地
+2026-11-17T13:36:46  sess=c0397fa0  player.gd      Edit      | func _start_reload() -> void:\n	if _reload_t > 0.0 or mag() >= mag_cap(
+2026-11-17T13:36:52  sess=c0397fa0  player.gd      Edit      | var _reload_t := 0.0
+2026-11-17T13:36:56  sess=c0397fa0  player.gd      Edit      | 	_reload_t = 0.0\n	weapon_changed.emit(weapon_slots, slot)
+2026-11-17T13:40:50  sess=c0397fa0  game_main.gd   Edit      | func _ml_wait_frames(n: int) -> void:
+2026-11-17T13:41:01  sess=c0397fa0  game_main.gd   Edit      | 		_ml_assert(str(got) == str(_ML_BASE3[id]), "A3 表值 %s" % id, got, _ML
+2026-11-17T13:41:08  sess=c0397fa0  game_main.gd   Edit      | 	var swing_body := ""\n	var in_swing := false\n	for ln in FileAccess.get
+2026-11-17T13:41:14  sess=c0397fa0  game_main.gd   Edit      | const _ML_DECLARED := 87
+2026-11-17T13:41:38  sess=c0397fa0  game_main.gd   Edit      | 	_ml_assert(int(pl.slot_mags["sp_thorn"]) == 3, "C2b 切过去的那把不被误灌（thorn 
+2026-11-17T13:41:54  sess=c0397fa0  game_main.gd   Edit      | 	var out := {}\n	for k in a:\n		out[k] = (float(a[k]) - float(b[k])) if 
+2026-11-17T13:42:04  sess=c0397fa0  game_main.gd   Edit      | 	pl.poison_chance = 0.0
+2026-11-17T13:42:37  sess=c0397fa0  game_main.gd   Edit      | 	for k in mods:\n		pl.set(String(k), mods[k])
+2026-11-17T13:42:41  sess=c0397fa0  game_main.gd   Edit      | 	return {"deltas": deltas, "swings": Player.melee_swings - sw0,
+2026-11-17T13:42:45  sess=c0397fa0  game_main.gd   Edit      | ##    87（B1 首轮）→ 88（A3x）→ 91（D5 三条）→ 93（C2c 两条），主理人裁定 §十一.2。\nconst _ML
+2026-11-17T14:07:11  sess=c5620461  game_main.gd   Edit      | 	for i in d_sw2:\n		oracle.randf()
+2026-11-17T14:14:36  sess=c5620461  game_main.gd   Edit      | 	var oracle := RandomNumberGenerator.new()\n	oracle.state = s_state\n	fo
+--- 2026-11-18 ---
+2026-11-18T10:53:36  sess=c0397fa0  player.gd      Edit      | static var melee_swings := 0\nstatic var melee_rng_draws := 0
+2026-11-18T10:54:00  sess=c0397fa0  player.gd      Edit      | 	Game.main._melee_pierce_armor = false
+2026-11-18T11:05:33  sess=c0397fa0  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_MELEE") != "":\n			# Sprint 38 B1：非弹幕形态族
+2026-11-18T11:06:44  sess=c0397fa0  game_main.gd   Edit      | 	print("[SMOKE-MELEE] done checked=%d declared=%d swings_total=%d draw
+2026-11-18T11:07:19  sess=c0397fa0  game_main.gd   Edit      | 	pl.activate_skill()\n	var s5_sp3 := Player.bullets_swept\n	pl._swing()\n
+2026-11-18T11:17:24  sess=c0397fa0  player.gd      Edit      | 		var back := -b.vel.normalized()
+2026-11-18T11:21:20  sess=c0397fa0  game_main.gd   Edit      | ## 摆一颗弹：距玩家 `r`、相对世界角 `ang_deg`（0°＝东＝`_ml_equip` 钉住的那个朝向）张角处的漂浮死物。\n
+2026-11-18T11:21:35  sess=c0397fa0  game_main.gd   Edit      | ## 摆一颗弹：距玩家 `r`、相对世界角 `ang_deg`（0°＝东＝`_ml_equip` 钉住的那个朝向）张角处的漂浮死物。## `
+2026-11-18T11:21:43  sess=c0397fa0  game_main.gd   Edit      | ## 把弹钉在「玩家身前 `r`、扇心方向」——S7 两条输入路径专用：⛔ 让「玩家走位把弹甩出扇区」这种
+2026-11-18T11:21:47  sess=c0397fa0  game_main.gd   Edit      | 	_sw_assert(d1 == 1 and bp.is_queued_for_deletion(),\n		"S6 阳性对照：环盾吃弹确实
+2026-11-18T11:23:00  sess=c0397fa0  game_main.gd   Edit      | ## 「这颗弹已经不在了」的统一观法：同步段里它是 `queued_for_deletion`（queue_free 排到帧尾），\n## 异
+2026-11-18T11:23:13  sess=c0397fa0  game_main.gd   Edit      | func _sw_pin_in_sector(b: Bullet, r: float) -> void:
+2026-11-18T12:24:53  sess=c0397fa0  player.gd      Edit      | static var bullets_swept := 0\nstatic var last_sweep_count := 0
+2026-11-18T12:24:57  sess=c0397fa0  player.gd      Edit      | func _stance_open() -> void:\n	_stance_t = maxf(_attack_anim_len(), _in
+2026-11-18T12:25:03  sess=c0397fa0  player.gd      Edit      | 	_tick_buffs(delta)\n	_tick_timers(delta)\n	_tick_relic_timers()
+2026-11-18T12:25:09  sess=c0397fa0  player.gd      Edit      | 	_update_anim(delta)\n	_update_aim_and_fire(delta)\n	_update_bomb_input(
+2026-11-18T12:26:05  sess=c0397fa0  player.gd      Edit      | 	if not skill_active() and mag() <= 0:\n		_start_reload()\n\n\nfunc _start
+2026-11-18T12:32:36  sess=c0397fa0  game_main.gd   Edit      | 	print("[SMOKE-SWEEP] done checked=%d declared=%d swept_total=%d swing
+2026-11-18T12:34:12  sess=c0397fa0  game_main.gd   Edit      | const _PD_STATE0 := 20261119\nconst _PD_DECLARED := 65
+2026-11-18T12:38:28  sess=c0397fa0  game_main.gd   Edit      | 	# ── P8｜眩晕面（13 条）：四道 `+ _knock` 出口之外还要验「只冻主动位移、slow 同冻、Boss 免疫」 ──\n	_
+2026-11-18T12:38:59  sess=c0397fa0  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_SWEEP") != "":\n			# Sprint 40 A 组：近战清扫漂
+2026-11-18T12:39:29  sess=c0397fa0  game_main.gd   Edit      | 	# ── P3｜盾反结算面（10 条）：一颗 PARRY 窗口内的弹该发生什么、不该发生什么 ──
+2026-11-18T12:39:45  sess=c0397fa0  game_main.gd   Edit      | 		Player.block_count - p_block0, Player.shield_absorbed_dmg - p_abs0, 
+2026-11-18T12:44:05  sess=c0397fa0  game_main.gd   Edit      | 	await _sw_clear()\n	var ring: Array = []\n	for i in 8:\n		ring.append(_s
+2026-11-18T12:44:12  sess=c0397fa0  game_main.gd   Edit      | 	# ── P4｜C2 冷却闸（7 条）：一次窗口最多 2 次结算＝PARRY 一颗 ＋ BLOCK 一颗 ──\n	var p4_pr :=
+2026-11-18T12:44:41  sess=c0397fa0  game_main.gd   Edit      | 	# ── P6｜rng 守恒（3 条）：V-P4 的强判据＝整次盾反前后主流逐字不动 ──\n	_ml_equip("sh_bulwark"
+2026-11-18T12:45:20  sess=c0397fa0  game_main.gd   Edit      | 	var hpb := int(pl.hp)\n	var h2 := _sw_place(18.0, 0.0, {"speed": 0.0, 
+2026-11-18T12:45:44  sess=c0397fa0  game_main.gd   Edit      | 	pl.sigil_ward = false\n	abyss_dmg_mult = 1.0
+2026-11-18T12:46:08  sess=c0397fa0  game_main.gd   Edit      | 	pl.sigil_ward = false\n	abyss_dmg_mult = 1.0\n	pl.hp = 20	# 垫高：本探针要真吞两发
+2026-11-18T12:46:29  sess=c0397fa0  game_main.gd   Edit      | 	print("[SMOKE-PARRY] done checked=%d declared=%d parry_total=%d block
+2026-11-18T12:46:40  sess=c0397fa0  game_main.gd   Edit      | const _PD_DECLARED := 66
+2026-11-18T12:48:27  sess=c0397fa0  game_main.gd   Edit      | 	var s_frames_left := int(pl._parry_frames_left)\n	var s_hit_cd := int(
+2026-11-18T12:49:15  sess=c0397fa0  game_main.gd   Edit      | 	pl._parry_frames_left = s_frames_left\n	pl._parry_hit_cd = s_hit_cd\n	p
+2026-11-18T12:53:46  sess=c0397fa0  game_main.gd   Edit      | func _pd_open(pl, frames: int) -> void:\n	pl._stance_t = 1.0
+2026-11-18T12:53:54  sess=c0397fa0  game_main.gd   Edit      | func _pd_open(pl, frames: int) -> void:\n	print("[PD-DIAG] _pd_open fra
+2026-11-18T12:54:50  sess=c0397fa0  game_main.gd   Edit      | func _pd_assert(ok: bool, nn: String, measured, expect) -> void:\n	_pd_
+2026-11-18T12:56:33  sess=c0397fa0  game_main.gd   Edit      | 	_pd_assert(not o2.is_queued_for_deletion(),\n		"P5 关环盾后 reach 外的弹仍⛔ 被处
+2026-11-18T12:59:17  sess=c0397fa0  game_main.gd   Edit      | 	var p6_dr := Player.melee_rng_draws\n	var rb1 := _sw_place(18.0, 0.0, 
+2026-11-18T12:59:26  sess=c0397fa0  game_main.gd   Edit      | 	_pd_assert(Player.melee_rng_draws - p6_dr == 0, "P6 结算全程 melee_rng_dr
+2026-11-18T12:59:38  sess=c0397fa0  game_main.gd   Edit      | 	_pd_checked += 1\n	print("[PD-DIAG] #%02d parry=%d block=%d | %s" % [_
+2026-11-18T12:59:42  sess=c0397fa0  game_main.gd   Edit      | const _PD_DECLARED := 67
+2026-11-18T12:59:49  sess=c0397fa0  game_main.gd   Edit      | 	# ── P5｜环盾让路（4 条）：实稿 §3.2 步骤 3 的优先级 ＋ 它成立所需的几何前提 ──
+2026-11-18T12:59:54  sess=c0397fa0  game_main.gd   Edit      | 	# ── P6｜rng 守恒（4 条）：V-P4 的强判据＝盾自己那一段零主流抽取 ──
+2026-11-18T13:14:44  sess=c0397fa0  game_main.gd   Edit      | 	_pd_assert(bs_seg.strip_edges() == "return",\n		"P8 主题 Boss 的 apply_st
+2026-11-18T13:16:54  sess=c0397fa0  game_main.gd   Edit      | const _PD_DECLARED := 69
+2026-11-18T13:17:17  sess=c0397fa0  game_main.gd   Edit      | 	# ── P8｜眩晕面（13 条）：四道 `+ _knock` 出口之外还要验「只冻主动位移、slow 同冻、Boss 免疫」 ──
+2026-11-18T13:27:23  sess=c0397fa0  game_main.gd   Edit      | 	_sw_assert(not b7.is_queued_for_deletion(), "S5 过载那一拍扇区里的弹仍在（清扫排在 ret
+--- 2026-11-26 ---
+2026-11-26T13:22:02  sess=c0397fa0  game_main.gd   Edit      | 		var before_wrong := tell.advanced_frames
+2026-11-26T13:22:02  sess=c0397fa0  player.gd      Edit      | 		var attack_id := String(b.get("attack_id", ""))
+2026-11-26T13:33:57  sess=c0397fa0  game_main.gd   Edit      | 	var auto_bullet := _r106_source_segment(player_source, "func _settle_
+2026-11-26T13:36:47  sess=c0397fa0  game_main.gd   Edit      | 	_r106_guard_assert(scan.count("if not b.is_sweepable():") == 1, "敌弹普通
+--- 2026-12-02 ---
+2026-12-02T08:29:50  sess=c0397fa0  game_main.gd   Edit      | # ---------------- 战斗结算 ----------------
+2026-12-02T08:30:35  sess=c0397fa0  game_main.gd   Edit      | 	_echo_costs = {}
+2026-12-02T08:30:48  sess=c0397fa0  game_main.gd   Edit      | 	Game._flavor_pending.clear()   # Sprint 22 附限定②：开局清聚合缓冲——极端帧边界不把陈旧 pe
+2026-12-02T08:30:56  sess=c0397fa0  game_main.gd   Edit      | 		drop_pickup(_arena_center() + Vector2(0, 40), "heal")
+2026-12-02T08:39:31  sess=c0397fa0  game_main.gd   Edit      | func _trace_id_of(target: Node) -> String:\n	if target.get_script() == 
+2026-12-02T08:41:25  sess=c0397fa0  game_main.gd   Edit      | 	if id == "" or not _is_taboo_nameable(id) or taboo_ids.has(id):\n		Gam
+2026-12-02T08:41:31  sess=c0397fa0  game_main.gd   Edit      | 	Game.sfx("blink", 0.9, 0.0)\n	if slowed > 0:\n		hud.banner("香灰散开")
+2026-12-02T08:41:36  sess=c0397fa0  game_main.gd   Edit      | var _r106_boss_checked := 0\nvar _r106_boss_failed := 0
+2026-12-02T09:09:55  sess=c0397fa0  game_main.gd   Edit      | 	var record_len := pl.record.size()\n	trace_events = 0
+2026-12-02T09:09:59  sess=c0397fa0  game_main.gd   Edit      | 	var codex_n := Game.codex.get("bosses", []).size()
+2026-12-02T09:10:03  sess=c0397fa0  game_main.gd   Edit      | 	var record_len := pl.record.size()\n	var meta0 := str(Game.meta)
+2026-12-02T10:03:55  sess=c0397fa0  game_main.gd   Edit      | 	_tr_assert(not FileAccess.get_file_as_string("res://scripts/player.gd
+2026-12-02T10:38:07  sess=c0397fa0  game_main.gd   Edit      | ## 点名结果读数：hit|feel（本件返回键＝"hit"，⛔"ok"）\nfunc _tb_shot(res: Dictionary) -
+2026-12-02T10:38:14  sess=c0397fa0  game_main.gd   Edit      | 	var zero0 := 0\n	for c0 in get_children():\n		if c0 is Label and String
+2026-12-02T10:38:51  sess=c0397fa0  game_main.gd   Edit      | 	var lab1 := 0\n	for c2 in get_children():\n		if c2 is Label:\n			lab1 +=
+2026-12-02T10:39:02  sess=c0397fa0  game_main.gd   Edit      | 	_tr_assert(int(pl.insight) == insight0, "V-01 行为腿⛔ 顺手刷见地（三发无 ok&&!ful
+2026-12-02T10:39:13  sess=c0397fa0  game_main.gd   Edit      | 	# 站点 50 处，V-06 那条在 8 元素 for 里 ⇒ 实跑 57 遍\n	var declared := 57\n
+2026-12-02T10:58:02  sess=c0397fa0  game_main.gd   Edit      | ## 伤害数字容器计数（s512 D-2）：只数 spawn_damage_number 落的那批 Label——game_main 直接子
+2026-12-02T10:58:13  sess=c0397fa0  game_main.gd   Edit      | 	# e1 会被下一腿的 _ml_clear() 立即 free()（:6343 是 free 不是 queue_free），故两值当场钉死
+2026-12-02T10:58:19  sess=c0397fa0  game_main.gd   Edit      | 	# 落一枚字面「0」＝game_state.gd:1287 damage_number() 无零值守卫 ＋ str(int(0.0))==
+2026-12-02T11:20:03  sess=c0397fa0  game_main.gd   Edit      | 	# (d)｜s512 D-1 承重腿：与 (b) 只差一阶——同武器族、同 amount 9.0、同帧、同节点类 Slug、同 hp 池 
+2026-12-02T11:41:58  sess=c0397fa0  game_main.gd   Edit      | ## A1 真值表（实稿 §1.4 六手段×四阶）／A2 id 空间／A3 显式键基线／A4 源码级单源与管线在场\nfunc _smoke_
+2026-12-02T11:42:02  sess=c0397fa0  game_main.gd   Edit      | ## SMOKE_TRACE_RANK／SMOKE_TABOO／SMOKE_INCENSE（s512 T7）：三条探针全部同步无 await
+2026-12-02T11:42:28  sess=c0397fa0  game_main.gd   Edit      | 	_tr_assert(int(Game.rng.state) == int(rng0), "V-13 痕阶判据全程零 Game.rng 消
+2026-12-02T11:42:41  sess=c0397fa0  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_TRACE_RANK") != "" or OS.get_environmen
+2026-12-02T11:43:47  sess=c0397fa0  game_main.gd   Edit      | ## V-12 拍摄几何（s514 D-7）：靶 sprite 的 rect 换算到画框像素（ZOOM=3.0 已在 viewport 的 
+2026-12-02T11:44:55  sess=c0397fa0  game_main.gd   Edit      | ## V-12 拍摄几何（s514 D-7）：靶 sprite 的显示区换算到画框像素（ZOOM=3.0 已在 viewport 的 can
+2026-12-02T11:45:04  sess=c0397fa0  game_main.gd   Edit      | 		_tr_assert(not hud.visible and is_instance_valid(v12_t) and bool(v12
+2026-12-02T11:46:03  sess=c0397fa0  game_main.gd   Edit      | 	var tex := _v12_frame_tex(spr)\n	return "variant=%s 帧图=%s 帧图尺=%s cente
+2026-12-02T11:48:46  sess=c0397fa0  game_main.gd   Edit      | 		str(spr.centered), spr.scale, spr.modulate, spr.rotation, String(spr
+2026-12-02T11:48:58  sess=c0397fa0  game_main.gd   Edit      | 	return "variant=%s 帧图=%s 帧图尺=%s centered=%s scale=%s mod=%s rot=%.1f 
+2026-12-02T11:49:03  sess=c0397fa0  game_main.gd   Edit      | 		_tr_assert(not hud.visible and is_instance_valid(v12_t) and not bool
+2026-12-02T11:49:07  sess=c0397fa0  game_main.gd   Edit      | 		var v12_rect_a := _v12_screen_rect(v12_t)\n		while _smoke_frame < 52:
+2026-12-02T11:49:18  sess=c0397fa0  game_main.gd   Edit      | 		print("[SMOKE-V12] RECT frame=%d rect首测=%s 复测(6帧后)=%s 相等=%s ‖ 裁片=%d,
+2026-12-02T11:50:35  sess=c0397fa0  game_main.gd   Edit      | 				and _spawn_cd > 1.0e8 and _trauma == 0.0 and not bool(v12_t.is_phy
+2026-12-02T13:09:13  sess=c0397fa0  assets.gd      Edit      | const T_ENEMY2 := preload("res://resources/texture/generated/虫群2.png")
+2026-12-02T13:09:19  sess=c0397fa0  assets.gd      Edit      | const SHARDBEARER_ROW_DIE := 8
+2026-12-02T13:09:50  sess=c0397fa0  assets.gd      Edit      | func _row_rects(row: int) -> Array:\n	return [w_rect(0, row), w_rect(1,
+2026-12-02T13:09:58  sess=c0397fa0  player.gd      Edit      | 	sprite.sprite_frames = Assets.w_frames()
+2026-12-02T13:10:03  sess=c0397fa0  player.gd      Edit      | 	var next_frames := Assets.w_frames(life_borrow_stage)
+--- 2026-12-03 ---
+2026-12-03T12:33:00  sess=c0397fa0  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_S32_SHRINE") != "":\n			_smoke_s32_shrin
+2026-12-03T12:33:36  sess=c0397fa0  game_main.gd   Edit      | 	print("[SMOKE-S32-SHRINE] done checked=%d declared=%d" % [_s32_checke
+2026-12-03T12:38:16  sess=c0397fa0  game_main.gd   Edit      | 	var uniq8 := paths8.duplicate()\n	uniq8.sort()\n	_w8f_assert(uniq8.size
+--- 2026-12-04 ---
+2026-12-04T11:17:29  sess=c0397fa0  game_main.gd   Edit      | .contains("\u6e38\u706f")
+2026-12-04T11:17:37  sess=c0397fa0  game_main.gd   Edit      | .contains("游灯")
+2026-12-04T11:18:13  sess=c0397fa0  game_main.gd   Edit      | 				"V-A1 旧名清零：遗物池／升级池／手记里「游灯」命中数 == 0（实测 %d）" % bl_old_hits],
+2026-12-04T14:33:25  sess=c0397fa0  assets.gd      Edit      | 	"melee_heavy": preload("res://resources/audio/sfx_hit.wav"),\n}
+2026-12-04T14:33:54  sess=c0397fa0  player.gd      Edit      | var _heavy_hold_t := 0.0	# R99a §H-2：长按 melee_heavy 的累计秒数——按下期间累加、松手当帧
+2026-12-04T14:34:03  sess=c0397fa0  player.gd      Edit      | 	if _stance_probe:\n		_sample_stance(delta, moving)
+2026-12-04T14:34:21  sess=c0397fa0  game_main.gd   Edit      | var _smoke_frame := 0
+2026-12-04T14:47:31  sess=c0397fa0  game_main.gd   Edit      | 	if _smoke_controller_mode != "":\n		_smoke_controller_start()\n
+2026-12-04T14:48:33  sess=c0397fa0  game_main.gd   Edit      | 	if _smoke:\n		_smoke_frame += 1\n
+2026-12-04T14:51:48  sess=c0397fa0  game_main.gd   Edit      | 	print("[SMOKE-S43-AUDIO] done checked=%d declared=%d failed=%d missin
+2026-12-04T14:51:54  sess=c0397fa0  game_main.gd   Edit      | 	print("[SMOKE-S43-AUDIO] done checked=%d declared=%d failed=%d missin
+2026-12-04T14:53:58  sess=c0397fa0  player.gd      Edit      | var _step_moving_ticks := 0\nvar _step_gap_min := 0\nvar _step_gap_max :
+2026-12-04T14:54:20  sess=c0397fa0  player.gd      Edit      | ## SPR43 音频接线 P0-②（单 §二，落法取甲）：行走步声挂点。只在移动态落声、每物理拍最多一次\n## （`_step_frame
+2026-12-04T14:54:25  sess=c0397fa0  player.gd      Edit      | 	_step_moving_ticks += 1\n	var cycle := _walk_cycle_len()\n	if cycle <= 
+2026-12-04T14:54:51  sess=c0397fa0  game_main.gd   Edit      | 	# 步频账：以 sim 秒（FIXED_DT×移动拍数）为分母；raw delta 在 smoke 里被 Engine.time_scal
+2026-12-04T14:56:01  sess=c0397fa0  game_main.gd   Edit      | 		# SPR43 音频接线探针：一车只印一行（⛔ 进 `% 150` 报告块，那会染 `[SMOKE] t=` 的日志形状）\n		if n
+--- 2026-12-05 ---
+2026-12-05T06:52:14  sess=c0397fa0  game_main.gd   Edit      | 	return TraceRank.family_of(String(player.weapon_slots[0]))
+2026-12-05T06:52:38  sess=c0397fa0  game_main.gd   Edit      | 	# 站点 51 处，V-06 那条在 8 元素 for 里 ⇒ 实跑 58 遍；V-12 像素腿只在 SMOKE_V12 下再叠 3 遍（
+2026-12-05T06:52:45  sess=c0397fa0  game_main.gd   Edit      | ## 命令不带 SMOKE_V12 ⇒ 整段跳过 ⇒ 三条探针对现网的同步语义与 declared=58 逐字不变。
+2026-12-05T06:53:18  sess=c0397fa0  game_main.gd   Edit      | 	return TraceRank.family_of(String(player.cur_weapon()))
+2026-12-05T07:13:48  sess=c0397fa0  assets.gd      Edit      | func slug_rect(col: int, row: int) -> Rect2:\n	return Rect2(col * S_CEL
+2026-12-05T07:13:56  sess=c0397fa0  player.gd      Edit      | 	sprite.sprite_frames = Assets.w_frames()
+2026-12-05T07:14:43  sess=c0397fa0  player.gd      Edit      | 	var next_frames := Assets.w_frames(life_borrow_stage)
+2026-12-05T12:16:01  sess=9cb2a6af  player.gd      Edit      | signal died\nsignal damaged(amount: int)\nsignal hp_changed(hp: int, max
+2026-12-05T12:16:06  sess=9cb2a6af  player.gd      Edit      | # 武器双槽\nvar weapon_slots: Array = ["zhushan", ""]\nvar slot := 0\nvar slo
+2026-12-05T12:16:11  sess=9cb2a6af  player.gd      Edit      | var dash_boost_mult := 1.0     # 疾行：冲刺距离/无敌帧倍率\nvar mag_cap_mult := 1.0
+2026-12-05T12:16:16  sess=9cb2a6af  player.gd      Edit      | var incense := 0\nvar incense_cap := 3\nvar insight := 0
+2026-12-05T12:16:33  sess=9cb2a6af  player.gd      Edit      | func mag_cap() -> int:\n	return mag_cap_of(cur_weapon())\n\n\n## 配额上限按**指定
+2026-12-05T12:16:44  sess=9cb2a6af  player.gd      Edit      | 	if weapon_slots[1] == "":\n		weapon_slots[1] = id\n		slot_mags[id] = ma
+2026-12-05T12:16:47  sess=9cb2a6af  player.gd      Edit      | 		Dev.err("weapon", "未知武器 id：%s（回退朱砂笔）" % id)\n		id = "zhushan"\n	if wea
+2026-12-05T12:17:22  sess=9cb2a6af  player.gd      Edit      | func _fire() -> void:\n	if not skill_active() and mag() <= 0:\n		_start_
+2026-12-05T12:17:26  sess=9cb2a6af  player.gd      Edit      | 			int(d.get("cluster", 0)))\n	if not skill_active() and mag() <= 0:\n		
+2026-12-05T12:17:36  sess=9cb2a6af  player.gd      Edit      | var slot_mags := {}
+2026-12-05T12:17:41  sess=9cb2a6af  player.gd      Edit      | 	var n := int(raw.get("n", 0))\n	if n <= 0:\n		return\n	var used := int(d
+2026-12-05T12:17:59  sess=9cb2a6af  player.gd      Edit      | 	_fire_cd -= delta\n	if want_shoot and _fire_cd <= 0.0 and _reload_t <=
+2026-12-05T12:18:17  sess=9cb2a6af  player.gd      Edit      | func refresh_mag_cap() -> void:\n	if not WeaponsClass.is_melee_id(cur_w
+2026-12-05T12:18:59  sess=9cb2a6af  player.gd      Edit      | 	var dm0: float = Game.main.diamond_mult\n	var mc0: float = mag_cap_mul
+2026-12-05T12:19:02  sess=9cb2a6af  player.gd      Edit      | 	Game.main.diamond_mult = dm0\n	mag_cap_mult = mc0
+2026-12-05T12:19:08  sess=9cb2a6af  player.gd      Edit      | 		max_hp = 6\n		mag_cap_mult = 1.0\n		Game.main.diamond_mult = 1.0\n		Gam
+2026-12-05T12:19:15  sess=9cb2a6af  player.gd      Edit      | 	var dm0: float = gm.diamond_mult\n	var mc0: float = mag_cap_mult\n	var 
+2026-12-05T12:19:21  sess=9cb2a6af  player.gd      Edit      | 	Dev.check(is_equal_approx(gm.diamond_mult, dm0) and is_equal_approx(m
+2026-12-05T12:19:26  sess=9cb2a6af  player.gd      Edit      | ## 【Sprint 17 B 断言盘点】全为「验效果型」：每枚验可观察数值/状态差值（max_hp / diamond_mult /\n##
+2026-12-05T12:21:59  sess=9cb2a6af  game_main.gd   Edit      | var _calamity_saved_diamond_mult := 1.0\nvar _calamity_saved_mag_cap_mu
+2026-12-05T12:22:04  sess=9cb2a6af  game_main.gd   Edit      | 		"scarce_ammo":\n			# S31：读施加时快照（不读 live）；削减 <=0 走「不再削减」，禁 -0%\n			if _
+2026-12-05T12:22:10  sess=9cb2a6af  game_main.gd   Edit      | 		"scarce_ammo":\n			# S27 复合变体：岩浆逼你走位站不定 → 弹匣不再是瓶颈；藤替你堵路 → 不必按原量开火\n			
+2026-12-05T12:22:15  sess=9cb2a6af  game_main.gd   Edit      | 		"scarce_ammo":\n			if is_instance_valid(player):\n				player.mag_cap_m
+2026-12-05T12:22:22  sess=9cb2a6af  game_main.gd   Edit      | 	if _calamity != "":\n		# B6：saved 值重置收拢进条件——空灾祸层 clear 前后 saved 保持不变（纯
+2026-12-05T12:23:06  sess=9cb2a6af  game_main.gd   Edit      | var _calamity_saved_diamond_mult := 1.0
+2026-12-05T12:23:32  sess=9cb2a6af  game_main.gd   Edit      | 	pl.weapon_slots = ["zhushan", "liechi"]\n	pl.slot = 1\n	pl.slot_mags["l
+2026-12-05T12:23:56  sess=9cb2a6af  game_main.gd   Edit      | 		"arsenal":\n			player.weapon_slots[1] = "liechi"\n			player.slot_mags[
+2026-12-05T12:24:22  sess=9cb2a6af  game_main.gd   Edit      | 	# ── V-C3｜弹药荒把近战配额减半（X3 已接受此后果；⛔ 为近战开形态豁免）──────\n	ling_mult = 0.5\n	_m
+2026-12-05T12:25:00  sess=9cb2a6af  game_main.gd   Edit      | const _ML_DECLARED := 94
+2026-12-05T12:28:39  sess=9cb2a6af  game_main.gd   Edit      | 	if kind == "relic" and payload != "":\n		Game.mark_codex("relics", pay
+2026-12-05T12:28:44  sess=9cb2a6af  game_main.gd   Edit      | 	match slug.variant:\n		"brute":\n			if Game.rng.randf() < 0.10:\n				dro
+2026-12-05T12:28:50  sess=9cb2a6af  game_main.gd   Edit      | 		_apply_floor_theme()\n		if nf >= 3:
+2026-12-05T12:38:07  sess=9cb2a6af  player.gd      Edit      | func _fire() -> void:\n	# SPR44 裁-141：弹幕侧**不再有弹匣**——去掉 `mag() <= 0` 判定与
+2026-12-05T12:40:50  sess=9cb2a6af  player.gd      Edit      | ## SMOKE_SIGIL_COVERAGE=1：9 枚印记逐枚覆盖断言（核验 #1 修复批：每枚验证可观察效果）\n## 【Sprint 
+2026-12-05T12:40:57  sess=9cb2a6af  player.gd      Edit      | 	var dm0: float = Game.main.diamond_mult\n	var mc0: float = damage_mult
+2026-12-05T12:41:02  sess=9cb2a6af  player.gd      Edit      | 	Game.main.diamond_mult = dm0\n	damage_mult = mc0
+2026-12-05T12:41:25  sess=9cb2a6af  player.gd      Edit      | 	# 核验 #1 补断言：四种灾祸逐一验「净化后数值还原」——只验标志位是 Sprint 12 两轮同款根因\n	for cid in ["f
+2026-12-05T12:41:31  sess=9cb2a6af  player.gd      Edit      | 	var dm0: float = gm.diamond_mult\n	var mc0: float = damage_mult\n	var s
+2026-12-05T12:41:36  sess=9cb2a6af  player.gd      Edit      | 	# §5.4 载体零命中：apply 前后三个全局倍率不动（防回归）\n	Dev.check(is_equal_approx(gm.diam
+2026-12-05T12:45:12  sess=9cb2a6af  game_main.gd   Edit      | func _ct_baseline_pair(id: String) -> Array:\n	# 无主题层基线 [施加期望, 还原期望]（ma
+2026-12-05T12:45:27  sess=9cb2a6af  game_main.gd   Edit      | # A 组 6 变体格：[楼层, 灾祸, 施加期望, 还原期望, 主题 rule 字面量]（frail 的还原期望是 max_hp）\ncon
+2026-12-05T12:45:37  sess=9cb2a6af  game_main.gd   Edit      | 	_ct_reset_channels()\n	# ⑤3 差额正：scarce_ling 在 magma 实测 0.70 ≠ ice 0.50
+2026-12-05T12:45:42  sess=9cb2a6af  game_main.gd   Edit      | const _CT_DECLARED := 117  # 批三 103 + S28 批二 G7 + H7（口径 G08=刀一变异非运行期断言
+2026-12-05T12:45:48  sess=9cb2a6af  game_main.gd   Edit      | const _CT_DECLARED := 110  # 原 117（批三 103 + S28 批二 G7 + H7）− SPR44 裁-1
+2026-12-05T12:45:57  sess=9cb2a6af  game_main.gd   Edit      | 	# ③B#7 toxic×scarce_ling：0.5→0.4→0.3（每毒 tick −0.1，下限 0.3）\n	_ct_reset_
+2026-12-05T12:46:03  sess=9cb2a6af  game_main.gd   Edit      | 	_ct_assert(is_equal_approx(ling_mult, 0.5), "③B f5×ammo 段5 再施加=初值", l
+2026-12-05T12:46:10  sess=9cb2a6af  game_main.gd   Edit      | 	_ct_assert(n8 == "弹药荒（弹匣 -30%）" and is_equal_approx(ling_mult, 0.7), 
+2026-12-05T12:46:26  sess=9cb2a6af  game_main.gd   Edit      | 	# H07 四条文案首词逐字保留（跨批回归守卫，聚合）\n	var h07_bad: Array[String] = []\n	for pai
+2026-12-05T12:46:42  sess=9cb2a6af  game_main.gd   Edit      | 	# A1 ammo apply 当刻（前提守卫）\n	_ct_reset_channels()\n	Game.floor_num = 1\n	_
+2026-12-05T12:46:54  sess=9cb2a6af  game_main.gd   Edit      | 	_calamity_ling_mult_applied = 0.5\n	var w1_bad: Array[String] = []\n	if
+2026-12-05T12:47:05  sess=9cb2a6af  game_main.gd   Edit      | #    它们测的规则是「**灾祸·弹药荒的系数随楼层主题变档**」（岩浆逼你走位站不定→弹匣不再是瓶颈 /
+2026-12-05T12:48:01  sess=9cb2a6af  game_main.gd   Edit      | 			ling_mult = 0.7
+2026-12-05T12:50:31  sess=9cb2a6af  player.gd      Edit      | 	# SPR44：原式 `int(d["mag"]) - int(slot_mags.get(...))` 靠弹匣余量反推已发射数。\n	# 
+2026-12-05T12:50:39  sess=9cb2a6af  player.gd      Edit      | 	mana -= cost\n	mana_changed.emit(mana, mana_max)
+2026-12-05T12:53:06  sess=9cb2a6af  game_main.gd   Edit      | 		if OS.get_environment("SMOKE_CAL_THEME") != "":\n			_smoke_cal_theme_
+2026-12-05T12:53:54  sess=9cb2a6af  game_main.gd   Edit      | func _smoke_ling_probe() -> void:\n	await get_tree().create_timer(1.2, 
+2026-12-05T12:59:39  sess=9cb2a6af  game_main.gd   Edit      | func _smoke_ling_probe() -> void:\n	_ling_checked = 0   # 入口复位（口径同 `_ml
+2026-12-05T12:59:47  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #02 A-02 静置 30 秒蓝量逐字不变（不开枪、场上无灵光）----\n	player.mana = 40.0   # 
+2026-12-05T12:59:55  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #12 V-07 40 像素内吸附（距离变小）----\n	_clear_ling_field()\n	player.mana 
+2026-12-05T12:59:59  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- 出口：还原现场 ----\n	_clear_ling_field()\n	give_player_weapon(s_weapon
+2026-12-05T13:00:15  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- 出口：还原现场 ----\n	_clear_ling_field()\n	player.weapon_slots = s_slo
+2026-12-05T13:00:34  sess=9cb2a6af  game_main.gd   Edit      | 	ling_mult = s_ling_mult\n	Game.diamonds = s_diamonds\n	Game.score = s_s
+2026-12-05T13:01:09  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #02 A-02 静置 30 秒蓝量逐字不变（不开枪、场上无灵光）----\n	player.mana = 40.0   # 
+2026-12-05T13:01:15  sess=9cb2a6af  game_main.gd   Edit      | 	print("[SMOKE-LING] done checked=%d declared=%d idle_frames=%d" % [\n	
+2026-12-05T13:02:46  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #12 V-07 40 像素内吸附（逐帧距离严格变小）----\n	# 🔴 首轮假红复盘（`pickup.gd:114`）：吸
+2026-12-05T13:03:05  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #12 V-07 40 像素内吸附（逐帧距离严格变小）----\n	# 🔴 首轮假红复盘：吸速 = 170+(60-d)×4 
+2026-12-05T13:06:40  sess=9cb2a6af  game_main.gd   Edit      | 	for _f in _LING_IDLE_FRAMES:\n		await get_tree().physics_frame\n		idle_
+2026-12-05T13:07:09  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #02 A-02 静置 30 秒蓝量逐字不变（不开枪、场上无灵光）----\n	player.mana = 40.0   # 
+2026-12-05T13:07:23  sess=9cb2a6af  game_main.gd   Edit      | 	var idle_kills := Game.kills - kills0\n	_la(player.mana == 40.0 and id
+2026-12-05T13:07:40  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #19 B-03 蓝量 = 0：静置仍为 0，HUD 空条不隐藏不崩溃 ----\n	player.mana = 0.0\n	f
+2026-12-05T13:10:14  sess=9cb2a6af  game_main.gd   Edit      | const LING_FIELD_CAP := 12
+2026-12-05T13:10:18  sess=9cb2a6af  player.gd      Edit      | 	mana = minf(mana_max, mana + v)
+2026-12-05T13:12:23  sess=9cb2a6af  player.gd      Edit      | 	mana = mana + v	# MUTATION-KNIFE-TEMP K7（原 minf(mana_max, mana + v)，验
+2026-12-05T13:12:38  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #13 B-06 60 像素不吸附（位置逐字不变；⛔ 用"变化很小"这类模糊判据）----\n	var pk13 := _li
+2026-12-05T13:13:59  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- #14 A-06 连投 20 颗 → 场上 == 12（硬判据，不是 ≤12 的软判据）----\n	_clear_ling_
+2026-12-05T13:15:24  sess=9cb2a6af  game_main.gd   Edit      | const LING_FIELD_CAP := 20	# MUTATION-KNIFE-TEMP K6（原 12，验 A-06／V-08）
+2026-12-05T13:15:35  sess=9cb2a6af  player.gd      Edit      | 	var cost := float(WeaponsClass.ling_cost(cur_weapon()))\n	if skill_act
+2026-12-05T13:15:38  sess=9cb2a6af  player.gd      Edit      | 	# R99 §C-4／补裁 §J7：音效只在此落裸调用・抖程与键名全在 helper（⛔ 让闸取到的段里出现呈现层种子）\n	if heav
+2026-12-05T13:15:49  sess=9cb2a6af  game_main.gd   Edit      | 	if _smoke:\n		_smoke_frame += 1
+2026-12-05T13:17:09  sess=9cb2a6af  player.gd      Edit      | 	mana -= cost\n	mana_changed.emit(mana, mana_max)\n	# 🔴 SPR44 裁-171：`slo
+2026-12-05T13:17:21  sess=9cb2a6af  player.gd      Edit      | 	mana -= cost * 2.0	# MUTATION-KNIFE-TEMP K10（扣蓝额翻倍，验 V-03 的 98.0 不是死数
+2026-12-05T13:17:33  sess=9cb2a6af  player.gd      Edit      | 	var cost := float(WeaponsClass.ling_cost(cur_weapon()))\n	if false and
+2026-12-05T13:17:37  sess=9cb2a6af  player.gd      Edit      | 	# R99 §C-4／补裁 §J7：音效只在此落裸调用・抖程与键名全在 helper（⛔ 让闸取到的段里出现呈现层种子）\n	mana -=
+2026-12-05T13:17:40  sess=9cb2a6af  game_main.gd   Edit      | 	if _smoke:\n		_smoke_frame += 1\n		if player != null and is_instance_va
+2026-12-05T13:32:40  sess=9cb2a6af  game_main.gd   Edit      | 	_la(player.mana == 0.0 and hud._mana_bar.visible and hud._mana_bar.va
+2026-12-05T13:42:15  sess=9cb2a6af  game_main.gd   Edit      | 	#    断言标题里的格数由 `scan_i` 现算，⛔ 写死（写死就会像本注释上次那样静默过期）。
+--- 2026-12-08 ---
+2026-12-08T14:10:05  sess=9cb2a6af  assets.gd      Edit      | func _hero_dir(facing: String) -> Vector2i:\n
+2026-12-08T14:10:20  sess=9cb2a6af  assets.gd      Edit      | func _hero_dir(facing: String) -> Vector2i:	match facing:
+2026-12-08T14:10:36  sess=9cb2a6af  assets.gd      Edit      | func _hero_dir(facing: String) -> Vector2i:
+2026-12-08T14:10:44  sess=9cb2a6af  assets.gd      Edit      | ## `_stage` 占位期不参与取图（借命三阶段机制照旧跑，只是三档同图），故三档返回同一个对象：\n## `player.gd:507`
+2026-12-08T14:10:55  sess=9cb2a6af  player.gd      Edit      | 	sprite = AnimatedSprite2D.new()\n	sprite.sprite_frames = Assets.hero_f
+2026-12-08T14:10:59  sess=9cb2a6af  player.gd      Edit      | func _hero_anim(base: String) -> String:
+2026-12-08T14:11:46  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- C3：70 对镜像轴——帧矩形 32×32 且格对齐 ⇒ 格中心轴 ＝ 16px ----\n	var f8_pairs :=
+2026-12-08T14:13:42  sess=9cb2a6af  game_main.gd   Edit      | 	for f8_a in f8_ckeys.size():\n		for f8_b in range(f8_a + 1, f8_ckeys.s
+2026-12-08T14:14:37  sess=9cb2a6af  game_main.gd   Edit      | 	Dev.check(f8_checked == F8_DECLARED, "facing8", "自校验失败: checked(%d) !
+2026-12-08T14:14:43  sess=9cb2a6af  game_main.gd   Edit      | 	for an3 in frames_by_anim.keys():\n		var fam3: String = String(an3).sp
+2026-12-08T14:14:46  sess=9cb2a6af  game_main.gd   Edit      | 	if _smoke and OS.get_environment("SMOKE_FACING8") != "":\n		_smoke_fac
+--- 2026-12-09 ---
+2026-12-09T00:26:24  sess=9cb2a6af  game_main.gd   Edit      | 			var f8_nc := 2 if f8_m3 == "idle" else 4
+2026-12-09T00:37:47  sess=9cb2a6af  assets.gd      Edit      | 		a.region = Rect2(c * HERO_ATLAS_CELL, row * HERO_ATLAS_CELL, HERO_AT
+2026-12-09T00:37:50  sess=9cb2a6af  assets.gd      Edit      | 	var spread: bool = row in HERO_ATLAS_SPREAD_ROWS\n	var offs: Array = H
+2026-12-09T00:38:27  sess=9cb2a6af  game_main.gd   Edit      | 	# S3 三类分级（v3 §三-2）：真逐帧（region 不同）／位移补帧（region 同・offset 不同）／同图同位移（判红→S
+2026-12-09T00:38:41  sess=9cb2a6af  game_main.gd   Edit      | 	# S4 同图同位移 ⇒ 判红（v3 §三-2 第一条逐字实装）\n	var red_pairs: Array[String] = []\n	
+2026-12-09T00:38:49  sess=9cb2a6af  game_main.gd   Edit      | 	_ha_checked += 1\n	if not Dev.check(has_carrier and same_both_red.is_e
+2026-12-09T00:38:55  sess=9cb2a6af  game_main.gd   Edit      | 	Dev.check(_ha_checked == _HA_DECLARED, "hero-atlas", "自校验失败: checked(
+2026-12-09T00:39:46  sess=9cb2a6af  game_main.gd   Edit      | 			var s0: PackedByteArray = sig_cache[b0.region]\n			var s1: PackedByt
+2026-12-09T00:41:48  sess=9cb2a6af  assets.gd      Edit      | ## ⇒ 静帧行**不补帧**、靠 `AtlasTexture.offset`（同 region・不同 offset）表达呼吸／浮动／下沉；
+2026-12-09T00:42:00  sess=9cb2a6af  assets.gd      Edit      | ## 真逐帧行＝逐格取 c0..c3 且 offset 恒 0；其余行的各帧共用 c0、只差 offset（静形＋位移补帧）。\nconst 
+2026-12-09T00:42:04  sess=9cb2a6af  assets.gd      Edit      | ## ── hero128 图集接线（SPR45 v3 §一／§二）・唯一权威＝\n## `production/sprint-45/SPR4
+2026-12-09T00:42:13  sess=9cb2a6af  assets.gd      Edit      | ## 一帧＝一张 `AtlasTexture`（同 region・不同 offset）・⛔ 复制像素。\nfunc _hero_atlas_f
+2026-12-09T00:42:19  sess=9cb2a6af  player.gd      Edit      | 	# 帧自身的呼吸／浮动／下沉走 `AtlasTexture.offset`（assets.gd・⛔ 复制像素），与本锚点不冲突。
+2026-12-09T00:42:59  sess=9cb2a6af  game_main.gd   Edit      | 	# S3 分级・判据＝**逐格像素**（⛔ 依赖 4.7.2 不存在的 offset・短令 1「先剔空格再算相邻帧对」一并实装）\n	#  
+2026-12-09T00:43:03  sess=9cb2a6af  game_main.gd   Edit      | const _HA_DECLARED := 5
+2026-12-09T00:43:14  sess=9cb2a6af  game_main.gd   Edit      | 	Dev.check(_ha_checked == _HA_DECLARED, "hero-atlas", "自校验失败: checked(
+2026-12-09T00:43:22  sess=9cb2a6af  game_main.gd   Edit      | 	if _smoke:\n		# 固定种子可复现某张地图：SMOKE_SEED=12345\n		var seed_env := OS.get_
+2026-12-09T00:47:02  sess=9cb2a6af  assets.gd      Edit      | ## `production/sprint-45/SPR45_实施单_编程侧_hero128接线v4.md`（md5-8 130d352c）
+2026-12-09T00:47:05  sess=9cb2a6af  player.gd      Edit      | 	# hero128 接线锚点（SPR45 v2 §三-2・v3 §四沿用其口径）：图集每帧已归一化——身体水平中心 x=64・
+2026-12-09T00:47:13  sess=9cb2a6af  player.gd      Edit      | ## 主角显示缩放双态（SPR45 v2 §三-3）：源格 128 vs 现网 `TILE=16`／`ZOOM=3.0` 是 8 倍差。
+2026-12-09T00:47:17  sess=9cb2a6af  player.gd      Edit      | ## 主角显示缩放双态（源格 128 见 SPR45 v4 §一·五・开关口径沿自上一代单・该单已删）：源格 128 vs 现网 `TILE
+2026-12-09T00:47:22  sess=9cb2a6af  player.gd      Edit      | ## 主角显示缩放双态（源格 128 见 SPR45 **v4 §一·五**・此开关沿自上一代施工单、该单已由主理人删除）：源格 128 v
+2026-12-09T00:47:31  sess=9cb2a6af  game_main.gd   Edit      | 	# ---- C3：🔴 拆成两腿量两件事（主理人 §四十六 裁定・SPR45 v3 §三-1）・仍只计 1 条（F8_DECLARED 不
+2026-12-09T00:47:36  sess=9cb2a6af  game_main.gd   Edit      | 	#      ⛔ 断任何 `left*`／`downleft`／`upleft` 动画名——生产里不存在（v3 §二-2・我 §四十六 那
+2026-12-09T00:47:40  sess=9cb2a6af  game_main.gd   Edit      | ## SPR45 v3 §三-3・hero128 图集接线**新探针**（不与 facing8 混计・自有 declared/done 行）
+2026-12-09T00:48:01  sess=9cb2a6af  assets.gd      Edit      | ## `production/sprint-45/SPR45_实施单_编程侧_hero128接线v4.md`（md5-8 f63fe5cb）
+2026-12-09T00:48:23  sess=9cb2a6af  assets.gd      Edit      | ## ⇒ `AtlasTexture` **没有 `offset`**（4.7.2 自有属性只有 `atlas`／`region`／`mar
+2026-12-09T00:48:27  sess=9cb2a6af  assets.gd      Edit      | ## ⇒ 第一句：`AtlasTexture` **没有 `offset`**（4.7.2 自有属性只有 `atlas`／`region`／
+2026-12-09T00:51:30  sess=9cb2a6af  assets.gd      Edit      | ## `production/sprint-45/SPR45_实施单_编程侧_hero128接线v4.md`（md5-8 f63fe5cb）
+2026-12-09T00:51:39  sess=9cb2a6af  assets.gd      Edit      | ## ── hero128 图集接线（SPR45 **v4 止血单**）・唯一权威＝\n## `production/sprint-45/SP
+2026-12-09T00:51:45  sess=9cb2a6af  assets.gd      Edit      | ## ⇒ `AtlasTexture` **没有 `offset`**（4.7.2 自有属性只有 `atlas`／`region`／`mar
+2026-12-09T01:13:06  sess=9cb2a6af  assets.gd      Edit      | ##    所以**图集侧不存在逐帧位移机制**：静帧行 r0／r1／r2／r5 就**如实静止**、由探针 S3 逐槽点名登记，\n##  
+2026-12-09T01:13:10  sess=9cb2a6af  assets.gd      Edit      | ## 真逐帧行＝逐格取 c0..c3；其余行的各帧共用 c0（同 region＝同一张图・如实静止）。\nconst HERO_ATLAS_S
+2026-12-09T01:13:13  sess=9cb2a6af  assets.gd      Edit      | ## 🔴 v5 §二（`867f e544` 单）把 r5 加入＝die 行在 v3b 里 c0→c3 已非同一张图（盘上依据＝逐格 reg
+2026-12-09T01:13:23  sess=9cb2a6af  assets.gd      Edit      | ## 盘上事实（台账 §四十八／§四十九・刀＝`_tools/spr44_scene/logs/_s45r47_silent_gate_v1
+2026-12-09T01:13:27  sess=9cb2a6af  assets.gd      Edit      | ## ── hero128 图集接线（SPR45 **v4 止血单**）・唯一权威＝\n## `production/sprint-45/SP
+2026-12-09T01:13:33  sess=9cb2a6af  game_main.gd   Edit      | ## SPR45 **v4 §四**・hero128 图集接线探针（不与 facing8 混计・自有 declared/done 行）・原 
+2026-12-09T01:13:39  sess=9cb2a6af  game_main.gd   Edit      | 	# S3 两类分级（v4 §4-2・判据＝相邻帧 region）・静帧 12 条槽名**逐字点名**（＝「如实标注」的落盘形态）
+2026-12-09T01:13:41  sess=9cb2a6af  game_main.gd   Edit      | 	var s3 := n_real == 8 and n_static == 12 and n_real + n_static == 20
+2026-12-09T01:13:44  sess=9cb2a6af  game_main.gd   Edit      | 				"S3 两类分级＝真逐帧 %d（r3/r4 系）・静帧 %d（**如实登记、不计入绿**）＝%s" % [
+2026-12-09T01:13:49  sess=9cb2a6af  game_main.gd   Edit      | "S3 两类分级＝真逐帧 %d（r3/r4 系）・静帧 %d（**如实登记、不计入绿**）＝%s" % [
+2026-12-09T01:13:54  sess=9cb2a6af  game_main.gd   Edit      | 			"S4 名单制退化判红＝%d 条（真 8 槽须相邻异 region・静 12 槽须相邻同 region）・静帧行同 region **

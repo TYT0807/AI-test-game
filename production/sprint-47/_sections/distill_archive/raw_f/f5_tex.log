@@ -1,0 +1,46 @@
+[fxhash 0 tex] 0s err=0
+[fxhash 0 tex] 0s err=0
+[fxhash 200 tex] 7s err=0
+[fxhash 200 tex] 7s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 600 tex] 31s err=0
+[fxhash 800 tex] 45s err=0
+[fxhash 800 tex] 45s err=0
+[fxhash 800 tex] 45s err=0
+[fxhash 800 tex] 45s err=0
+[fxhash 800 tex] 45s err=0
+[fxhash 1000 tex] 61s err=0
+[fxhash 1200 tex] 72s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1400 tex] 80s err=0
+[fxhash 1600 tex] 86s err=0
+mode=fxhash rows=1782 err=0 truncated=False in 91s
+Traceback (most recent call last):
+  File "C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\an_f5_tex.py", line 142, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\an_f5_tex.py", line 105, in main
+    out.write(json.dumps(trow(core, meta.get("name"), meta, blob),
+                         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\TangUser\AppData\Local\Temp\s47_distill_win\anatomy\an_f5_tex.py", line 52, in trow
+    rec = dict(extra)
+TypeError: object is not iterable
+Cannot convert dictionary update sequence element #0 to a sequence
+[fxpix 200 tex] 103s err=0
+mode=fxpix rows=268 err=0 truncated=False in 189s

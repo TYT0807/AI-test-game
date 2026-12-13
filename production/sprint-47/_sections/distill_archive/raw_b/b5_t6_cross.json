@@ -1,0 +1,179 @@
+{
+ "them": [
+  {
+   "core": "unit_hero_aimi.asset",
+   "name": "unit_hero_aimi",
+   "w": 448,
+   "h": 396,
+   "fmt": 48,
+   "px": 177408,
+   "vis_rgb": 1262,
+   "opaq": 1261,
+   "semi_pct": 0.249,
+   "fams": 10,
+   "lv_dist": [
+    9,
+    8,
+    7,
+    7,
+    6,
+    5,
+    4,
+    2
+   ],
+   "n_ge2": 8,
+   "n_ge3": 7,
+   "neutral_lv": 9
+  },
+  {
+   "core": "unit_arab_fat.asset",
+   "name": "unit_arab_fat",
+   "w": 448,
+   "h": 800,
+   "fmt": 48,
+   "px": 358400,
+   "vis_rgb": 4465,
+   "opaq": 4301,
+   "semi_pct": 0.131,
+   "fams": 12,
+   "lv_dist": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    10,
+    10
+   ],
+   "n_ge2": 12,
+   "n_ge3": 12,
+   "neutral_lv": 7
+  },
+  {
+   "core": "unit_ger_alartrobot2.asset",
+   "name": "unit_ger_alartRobot2",
+   "w": 32,
+   "h": 36,
+   "fmt": 48,
+   "px": 1152,
+   "vis_rgb": 67,
+   "opaq": 67,
+   "semi_pct": 0.0,
+   "fams": 4,
+   "lv_dist": [
+    9,
+    2,
+    2,
+    1
+   ],
+   "n_ge2": 3,
+   "n_ge3": 1,
+   "neutral_lv": 3
+  },
+  {
+   "core": "unit_arab_fatstatue.spriteatlas",
+   "name": "sactx-0-256x128-ASTC 4x4-unit_arab_fatStatue-cf299277",
+   "w": 256,
+   "h": 128,
+   "fmt": 48,
+   "px": 32768,
+   "vis_rgb": 2115,
+   "opaq": 2115,
+   "semi_pct": 0.0,
+   "fams": 3,
+   "lv_dist": [
+    10,
+    9,
+    3
+   ],
+   "n_ge2": 3,
+   "n_ge3": 3,
+   "neutral_lv": 0
+  },
+  {
+   "core": "unit_hero_adira.asset",
+   "name": "unit_hero_adira",
+   "w": 852,
+   "h": 1748,
+   "fmt": 48,
+   "px": 1489296,
+   "vis_rgb": 12261,
+   "opaq": 12219,
+   "semi_pct": 0.005,
+   "fams": 12,
+   "lv_dist": [
+    11,
+    11,
+    11,
+    10,
+    10,
+    10,
+    10,
+    9
+   ],
+   "n_ge2": 12,
+   "n_ge3": 12,
+   "neutral_lv": 11
+  },
+  {
+   "core": "unit_pet_cat.psd",
+   "name": "unit_pet_cat",
+   "w": 192,
+   "h": 112,
+   "fmt": 48,
+   "px": 21504,
+   "vis_rgb": 116,
+   "opaq": 116,
+   "semi_pct": 0.0,
+   "fams": 8,
+   "lv_dist": [
+    4,
+    3,
+    3,
+    3,
+    2,
+    2,
+    2,
+    1
+   ],
+   "n_ge2": 7,
+   "n_ge3": 4,
+   "neutral_lv": 2
+  },
+  {
+   "core": "unit_evil_princessDragon.asset",
+   "err": "bundle not found"
+  },
+  {
+   "core": "unit_bat.asset",
+   "err": "bundle not found"
+  }
+ ],
+ "us": {
+  "monsters": {
+   "n": 25,
+   "vis_med": 6,
+   "fams_med": 3,
+   "ge3_med": 1,
+   "px_med": 1024,
+   "vis_max": 9
+  },
+  "top": {
+   "n": 9,
+   "vis_med": 18,
+   "fams_med": 3,
+   "ge3_med": 0,
+   "px_med": 11520,
+   "vis_max": 237
+  },
+  "generated": {
+   "n": 83,
+   "vis_med": 4,
+   "fams_med": 2,
+   "ge3_med": 0,
+   "px_med": 256,
+   "vis_max": 25
+  }
+ }
+}

@@ -1,0 +1,8 @@
+DRIFT2|CALIBER-SRC|口径来源件＝_tools/sp46_quality/_r286v2_prevprobe/_s54_force_verify_v2.py・md5-8 4da2941c・现摘常数＝NARROW／TS・手法＝ast 只摘 `re.compile` 常数・⛔ import 该件（模块级代码・import＝整件执行）・⛔ 本件重打正则（＝两把尺）
+DRIFT2|CALIBER|NARROW 正则原文（逐字来自来源件）＝`^V65\|(ROW|BAR-C|SEAM|FX-SUM|RC-SUM|XVAL-SUM|ROUND-SUM|SEAM-COVER|BAR-SUM|EMPTY-ANCHOR|WORDROOT|CRIT-AUDIT)\|`・TS＝`20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}`・时间戳归一＝`<TS>`
+DRIFT2|INVENTORY|盘上现扫 v2 册＝41 本・号段 1–41・force 趟＝run21／run22／run23／run24／run25／run27／run29／run30／run31／run32／run33／run34／run35・参与矩阵的正常趟 M₀＝10＝run19／run20／run26／run28／run36／run37／run38／run39／run40／run41・口径名＝册内含 `V65|CENSUS-REPRO|FORCE-TRIGGER` 行⇒force・⛔ 手填号段・⛔ 拿 force 趟进矩阵
+DRIFT2|GATE|§58.2-3 硬门・**预期册数 M＝10 ⇄ 盘上读到 N＝10**・N＝M＝True・查无＝无（先印覆盖再谈同值）
+DRIFT2|COUNT|逐册窄口径行数（期望每册 64＝主理人 §60.1 在册口径）・全等＝True・逐册＝run19＝64／run20＝64／run26＝64／run28＝64／run36＝64／run37＝64／run38＝64／run39＝64／run40＝64／run41＝64
+DRIFT2|MATRIX|口径名＝全对（含跨代・⛔ 只挑相邻对）・对数＝45 ⇄ 期望 C(M₀,2)＝45・非零对＝0・在册全 0／0＝True
+DRIFT2|HOLE|洞＝**内存注入**（⛔ 不落盘・⛔ 造假 run 册污染号段账）・目标册＝run41＋1 条伪造判定行・期望＝与该册相关的对全部报非零（9 对）・实报非零对＝9・涉及册＝run19／run20／run26／run28／run36／run37／run38／run39／run40／run41・**洞真报红＝True**・在册册集未受影响＝True（原矩阵非零对仍＝0）・🔴 洞不报红＝这把尺的对称差根本不会响・rc＝3（§61.3）
+DRIFT2|VERDICT|尺能用（洞响・在册不响）・在册矩阵非零对＝0・洞真报红＝True・rc＝0・本件⛔ 改判据・⛔ 动刀・⛔ 占 run 号

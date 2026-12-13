@@ -1,0 +1,53 @@
+{
+ "bundles": 533,
+ "mono_type_nodes": 491,
+ "mono_objects": 491,
+ "t114_types_per_bundle": [
+  [
+   0,
+   42
+  ],
+  [
+   1,
+   491
+  ]
+ ],
+ "monoscript_sets": [
+  [
+   [
+    "GameLogic",
+    "SpriteAnimPackage"
+   ],
+   491
+  ]
+ ],
+ "mono_field_names": [
+  [
+   "<c374>.m_FileID",
+   491
+  ],
+  [
+   "<c374>.m_PathID",
+   491
+  ],
+  [
+   "<c490>.m_FileID",
+   491
+  ],
+  [
+   "<c490>.m_PathID",
+   491
+  ]
+ ],
+ "mono_type_names": [
+  [
+   "StringSpriteAnimUnit",
+   982
+  ]
+ ],
+ "monoscript_class_names": [
+  "GameLogic",
+  "SpriteAnimPackage"
+ ],
+ "timing_like_fields": []
+}

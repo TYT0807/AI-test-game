@@ -1,0 +1,554 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+[SMOKE-SUPER] floor=1 cell=(0, -1) neighbors=1
+[SMOKE-SUPER] floor=2 cell=(2, 0) neighbors=1
+[SMOKE-SUPER] floor=3 cell=(1, 0) neighbors=1
+[SMOKE-SUPER] floor=5 cell=(1, 2) neighbors=1
+[SMOKE-SUPER] floor=9 cell=(-1, -1) neighbors=1
+[S38-A1] DEFS 29 条 kind 全覆盖 · 真·非弹幕 5 条（字段/范围查 0 条规格外字段）· _swing 源码段=已落地
+[S36-C3] 定向掉落闭环：boss_id 单源=_codex_boss_at_floor，三键可达，优先链 third<sovereign<warden
+[INFO] validate: 脚本编译扫描 39/39 通过
+[INFO] validate: 自检通过：敌人 37 / 房间 13 / 地图池 4 层
+[INFO] validate: meta：解锁节点 8 · 默认可用 升级14/遗物10/武器29
+[SMOKE] validate problems=0
+[SMOKE-S43-BELL] done checked=7 declared=7 failed=0 old_name_hits=0 self_consistent=true
+[SMOKE] seed=-2088384111420361252
+[SMOKE-HERO-ATLAS] done checked=5 declared=5 failed=0 real=13 static=7 degenerate=0 static_names=idle_down,idle_downright,idle_right,idle_up,idle_upright,walk_down,walk_up
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-SUPER] floor=1 cell=(0, -1) neighbors=1
+[SMOKE] modifier=rage
+[INFO] modifier: 狂暴：敌人移速 +25%，血量 -15%
+[SMOKE] dungeon map: 9 rooms { "start": 1, "combat": 2, "elite": 1, "treasure": 1, "boss": 1, "shop": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(1, 0) locked=false neighbor=true cleared=false
+[SMOKE] autopilot on
+[SMOKE-CAL-THEME] entry floor=1 calamity=
+[SMOKE-CAL-THEME] #01 ①frail 基线通道值 measured=2.0 expect=2.0
+[SMOKE-CAL-THEME] #02 ①frenzy 基线通道值 measured=1.25 expect=1.25
+[SMOKE-CAL-THEME] #03 ①scarce_ling 基线通道值 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #04 ①scarce_ore 基线通道值 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #05 ②frail 段1 施加=基线 measured=2.0 expect=2.0
+[SMOKE-CAL-THEME] #06 ②frail 段2 换层还原 measured=10.0 expect=10.0
+[SMOKE-CAL-THEME] #07 ②frail 段3 再施加幂等 measured=2.0 expect=2.0
+[SMOKE-CAL-THEME] #08 ②frenzy 段1 施加=基线 measured=1.25 expect=1.25
+[SMOKE-CAL-THEME] #09 ②frenzy 段2 换层还原 measured=1.0 expect=1.0
+[SMOKE-CAL-THEME] #10 ②frenzy 段3 再施加幂等 measured=1.25 expect=1.25
+[SMOKE-CAL-THEME] #11 ②scarce_ling 段1 施加=基线 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #12 ②scarce_ling 段2 换层还原 measured=1.0 expect=1.0
+[SMOKE-CAL-THEME] #13 ②scarce_ling 段3 再施加幂等 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #14 ②scarce_ore 段1 施加=基线 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #15 ②scarce_ore 段2 换层还原 measured=1.0 expect=1.0
+[SMOKE-CAL-THEME] #16 ②scarce_ore 段3 再施加幂等 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #17 ③f4×frail 段1 施加=变体 measured=1.0 expect=1.0
+[SMOKE] floor theme: floor=5 name=毒巢 rule=toxic
+[SMOKE-CAL-THEME] #18 ③f4×frail 段2 换层还原 measured=10.0 expect=10.0
+[SMOKE-CAL-THEME] #19 ③f4×frail 段3 再施加幂等 measured=1.0 expect=1.0
+[SMOKE-CAL-THEME] #20 ③f7×frail 段1 施加=变体 measured=4.0 expect=4.0
+[SMOKE] floor theme: floor=8 name=岩浆灼烧 rule=magma
+[SMOKE-CAL-THEME] #21 ③f7×frail 段2 换层还原 measured=10.0 expect=10.0
+[SMOKE-CAL-THEME] #22 ③f7×frail 段3 再施加幂等 measured=4.0 expect=4.0
+[SMOKE-CAL-THEME] #23 ③f10×frenzy 段1 施加=变体 measured=1.45 expect=1.45
+[SMOKE] floor theme: floor=11 name=藤蔓阻挡 rule=vines
+[SMOKE-CAL-THEME] #24 ③f10×frenzy 段2 换层还原 measured=1.0 expect=1.0
+[SMOKE-CAL-THEME] #25 ③f10×frenzy 段3 再施加幂等 measured=1.45 expect=1.45
+[SMOKE-CAL-THEME] #26 ③f9×frenzy 段1 施加=变体 measured=1.4 expect=1.4
+[SMOKE] floor theme: floor=10 name=毒沼减速 rule=swamp
+[SMOKE-CAL-THEME] #27 ③f9×frenzy 段2 换层还原 measured=1.0 expect=1.0
+[SMOKE-CAL-THEME] #28 ③f9×frenzy 段3 再施加幂等 measured=1.4 expect=1.4
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #29 ④换层时序 frail: max_hp 还原 measured=10 expect=10.0
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #30 ④换层时序 ammo: mag_cap 还原 measured=1.0 expect=1.0
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #31 ⑮1 ④ore 换层 clear 后、主题重建前 diamond==1.5 measured=1.5 expect=1.5
+[SMOKE] floor theme: floor=7 name=静默层 rule=silent
+[SMOKE-CAL-THEME] #32 ④换层时序 ore@pressure: 主题重建后回落 _mod_*（段级归一 1.0） measured=1.0 expect=1.0
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #33 ④换层时序 frenzy: 敌速还原 measured=1.0 expect=1.0
+[SMOKE-CAL-THEME] #34 ④幂等 frail: 清后再施加同值 measured=2 expect=2.0
+[SMOKE-CAL-THEME] #35 ④幂等 frenzy: 清后再施加同值 measured=1.25 expect=1.25
+[SMOKE-CAL-THEME] #36 ④幂等 ammo: 清后再施加同值 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #37 ④幂等 ore: 清后再施加同值 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] scan i=1 cell=f4×frenzy applied=1.25 cleared=1.0
+[SMOKE-CAL-THEME] scan i=2 cell=f4×scarce_ling applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=3 cell=f4×scarce_ore applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=4 cell=f5×frail applied=2.0 cleared=10.0
+[SMOKE-CAL-THEME] scan i=5 cell=f5×frenzy applied=1.25 cleared=1.0
+[SMOKE-CAL-THEME] scan i=6 cell=f5×scarce_ling applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=7 cell=f5×scarce_ore applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=8 cell=f6×frail applied=2.0 cleared=10.0
+[SMOKE-CAL-THEME] scan i=9 cell=f6×frenzy applied=1.25 cleared=1.0
+[SMOKE-CAL-THEME] scan i=10 cell=f6×scarce_ling applied=0.7 cleared=1.0
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] scan i=11 cell=f6×scarce_ore applied=0.7 cleared=1.5
+[SMOKE-CAL-THEME] scan i=12 cell=f7×frenzy applied=1.25 cleared=1.0
+[SMOKE-CAL-THEME] scan i=13 cell=f7×scarce_ling applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=14 cell=f7×scarce_ore applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=15 cell=f8×frail applied=2.0 cleared=10.0
+[SMOKE-CAL-THEME] scan i=16 cell=f8×frenzy applied=1.25 cleared=1.0
+[SMOKE-CAL-THEME] scan i=17 cell=f8×scarce_ling applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=18 cell=f9×frail applied=2.0 cleared=10.0
+[SMOKE-CAL-THEME] scan i=19 cell=f9×scarce_ling applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=20 cell=f9×scarce_ore applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=21 cell=f10×frail applied=2.0 cleared=10.0
+[SMOKE-CAL-THEME] scan i=22 cell=f10×scarce_ling applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=23 cell=f10×scarce_ore applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=24 cell=f11×frail applied=2.0 cleared=10.0
+[SMOKE-CAL-THEME] scan i=25 cell=f11×frenzy applied=1.25 cleared=1.0
+[SMOKE-CAL-THEME] scan i=26 cell=f11×scarce_ling applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] scan i=27 cell=f11×scarce_ore applied=0.7 cleared=1.0
+[SMOKE-CAL-THEME] #38 ④c 零分支扫描 27 格（27 含 11 号格） measured=[] expect=0 违例
+[SMOKE-CAL-THEME] #39 ⑤1 无主题层(f3)四灾祸施加==基线 measured=[] expect=0 违例
+[SMOKE-CAL-THEME] #40 ⑤2 空灾祸 clear 不碰倍率 measured=1.5/1.7 expect=1.5/1.7
+[SMOKE-CAL-THEME] #41 ⑤4 差额反: magma 上 frail/frenzy 通道互不越界 measured=true/true expect=true/true
+[SMOKE-CAL-THEME] #42 ⑤5 探针窗口 rng.state 不变 measured=3992408449567392319 expect=3992408449567392319
+[SMOKE-CAL-THEME] #43 ⑤6 FLOOR_THEMES.size()==8（常量自比较） measured=8 expect=8
+[SMOKE-CAL-THEME] #44 ⑤7 层签含变体实值（f4=-10%/f7=-40%） measured=[] expect=0 违例
+[SMOKE-CAL-THEME] #45 ⑤8 _calamity_name 不返回原始 id measured=[] expect=0 违例
+[SMOKE-CAL-THEME] #46 ⑤9 换层 clear 时 _calamity 仍为旧值 measured=scarce_ling expect=scarce_ling
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #47 ⑤10 净化 clear 时 _calamity 仍为旧值且已还原 measured=scarce_ore/1.0 expect=scarce_ore/1.0
+[SMOKE-CAL-THEME] #48 ⑤11 前提守卫: player 有效（恒过型） measured=true expect=true
+[SMOKE-CAL-THEME] #49 ⑤12 前提守卫: dungeon 非空（恒过型） measured=true expect=true
+[SMOKE-CAL-THEME] #50 ⑤13 前提守卫: _smoke 已开（恒过型） measured=true expect=true
+[SMOKE-CAL-THEME] #51 ⑥1 施加后快照==目标层 rule（只验标志） measured=[] expect=0 违例
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #52 ⑥2 换层 clear 后快照清空（变异 D 正面靶子，只验标志） measured= expect=空串
+[SMOKE-CAL-THEME] #53 ⑮2 ⑥4 换层 clear 后、主题重建前 diamond==1.5 measured=1.5 expect=1.5
+[SMOKE] floor theme: floor=7 name=静默层 rule=silent
+[SMOKE-CAL-THEME] #54 ⑥4 6→7 主题重建后 diamond_mult 回落 _mod_*（段级归一 1.0） measured=1.0 expect=1.0
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #55 ⑥3 净化 clear 后快照清空（只验标志） measured= expect=空串
+[SMOKE-CAL-THEME] #56 ⑥5 净化路径 6 层 diamond_mult 精确还原==saved(1.5) measured=1.5 expect=1.5
+[SMOKE-CAL-THEME] #57 ⑥6 f12 施加后快照==vein（回卷，只验标志） measured=vein expect=vein
+[SMOKE-CAL-THEME] #58 ⑦frail 实值 measured=虚弱（生命上限 -40%） cut=4 expect=-40% cut=4
+[SMOKE-CAL-THEME] #59 ⑦frenzy 实值 measured=狂乱（敌人加速 45%） speed=1.45 expect=-45% speed=1.45
+[SMOKE-CAL-THEME] #60 ⑦ammo 实值 measured=灵光枯竭（灵光回复 -30%） ling=0.7 expect=-30% ling=0.7
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #61 ⑦ore 实值@pressure measured=残响枯竭（残响掉落 -53%） dm=0.7 expect=-53% dm=0.7
+[SMOKE] floor theme: floor=8 name=岩浆灼烧 rule=magma
+[SMOKE-CAL-THEME] #62 ③B f8×ore 段1 施加=0.7 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #63 ③B f8×ore 段2 递减单调至 0.5 measured=0.7→0.65→0.6→0.5 expect=0.7→…→0.5
+[SMOKE-CAL-THEME] #64 ③B f8×ore 段3 下限钳制 measured=0.5 expect=0.5
+[SMOKE] floor theme: floor=9 name=冰面打滑 rule=ice
+[SMOKE-CAL-THEME] #65 ③B f8×ore 段4 换层还原=saved measured=1.0 expect=1.0
+[SMOKE] floor theme: floor=8 name=岩浆灼烧 rule=magma
+[SMOKE-CAL-THEME] #66 ③B f8×ore 段5 再施加=初值 measured=0.7 expect=0.7
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=4 name=往生脉 rule=vein
+[SMOKE-CAL-THEME] #67 ⑧f4 离压回落（双值） measured=(es=1.0, dm=1.0) expect=(es=1.0, dm=1.0)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=5 name=毒巢 rule=toxic
+[SMOKE-CAL-THEME] #68 ⑧f5 离压回落（双值） measured=(es=1.0, dm=1.0) expect=(es=1.0, dm=1.0)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #69 ⑧f6 离压回落（双值） measured=(es=1.3, dm=1.5) expect=(es=1.3, dm=1.5)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=7 name=静默层 rule=silent
+[SMOKE-CAL-THEME] #70 ⑧f7 离压回落（双值） measured=(es=1.0, dm=1.0) expect=(es=1.0, dm=1.0)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=8 name=岩浆灼烧 rule=magma
+[SMOKE-CAL-THEME] #71 ⑧f8 离压回落（双值） measured=(es=1.0, dm=1.0) expect=(es=1.0, dm=1.0)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=9 name=冰面打滑 rule=ice
+[SMOKE-CAL-THEME] #72 ⑧f9 离压回落（双值） measured=(es=1.0, dm=1.0) expect=(es=1.0, dm=1.0)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=10 name=毒沼减速 rule=swamp
+[SMOKE-CAL-THEME] #73 ⑧f10 离压回落（双值） measured=(es=1.0, dm=1.0) expect=(es=1.0, dm=1.0)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE] floor theme: floor=11 name=藤蔓阻挡 rule=vines
+[SMOKE-CAL-THEME] #74 ⑧f11 离压回落（双值） measured=(es=1.0, dm=1.0) expect=(es=1.0, dm=1.0)
+[SMOKE-CAL-THEME] #75 ⑨ 接线巡检（只验标志，⑨绿不代表映射表对） measured=m=rage got=(1.25,1.0) expect=rage→(1.25,1.0)
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #76 ⑩a rage×pressure（maxf 掩蔽组） measured=1.3 expect=1.3
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #77 ⑩b barren×pressure（maxf 掩蔽组） measured=1.5 expect=1.5
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #78 ⑩c swarm×pressure（maxf 掩蔽组） measured=1.5 expect=1.5
+[SMOKE] floor theme: floor=7 name=静默层 rule=silent
+[SMOKE-CAL-THEME] #79 ⑪a rage@第7层（C1 正面靶子） measured=1.25 expect=1.25
+[SMOKE] floor theme: floor=7 name=静默层 rule=silent
+[SMOKE-CAL-THEME] #80 ⑪b barren@第7层（C1 正面靶子） measured=0.7 expect=0.7
+[SMOKE] floor theme: floor=7 name=静默层 rule=silent
+[SMOKE-CAL-THEME] #81 ⑪c swarm@第7层（C1 正面靶子） measured=1.5 expect=1.5
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME] #82 ⑫ 无主题层（f3）回落到 _mod_*（双值） measured=(es=1.25, dm=0.7) expect=(es=1.25, dm=0.7)
+[SMOKE-CAL-THEME] #83 ⑬1 defuser 冲炸弹 csm 比值 1.25（v0=0=探针未造出目标） measured=ratio=1.2500 v0=120.3125 expect=1.2500 且 v0>0
+[SMOKE-CAL-THEME] #84 ⑬2 echo 追痕迹 csm 比值 1.25（v0=0=探针未造出目标） measured=ratio=1.2500 v0=236.25 expect=1.2500 且 v0>0
+[SMOKE-CAL-THEME] #85 ⑬3 echo 游走-爬行 csm 比值 1.25（v0=0=探针未造出目标） measured=ratio=1.2500 v0=78.75 expect=1.2500 且 v0>0
+[SMOKE-CAL-THEME] #86 ⑬4 echo 游走-突进 csm 比值 1.25（v0=0=探针未造出目标） measured=ratio=1.2500 v0=283.5 expect=1.2500 且 v0>0
+[SMOKE-CAL-THEME] #87 ⑭ esm 切换四路径比值 1.25（聚合零回归） measured=[] expect=0 违例
+[SMOKE-CAL-THEME] #88 ⑯1 rage 全四值 measured=(es=1.25, dm=1.0 | mod=1.25,1.0) expect=(1.25, 1.0 | 1.25,1.0)
+[SMOKE-CAL-THEME] #89 ⑯2 barren 全四值 measured=(es=1.0, dm=0.69999998807907 | mod=1.0,0.69999998807907) expect=(1.0, 0.7 | 1.0,0.7)
+[SMOKE-CAL-THEME] #90 ⑯3 swarm 全四值 measured=(es=1.0, dm=1.5 | mod=1.0,1.5) expect=(1.0, 1.5 | 1.0,1.5)
+[SMOKE-CAL-THEME] pair m=none got=(1.00,1.00)
+[SMOKE-CAL-THEME] pair m=overload got=(1.00,1.00)
+[SMOKE-CAL-THEME] pair m=glass got=(1.00,1.00)
+[SMOKE-CAL-THEME] #91 ⑯4 none/overload/glass 三档聚合（全四值） measured= expect=无违例
+[SMOKE-CAL-THEME] #92 G01 前提守卫（恒过）：theme_for_floor(12) 回卷 vein measured=vein expect=vein
+[SMOKE-CAL-THEME] #93 G07 前提守卫（恒过）：f13 回卷 key5 与 f5 同 rule（模运算而非 12 特判） measured=toxic/toxic expect=相等
+[SMOKE] floor theme: floor=11 name=藤蔓阻挡 rule=vines
+[SMOKE-CAL-THEME] #94 G02 靶心：f12 施加后快照==vein（直查 FLOOR_THEMES.get(12) 的实现此处为空串） measured=vein expect=vein
+[SMOKE-CAL-THEME] #95 G03 f12 frail 比例==vein 实值 0.1（实读 _frail_ratio vein 支） measured=0.1 expect=0.1
+[SMOKE-CAL-THEME] #96 G04 f12 实际削减==1（10×0.1，maxi(1,…) 钳） measured=1 expect=1
+[SMOKE-CAL-THEME] #97 G05 f12→f13 clear 后快照清空（clear 里现查 f13 主题的错误实现此处为 toxic） measured= expect=空串
+[SMOKE-CAL-THEME] #98 G06 f12 clear 后四通道还原入口快照（主题重建前读——⑮ 同型） measured=(hp=10, mc=1.0, dm=1.0, cs=1.0) expect=(hp=10, mc=1.0, dm=1.0, cs=1.0)
+[SMOKE-CAL-THEME] #99 H01 frail 常规局文案含实际百分比（读名义即红） measured=虚弱（生命上限 -17%） (nominal=20, actual=17) expect=含 -17% 且首词保留
+[SMOKE-CAL-THEME] #100 H02 frail 钳制局不显示 -0%（靶心） measured=虚弱（生命上限不再削减） expect=含「不再削减」且无 -0%
+[SMOKE-CAL-THEME] #101 H03 前提守卫（恒过）：钳制局 max_hp 确为 2 measured=2 expect=2
+[SMOKE-CAL-THEME] #102 H04 scarce_ore 常规局 -30%（base=1.0 实读） measured=残响枯竭（残响掉落 -30%） expect=含 -30% 且首词保留
+[SMOKE-CAL-THEME] #103 H05 barren 局 scarce_ore 不显示 -0%（靶心） measured=残响枯竭（残响不再削减） expect=含「不再削减」且无 -0%
+[SMOKE-CAL-THEME] #104 H06 前提守卫（恒过）：构造真的在 base=0.7 measured=0.7 expect=0.7
+[SMOKE-CAL-THEME] #105 H07 四条文案首词逐字保留（跨批回归守卫） measured=[] expect=0 违例
+[SMOKE-CAL-THEME] done checked=105 declared=105
+[SMOKE-CAL-THEME-S31] #01 F1 frenzy apply 当刻=25% measured=狂乱（敌人加速 25%） expect=含 狂乱+25% ok=true
+[SMOKE-CAL-THEME-S31] #02 F2 frenzy 名义≠实际(live=1.6) measured=name=狂乱（敌人加速 25%） | sign=层签 · 无主题 ｜ 灾祸：狂乱（敌人加速 25%） expect=含25% 不含60% ok=true
+[SMOKE-CAL-THEME-S31] #03 F0 frenzy 0=不再加速 measured=狂乱（敌人不再加速） expect=含 敌人不再加速 不含 0% ok=true
+[SMOKE-CAL-THEME-S31] #04 A1 ammo apply 当刻=-30% measured=灵光枯竭（灵光回复 -30%） expect=含 灵光枯竭+-30% ok=true
+[SMOKE-CAL-THEME-S31] #05 A2 ammo 名义≠实际(live=0.9) measured=name=灵光枯竭（灵光回复 -30%） | sign=层签 · 无主题 ｜ 灾祸：灵光枯竭（灵光回复 -30%） expect=含-30% 不含-10% ok=true
+[SMOKE-CAL-THEME-S31] #06 A0 ammo 0=不再削减 measured=灵光枯竭（灵光回复不再削减） expect=含 灵光回复不再削减 不含 -0% ok=true
+[SMOKE] floor theme: floor=6 name=高压层 rule=pressure
+[SMOKE-CAL-THEME-S31] #07 O1 pressure ore 快照分母=-53% measured=base=1.5 | 残响枯竭（残响掉落 -53%） expect=含-53% ok=true
+[SMOKE-CAL-THEME-S31] #08 O2 ore 改live后分母仍快照 measured=残响枯竭（残响掉落 -53%） expect=含-53% 不含-42% ok=true
+[SMOKE-CAL-THEME-S31] #09 O3 常规 ore=-30% measured=残响枯竭（残响掉落 -30%） expect=含-30% ok=true
+[SMOKE-CAL-THEME-S31] #10 O4 barren ore=不再削减 measured=残响枯竭（残响不再削减） expect=含不再削减 不含-0% ok=true
+[SMOKE-CAL-THEME-S31] #11 W1 四首词逐字保留 measured=[] expect=0 违例 ok=true
+[SMOKE-CAL-THEME-S31] done checked=11 declared=11
+[SMOKE-OATH-GRANT] entry diamonds=0 last_run_oath=empty streak=<none> daily=false has_grant=true has_amount=true
+[SMOKE-OATH-GRANT] #01 A01 amount(0)=0 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #02 A02 amount(1)=3 measured=3 expect=3 ok=true
+[SMOKE-OATH-GRANT] #03 A03 amount(2)=5 measured=5 expect=5 ok=true
+[SMOKE-OATH-GRANT] #04 A04 amount(3)=8 measured=8 expect=8 ok=true
+[SMOKE-OATH-GRANT] #05 A05 amount(4)=8 measured=8 expect=8 ok=true
+[SMOKE-OATH-GRANT] #06 A06 amount(99)=8 measured=8 expect=8 ok=true
+[SMOKE-OATH-GRANT] #07 A07 amount(-1)=0 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] a08 detail: s=-2→0 s=-1→0 s=0→0 s=1→3 s=2→5 s=3→8 s=4→8 s=5→8 s=6→8 s=7→8 s=8→8 s=9→8 s=10→8
+[SMOKE-OATH-GRANT] #08 A08 13 点逐点全等 measured=0 点错 expect=0 点错 ok=true
+[SMOKE-OATH-GRANT] a09 detail: distinct=[0, 3, 5, 8]
+[SMOKE-OATH-GRANT] #09 A09 取值集合=={0,3,5,8} measured=[0, 3, 5, 8] expect=[0, 3, 5, 8] ok=true
+[SMOKE-OATH-GRANT] #10 B01 无 streak 键→不发 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] b02 detail: naive_int=3 (必须 3，用来证明不能用朴素 int())
+[SMOKE-OATH-GRANT] #11 B02 streak="3"→不发 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #12 B03 streak=2.9→+5 measured=5 expect=5 ok=true
+[SMOKE-OATH-GRANT] #13 B04 streak=true→不发 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #14 B05 streak=-5→不发 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #15 B06 streak=null→不发 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #16 B07 oath 空+streak3→不发(棘轮) measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #17 B08 未兑现→0 且不扣负 measured=7 expect=7 且 >=0 ok=true
+[SMOKE-OATH-GRANT] #18 B09 7+8=15 叠加非覆盖 measured=15 expect=15 ok=true
+[SMOKE-SIGIL] contract enter: eq='purse' player_valid=true
+[SMOKE-SIGIL] applied contract: purse (before any rng draw)
+[SMOKE-SIGIL] contract enter: eq='purse' player_valid=true
+[SMOKE-SIGIL] applied contract: purse (before any rng draw)
+[SMOKE-OATH-GRANT] b10 detail: X=15 Y=23
+[SMOKE-OATH-GRANT] #19 B10 purse Δ=8 且 X>=15 measured=X=15 Y=23 Δ=8 expect=X>=15 且 Δ=8 ok=true
+[SMOKE-OATH-GRANT] c01 detail: sigcnt=1 lastarg=15 diamonds=15
+[SMOKE-OATH-GRANT] #20 C01 信号触发且末参==总值 measured=cnt=1 last=15 d=15 expect=cnt>=1 last==d ok=true
+[SMOKE-OATH-GRANT] #21 C02 run_diamonds_earned Δ=0 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #22 C03 diamonds_picked Δ=0 measured=0 expect=0 ok=true
+[SMOKE-OATH-GRANT] #23 C04 _reso_pickups Δ=0 且 resonance Δ=0 measured=resoΔ=0 resonanceΔ=0 expect=0 且 0 ok=true
+[SMOKE-OATH-GRANT] #24 C05 daily 不发且无 toast measured=d=7 toast=__OG_SENTINEL__ expect=d=7 toast=__OG_SENTINEL__ ok=true
+[SMOKE-OATH-GRANT] #25 C06 daily=false 正常 +8 measured=15 expect=15 ok=true
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(-2, 0) neighbors=1
+[SMOKE] modifier=overload
+[INFO] modifier: 超载：技能冷却 -40%，生命上限 -1
+[SMOKE] dungeon map: 11 rooms { "start": 1, "elite": 2, "shop": 1, "cursed": 1, "treasure": 1, "combat": 2, "boss": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=false
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(-2, 0) neighbors=1
+[SMOKE] modifier=overload
+[INFO] modifier: 超载：技能冷却 -40%，生命上限 -1
+[SMOKE] dungeon map: 11 rooms { "start": 1, "elite": 2, "shop": 1, "cursed": 1, "treasure": 1, "combat": 2, "boss": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=false
+[SMOKE-OATH-GRANT] c07 detail: run1=8 run2=8
+[SMOKE-OATH-GRANT] #26 C07 两次 start_run 残响相同 measured=8 vs 8 expect=相等 ok=true
+[SMOKE-OATH-GRANT] c08 detail: call_lines=[1895]
+[SMOKE-OATH-GRANT] #27 C08 授予符号字面调用点==1 measured=count=1 lines=[1895] expect=1 ok=true
+[SMOKE-OATH-GRANT] #28 C09 改 streak=1 后 Δ=3（不留 8） measured=3 expect=3 ok=true
+[SMOKE-OATH-GRANT] g01 detail: label_raw=15 label_num=15 diamonds=15
+[SMOKE-OATH-GRANT] #29 G01 真实 hud 标签数字==Game.diamonds measured=15 expect=15 ok=true
+[SMOKE-OATH-GRANT] #30 D01 toast 以「誓约遗赠」开头 measured=誓约遗赠 · 连兑现 3 局，开局残响 +8 expect=誓约遗赠… ok=true
+[SMOKE-OATH-GRANT] #31 D02 含连绩局数 2 局 measured=誓约遗赠 · 连兑现 2 局，开局残响 +5 expect=…2 局… ok=true
+[SMOKE-OATH-GRANT] #32 D03 含回流实值 +5 measured=誓约遗赠 · 连兑现 2 局，开局残响 +5 expect=…+5… ok=true
+[SMOKE-OATH-GRANT] #33 D04 streak=0 无 toast（哨兵未变） measured=__OG_SENTINEL__ expect=__OG_SENTINEL__ ok=true
+[SMOKE-OATH-GRANT] #34 D05 「誓约遗赠」不与任何誓约名相同 measured= expect=无同名 ok=true
+[SMOKE-OATH-GRANT] #35 F01 授予前后 两个 seed + rng.state 不变 measured=seed 777→777 fx 2917567918→2917567918 state_changed=false expect=全不变 ok=true
+[SMOKE-OATH-GRANT] f02 detail: 静态半边由 F02 源码定位自判闭合（R7 落地后） polluted=0
+[SMOKE-OATH-GRANT] #36 F02 同输入钉字面 8 且 amount 体内零全局引用 measured=a3a=8 a3b=8 polluted=0 expect=8 且 8 且 0 ok=true
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(0, 3) neighbors=1
+[SMOKE] modifier=none
+[INFO] modifier: 静默：标准规则
+[SMOKE] dungeon map: 9 rooms { "start": 1, "combat": 1, "elite": 2, "shop": 1, "boss": 1, "treasure": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(0, 3) neighbors=1
+[SMOKE] modifier=none
+[INFO] modifier: 静默：标准规则
+[SMOKE] dungeon map: 9 rooms { "start": 1, "combat": 1, "elite": 2, "shop": 1, "boss": 1, "treasure": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-OATH-GRANT] e2e run=E01 ctrl diamonds=0 run_seed=12345 | treat diamonds=8 run_seed=12345 modifier=none
+[SMOKE-OATH-GRANT] #37 E01 E2E 差值 +8 measured=8 expect=8 ok=true
+[SMOKE-SIGIL] contract enter: eq='purse' player_valid=true
+[SMOKE-SIGIL] applied contract: purse (before any rng draw)
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(0, 3) neighbors=1
+[SMOKE] modifier=none
+[INFO] modifier: 静默：标准规则
+[SMOKE] dungeon map: 9 rooms { "start": 1, "combat": 1, "elite": 2, "shop": 1, "boss": 1, "treasure": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-SIGIL] contract enter: eq='purse' player_valid=true
+[SMOKE-SIGIL] applied contract: purse (before any rng draw)
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(0, 3) neighbors=1
+[SMOKE] modifier=none
+[INFO] modifier: 静默：标准规则
+[SMOKE] dungeon map: 9 rooms { "start": 1, "combat": 1, "elite": 2, "shop": 1, "boss": 1, "treasure": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-OATH-GRANT] e2e run=E02 ctrl diamonds=15 | treat diamonds=23
+[SMOKE-OATH-GRANT] #38 E02 purse Δ=8 且 X>=15 measured=X=15 Y=23 Δ=8 expect=X>=15 Δ=8 ok=true
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(-2, 0) neighbors=1
+[SMOKE] modifier=overload
+[INFO] modifier: 超载：技能冷却 -40%，生命上限 -1
+[SMOKE] dungeon map: 11 rooms { "start": 1, "elite": 2, "shop": 1, "cursed": 1, "treasure": 1, "combat": 2, "boss": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=false
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["themes_3"]
+[SMOKE-SUPER] floor=1 cell=(-2, 0) neighbors=1
+[SMOKE] modifier=overload
+[INFO] modifier: 超载：技能冷却 -40%，生命上限 -1
+[SMOKE] dungeon map: 11 rooms { "start": 1, "elite": 2, "shop": 1, "cursed": 1, "treasure": 1, "combat": 2, "boss": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=false
+[SMOKE-OATH-GRANT] e2e run=E03 ctrl=0 treat=8 modifier=overload
+[SMOKE-OATH-GRANT] #39 E03 barren 场景差值仍 8 measured=8 expect=8 ok=true
+[SMOKE-OATH-GRANT] e04e05 detail: body=(1857, 1969) grant_call_lines=[1895] sigil_call_lines=[1891] run_seed_lines=[1898] src_lines=10757
+[SMOKE-OATH-GRANT] #40 E04 grant 调用行 > sigil 调用行 measured=grant=1895 sigil=1891 expect=grant>sigil>0 ok=true
+[SMOKE-OATH-GRANT] #41 E05 grant 调用行 < run_seed 行 measured=grant=1895 run_seed=1898 expect=0<grant<run_seed ok=true
+[SMOKE-OATH-GRANT] #42 E06 两次 run_seed 逐字相同 measured=12345 vs 12345 expect=相等 ok=true
+[SMOKE-OATH-GRANT] e07 detail: fp_ctrl=(-1, 0),(-1, 1),(0, -1),(0, 0),(0, 1),(0, 2),(0, 3),(1, 1),(2, 1)|secret,treasure,shop,start,combat,elite,super_secret,elite,boss | fp_treat=(-1, 0),(-1, 1),(0, -1),(0, 0),(0, 1),(0, 2),(0, 3),(1, 1),(2, 1)|secret,treasure,shop,start,combat,elite,super_secret,elite,boss
+[SMOKE-OATH-GRANT] #43 E07 层1 地图指纹逐字相同 measured=equal expect=equal ok=true
+[SMOKE-OATH-GRANT] restore equipped= daily=false diamonds=0（E 组运行态不还原，已声明）
+[SMOKE-OATH-GRANT] done checked=43 declared=43
+[SMOKE-PURIFY-COST] entry shards=0 floors=[] purified=false
+[SMOKE-PURIFY-COST] #01 A01 新局开局 purified_run=false measured=false expect=false ok=true
+[SMOKE-PURIFY-COST] #02 A01b S33 新局开局赎回账空（V-D1） measured=0 expect=0 ok=true
+[SMOKE-PURIFY-COST] #03 A02 reset 后 purified_run=false（reset 漏清即红） measured=false expect=false ok=true
+[SMOKE-PURIFY-COST] #04 A02b S33 reset 后赎回账清零（V-D2，reset 漏清即红） measured=0 expect=0 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #05 A03 净化全链执行后 purified_run=true（记账漏写/写错字段即红） measured=true expect=true ok=true
+[SMOKE-PURIFY-COST] #06 A04 erase 保留：本层已出灾祸表（删 erase 即红） measured=false expect=false ok=true
+[SMOKE-PURIFY-COST] #07 A04b S33 真链净化后当层入赎回账恰一次（V-D3；漏记账或重复记账即红） measured=1 expect=1 ok=true
+[SMOKE-PURIFY-COST] #08 A05 purify cost_kind/cost 字段未动 measured=/0 expect=空串/0 ok=true
+[SMOKE-SHRINE] chose=ward_boon coord=(0, 0)
+[SMOKE-PURIFY-COST] #09 A06 负向：非净化卡全链执行后不记账（记账挪通用入口即红；盾 +1 兼证链路真跑、置灰早退即红） measured=purified=false 赎回=0 盾变化=1 expect=false/0/1 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #10 A07 净化真还原 frail 削血上限（clear 与置空换序 ⇒ 削减固化即红；施加没生效亦红） measured=削减=1 净化后残差=0 expect=削减>=1 且 残差=0 ok=true
+[SMOKE-PURIFY-COST] #11 B01 无灾祸未净化 → 基线 20 measured=20 expect=20 ok=true
+[SMOKE-PURIFY-COST] #12 B02 单灾祸未净化 → ×1.5=30（1.5 被删即红） measured=30 expect=30 ok=true
+[SMOKE-PURIFY-COST] #13 B03 多灾祸未净化 → 仍 ×1.5（按层累加=方案C误入即红） measured=30 expect=30 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #14 B04 历2层灾祸全部赎回 → ×1.0=20（与从未欠债者同值） measured=20 expect=20 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #15 B05 部分赎回靶心：历2赎1 → ×1.25=25（既非一刀切20亦非全额30） measured=25 expect=25 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #16 B06 历3赎1余债2 → 按未赎份额回升 ×1.3333→26（部分赎回按 size 比例计） measured=26 expect=26 ok=true
+[SMOKE-PURIFY-COST] #17 C01 净化局 reset 后新局未净化有灾祸 → 恢复 ×1.5 measured=30 expect=30 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #18 C02 净化/未净化交替 3 轮按预期交替（状态只增不清即红） measured=0 轮错 expect=0 轮错 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #19 C03 S33 两次真净化逐层赎回：第一次后半赎25、第二次赎满20（一刀切语义已废） measured=25/20 expect=25/20 ok=true
+[SMOKE-PURIFY-COST] #20 D01 净化记账走空串桶（擅迁桶即红） measured={ "": 10, "diamonds": 1 } expect=含空串键 ok=true
+[SMOKE-PURIFY-COST] #21 D02 _echo_tag 对空串桶返回实用流（分支被改死即红） measured=实用流 expect=实用流 ok=true
+[SMOKE-PURIFY-COST] #22 D03 purify_used 誓约计数在位 measured=10 expect=>=1 ok=true
+[SMOKE-SHRINE] chose=purify coord=(0, 0)
+[SMOKE-PURIFY-COST] #23 D04 净化+结算链 rng seed/state 双不变（只比 state 不够——reset/daily 路径读 seed） measured=seed 777→777 state_changed=false expect=全不变 ok=true
+[SMOKE-PURIFY-COST] #24 E01 卡面 desc 新文案（S33 部分赎回，仍说「作废」即红） measured=解除本层灾祸；结算加成按未赎回的层数保留 expect=含「未赎回的层数保留」 ok=true
+[SMOKE-PURIFY-COST] #25 E02 面板代价行新文案（一刀切「作废」文案复活即红） measured=代价：本层灾祸销账；结算加成按未赎回的层数保留 expect=代价：本层灾祸销账；结算加成按未赎回的层数保留 ok=true
+[SMOKE-PURIFY-COST] #26 E03 其余 9 项 cost_kind 均非空（默认分支仅净化可达） measured=[] expect=0 误伤 ok=true
+[SMOKE-PURIFY-COST] #27 F01 两本账各恰 1 处写入点、合计 2 处（多处记账或漏记账即红） measured=1/1 expect=1/1 ok=true
+[SMOKE-PURIFY-COST] #28 F02 settle_shards 判定行同现两本账且不含一刀切/存在性布尔（作者 2026-11-17 裁决） measured=true expect=true ok=true
+[SMOKE-PURIFY-COST] done checked=28 declared=28
+[SMOKE-START-BUFFER] entry tier=0 boons=1 cfg_bytes=176
+[SMOKE-START-BUFFER] #01 A01 n=0 深渊局缓冲=0（早退使本批块不执行·前提守卫型恒过·不计覆盖） measured=0 expect=0 ok=true
+[SMOKE-CODEX-BOON] applied: ["themes_3", "bosses_2"]
+[SMOKE-CODEX-BOON] applied: ["themes_3", "bosses_2"]
+[SMOKE-START-BUFFER] #02 A02 n=2（bosses2+themes3）深渊局缓冲=2 measured=2 expect=2 ok=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5", "relics_4", "themes_3", "bosses_2"]
+[SMOKE-CODEX-BOON] applied: ["enemies_5", "relics_4", "themes_3", "bosses_2"]
+[SMOKE-START-BUFFER] #03 A03 n=4 满档深渊局缓冲=4（普通局 1 层被动 → 深渊局 5 层） measured=4 expect=4 ok=true
+[SMOKE-SIGIL] contract enter: eq='' player_valid=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5", "relics_4", "themes_3", "bosses_2"]
+[SMOKE-SUPER] floor=1 cell=(-2, 0) neighbors=1
+[SMOKE] modifier=barren
+[INFO] modifier: 贫瘠：残响掉落 -30%，开局 +10 残响
+[SMOKE] dungeon map: 11 rooms { "start": 1, "elite": 2, "shop": 1, "cursed": 1, "treasure": 1, "combat": 2, "boss": 1, "secret": 1, "super_secret": 1 }
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=false
+[SMOKE-START-BUFFER] #04 A04 真实 start_run（tier=T, n=4）落盾=5=1 被动+4 缓冲（调用行注释掉即红） measured=5 expect=5 ok=true
+[SMOKE-CODEX-BOON] applied: ["themes_3", "bosses_2"]
+[SMOKE-START-BUFFER] #05 B01 n=2 普通局盾=0：无缓冲且无被动（gate 写反或恒真即红） measured=0 expect=0 ok=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5", "relics_4", "themes_3", "bosses_2"]
+[SMOKE-START-BUFFER] #06 B02 n=4 普通局盾=1：只含被动那一层（普通局基线被污染即红） measured=1 expect=1 ok=true
+[SMOKE-START-BUFFER] #07 B03 n=0 构造自检派生档数（前提守卫型·构造正确性·不计覆盖） measured=0 expect=0 ok=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5"]
+[SMOKE-START-BUFFER] #08 C01 n=1（仅被动档）普通局盾=1：被动来源独立存在 measured=1 expect=1 ok=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5"]
+[SMOKE-START-BUFFER] #09 C02 n=1 深渊局盾=2=1 被动+1 缓冲（叠加非覆盖；写成覆盖赋值即红） measured=2 expect=2 ok=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5", "relics_4", "themes_3", "bosses_2"]
+[SMOKE-START-BUFFER] #10 C03 n=4 深渊局盾=5：不重复计数、无全局钳 3（盾字段本无上限） measured=5 expect=5 ok=true
+[SMOKE-CODEX-BOON] applied: ["enemies_5", "relics_4", "themes_3", "bosses_2"]
+[SMOKE-START-BUFFER] #11 D01 加盾前后 rng.seed 逐字不变（分支内混进抽取即红） measured=777→777 expect=不变 ok=true
+[SMOKE-START-BUFFER] #12 D02 加盾前后 rng.state 逐字不变（只比 seed 会漏） measured=5881855690254942145→5881855690254942145 expect=不变 ok=true
+[SMOKE-START-BUFFER] #13 G01 满档 5 层逐层消耗·记账六次读数（走查守卫·不计覆盖） measured=0,1,2,3,4,5 expect=0,1,2,3,4,5 ok=true
+[SMOKE-START-BUFFER] #14 G02 首次消耗 toast 含「护盾抵挡」（只验标志·不计数值覆盖） measured=护盾抵挡了这次伤害（剩 4 层） expect=含「护盾抵挡」 ok=true
+[SMOKE-START-BUFFER] #15 H01 本批加盾块物理位于落地函数体内（静态门·不计覆盖） measured=block=6542 body=6524..6548 expect=block 落在 body 区间内 ok=true
+[SMOKE-START-BUFFER] done checked=15 declared=15 cfg_restored_bytes=176
+[SMOKE-S32-SHRINE] rate T1 ice ward=1.0000 wind=0.0958 | T2 heal=1.0000 ward=0.1386 | T3 ore=0.7519 ward=0.8370 greed=0.3278 | T4 wind=1.0000 power=0.0000 | T5 wind=1.0000 power=0.1291 | T8 heal=1.0000
+[SMOKE-S32-SHRINE] slot0 T1 ward=1681/1681 | down@slot1 T1=0 T2=0 T3=0
+[SMOKE-S32-SHRINE] #01 S1 ice pref命中率 measured=1.0000 expect=>=0.99 (1.0000) ok=true
+[SMOKE-S32-SHRINE] #02 S2 ice down压低未消失 measured=0.0958 expect=[0.05,0.20] (0.1077) ok=true
+[SMOKE-S32-SHRINE] #03 S3 toxic交叉 measured=heal=1.0000 ward=0.1386 expect=heal>=0.99 ward∈[0.05,0.20] ok=true
+[SMOKE-S32-SHRINE] #04 S4 vein双pref+down measured=ore=0.7519 ward=0.8370 greed=0.3278 expect=ore,ward>=0.70 greed∈[0.20,0.36] ok=true
+[SMOKE-S32-SHRINE] #05 S5 中性7卡∈[0.22,0.33] measured=[] expect=0 越界 ok=true
+[SMOKE-S32-SHRINE] #06 M1 首槽恒偏好卡 measured=1681/1681 expect=1681/1681 ok=true
+[SMOKE-S32-SHRINE] #07 M2 down不进#1 measured=0 expect=0（三靶合计） ok=true
+[SMOKE-S32-SHRINE] #08 M3 三卡两两不等 measured=0 expect=0（三靶合计重复组） ok=true
+[SMOKE-S32-SHRINE] #09 M4 vein首槽=两pref各约半 measured=nonpref=0 ore=840 ward=841/1681 expect=nonpref0 ore,ward∈[800,880] ok=true
+[SMOKE-S32-SHRINE] #10 M5 pressure首轮单向上行 measured=wind=1.0000 power=0.0000 expect=wind>=0.99 power=0 ok=true
+[SMOKE-S32-SHRINE] #11 M6 pressure第14层双向 measured=wind=1.0000 power=0.1291 #1=0 expect=wind>=0.99 power∈[0.05,0.20] #1=0 ok=true
+[SMOKE-S32-SHRINE] #12 M7 silent灾祸 purify唯一 measured=1.0000 expect=>=0.99 ok=true
+[SMOKE-S32-SHRINE] #13 M8 silent无灾祸=基线 measured=bad=0 purify=0 expect=bad=0 purify=0 ok=true
+[SMOKE-S32-SHRINE] #14 M9 vines down空≠只卖heal measured=heal=1.0000 distinct=10 expect=heal>=0.99 distinct=10 ok=true
+[SMOKE-S32-SHRINE] #15 D1 同key两次一致且互不全同 measured=bad=0 var_ok=true expect=bad=0 var_ok=true ok=true
+[SMOKE-S32-SHRINE] #16 D2 零rng消费 measured=seed 777->777 state -1650450696050232416->-1650450696050232416 expect=seed/state 恒定 ok=true
+[SMOKE-S32-SHRINE] #17 D3 零偏好=冻结基线 measured=(3,4)=[blood_relic,ore_upgrade,heal] (3,5)=[greed_pact,heal,ward_boon] (4,4)=[blood_relic,greed_pact,heal] (0,1)=[blood_relic,ore_upgrade,ward_boon] (-2,7)=[blood_relic,ore_upgrade,heal] (7,-3)=[ore_upgrade,ward_boon,heal] (1,1)=[heal,ward_boon,blood_relic] (20,20)=[ward_boon,ore_upgrade,greed_pact] expect=(3,4)=[blood_relic,ore_upgrade,heal] (3,5)=[greed_pact,heal,ward_boon] (4,4)=[blood_relic,greed_pact,heal] (0,1)=[blood_relic,ore_upgrade,ward_boon] (-2,7)=[blood_relic,ore_upgrade,heal] (7,-3)=[ore_upgrade,ward_boon,heal] (1,1)=[heal,ward_boon,blood_relic] (20,20)=[ward_boon,ore_upgrade,greed_pact] | f1=0 f2=0 ok=true
+[SMOKE-S32-SHRINE] #18 D4 hash#0逐字不动 measured=8/8 expect=8/8（pr.size=2） ok=true
+[SMOKE-S32-SHRINE] #19 P1 恒可解(9层×1681) measured=bad=0 n=15129 expect=bad=0 n=15129 ok=true
+[SMOKE-S32-SHRINE] done checked=19 declared=19
+[SMOKE] secret revealed at (0, -1) kind=secret
+[SMOKE] bombed secret wall dir=(0, -1) kind=secret
+[SMOKE] t=2.4 floor=1 room=(0,0) start state=cleared doors=3 kills=0 enemies=0
+[SMOKE-FACING8] done checked=21 declared=21 failed=0 a2_changes=0
+[SMOKE-NAV] room=(0, 0) player=(356.0, 130.0) -> door=(360.0, 12.0)
+[SMOKE] t=4.5 floor=1 room=(0,0) start state=cleared doors=3 kills=0 enemies=0
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE] use_door dir=(0, -1) from=(0, 0)
+[SMOKE-DOOR] room=(0, -1) dir=(0, 1) locked=false neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, -1) dir=(-1, 0) locked=false neighbor=true cleared=false
+[SMOKE] t=6.6 floor=1 room=(0,-1) secret state=cleared doors=2 kills=0 enemies=0
+[SMOKE-CAM] player=(217.0, 324.0) camera=(217.0, 324.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE] t=8.7 floor=1 room=(0,-1) secret state=cleared doors=2 kills=0 enemies=0
+[SMOKE] use_door dir=(-1, 0) from=(0, -1)
+[SMOKE-DOOR] room=(-1, -1) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(-1, -1) dir=(1, 0) locked=false neighbor=true cleared=true
+[SMOKE-NAV] room=(-1, -1) player=(508.0, 308.0) -> door=(360.0, 436.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE] t=10.7 floor=1 room=(-1,-1) treasure state=cleared doors=2 kills=0 enemies=0
+[SMOKE-NAV] room=(-1, -1) player=(388.0, 412.0) -> door=(360.0, 436.0)
+[SMOKE] use_door dir=(0, 1) from=(-1, -1)
+[SMOKE] cursed room entry: -1 hp
+[SMOKE] milestone: first_cursed
+[SMOKE-DOOR] room=(-1, 0) dir=(0, -1) locked=true neighbor=true cleared=true
+[SMOKE-DOOR] room=(-1, 0) dir=(1, 0) locked=true neighbor=true cleared=true
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE] t=12.8 floor=1 room=(-1,0) cursed state=combat doors=2 kills=0 enemies=0
+[SMOKE-CAM] player=(341.0, 41.0) camera=(341.0, 41.0)
+[SMOKE-STALL] player=(330.0, 25.0) room=(-1, 0) state=combat
+[SMOKE-STALL]   goblin hp=7.1 pos=(58.0, 24.0) dead=false
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=11.9
+[SMOKE] t=14.9 floor=1 room=(-1,0) cursed state=combat doors=2 kills=2 enemies=0
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=9.9
+[SMOKE-S43-AUDIO] gate entry=_process（idle 墙） source_line=603 idle_frame=1176 physics_frame=500 walk_ticks=365
+[SMOKE-S43-AUDIO] done checked=8 declared=8 failed=0 missing_hits=0 missing_keys={  } step_plays=18 walk_ticks=365 moving_ticks=458 hz_ceiling=3.00 hz_walk=2.96 hz_moving=2.36 cycle=0.3333s/20f gap=19—74 suppressed=0 vol_db=-9.0 time_scale=2.0 frame=1176 self_consistent=true
+[SMOKE] t=17.0 floor=1 room=(-1,0) cursed state=combat doors=2 kills=3 enemies=1
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=7.9
+[SMOKE] t=19.0 floor=1 room=(-1,0) cursed state=combat doors=2 kills=5 enemies=1
+[SMOKE-CAM] player=(149.0, 111.0) camera=(149.0, 111.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=5.9
+[SMOKE] t=21.1 floor=1 room=(-1,0) cursed state=combat doors=2 kills=7 enemies=1
+[SMOKE] secret revealed at (-2, 0) kind=super_secret
+[SMOKE] bombed secret wall dir=(-1, 0) kind=super_secret
+[SMOKE-NAV] room=(-1, 0) player=(158.0, 161.0) -> door=(12.0, 232.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=3.9
+[SMOKE] t=23.2 floor=1 room=(-1,0) cursed state=cleared doors=3 kills=8 enemies=0
+[SMOKE] use_door dir=(-1, 0) from=(-1, 0)
+[SMOKE] super_secret loot dropped: big chest + 2 relics + 12 diamond
+[SMOKE] milestone: first_super
+[SMOKE] entered super_secret room at (-2, 0)
+[SMOKE-DOOR] room=(-2, 0) dir=(1, 0) locked=false neighbor=true cleared=true
+[SMOKE] use_door dir=(1, 0) from=(-2, 0)
+[SMOKE-DOOR] room=(-1, 0) dir=(0, -1) locked=false neighbor=true cleared=true
+[SMOKE-DOOR] room=(-1, 0) dir=(-1, 0) locked=false neighbor=true cleared=true
+[SMOKE-DOOR] room=(-1, 0) dir=(1, 0) locked=false neighbor=true cleared=true
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=1.9
+[SMOKE] t=25.3 floor=1 room=(-1,0) cursed state=cleared doors=3 kills=8 enemies=0
+[SMOKE-CAM] player=(183.0, 225.0) camera=(183.0, 225.0)
+[SMOKE-NAV] room=(-1, 0) player=(183.0, 225.0) -> door=(692.0, 232.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE] t=27.4 floor=1 room=(-1,0) cursed state=cleared doors=3 kills=8 enemies=0
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE-NAV] room=(-1, 0) player=(503.0, 229.0) -> door=(692.0, 232.0)
+[SMOKE] t=29.5 floor=1 room=(-1,0) cursed state=cleared doors=3 kills=8 enemies=0
+[SMOKE-NAV] room=(-1, 0) player=(661.0, 232.0) -> door=(692.0, 232.0)
+[SMOKE] use_door dir=(1, 0) from=(-1, 0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE-DOOR] room=(0, 0) dir=(0, -1) locked=false neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, 0) dir=(0, 1) locked=false neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 0) dir=(-1, 0) locked=false neighbor=true cleared=true
+[SMOKE] t=31.6 floor=1 room=(0,0) start state=cleared doors=3 kills=8 enemies=0
+[SMOKE-CAM] player=(164.0, 277.0) camera=(164.0, 277.0)
+[SMOKE-NAV] room=(0, 0) player=(194.0, 301.0) -> door=(360.0, 436.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE] t=33.7 floor=1 room=(0,0) start state=cleared doors=3 kills=8 enemies=0
+[SMOKE-NAV] room=(0, 0) player=(317.0, 401.0) -> door=(360.0, 436.0)
+[SMOKE] use_door dir=(0, 1) from=(0, 0)
+[SMOKE-DOOR] room=(0, 1) dir=(0, -1) locked=true neighbor=true cleared=true
+[SMOKE-DOOR] room=(0, 1) dir=(0, 1) locked=true neighbor=true cleared=false
+[SMOKE-DOOR] room=(0, 1) dir=(1, 0) locked=true neighbor=true cleared=false
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=0.0
+[SMOKE] spawned ogre scale=1.50
+[SMOKE-STALL] player=(352.0, 55.0) room=(0, 1) state=combat
+[SMOKE-STALL]   ogre hp=104.8 pos=(522.0, 287.0) dead=false
+[SMOKE] t=35.8 floor=1 room=(0,1) elite state=combat doors=3 kills=8 enemies=1
+[SMOKE] spawned ogre scale=1.50
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=11.8
+[SMOKE] t=37.8 floor=1 room=(0,1) elite state=combat doors=3 kills=8 enemies=3
+[SMOKE-CAM] player=(425.0, 141.0) camera=(425.0, 141.0)
+[SMOKE-E] ogre hp=103 pos=(603.0, 374.0)
+[SMOKE-E] ogre hp=105 pos=(149.0, 179.0)
+[SMOKE-E] goblin hp=7 pos=(430.0, 309.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=9.8
+[SMOKE] t=39.9 floor=1 room=(0,1) elite state=combat doors=3 kills=10 enemies=3
+[SMOKE] spawned rusher [armored] scale=1.00
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=7.8
+[SMOKE] spawned goblin [death] scale=0.95
+[SMOKE] t=42.0 floor=1 room=(0,1) elite state=combat doors=3 kills=14 enemies=3
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=5.8
+[SMOKE] t=44.1 floor=1 room=(0,1) elite state=combat doors=3 kills=16 enemies=4
+[SMOKE-CAM] player=(523.0, 251.0) camera=(523.0, 251.0)
+[SMOKE-P] hp=7 mag=0 weapon=zhushan skill=3.8
+[SMOKE] level up -> Lv.2 choices
+WARNING: 11 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
