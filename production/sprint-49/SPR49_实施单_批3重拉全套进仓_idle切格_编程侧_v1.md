@@ -1,4 +1,4 @@
-# SPR49・实施单・批3 重拉全套进仓＋idle 切格修正（编程侧）・v1（主理人・12-17 §H454）
+# SPR49・实施单・批3 重拉全套进仓＋idle 切格修正（编程侧）・v1（主理人・12-17 §H454・§H458 终面重写）
 
 - 依据＝§H443–§H453 判收的重拉全套 **20 条**（5 家 × hurt／idle／run→walk／die）＋我亲读 `assets.gd:239-241` 发现的 **idle 槽未切格** 疑点。
 - 🔴 生效条件（⑭ 成对）：票面随电直达即具生效条件・**⛔ 未获电令不得动工**（令＝下一封电）。
@@ -8,11 +8,11 @@
 
 | 家 | hurt ←（256×64・4格） | idle ←（512×64・8格） | walk ← run（512×64・8格） | die ←（512×64・8格） |
 |---|---|---|---|---|
-| beholder | `9622f219` | `f02ce3d4` | `3fd331ef` | `f8d55cbb` |
+| beholder | `9622f219` | `f02ce3d4` | `b669b706` | `f7cac897` |
 | faerie | `e25b47d5` | `903fa7ce` | `74de46d4` | `1bd1bfc0` |
 | minotaur | `8f65e434` | `19b8bdec` | `defa382c` | `a10c63ff` |
 | ogre | `51a35300` | `fac990fc` | `d77005c0` | `cdc84191` |
-| slime | `471b21b6` | `b2ad9495` | `e5ab60dc` | `34c25865` |
+| slime | `bc542215` | `76c3aca5` | `a7b572eb` | `d3d6fb50` |
 
 - 源＝`_tools/spr49_art/ai_relift/out_*/` 下条带（**用 md5 逐枚锚定找件**·⛔ 靠目录名猜）；**锚定非 `_r2` 主目录件**（逐字节同的镜像对・⛔ 取到 `_r2` 目录被当事故）；目标＝同名覆盖 `resources/texture/monsters/<fam>_{hurt,idle,walk,die}.png`。
 - ⚠ **run→walk**：AI 线 `_strip_run` 映射到活盘 `<fam>_walk.png`（在册：out_w4 的 run＝活盘 walk md5 同）。

@@ -1,4 +1,4 @@
-# SPR49・八格帧表模板 v1（帧表窗・12-17・§H442・模板＋尺落盘・首件 ogre idle/run 已到件填表・候批）
+# SPR49・八格帧表模板 v1（帧表窗・12-17・§H442 批＋§H456 裁定落地・§七 批结果・§八 H456 执行记录＝offset 已刷＋九件定稿・beholder run 候件）
 
 - 令源＝§H442（12-17）：「①出 8 格帧表模板（idle 8fps／run 12.0 荐・替 8.0／die 24.0 保 1/3 s／hurt 保 4 格不动）＋机检口径（逐格 op 带、帧序、与 4 格现册同尺 cons 对照）；②首件 ogre idle+run 到件即填表报我（到件前先把模板与尺落盘）」——本件两件齐：模板＋尺先落，**同日美术窗 §H441 八格两件到件**（`_tools/spr49_art/ai_relift/out_f8_ogre_{idle,run}/`），已按 §四 填表出判卡。
 - 上游＝《SPR49_动作帧数扩容方案_v1》（B 7,614／md5-8 `9aa268c8`）档位表；D10 口径＝《SPR49_跨帧一致性阈值书面定义_v1》（B 5,152／md5-8 `d653bb2f`）§一／§二；判／报分界＝`SPR48_hurt_die档报而不判与段A诊断降级裁定_v1`（`5e63c2a5`）§二.4。设计实稿现面＝`2b31119d`（v1.1 红队勘定版・本窗动工时点为 `cf7f6155`・两面并记）。
@@ -85,7 +85,7 @@ row_id=1 ogre run8（ai-1・TRIAL46・源表 3744eaa7）
 
 ## 五・上报主理人（方向级与候批面・⛔ 本窗自裁）
 
-1. **现册 20 件 offset 系统性 x↔y 交换**（表报[dy,dx]・实测[dx,dy]・tight/opaque 全合 ⇒ 非测量转置）：驱动 v2 族字面坐实；量级 ≤5px；AI 线未接线＝无现网实害；**进仓前须改表或引擎侧按 [y,x] 消费并写明**——本窗只报不刷表。
+1. **现册 20 件 offset 系统性 x↔y 交换**（表报[dy,dx]・实测[dx,dy]・tight/opaque 全合 ⇒ 非测量转置）：驱动 v2 族字面坐实；量级 ≤5px；AI 线未接线＝无现网实害；**§H456③ 准修・已刷毕**（详 §八.1・进仓口径＝表已正为 [dx,dy]、引擎侧无需 [y,x] 特例）。
 2. **run8 双弱环同对（c6⇄c7）**：D10 余量 0.0005・沸腾余量 0.04pp・q8 ops 跳 +39.7%。过闸＝事实，**重出 q8 或照收**＝裁量归主理人。
 3. **八格 vs 正典体型漂移**（更瘦长直立・盔感更重）：身份四元件齐＝本窗判「同一造物」；跨代枪体型是否照收＝作者面（美术窗 §H441 同披）。
 4. **op 带提案**（§二.3）：各家首件 ×[0.80,1.25]＋全局卫生带兜底＝候批；批跑前不锁。
@@ -123,3 +123,38 @@ row_id=1 ogre run8（ai-1・TRIAL46・源表 3744eaa7）
 - 汇总：**过检 9／打回 1（beholder run）／总帧 80**。审计件＝`audit_<家>_<动>8.json`（ogre 两件面 `76ca77fa`／`175e27dc`）；美术窗源表原样机检红单＝`<家>_<动>_raw.json` 十件（形制缺项类红同 ogre）。
 - 八格 op 带实测（§二.3 提案数据）：idle 全局 [942,2502]・run [787,2474]——各家带宽差异大（beholder/slime 满格化显著）＝支持「按家锚定」而非全局带。
 - 现册 4 格对照（同尺 Δmin）：ogre idle +0.066・run −0.183・minotaur idle +0.004・run +0.043・faerie idle +0.133・run +0.037・beholder idle +0.016・**run −0.138**・slime idle +0.113・**run −0.046**＝八格总体不劣于现册、唯 beholder run 真回落。
+
+## 八・§H456 执行记录（12-17 深夜・裁定落地面）
+
+裁定照收：①beholder/run 重拍候件、②ogre/run 照收＋披露、③offset 准修表、④体型不另裁、⑤op 带按家＋卫生带、⑥沸腾只报。**本窗已办＝③＋九件定稿・①候件**。
+
+### 8.1 现册 20 件 offset 次序修正（③・已刷・只改表⛔ 碰生产）
+
+- 修复器＝`_tools/spr42_gemini_inbox/ailine/fix_offset_order_v1.py`（B 3,992／md5-8 `b2d8d12c`／sha256-8 `56aaaa7c`／LF98／CR0）。形制＝从像素独立重算质心 offset=[dx,dy]・逐帧安全断言（旧值∈{[dx,dy] 已正・[dy,dx] 待换}两者皆非⇒整件拒改）・正则跨行替换保留原空白形制＋匹配数断言＋回读断言＋行数断言。⚠ 初面 `c5e69975` 单行正则对 indent-4 多行形制零命中・被回读断言拦下・磁盘未动（断言生效＝设计面登记）。
+- **DRY-RUN 20/20 异常＝0・待换 62／已正 18（合计 80 帧）・APPLIED 20/20**。逐件已正数＝ogre idle2/run3・minotaur idle0/run0・beholder idle1/run1・slime idle0/run2・faerie idle1/run0（idle/run）＋hurt/die 同表（详台账 `canon_fix/`）。
+- 改动面自证＝`canon_fix/verify_only_offset_v1.py` 逐键语义 diff（备份 vs 现面）：**BAD=0・全部改动只落 frames[*].offset・键集无漂移・字节数逐件不变**。
+- 复检＝尺 `b99309f3`・审计十＋十件落 `canon_fix/post_H456/audit_<家>_<动>.json`：**idle/run 十件 EXIT=0（自报对账红全零）・hurt/die 十件残留＝已登记结构红**（fps=8.0∉{12.0}・hurt loop=true 应 false・loop_point 应 null）**＝另票面・⛔ 本窗未扩权改**（准改面只有 offset）。
+- 面账＝`canon_fix/pre_H456_faces.json`／`post_H456_faces.json`・原件备份 `canon_fix/pre_H456/`（20 件・纪律㊓）。改后正表面（md5-8）：ogre idle `b15ecab1`／run `1059b718`／hurt `66d4b103`／die `ae7b4e5a`・minotaur idle `5de8f287`／run `3b11e2fa`／hurt `51a93d71`／die `46dfcc09`・beholder idle `f33e55b5`／run `99aa972d`／hurt `fb79320b`／die `8398ce2a`・slime idle `1e3e6f03`／run `351a7fac`／hurt `f7e08f2b`／die `554365d4`・faerie idle `6c260f85`／run `43ba95fb`／hurt `af1bd3b9`／die `8a576d39`。
+- §五.1 状态更新＝「只报不刷」→ **已刷（③准）・现册表 offset 次序＝[dx,dy] 与 §一·18 钉死口径一致**。
+
+### 8.2 九件已收正表定稿面（续活二・⛔ 后续改动须新批）
+
+| 件（f8_pilot/） | B | md5-8 | sha256-8 | LF/CR |
+|---|---|---|---|---|
+| ogre_idle8_v1 | 5,089 | `6e53c45d` | `bf5e03df` | 304/0 |
+| ogre_run8_v1 | 5,073 | `2f0115f2` | `b9163690` | 304/0 |
+| minotaur_idle8_v1 | 5,143 | `8095d968` | `8ade781f` | 304/0 |
+| minotaur_run8_v1 | 5,122 | `f91503a0` | `73f99c59` | 304/0 |
+| faerie_idle8_v1 | 5,112 | `224a1b9e` | `18bdaf3a` | 304/0 |
+| faerie_run8_v1 | 5,101 | `1d186d25` | `6f2b31da` | 304/0 |
+| beholder_idle8_v1 | 5,128 | `d7cd1d8f` | `983c5ff0` | 304/0 |
+| slime_idle8_v1 | 5,087 | `03c69d04` | `e3809e7e` | 304/0 |
+| slime_run8_v1 | 5,079 | `f82f70be` | `2f3ba746` | 304/0 |
+
+＝§七 披报面现读复核逐字合（无漂移）・beholder_run8_v1 `860760de` 随 REJECTED 作废候重拍。
+
+### 8.3 候件与盘上异动登记（现读 12-17 深夜・⛔ 本窗擅填）
+
+- **beholder run 重拍件＝未到盘**：ai_relift 无 beholder 新目录（仅 `out_f8_beholder_run` 19:30＝已判 REJECTED 件・strip `3fd331ef` 面未变）。到件即目视→填表→判卡。
+- **美术窗已续产（本批令外）**：`out_f8b_slime_{idle,run}`（20:25・strip `b2ad9495`／`e5ab60dc`≠已收终面 `42b174c7`／`a87cc0dc`）＝slime 又出一版 b 替换・**无主理人令・本窗不填表只登记**；die 扩容批已见 `out_d8b_*`／`out_d8c_slime`／`out_d8d_slime` 等新目录＝候令续填（§七·1 口径不变）。
+
