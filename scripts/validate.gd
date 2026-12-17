@@ -2159,13 +2159,13 @@ func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
 ## ⛔ 复制 assets.gd 的路径拼接或判定串（在册教训：门槛串多处＝假绿）。
 const _DIE_IDS := ["goblin", "wraith", "orc", "imp", "skeleton", "plant", "dou_zhai",
 	"wolf", "mush", "flameskull", "vampire", "echo", "zombie", "ogre", "minotaur",
-	"beholder", "slime", "faerie"]  # 裁定①・影族无敌人 id・取常规池 echo（tex=shadow）・⛔ jing_tong（签名单位）・SPR48 批1＝12-17 §H416 裁追加 ogre／minotaur・批2＝§H418 裁追加 beholder／slime／faerie（三家消解型・⛔ _remains・走 body 档）
+	"beholder", "slime", "faerie", "knight"]  # 裁定①・影族无敌人 id・取常规池 echo（tex=shadow）・⛔ jing_tong（签名单位）・SPR48 批1＝12-17 §H416 裁追加 ogre／minotaur・批2＝§H418 裁追加 beholder／slime／faerie（三家消解型・⛔ _remains・走 body 档）・批3＝§H424 knight 进表（remains 档首家既件既表）
 # 波二补录 §二・zombie 条带已随补录票入架（P4 die 11→12／png 58→59）・本行走正例面・⛔ 再留负例语义
 # ＝负例面随波三另议（未入架家一律不进 _DIE_IDS）・本表恒空即是票 §二 5 的期望态・⛔ 为它新开判定分支
 const _DIE_FALLBACK_IDS := []
 const _NO_REMAIN_IDS := ["beholder", "slime", "faerie"]  # §H393 作者亲裁消解型・§H421 补票＝G2 缺位豁免名册・⛔ 窗自加名（改此表须主理人票）
-const _DIE_DECLARED := 18
-const _GS_DECLARED := 18
+const _DIE_DECLARED := 19
+const _GS_DECLARED := 19
 const _DIE_BEAT1 := 0.10
 const _DIE_BEAT2 := 0.30
 const _DIE_DEADLINE := 0.90
@@ -2600,8 +2600,8 @@ func _residue_leg() -> void:
 			bottom += 1
 	# 判据红项（新规⑳・缺一即 Dev.err＝[ERR] 行＝门红・⛔ 静默放行）・🔴 判定值一律沿用在册原样・⛔ 本趟动它（12-17 补票 §H416 之随动即在册裁定・批2 §H418 门 14→17 同口径）
 	var t_r2 := _res_tk("R2")
-	if not (m > 0 and m <= f and f <= 17 and m == f):
-		_res_red("R2 灰版枚数=%d 家数=%d 须满足 0<M≤F≤17 且 M==F（SPR48 批2 在册 17 家＝12-17 §H418 裁）・⛔ 拿 _DIE_IDS.size()=18 当分母" % [m, f])
+	if not (m > 0 and m <= f and f <= 18 and m == f):
+		_res_red("R2 灰版枚数=%d 家数=%d 须满足 0<M≤F≤18 且 M==F（SPR48 批3 在册 18 家＝12-17 §H424 裁・基准仍 §H418 修复后两腿）・⛔ 拿 _DIE_IDS.size()=19 当分母" % [m, f])
 	if mats != 0:
 		_res_red("R2 材质=%d 须=0（V3・⛔ 逐实例材质）" % mats)
 	_res_arm("⑦R2 聚合与材质", _res_tk("R2") - t_r2, "灰版枚=%d 家数=%d 材质=%d" % [m, f, mats])
