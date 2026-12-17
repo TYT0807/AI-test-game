@@ -2214,7 +2214,10 @@ func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
 		failed += 1
 	# ── ⑦ DUP＝条带内**重复帧**门（进仓票 §三・12-16 11:5x 现读坐实「cell 腿只报枚／格径／格数・没有一条扫同带两格全等」）──
 	#    像素源＝`get_image()`（与 GRAY 行同口径・现册 `process/fix_alpha_border=true` ⇒ 导入像≠磁盘像）・比对面＝**全对枚举**（⛔ 只扫 8 对＝美术窗那把尺漏报 f2≡f6 的根因）
-	#    判＝**相邻（含末格→首格回环）全等对须=0**（硬门）・**非相邻全等对只报不红**、但 **>=2 对即红**＝"4 格圈复制成 8 格"的形状
+	#    判＝**相邻全等对须=0**（硬门）・**非相邻全等对只报不红**、但 **>=2 对即红**＝"4 格圈复制成 8 格"的形状
+	#    🔴 §H446＝回环对（f0⇄末格）**仅该带 get_animation_loop()==true 才算相邻**・非循环带的该对落 non＝
+	#      非循环不回环（末格之后是回落 walk／播完即止・该对永不连续播放）・⛔ 拿非循环带首末同帧判红
+	#      （先例 §H417 R7／§H421 G2＝在册口径随动・非放宽凑绿；美术侧 ⑧ 尺只列 f0⇄f1…f6⇄f7 无回环对＝两把尺判域差的根）
 	#    ⚠ idle 带例外＝§二.5 已裁 `f0≡f4／f1≡f5` 字节级同**合法**・⛔ 因此判红 ⇒ idle 的非相邻计数**恒只报**・其红臂只由相邻构成
 	var dup_bad: Array = []
 	var dup_rows := 0
@@ -2232,12 +2235,15 @@ func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
 					chunks.append(img2.get_region(Rect2i(i2 * c2, 0, c2, hgt2)).get_data())
 			var adj := 0
 			var non := 0
+			# §H446＝该带循环位现读（与 SMOKE-HURT :1869 同款读法）・未注册带落 true＝维持旧硬门口径（保守）・⛔ 写死 loop／⛔ 抄别家
+			var sf2: SpriteFrames = Assets.monster_frames(fam2)
+			var lp2 := bool(sf2.get_animation_loop(String(band2))) if (sf2 != null and sf2.has_animation(String(band2))) else true
 			var listed := ""
 			for a in n2:
 				for b in range(a + 1, n2):
 					if chunks[a] == chunks[b]:
 						listed += ("、" if listed != "" else "") + "f%d≡f%d" % [a, b]
-						if b - a == 1 or (a == 0 and b == n2 - 1):
+						if b - a == 1 or (a == 0 and b == n2 - 1 and lp2):
 							adj += 1
 						else:
 							non += 1
