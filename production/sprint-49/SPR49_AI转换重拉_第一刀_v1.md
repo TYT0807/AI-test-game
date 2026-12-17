@@ -168,3 +168,42 @@ R2＝双趟 11 文件逐字节 diffs=0・stdout 全同（`logs/v3_run1/2.txt`）
 - diff%>100 披露（§H445② 口径＝收）：faerie/run q5⇄q6=123.11（R7 同对）・minotaur/run q6⇄q7=101.83（换板新增对・目视步伐自然）。beholder/slime 四件维持 R7 判收件不回改。
 - die 8 格开排（§H445③）：四 prompt 落盘・新件账 s49ai_die8 四枪 TRIAL58–61 在飞・到件逐族 diag 先出先报。ogre die 8 格不在四族序内＝候裁。
 - 脚本面：v4 `8792983f`・docs v2 `dbd314ac`・diag8 `b64bcc51`・reg `1b30a558`。
+
+
+## §十四 R9・die 8 格五件到件（§H447⑥ 到件即报・2026-12-17）
+- §H447 落地：v7 `9079fa6b` 收讫（76→76・⛔另立新槽）・R8 四件终版・die fps 24.0/loop=false 照批・ogre 补枪 TRIAL62 五家齐・minotaur run 101.83 收＋披露。
+- die 五件（out_d8_<fam>_die・R2 diffs=0・halo/触边全 0・廓 1.00×8）：
+
+  | 件 | 帧表 | 条带 | 板 | raw | 要点 |
+  |---|---|---|---|---|---|
+  | faerie/die | 7,594 `0770d49f` | 19,426 `9d67b92a` | 402,211 `f4cc6591` | TRIAL58 `ded81881` | 🔴尾段崩相 q8 op=50・拟 v2 补枪候裁 |
+  | beholder/die | 7,608 `5083a50c` | 36,726 `f8d55cbb` | 574,272 `c42db928` | TRIAL59 `c846b225` | 128.24/115.56 收＋披露・q8 薄弧候裁 |
+  | slime/die | 7,557 `5b6c88dd` | 12,893 `17222503` | 279,116 `1b69db3c` | TRIAL60 `97cde928` | 全对≤77.49・躯青吸附雾灰＝青墨渡提案候裁 |
+  | minotaur/die | 7,585 `0eb2ff6b` | 23,672 `9aec6515` | 513,013 `2f401f55` | TRIAL61 `9f8a16bf` | 100.27・链内体型跳・raw q8 血洼破锁 |
+  | ogre/die | 7,540 `630bae6d` | 27,967 `cdc84191` | 564,038 `2c186c43` | TRIAL62 `efeee4a5` | 全对≤87.73 带内＝最干净 |
+- 三候裁：faerie v2 补枪（beholder 同病是否一并）・slime 板换槽 雾灰→青墨渡（批后只重跑链⛔新枪）・die 五件整体判收。
+- 脚本终面：v4 `650318ad`・diag8 `ebcf8d74`・docs v2 `f3581db9`。
+
+
+## §十五 R10・§H449 三裁落地＝die 五件全判收（2026-12-17）
+- v2 补枪两件（s49ai_die8 用 7/12 余 5）：TRIAL63 faerie `db4faceb`・TRIAL64 minotaur `cff8d916`——尾相位钉生效 q7/q8 残弧＋散屑可读・minotaur 体型统一血洼消除・diag faerie 🔴=10（raw 洋红链杀净）/minotaur 🔴=0・R2 diffs=0。两件判卡＝ACCEPTED（faerie q2⇄q3=112.18・q6⇄q7=187.27 照 §H445② 收＋披露）。
+- slime 换槽重跑（零新枪）：雾灰→青墨渡 吃 6,447px 躯色归蓝・全对 ≤79.97・目视同一造物。披露候裁：全池最近槽实为青墨深 #2F3D56 dE15.6（前电「青墨渡 dE15.6」系标签误记）・再进一步与否候裁。
+- die 五件齐判收：beholder/ogre（v1）・faerie/minotaur（v2）・slime（换槽）。帧表面：faerie `60754a76`・beholder `5083a50c`・slime `18145798`・minotaur `67f92aeb`・ogre `630bae6d`（全 row_id=3・fps 24.0・loop=false）。
+- 事故自报：`cat -A` 裸密钥泄漏一次（未入电文/台账・建议轮换）・发枪账「7→9」误记改 7/12。
+- 脚本终面：v4 `6d7bb287`・diag8 `642387ed`・docs v2 `2152820e`。候主理人进仓/接线票（另批）。
+
+
+## §十六 R11・§H451 落地＝slime 躯中青定档・die 五件终版（2026-12-17）
+- 青墨深中档目视仍偏紫石板蓝（R2 diffs=0・全对 ≤77.92・🔴=0）→ §H451 条件后备触发：躯中青 #0D3C48 照 §H433 程序入册・v7 76→77 新面 `9d4d86e2`（TRIAL60 现测 27.9%・8/8 格・骨干 GREY dE20 不可表达）。
+- 躯中青终板（out_d8d_slime_die）：R2 diffs=0・躯中青 7,361px・全对 ≤76.9・🔴=0・目视青绿立住＝ACCEPTED 终版。帧表 7,653 `c93d9df1`・板 `f9783e30`（青墨深中档板 `559b6a5b` 留档）。
+- die 五件定档：beholder/ogre（v1）・faerie/minotaur（v2）・slime（躯中青板）＝40 帧全判收・row_id=3・fps 24.0・loop=false。候 S49 批3 进仓/接线票（另批）。
+- ⚠ 上报线头：slime idle/run 终版件同板吃雾灰（3,820/3,760px）＝同款褐化嫌疑・是否零新枪随躯中青板重跑候裁（本窗不动已判收件）。
+- 脚本终面：v4 `b16f8508`・diag8 `7b9b6f8a`・docs v2 `dc263dfe`・reg `66e9e4a7`。
+
+
+## §十七 R12・§H452 slime idle/run 躯中青板重跑定档（2026-12-17）
+- §H452 裁：die 终版判收（条带 `34c25865`・5/5 定档）・准 idle/run 零新枪同链重跑（躯中青板・raw 不动・替换 `42b174c7`／`a87cc0dc`）。
+- idle（out_f8b_slime_idle）：R2 diffs=0・躯中青 7,901px・雾灰 0・全对 ≤89.53（旧件 101.48 → 全入带）・🔴=0・目视青绿立住 → ACCEPTED。帧表 7,560 `d0a228b0`・条带 `b2ad9495`。
+- run（out_f8b_slime_run）：R2 diffs=0・躯中青 4,566px・雾灰 0・q6⇄q7=114.75／q7⇄q8=105.06 收＋披露（旧件同位）・🔴=1＝raw 旧病格6 紫（R7 已披露）→ ACCEPTED。帧表 7,607 `1759a6ce`・条带 `e5ab60dc`。
+- slime 全线（hurt 4 格＋idle/run/die 8 格）躯色统一＝躯青族；候主理人 S49 批3 进仓/接线票（另批・本窗不接线）。
+- 脚本面：v4 `07c8e9b8`（披露行）・diag8 `7b9b6f8a`・docs `dc263dfe`。

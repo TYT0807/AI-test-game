@@ -18,7 +18,9 @@
 - 🔴 **offset 次序钉死＝[dx, dy]＝质心−锚（round-half-up）**。现册 20 件源表系统性写成 **[dy, dx]**（驱动 v2:197／v2.2:248／v2.3:250 字面 `[hy - cell//2, hx - cell//2]`・波 B 制表同形）——本窗复算全中（详 §五.1）。八格新表由本窗填表器产出、次序已正。
 - die 8 格 JSON 骨架＝hurt 参数表 §四 knight 模板同形，改 `fps:24.0`／`frames` 8 条／`d10.pairs` 邻接 7 对 ⛔ 接缝・末对（c6⇄c7）附报 `in_min:false`。
 
-## 二・机检尺（`_tools/spr42_gemini_inbox/ailine/check_frame_table_cells_v1.py`・B 10,072／md5-8 `35f24e6d`／sha256-8 `642c706a`／LF199／CR0）
+## 二・机检尺（`_tools/spr42_gemini_inbox/ailine/check_frame_table_cells_v1.py`・现面 B 10,541／md5-8 `b99309f3`／sha256-8 `445ef6ca`／LF206／CR0）
+
+> 🔴 12-17 §H448 批前改面（取数方法自裁面）：初面 `35f24e6d` 两处补强——①判定道 D10 FAIL 由「只显」升为**红**（exit 2）；②逐对沸腾 `boil_pct_later` 入 pairs 与 `boil_max_pct` 入摘要＝**只报不判**（35% 线在 AI 线过报・见 §五.8）。初面件照旧在册不覆（纪律㊓）。
 
 六道闸＋两纪律・全量从像素重算、⛔ 信表自报：
 
@@ -67,7 +69,7 @@ row_id=0 ogre idle8（ai-1・TRIAL47・源表 5b1f16da）
       肩甲/腹补/红兜裆/红冠四元件齐・呼吸起伏可读）；对正典 4 格体型更瘦长（美术窗已披「另一代枪」）
 实测 opaque_px=[1831,1672,1574,1694,1716,1659,1652,1682] 密度全≥0.25 帧间改动≤12.1%
       D10 min=0.7878（8 对含接缝 0.8796）mean=0.8687・档=judge(0.55)
-判定: ACCEPTED（机检过闸・正表=ailine_frame_table_ogre_idle8_v1.json B 5,055／md5-8 40baf15d／sha256-8 40eb1a80／LF299／CR0）
+判定: ACCEPTED（机检过闸・正表=ailine_frame_table_ogre_idle8_v1.json B 5,089／md5-8 6e53c45d・§H448 含 boil 字段重出・初面 40baf15d 作废见 §七）
 ```
 ```
 row_id=1 ogre run8（ai-1・TRIAL46・源表 3744eaa7）
@@ -77,7 +79,7 @@ row_id=1 ogre run8（ai-1・TRIAL46・源表 3744eaa7）
       D10 min=0.6105（c6⇄c7・接缝 0.7781）mean=0.7270・档=judge(0.61)→贴线过（余量 0.0005）
       沸腾尺 c6⇄c7 改动 34.96%＝贴 35% 红线过（ops 1292→1805 ＋39.7%）
 判定: ACCEPTED（机检过闸・双弱环同对・是否重出 q8 候主理人裁・
-      正表=ailine_frame_table_ogre_run8_v1.json B 5,035／md5-8 34604c22／sha256-8 acae55ac／LF299／CR0）
+      正表=ailine_frame_table_ogre_run8_v1.json B 5,073／md5-8 2f0115f2・§H448 重出・初面 34604c22 作废见 §七）
 ```
 汇总：**本批过检 2 张／打回 0 张／总帧数 16**。审计件＝`f8_pilot/audit_idle8.json`（`bced011e`）／`audit_run8.json`（`ff06fc6e`）；对美术窗源表原样的机检红单＝`f8_pilot/ogre_{idle,run}_raw.json`（`bd985f7d`／`db50ae63`）。
 
@@ -90,10 +92,34 @@ row_id=1 ogre run8（ai-1・TRIAL46・源表 3744eaa7）
 5. **「同尺 cons」口径**（§二末）：本窗按 AI 线尺落地；若原意＝程序化 best-offset cons 形制请另裁。
 6. 美术窗源表形制违例清单（已由本窗正表补齐・源件 ⛔ 改）：无 ptu/anchor_px/cell_no/tight/offset/pivot/d10・`line`＝自由文本・loop_point 缺省（应 {0,7}）。
 7. v7 色板面自相矛盾附报（美术窗 §H441 文内 57,105／`28012a07` vs 其表 provenance 59,639／`9d044a47`）＝事实登记、色数不属本尺射程。
+8. **沸腾尺标定候裁（§H448 批新增）**：35% 线为程序化线 32px 口径——同式量已判收现册 20 件＝**11/20 超线**（die/hurt 消解与冲击帧天生高幅、slime idle/run 亦 47–56%）；八格新件 5/10 超线但目视皆连贯同体。判「尺过报」非「件沸腾」（规矩①尺眼冲突以眼为准）⇒ 本批沸腾**只报不判**；AI 线独立标定（分动作档或以「轮廓重随机」形态判）另票候裁。
 
 ## 六・复现与面号
 
-- 尺＝§二首行面；填表器＝`fill_frame_table_v1.py`（B 5,063／md5-8 `c2816133`／sha256-8 `fe199ab1`／LF115／CR0・从零写＝纪律㉑・与尺互为独立实现＝双实现互证）。
+- 尺＝§二首行面（现面 `b99309f3`）；填表器＝`fill_frame_table_v1.py`（现面 B 5,209／md5-8 `9575a158`／sha256-8 `1c319e86`／LF118／CR0・初面 `c2816133`・从零写＝纪律㉑・与尺互为独立实现＝双实现互证）。
 - 首件复现：`python check_frame_table_cells_v1.py --table f8_pilot/ailine_frame_table_ogre_idle8_v1.json --src ../../spr49_art/ai_relift/out_f8_ogre_idle/cells --pattern "ogre_idle_q%d_64.png" --cells 8 --anim idle --family ogre`（run 同形・EXIT=0＝全闸过）。
 - 到件面复核（本窗现读＝美术窗声称逐字合）：idle 条带 30,122／`fac990fc`・板 574,013／`6d55bd8b`・源表 7,454／`5b1f16da`；run 条带 26,472／`d77005c0`・板 519,731／`1b3c05b4`・源表 7,441／`3744eaa7`。prov 件＝`de00a46b`／`4d8290ec`。
 - 本件为新文件：写前 `production/sprint-49/` 现读 12 枚无撞名；⛔ resources／scripts／scene／D:\大纲 写入・⛔ commit／push・⛔ 覆写旧件・⛔ 改美术窗源表与 v25 现册。
+
+## 七・§H448 批结果（五家 idle/run 八格填表＋机检・12-17 晚）
+
+- 批令＝模板 `dee5e0d4` 收讫・批（idle 8.0／run 12.0／die 24.0／hurt 保 4）；判收终面十条本窗现读**逐字合**（faerie／minotaur 终面在 `out_f8b_*`＝b 批替换首批・首批 `b546b922`／`fe737009`／`0f7d73f2`／`aa2f79e3` 不再引用）。die 八格五家已在盘（`out_d8_*`・beholder `f8d55cbb`／ogre `cdc84191` 合电文）＝**候令续填**。
+- 目视六板（先目视后下尺）：走偏＝否×6・同一造物＝是×6；附报＝各板中排 raw 与下排归一体型不一（raw 瘦长・归一敦实近正典）＝板面排布现象・判定以 cells/ 件为准。
+- 正表十件（`_tools/spr42_gemini_inbox/ailine/f8_pilot/`・全 R2 双跑逐字节同・审计＝尺 `b99309f3`）：
+
+| 家・动 | 正表 md5-8 | D10 min（档/道） | 沸腾max | ops 带 | 判定 |
+|---|---|---|---|---|---|
+| ogre・idle | `6e53c45d` | **0.7878**（0.55・判） | 12.1% | [1574,1831] | ACCEPTED |
+| ogre・run | `2f0115f2` | **0.6105**（0.61・判） | 35.0% | [1292,1805] | ACCEPTED（贴线双弱环・重出 q8 候裁） |
+| minotaur・idle | `8095d968` | **0.7228**（0.55・判） | 21.1% | [1255,1546] | ACCEPTED |
+| minotaur・run | `f91503a0` | 0.6264（0.61・报） | 27.7% | [1261,1512] | ACCEPTED |
+| faerie・idle | `224a1b9e` | 0.6272（0.55・报） | 31.2% | [942,1216] | ACCEPTED |
+| faerie・run | `1d186d25` | 0.4537（0.61・报） | 45.2% | [1006,1348] | ACCEPTED（报值・较现册 +0.037 仍远低于参考线） |
+| beholder・idle | `d7cd1d8f` | 0.5581（0.55・报） | 42.9% | [1467,2502] | ACCEPTED（ops 跳 c0→c1 +69% 附报） |
+| **beholder・run** | `860760de` | **0.5423＜0.61 判道红** | 45.3% | [1264,2474] | **REJECTED（D10 判定道 FAIL・较现册 −0.138・打回段1 重拍）** |
+| slime・idle | `03c69d04` | 0.6012（0.55・报） | 39.2% | [1136,2205] | ACCEPTED |
+| slime・run | `f82f70be` | 0.3181（0.61・报） | 66.5% | [787,2018] | ACCEPTED（**双附报最弱**：min 低于现册 −0.046・c3⇄c4 ops 787→2018） |
+
+- 汇总：**过检 9／打回 1（beholder run）／总帧 80**。审计件＝`audit_<家>_<动>8.json`（ogre 两件面 `76ca77fa`／`175e27dc`）；美术窗源表原样机检红单＝`<家>_<动>_raw.json` 十件（形制缺项类红同 ogre）。
+- 八格 op 带实测（§二.3 提案数据）：idle 全局 [942,2502]・run [787,2474]——各家带宽差异大（beholder/slime 满格化显著）＝支持「按家锚定」而非全局带。
+- 现册 4 格对照（同尺 Δmin）：ogre idle +0.066・run −0.183・minotaur idle +0.004・run +0.043・faerie idle +0.133・run +0.037・beholder idle +0.016・**run −0.138**・slime idle +0.113・**run −0.046**＝八格总体不劣于现册、唯 beholder run 真回落。
