@@ -261,6 +261,9 @@ func _ready() -> void:
 	# SPR48・贴图约定装配探针（只读腿）・独立开关 SMOKE_ATTACH=1・⛔ 挂 _smoke：关主烟测时本腿须能单跑，否则＝静默无覆盖坑
 	if OS.get_environment("SMOKE_ATTACH") != "":
 		Validate.attach_probe()
+	# SPR49・hurt 段注册自证腿（只读）・独立开关 SMOKE_HURT=1・§H427 实施票 §四・⛔ 挂 SMOKE_ATTACH（关装配探针时本腿须能单跑）
+	if OS.get_environment("SMOKE_HURT") != "":
+		Validate.hurt_probe()
 
 	# 坑 7 回归：面板查一个不存在的图标 key，必须走 xicon 白图回退而不是直接查表抛错
 	if _smoke and OS.get_environment("SMOKE_RG7") != "":

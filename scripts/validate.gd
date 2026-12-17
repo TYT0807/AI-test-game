@@ -1511,6 +1511,7 @@ const _AT_SUFFIX_WALK := "_walk.png"
 const _AT_SUFFIX_IDLE := "_idle.png"
 const _AT_SUFFIX_DIE := "_die.png"
 const _AT_SUFFIX_REMAINS := "_remains.png"   # 门形补票 改点一（裁 C）・与三枚同族同段・分类链第四支的键
+const _AT_SUFFIX_HURT := "_hurt.png"       # SPR49 §H427 改点二・与四枚同族同段・分类链第五支的键（hurt＝素材属性・⛔ 复用 `_DIE_IDS` 名单）
 const _AT_PROBE_NAMES := ["contact", "direct", "fan"]
 const _AT_DECLARED := 10        # 9＋**P4r remains 正面门 1**（门形补票 改点一・自校验臂仍不计数）
 
@@ -1550,6 +1551,7 @@ func attach_probe() -> void:
 	var idle_pngs: Array = []
 	var die_pngs: Array = []
 	var remains_pngs: Array = []
+	var hurt_pngs: Array = []
 	for s in pngs:
 		if s.ends_with(_AT_SUFFIX_WALK):
 			walk_pngs.append(s)
@@ -1559,6 +1561,8 @@ func attach_probe() -> void:
 			die_pngs.append(s)
 		elif s.ends_with(_AT_SUFFIX_REMAINS):
 			remains_pngs.append(s)   # 🔴 改点一＝第四类・⛔ 落进 base_pngs（那条 else 支把 remains 当基帧＝P4b 红源）
+		elif s.ends_with(_AT_SUFFIX_HURT):
+			hurt_pngs.append(s)   # 🔴 SPR49 改点二＝第五类・同一个坑不踩第二次（hurt 条带落进 else＝被当基帧＝P4b 红源）
 		else:
 			base_pngs.append(s)
 
@@ -1630,6 +1634,12 @@ func attach_probe() -> void:
 			p4_orphans.append("%s die 无同名基帧" % d4)
 		if not names.has(d4):
 			p4_orphans.append("%s die 名不在 MONSTER_NAMES" % d4)
+	for s in hurt_pngs:   # SPR49 改点二・照 die 支双查（同名基帧在盘＋名在册）・票 §四「orphans=0 须持」
+		var h4 := String(s).trim_suffix(_AT_SUFFIX_HURT)
+		if not base_set.has(h4):
+			p4_orphans.append("%s hurt 无同名基帧" % h4)
+		if not names.has(h4):
+			p4_orphans.append("%s hurt 名不在 MONSTER_NAMES" % h4)
 	checked += 1
 	if not Dev.check(p4_orphans.is_empty(), "attach",
 			"P4a 附件孤儿（条带／idle 件缺同名基帧）：%s" % " | ".join(p4_orphans)):
@@ -1666,8 +1676,8 @@ func attach_probe() -> void:
 			"P4r remains 正面门红=%d（盘上remains=%d 枚・配OK=%d・缺项=%s）・尺＝逐枚须『名在册＋该家 REMAIN 行判=OK』・⛔ 拿总数减一减顶替配OK" % [
 				p4r_bad.size(), remains_pngs.size(), p4r_ok, ", ".join(p4r_bad)]):
 		failed += 1
-	print("[SMOKE-ATTACH] P4 png=%d base=%d walk=%d idle=%d die=%d orphans=%d 不在名单的基帧=%s remains=%d 配OK=%d" % [
-		pngs.size(), base_pngs.size(), walk_pngs.size(), idle_pngs.size(), die_pngs.size(), p4_orphans.size(),
+	print("[SMOKE-ATTACH] P4 png=%d base=%d walk=%d idle=%d die=%d hurt=%d orphans=%d 不在名单的基帧=%s remains=%d 配OK=%d" % [
+		pngs.size(), base_pngs.size(), walk_pngs.size(), idle_pngs.size(), die_pngs.size(), hurt_pngs.size(), p4_orphans.size(),
 		"(无)" if p4_extra.is_empty() else ", ".join(p4_extra), remains_pngs.size(), p4r_ok])
 
 	# ── P5・运行期实测：逐 ENEMIES id 走生产派发器 _frames_for（零逻辑复制）──────────
@@ -1785,6 +1795,117 @@ func attach_probe() -> void:
 	Dev.check(checked == _AT_DECLARED, "attach", "自校验失败: checked(%d) != declared(%d)" % [checked, _AT_DECLARED])
 	print("[SMOKE-ATTACH] done checked=%d declared=%d failed=%d png=%d ids=%d" % [
 		checked, _AT_DECLARED, failed, pngs.size(), ids.size()])
+
+
+# ══ SPR49・hurt 段**注册自证腿**（只读・独立开关 SMOKE_HURT）・票 §H427 实施单 §四・实稿 §二.5／§二.7 ══════════
+# 🔴 分母＝`res://resources/` 面 DirAccess **递归现读** `*_hurt.png`・⛔ 写死家数／家名・⛔ 按「_」切家名（skeleton_king 假阴性案在册）
+# 🔴 ⛔ 复用 `_DIE_IDS`／`_NO_REMAIN_IDS`＝hurt 是**素材属性**不是死亡属性（实稿 §二.7・两套名单混用＝代码里第三份名册）
+# 🔴 两条枚举路各自现读导出 checked／declared（⛔ 写死常量）：甲＝盘上递归分母 × 四断言・乙＝运行时 `_monster_attach` 可加载面
+#   ⇒ 两枚不等＝盘上有件而装配面取不到（典型＝png 落盘却 ⛔ 走 `--import`・边车缺）・⛔ 当判过
+# 🔴 无件家逐家断言 `has_animation("hurt")==false`＝实稿 §二.5「不注册」硬条款唯一的可观测面・⛔ 拿「不适用」跳过冒充绿
+# 零 rng 消费・零新持久状态：计数全为函数内局部量（⛔ Validate 上留字段＝与历轮探针窗口态互扰）・⛔ 走 `_res_red`（那本账属留痕腿 17 臂）
+func hurt_probe() -> void:
+	var checked := 0
+	var failed := 0
+	var names: Array = Assets.MONSTER_NAMES
+	var stack: Array = ["res://resources/"]
+	var seen := {}
+	var denom: Array = []
+	while not stack.is_empty():
+		var dpath: String = stack.pop_back()
+		if seen.has(dpath):
+			continue
+		seen[dpath] = true
+		var da := DirAccess.open(dpath)
+		if da == null:
+			Dev.err("hurt", "盘枚举腿打不开 " + dpath + "・分母无从现读・整条探针未跑・⛔ 拿未执行当通过")
+			print("[SMOKE-HURT] UNEXECUTED|分母面=" + dpath + " 不可读・⛔ 记 PASS")
+			return
+		for sub in da.get_directories():
+			stack.append(dpath + String(sub) + "/")
+		for f in da.get_files():
+			if String(f).ends_with(_AT_SUFFIX_HURT):
+				denom.append(dpath + String(f))
+	denom.sort()
+	# ── 枚举路甲・盘上分母家（家名＝**件名**去后缀・⛔ 按「_」切）──────────────────────
+	var judged: Array = []
+	var stray: Array = []
+	for p in denom:
+		var stem := String(p).get_file().trim_suffix(_AT_SUFFIX_HURT)
+		if not names.has(stem):
+			stray.append(stem)
+		judged.append({"stem": stem, "path": String(p)})
+	if not stray.is_empty():
+		print("[SMOKE-HURT] 不在册的分母家=%s・⛔ 当判过（隐形件＝零装载点或错名・同 [SMOKE-ATTACH] P4b 纪律）" % ", ".join(stray))
+	# ── 枚举路乙・运行时装配面可加载枚（与甲路互不相通＝两把独立尺）─────────────────────
+	var api_ok := 0
+	for n in names:
+		if Assets.call("_monster_attach", String(n), "hurt") != null:
+			api_ok += 1
+	var na: Array = []
+	for n in names:
+		var hit := false
+		for j in judged:
+			if String(j["stem"]) == String(n):
+				hit = true
+		if not hit:
+			na.append(String(n))
+	var fams: Array = []
+	for j in judged:
+		fams.append(String(j["stem"]))
+	print("[SMOKE-HURT] 分母自陈|依据面=res://resources/（DirAccess 递归现读・⛔ 写死家名／家数）・盘上枚=%d・盘上家=%s・运行时可加载枚=%d・无件家枚=%d・在册枚=%d・⛔ 名单复用＝死亡／残尸那两套在册名单（hurt＝素材属性・实稿 §二.7）" % [
+		judged.size(), "(无)" if judged.is_empty() else ", ".join(fams), api_ok, na.size(), names.size()])
+	for j in judged:
+		var stem2 := String(j["stem"])
+		var sf: SpriteFrames = Assets.monster_frames(stem2)
+		var src: Texture2D = Assets.call("_monster_attach", stem2, "hurt")
+		var cell := int(Assets.call("strip_cell", src))
+		var disk_cells := 0
+		if src != null and cell > 0:
+			disk_cells = int(src.get_width()) / cell
+		var reg := sf != null and sf.has_animation("hurt")
+		var frames := int(sf.get_frame_count("hurt")) if reg else 0
+		var fps := float(sf.get_animation_speed("hurt")) if reg else 0.0
+		var loop := bool(sf.get_animation_loop("hurt")) if reg else true
+		var fps_want := float(frames) * Assets.MONSTER_DIE_CELLS_PER_SECOND
+		var c1 := Dev.check(reg, "hurt", "%s＝盘上有 hurt 条带而装配面未注册 hurt 槽・⛔ 拿未注册当通过" % stem2)
+		var c2 := Dev.check(reg and cell > 0 and frames == disk_cells, "hurt",
+				"%s＝注册帧数≠盘上格数（帧=%d・格=%d・格径=%d）・尺＝strip_cell() 现读**该家自己**的 hurt 件・⛔ 写死 4・⛔ 拿别家格数顶" % [stem2, frames, disk_cells, cell])
+		var c3 := Dev.check(reg and absf(fps - fps_want) <= 0.001, "hurt",
+				"%s＝fps≠格数×MONSTER_DIE_CELLS_PER_SECOND（fps=%.1f・须=%.1f）・⛔ 美术自报 fps（实稿 §二.5）" % [stem2, fps, fps_want])
+		var c4 := Dev.check(reg and not loop, "hurt",
+				"%s＝hurt 段在循环＝受击动画永不停（须非循环・播完回原轨）・实稿 §二.5" % stem2)
+		# 🔴 §H3 第五断言＝该家 hurt 格径 == 该家 walk 格径（两把皆 strip_cell 现读・⛔ 写死 64・⛔ 拿别家格径顶）
+		var wk: Texture2D = Assets.call("_monster_attach", stem2, "walk")
+		var wcell := int(Assets.call("strip_cell", wk))
+		var c5 := Dev.check(reg and cell > 0 and wcell > 0 and cell == wcell, "hurt",
+				"%s＝hurt 格径 %d ≠ 该家 walk 格径 %d（一家之内两代并存＝显示尺度是逐节点一个值・动画切换当场跳一倍・⛔ 全局常量当尺）・walk 件=%s" % [
+						stem2, cell, wcell, "缺位" if wk == null else "在盘"])
+		checked += 5
+		for c in [c1, c2, c3, c4, c5]:
+			if not c:
+				failed += 1
+		print("[SMOKE-HURT] fam=%s|件=%s|格径=%d|walk格径=%d|盘上格=%d|注册=%s|帧数=%d|fps=%.1f|须fps=%.1f|循环=%s|判=%s" % [
+			stem2, j["path"], cell, wcell, disk_cells, "是" if reg else "否", frames, fps, fps_want, str(loop),
+			"OK" if (c1 and c2 and c3 and c4 and c5) else "红"])
+	# ── 无件家＝「不注册 hurt 槽」的正断言面（⛔ 当不适用跳过＝实稿 §二.5 无人守）────────────
+	for n in na:
+		var sf2: SpriteFrames = Assets.monster_frames(String(n))
+		var has_h := sf2 != null and sf2.has_animation("hurt")
+		var cn := Dev.check(not has_h, "hurt",
+				"%s＝盘上无 hurt 件却注册了 hurt 槽・违实稿 §二.5「无件家＝不注册」（单帧回落＝无件家被打时定格 0.3s・可见回归）" % String(n))
+		checked += 1
+		if not cn:
+			failed += 1
+		print("[SMOKE-HURT] fam=%s|件=缺位|注册=%s|判=%s（须 注册=否）・⛔ 无件即回落 idle・回落则本行判红" % [
+			String(n), "是" if has_h else "否", "OK" if cn else "红"])
+	var cov := Dev.check(judged.size() + na.size() == names.size() + stray.size(), "hurt",
+			"覆盖自校验失败：盘上分母 %d + 无件家 %d != 在册 %d + 不在册分母家 %d（有分母家不在册＝隐形件・⛔ 记 PASS）" % [
+				judged.size(), na.size(), names.size(), stray.size()])
+	var nonempty := Dev.check(judged.size() > 0, "hurt", "分母空＝res://resources/ 面无任何 *_hurt.png・本腿不可判・⛔ 记 PASS")
+	var declared := api_ok * 5 + (names.size() - api_ok)
+	print("[SMOKE-HURT] done checked=%d declared=%d failed=%d・分母枚=%d・无件家枚=%d・在册枚=%d・覆盖自校验=%s・空分母闸=%s・判据＝五断言／有件家（注册・帧数==格数・fps==格数×3・非循环・格径==walk格径）＋一断言／无件家（未注册）・两路枚举＝盘上递归 ⇄ 运行时 _monster_attach（⛔ 写死家数）" % [
+		checked, declared, failed, judged.size(), na.size(), names.size(), "是" if cov else "否", "非空" if nonempty else "空"])
 
 
 ## ── SPR48 格径票 §三 G2・跨代门（`[SMOKE-CELL]`）・挂在 P2 之后 ────────────────────────────
@@ -2004,7 +2125,7 @@ func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
 		var fam1 := String(f1)
 		var sizes := {}
 		var nband := 0
-		for band in ["walk", "idle", "die"]:
+		for band in ["walk", "idle", "die", "hurt"]:
 			var tb: Texture2D = Assets.call("_monster_attach", fam1, String(band))
 			if tb == null:
 				continue
@@ -2026,7 +2147,7 @@ func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
 		fam_rows += 1
 		print("[SMOKE-CELL] FAM|家=%s|格径集合={%s}|条带枚=%d|齐=%s%s" % [
 			fam1, jointxt, nband, "是" if qj else "否",
-			"" if qj else "|红因=一家之内两代并存（walk／idle／die／remains／基帧的格径须全等）"])
+			"" if qj else "|红因=一家之内两代并存（walk／idle／die／hurt／remains／基帧的格径须全等）"])
 		if not qj:
 			fam_bad.append("%s 格径集合={%s}" % [fam1, jointxt])
 	checked += 1
@@ -2099,7 +2220,7 @@ func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
 	var dup_rows := 0
 	for f2 in fams:
 		var fam2 := String(f2)
-		for band2 in ["walk", "idle", "die"]:
+		for band2 in ["walk", "idle", "die", "hurt"]:
 			var td2: Texture2D = Assets.call("_monster_attach", fam2, String(band2))
 			var img2: Image = td2.get_image() if td2 != null else null
 			var c2 := int(Assets.call("strip_cell", td2)) if td2 != null else 0

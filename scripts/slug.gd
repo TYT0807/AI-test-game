@@ -66,6 +66,7 @@ var _heal_t := 0.0
 
 var _cfg: Dictionary = {}
 var _knock := Vector2.ZERO
+var _hurt_on := false   # SPR49 §H427・hurt 段占线闩（运行态・⛔ 进存档・⛔ 进残尸 R1-R8 判定面・⛔ 新 rng 消费）
 var _hit_cd := 0.0
 var _shoot_cd := 2.0
 var _summon_cd := 6.0
@@ -157,9 +158,30 @@ func _sync_locomotion() -> void:
 	var sf: SpriteFrames = sprite.sprite_frames
 	if sf == null or not sf.has_animation("idle"):
 		return
+	# SPR49 §H427・受击段首查（实稿 §二.3＝调度只在这函数增一态・⛔ 新计时体系・⛔ _process 轮询补帧）
+	# 🔴 上面「见 dead 即退」原行不动＝hurt 永不被死覆盖、也永不掩盖死亡的硬条款；信号到期置闩归零后
+	#    sprite.animation=="hurt" 既非 idle 也非 walk ⇒ 下面按速度自然回原轨（⛔ 在此补写回原动画＝第二份尺）
+	# 🔴 首次 play 时接一次 sprite.animation_finished（⛔ 重复连接＝is_connected 现读）・播完信号置闩＝整段播完
+	# 🔴 该信号 0 参（§H431 P2′ 实测）・回调只接一次且常驻（⛔ 每次 play 重接＝重复连接噪声）・非 hurt 播完在回调内现读挡掉
+	if _hurt_on and sf.has_animation("hurt"):
+		if sprite.animation != "hurt":
+			if not sprite.animation_finished.is_connected(_on_hurt_finished):
+				sprite.animation_finished.connect(_on_hurt_finished)
+			sprite.play("hurt")
+		return
 	var target := "idle" if velocity.length() < LOCOMOTION_STOP_EPS else "walk"
 	if sprite.animation != target:
 		sprite.play(target)
+
+
+## SPR49 §H431・C1 终裁＝hurt 段唯一复位源＝sprite.animation_finished（⛔ SceneTree 计时器）・
+## 非 hurt 的播完信号（die／借命等）一律忽略＝闩不会被别的动画抢着复位；只置闩・⛔ 回调内写 sprite 状态（读现值不算）。
+## 🔴 §H431 P2′ 实测补丁＝本引擎 AnimatedSprite2D.animation_finished 是 0 参信号（先例 explosion.gd:25 接 queue_free）・
+## 带形参的 callable＝引擎报「Method expected 1 argument(s), but called with 0」且回调不执行＝闩永不复位・
+## 故判据改现读 sprite.animation（非循环播完时该值仍是 "hurt"＝与 anim_name 同一事实・⛔ 另立一份尺）。
+func _on_hurt_finished() -> void:
+	if String(sprite.animation) == "hurt":
+		_hurt_on = false
 
 
 func _ensure_life_borrow_overlay() -> void:
@@ -178,6 +200,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		Dev.err("slug", "未知敌人：%s（已回退地精）" % id)
 		id = "goblin"
 	variant = id
+	_hurt_on = false   # §H431 P3・H5 复位面（setup 头＝含探针构造的未入树实例）・⛔ 进存档
 	if id == "jie_shou":
 		_cfg = Data.ENEMIES[id].duplicate()
 		max_hp = 4.0
@@ -196,6 +219,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		if is_inside_tree() and sprite:
 			sprite.sprite_frames = _frames_for(id)
 			sprite.play("walk")
+			_hurt_on = false   # §H431 P3・借命重绑面复位
 			_ensure_life_borrow_overlay()
 		return
 	affix = affix_id
@@ -236,6 +260,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		if is_inside_tree() and sprite:
 			sprite.sprite_frames = _frames_for(id)
 			sprite.play("walk")
+			_hurt_on = false   # §H431 P3・签名重绑面复位
 			sprite.self_modulate = Color(_cfg.get("tint", Color.WHITE))
 		return
 	# 叠加 AI 手感参数覆盖（见 Data.AI_OVERRIDES）；缺省值仍由各 AI 函数自己兜
@@ -258,6 +283,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 	if is_inside_tree() and sprite:
 		sprite.sprite_frames = _frames_for(id)
 		sprite.play("walk")
+		_hurt_on = false   # §H431 P3・setup 尾重绑面复位
 	# 词缀染色 + 头顶标记（SMOKE_ABYSS 探针会构造未入树的 Slug 实例，sprite 为 null，故染色需空守卫）
 	if sprite:
 		sprite.self_modulate = Color.WHITE
@@ -1142,6 +1168,18 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 		if is_instance_valid(sprite) and not dead:
 			sprite.modulate = Color.WHITE
 			sprite.scale = Vector2.ONE)
+	# ── SPR49 §H427・hurt 段触发（唯一入口＝本面・实稿 §二.1）・四条件同真 ──────────────────
+	# 非致死（hp>0.0・致死伤直进下面 _die・⛔ 出现「die 前最后一拍 hurt」）・非 boss（§二.2「只闪不扁」的延伸）・
+	# 未占线（重入不重启不回摆＝密集溅射下动画不抽搐）・该家注册了 hurt 槽（无件家＝false・⛔ 单帧回落）
+	# 🔴 §H431 C1 终裁＝复位源＝sprite.animation_finished・⛔ 此处起 SceneTree 计时器（hitstop 冻结期计时器照走＝动画没播完闩先开＝截尾）
+	#    形制闸仍留（§三.2・speed<=0 或帧数<=1＝不触发）＝防止永不播完的单格件把闩卡死・⛔ 代码不再算时长（无 hdur・无 fps 换算）
+	if hp > 0.0 and variant != "boss" and not _hurt_on:
+		var hsf: SpriteFrames = sprite.sprite_frames
+		if hsf != null and hsf.has_animation("hurt"):
+			var hframes := int(hsf.get_frame_count("hurt"))
+			var hspeed := float(hsf.get_animation_speed("hurt"))
+			if hspeed > 0.0 and hframes > 1:
+				_hurt_on = true   # 置位即走・闩的复位权全交给 _on_hurt_finished（§H431 C1）
 	if hp <= 0.0:
 		_die()
 

@@ -251,6 +251,19 @@ func monster_frames(name: String) -> SpriteFrames:
 			push_warning("[ASSETS-STRIP] 形制不合＝不切格・die 落回单帧（不降级切法）・跨代门 [SMOKE-CELL] 须红：%s_die.png" % name)
 		f.add_animation("die")
 		f.add_frame("die", idle if idle != null else tex)
+	# ── SPR49 §H427・hurt 段（第四段・照上面 die 段同形）・⛔ 复用 die 那套名单（hurt 是**素材属性**不是死亡属性）──
+	# 🔴 无件＝**不注册 hurt 槽**：实稿 §二.5 自纠＝初稿「单帧回落沿用 idle」会让无件家被打时定格 idle 0.3s＝可见回归
+	#    （die 有那条例外＝死必须有帧可播・hurt 没这个约束）・触发面现读 has_animation("hurt") 自然跳过＝行为零变化
+	# 🔴 fps＝格数 × MONSTER_DIE_CELLS_PER_SECOND（⛔ 新常量・⛔ 美术自报 fps）⇒ 总时长恒 1/3 s・与格数无关（4格→12・8格→24）
+	var hurt_strip: Texture2D = _monster_attach(name, "hurt")
+	var hcell := strip_cell(hurt_strip)
+	if hurt_strip != null and hcell > 0:
+		var hrects: Array = []
+		for i in int(hurt_strip.get_width()) / hcell:
+			hrects.append(Rect2(float(i * hcell), 0.0, float(hcell), float(hurt_strip.get_height())))
+		_add_anim(f, hurt_strip, "hurt", hrects, float(hrects.size()) * MONSTER_DIE_CELLS_PER_SECOND, false)
+	elif hurt_strip != null:
+		push_warning("[ASSETS-STRIP] 形制不合＝不注册 hurt 槽（⛔ 单帧回落・不降级切法）・[SMOKE-HURT] 须红：%s_hurt.png" % name)
 	_cache[key] = f
 	return f
 
