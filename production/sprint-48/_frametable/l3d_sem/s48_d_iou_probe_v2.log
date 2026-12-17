@@ -1,0 +1,11 @@
+S48・单 D 逐 pose IoU 独立复算探针 v2（旁证・⛔ 判定・v1 板 alpha 败因见件头）
+尺＝bundle→b5_astcdec→an_a1_sil.region_mask_astc（α≥64・紧框）→norm_canvas H64 W128→iou・与 A1c 同解码路
+源件门＝b5m_clips 60e895a9・b5m_sprites 46e236d1・masks 82ea58fd・iou aa64cb50・块解码 24666
+代表帧同源核对・pair1・A1c 面 0.5197・本探针（帧 0×8）0.5197・差 0.0000
+代表帧同源核对・pair2・A1c 面 0.5071・本探针（帧 0×8）0.5071・差 0.0000
+pair1 slot1_idle代表・A=idle(8帧)×B=idle(10帧)・对数 80・IoU min 0.3180 med 0.4742 max 0.5928（峰帧对 1×2）
+pair1 slot2_攻击1・A=skill1(12帧)×B=cast(10帧)・对数 120・IoU min 0.3741 med 0.5264 max 0.5938（峰帧对 10×7）
+pair1 slot3_攻击2・A=skill2(8帧)×B=spawnDemon(12帧)・对数 96・IoU min 0.3365 med 0.4916 max 0.6535（峰帧对 3×5）
+pair2 slot1_idle代表・A=idle(8帧)×B=idle(10帧)・对数 80・IoU min 0.5071 med 0.5426 max 0.5467（峰帧对 7×0）
+pair2 slot2_攻击1代位・A=run(8帧)×B=cast(10帧)・对数 80・IoU min 0.5926 med 0.6294 max 0.6352（峰帧对 7×3）
+pair2 slot3_攻击2代位・A=run(8帧)×B=hover1(6帧)・对数 48・IoU min 0.4893 med 0.4992 max 0.5129（峰帧对 7×0）

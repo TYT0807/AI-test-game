@@ -108,6 +108,17 @@ func run() -> Array:
 	_check_scripts_compile()
 	if OS.get_environment("SMOKE_V8") != "":
 		_v8_probe()
+	# SPR48 波一・D1 死亡段接线自证腿・独立开关 SMOKE_DIE（⛔ 挂 SMOKE_ATTACH：关装配探针时本腿须能单跑）
+	# 不 await＝起腿即交还控制・run() 的 problems 返回值与既有探针时序零影响
+	if OS.get_environment("SMOKE_DIE") != "":
+		_die_leg()
+	# SPR48 留痕票 §三・独立开关 SMOKE_RESIDUE（⛔ 挂 SMOKE_DIE・关时一行不打＝现有日志面逐字不变）
+	# SPR48 裁 D ②（§H387 裁 O）・独立开关 SMOKE_GREY2（⛔ 挂 SMOKE_RESIDUE・关时一行不打＝现有日志面逐字不变）
+	# §H417 裁二・链式起射＝本函数仍 ⛔ await 起射（:112 在册声明「起腿即交还控制・problems 返回时序零影响」照守）・
+	#   链内先 await 留痕腿毕，再按 `SMOKE_GREY2` 现读自证起灰版腿・两开关各自独立语义保留（只开 GREY2＝链内跳过留痕腿・仍可单跑）
+	#   根因定性＝两条腿并列不 await 时，灰版腿在留痕腿的让位窗内写 `resid_*` 键＝R2 聚合吃进＝**腿交错污染**・非聚合口径错
+	if OS.get_environment("SMOKE_RESIDUE") != "" or OS.get_environment("SMOKE_GREY2") != "":
+		_res_chain()
 	if problems.is_empty():
 		Dev.info("validate", "自检通过：敌人 %d / 房间 %d / 地图池 %d 层" % [
 			Data.ENEMIES.size(), Data.ROOM_META.size(), Data.FLOOR_POOLS.size()])
@@ -1480,3 +1491,1674 @@ func _occ(text: String, needle: String) -> int:
 	if needle == "":
 		return 0
 	return text.split(needle).size() - 1
+
+
+# ══ SPR48・怪物贴图约定装配探针（只读盘点腿・开关 SMOKE_ATTACH）═══════════════════════
+# 规格＝production/sprint-47/SPR47_设计实稿_怪物贴图约定装配.md §6（P1-P7・口径归该件）
+# 落地票＝production/sprint-48/SPR48_实施单_贴图约定探针_编程侧.md §一／§二（头形 [SMOKE-ATTACH]）
+#
+# oracle 卫生（票 §一.3・坏尺册 33 号教训沿用）：断言一律打在**可观测输出**上＝装载面返回值、
+#   盘上现读 IHDR 尺寸、生产派发器 Slug._frames_for 的实测帧表。⛔ 把 assets.gd:177-181 的拼接式
+#   复制进本探针（同串两份＝假绿形）：条带／idle 件名一律由 DirAccess 盘枚举＋**后缀裁切**得来，
+#   ⛔ 按「_」切基帧名（skeleton_king 假阴性案在册＝坏尺册）、⛔ 自证式去探拼出来的 "x_walk.png" 路径——
+#   探文件与切格只由生产函数做，本件只做盘上清单与返回值比对。
+# 零 rng 消费・零新持久状态：计数全为函数内局部量（Validate 上不留字段＝⛔ 与历轮探针窗口态互扰）、
+#   Scratch Slug 即用即 free、⛔ 调 setup()（会写实例字段，且未知 id 会抛 Dev.err＝假红源）。
+# 两腿互校（P2x／P5c）＝盘上 IHDR 现算格数 ⇄ 运行期派发帧数；tex 缺省面（无 tex 无 atlas）只计数不比对，
+#   避免把 slug.gd:136 的缺省值抄成探针常数。
+const _AT_SLUG_SRC := "res://scripts/slug.gd"
+const _AT_SUFFIX_WALK := "_walk.png"
+const _AT_SUFFIX_IDLE := "_idle.png"
+const _AT_SUFFIX_DIE := "_die.png"
+const _AT_SUFFIX_REMAINS := "_remains.png"   # 门形补票 改点一（裁 C）・与三枚同族同段・分类链第四支的键
+const _AT_PROBE_NAMES := ["contact", "direct", "fan"]
+const _AT_DECLARED := 10        # 9＋**P4r remains 正面门 1**（门形补票 改点一・自校验臂仍不计数）
+
+
+func attach_probe() -> void:
+	var checked := 0
+	var failed := 0
+	var dir_path := Assets.MONSTER_TEX_DIR.trim_suffix("/")
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		Dev.err("attach", "盘枚举腿打不开 " + dir_path + "・P2-P4 无从现读・整条探针未跑・⛔ 拿未执行当通过")
+		print("[SMOKE-ATTACH] UNEXECUTED done checked=0 declared=%d failed=0" % _AT_DECLARED)
+		return
+
+	# ── P1・在册名单每名基帧装载面（可观测＝装载环存入 Assets.monsters 的返回值）──────
+	var names: Array = Assets.MONSTER_NAMES
+	var p1_miss: Array = []
+	for n in names:
+		if Assets.monster(String(n)) == null:
+			p1_miss.append(String(n))
+	checked += 1
+	if not Dev.check(p1_miss.is_empty(), "attach",
+			"P1 基帧缺装载：%s（在册 %d・装载成功 %d）" % [", ".join(p1_miss), names.size(), names.size() - p1_miss.size()]):
+		failed += 1
+	print("[SMOKE-ATTACH] P1 names=%d loaded=%d miss=%s" % [
+		names.size(), names.size() - p1_miss.size(), "(无)" if p1_miss.is_empty() else ", ".join(p1_miss)])
+
+	# ── 盘上清单（后缀裁切三分类・⛔ 按「_」切）────────────────────────────────────
+	var pngs: Array = []
+	for f in dir.get_files():
+		var s := String(f)
+		if s.ends_with(".png"):
+			pngs.append(s)
+	pngs.sort()
+	var base_pngs: Array = []
+	var walk_pngs: Array = []
+	var idle_pngs: Array = []
+	var die_pngs: Array = []
+	var remains_pngs: Array = []
+	for s in pngs:
+		if s.ends_with(_AT_SUFFIX_WALK):
+			walk_pngs.append(s)
+		elif s.ends_with(_AT_SUFFIX_IDLE):
+			idle_pngs.append(s)
+		elif s.ends_with(_AT_SUFFIX_DIE):
+			die_pngs.append(s)
+		elif s.ends_with(_AT_SUFFIX_REMAINS):
+			remains_pngs.append(s)   # 🔴 改点一＝第四类・⛔ 落进 base_pngs（那条 else 支把 remains 当基帧＝P4b 红源）
+		else:
+			base_pngs.append(s)
+
+	# ── P2・盘上每张 *_walk.png：名在册・格径＝条带高现读・宽可整除格径・格数>=2（IHDR 现读）──
+	var strip_cells := {}
+	var p2_bad: Array = []
+	var p2_rows: Array = []
+	var p2_hist := {}
+	for s in walk_pngs:
+		var stem := String(s).trim_suffix(_AT_SUFFIX_WALK)
+		var tex: Texture2D = load(Assets.MONSTER_TEX_DIR + String(s))
+		var w := 0
+		var h := 0
+		if tex != null:
+			w = int(tex.get_width())
+			h = int(tex.get_height())
+		var c2 := int(Assets.call("strip_cell", tex))
+		var cells := 0
+		if c2 > 0:
+			cells = w / c2
+		p2_hist[c2] = int(p2_hist.get(c2, 0)) + 1
+		strip_cells[stem] = cells
+		if not names.has(stem) or tex == null or c2 <= 0 or cells < 2:
+			p2_bad.append("%s(名在册=%s 取到=%s %dx%d 格径=%d 格=%d)" % [
+				stem, names.has(stem), tex != null, w, h, c2, cells])
+		p2_rows.append("%s:%dx%d=%d格" % [stem, w, h, cells])
+	checked += 1
+	if not Dev.check(p2_bad.is_empty(), "attach",
+			"P2 条带形制不合约定（名须在册・格径＝strip_cell() 条带高现读・宽须整除格径・格数须>=2）：%s" % " | ".join(p2_bad)):
+		failed += 1
+	print("[SMOKE-ATTACH] P2 strips=%d rows=%s cell=%s fps=%.1f" % [
+		walk_pngs.size(), " ".join(p2_rows), str(p2_hist), Assets.MONSTER_WALK_FPS])
+
+	# ── G2・跨代门（票 §三 G2・`[SMOKE-CELL]`・挂在 P2 之后・格径＝条带自身属性・⛔ 全局常量当判定尺）──
+	#    返回值＝`rem_ok`（`REMAIN|家=X` 且 `判=OK` 的家清单）・供下面 P4r 正面门用（⛔ 在 attach 腿重算一遍＝两份尺）
+	var cell_out: Dictionary = _cell_leg(walk_pngs, die_pngs, pngs)
+
+	# ── P3・盘上每张 *_idle.png：同名基帧在册且盘上可取──────────────────────────────
+	var base_set := {}
+	for s in base_pngs:
+		base_set[String(s).trim_suffix(".png")] = true
+	var p3_bad: Array = []
+	for s in idle_pngs:
+		var stem3 := String(s).trim_suffix(_AT_SUFFIX_IDLE)
+		var t3: Texture2D = load(Assets.MONSTER_TEX_DIR + String(s))
+		if not names.has(stem3) or not base_set.has(stem3) or t3 == null:
+			p3_bad.append("%s(名在册=%s 基帧在盘=%s idle取到=%s)" % [
+				stem3, names.has(stem3), base_set.has(stem3), t3 != null])
+	checked += 1
+	if not Dev.check(p3_bad.is_empty(), "attach",
+			"P3 idle 对不上同名基帧：%s" % " | ".join(p3_bad)):
+		failed += 1
+	print("[SMOKE-ATTACH] P3 idles=%d base_ok=%d bad=%s" % [
+		idle_pngs.size(), idle_pngs.size() - p3_bad.size(), "(无)" if p3_bad.is_empty() else " | ".join(p3_bad)])
+
+	# ── P4・孤儿反查（两向都查）────────────────────────────────────────────────────
+	var p4_orphans: Array = []
+	for s in walk_pngs:
+		var b4 := String(s).trim_suffix(_AT_SUFFIX_WALK)
+		if not base_set.has(b4):
+			p4_orphans.append("%s 条带无同名基帧" % b4)
+	for s in idle_pngs:
+		var i4 := String(s).trim_suffix(_AT_SUFFIX_IDLE)
+		if not base_set.has(i4):
+			p4_orphans.append("%s idle 无同名基帧" % i4)
+	for s in die_pngs:
+		var d4 := String(s).trim_suffix(_AT_SUFFIX_DIE)
+		if not base_set.has(d4):
+			p4_orphans.append("%s die 无同名基帧" % d4)
+		if not names.has(d4):
+			p4_orphans.append("%s die 名不在 MONSTER_NAMES" % d4)
+	checked += 1
+	if not Dev.check(p4_orphans.is_empty(), "attach",
+			"P4a 附件孤儿（条带／idle 件缺同名基帧）：%s" % " | ".join(p4_orphans)):
+		failed += 1
+	var p4_extra: Array = []
+	for s in base_pngs:
+		var b5 := String(s).trim_suffix(".png")
+		if not names.has(b5):
+			p4_extra.append(b5)
+	checked += 1
+	if not Dev.check(p4_extra.is_empty(), "attach",
+			"P4b 盘上基帧 png 不在 MONSTER_NAMES（隐形件＝零装载点或错名）：%s" % ", ".join(p4_extra)):
+		failed += 1
+	# ── P4r・remains **正面门**（门形补票 改点一・裁 C＝这是**新增判定**、不是豁免）・挂在 P4b 之后同段 ──
+	#    逐枚 `X_remains.png` 断言 ① `X ∈ MONSTER_NAMES` ② cell 腿存在 `REMAIN|家=X` 行且 `判=OK`
+	#    ② 的实判直接取 `_cell_leg` 返回值（⛔ 在本腿重算一遍 remains＝同一把尺两份・假绿形）
+	#    任一不满足 ⇒ 本段红・⛔ 为变绿把 `knight_remains` 加进在册名册（＝新增映射・裁 C 明令 ⛔）
+	var rem_verdict: Dictionary = cell_out.get("rem_verdict", {})
+	var p4r_bad: Array = []
+	var p4r_ok := 0
+	for s in remains_pngs:
+		var rf := String(s).trim_suffix(_AT_SUFFIX_REMAINS)
+		var vd := "无行"
+		if rem_verdict.has(rf):
+			vd = String(rem_verdict[rf])
+		if not names.has(rf):
+			p4r_bad.append("%s(名不在 MONSTER_NAMES・REMAIN实判=%s)" % [rf, vd])
+		elif vd != "OK":
+			p4r_bad.append("%s(REMAIN|家=%s 判=%s・须 OK)" % [rf, rf, vd])
+		else:
+			p4r_ok += 1
+	checked += 1
+	if not Dev.check(p4r_bad.is_empty(), "attach",
+			"P4r remains 正面门红=%d（盘上remains=%d 枚・配OK=%d・缺项=%s）・尺＝逐枚须『名在册＋该家 REMAIN 行判=OK』・⛔ 拿总数减一减顶替配OK" % [
+				p4r_bad.size(), remains_pngs.size(), p4r_ok, ", ".join(p4r_bad)]):
+		failed += 1
+	print("[SMOKE-ATTACH] P4 png=%d base=%d walk=%d idle=%d die=%d orphans=%d 不在名单的基帧=%s remains=%d 配OK=%d" % [
+		pngs.size(), base_pngs.size(), walk_pngs.size(), idle_pngs.size(), die_pngs.size(), p4_orphans.size(),
+		"(无)" if p4_extra.is_empty() else ", ".join(p4_extra), remains_pngs.size(), p4r_ok])
+
+	# ── P5・运行期实测：逐 ENEMIES id 走生产派发器 _frames_for（零逻辑复制）──────────
+	var SlugProbe := load(_AT_SLUG_SRC)
+	var probe = SlugProbe.new()
+	var ids: Array = Data.ENEMIES.keys()
+	ids.sort()
+	var p5_null: Array = []
+	var p5_bad_dou := ""
+	var p5_multi: Array = []
+	var multi_tex := {}
+	var atlas_ids := 0
+	var default_ids: Array = []
+	var p5_cell_mismatch: Array = []
+	var white_hits := 0
+	var white_ids: Array = []
+	var rows: Array = []
+	for id in ids:
+		var e: Dictionary = Data.ENEMIES[id]
+		var sf: SpriteFrames = probe._frames_for(String(id))
+		var texf := String(e.get("tex", ""))
+		var atlasf := String(e.get("atlas", ""))
+		if atlasf == "slug":
+			atlas_ids += 1
+		elif texf == "":
+			default_ids.append(String(id))
+		if sf == null or not sf.has_animation("walk") or sf.get_frame_count("walk") < 1:
+			p5_null.append("%s(sf=%s)" % [String(id), sf != null])
+			continue
+		var walk_n := sf.get_frame_count("walk")
+		var has_idle := sf.has_animation("idle") and sf.get_frame_count("idle") >= 1
+		var die_eq_idle := false
+		if has_idle and sf.has_animation("die") and sf.get_frame_count("die") >= 1:
+			die_eq_idle = sf.get_frame_texture("die", 0) == sf.get_frame_texture("idle", 0)
+		if sf.get_frame_texture("walk", 0) == Assets.white_tex:
+			white_hits += 1
+			white_ids.append(String(id))
+		if walk_n > 1:
+			p5_multi.append("%s(%d)" % [String(id), walk_n])
+			if texf != "":
+				multi_tex[texf] = true
+		# 两腿互校：有盘上条带者⇒派发帧数须等 IHDR 现算格数；盘上无条带者⇒派发须退化为 1 帧
+		if texf != "" and strip_cells.has(texf):
+			if walk_n != int(strip_cells[texf]):
+				p5_cell_mismatch.append("%s:tex=%s 派发=%d 盘上格=%d" % [String(id), texf, walk_n, int(strip_cells[texf])])
+		elif texf != "" and walk_n != 1:
+			p5_cell_mismatch.append("%s:tex=%s 盘上无条带却派发=%d" % [String(id), texf, walk_n])
+		if String(id) == "dou_zhai" and walk_n <= 1:
+			p5_bad_dou = "dou_zhai 派发 walk=%d（须>1・复用 imp 条带辐射面）" % walk_n
+		rows.append("[SMOKE-ATTACH] P5|id=%s|tex=%s|atlas=%s|walk=%d|idle=%s|die_is_idle=%s" % [
+			String(id), texf if texf != "" else "(无tex)", atlasf if atlasf != "" else "-", walk_n, has_idle, die_eq_idle])
+	for r in rows:
+		print(r)
+	checked += 1
+	if not Dev.check(p5_null.is_empty(), "attach",
+			"P5a 派发面空帧或无 walk 档：%s（ENEMIES %d 枚逐一走 _frames_for）" % [" | ".join(p5_null), ids.size()]):
+		failed += 1
+	checked += 1
+	if not Dev.check(p5_bad_dou == "", "attach", "P5b dou_zhai 多帧腿红：%s" % p5_bad_dou):
+		failed += 1
+	checked += 1
+	if not Dev.check(p5_cell_mismatch.is_empty(), "attach",
+			"P5c 盘上格数 ⇄ 派发帧数不合（tex 复用面须自动辐射）：%s" % " | ".join(p5_cell_mismatch)):
+		failed += 1
+	print("[SMOKE-ATTACH] P5 ids=%d 多帧=%d(%s) atlas通道=%d 无tex无atlas=%s" % [
+		ids.size(), p5_multi.size(), ", ".join(p5_multi), atlas_ids,
+		"(无)" if default_ids.is_empty() else ", ".join(default_ids)])
+
+	# ── P2x・条带家数（盘上）⇄ 多帧 tex 家数（运行期）＝同一事实两条腿───────────────
+	var strip_set := {}
+	for k in strip_cells.keys():
+		if int(strip_cells[k]) >= 2:
+			strip_set[String(k)] = true
+	checked += 1
+	if not Dev.check(multi_tex == strip_set, "attach",
+			"P2x 两腿家数不合：盘上有效条带 %s ⇄ 运行期多帧 tex %s（差集＝约定断链或探针漏腿）" % [
+				", ".join(strip_set.keys()), ", ".join(multi_tex.keys())]):
+		failed += 1
+
+	# ── P6・white_tex 兜底命中计数（观测腿・只打印不裁决＝票 §二 P6）────────────────
+	print("[SMOKE-ATTACH] P6 white_fallback_hits=%d ids=%s 名单内空装载=%d" % [
+		white_hits, "(无)" if white_ids.is_empty() else ", ".join(white_ids), p1_miss.size()])
+
+	# ── P7・contact／direct／fan 实际派发面（§4 候查项・⛔ 我定性＝交主理人裁）───────
+	var sfg: SpriteFrames = probe._frames_for("goblin")
+	var p7_e := 0
+	var p7_a := 0
+	var p7_same := 0
+	var p7_multi := 0
+	for nm in _AT_PROBE_NAMES:
+		var in_e := Data.ENEMIES.has(String(nm))
+		var in_a := Data.ATTACKS.has(String(nm))
+		var sf7: SpriteFrames = probe._frames_for(String(nm))
+		var w7 := 0
+		var i7 := false
+		if sf7 != null and sf7.has_animation("walk"):
+			w7 = sf7.get_frame_count("walk")
+			i7 = sf7.has_animation("idle")
+		var same7 := sf7 != null and sf7 == sfg
+		if in_e:
+			p7_e += 1
+		if in_a:
+			p7_a += 1
+		if same7:
+			p7_same += 1
+		if w7 > 1:
+			p7_multi += 1
+		print("[SMOKE-ATTACH] P7|name=%s|in_enemies=%s|in_attacks=%s|无守卫直调派发walk=%d|idle=%s|与goblin同一帧表对象=%s" % [
+			String(nm), in_e, in_a, w7, i7, same7])
+	# 结论行只汇实测计数・⛔ 把预期写成事实字面量・⛔ 串内出现验收计数 token（自污染＝假红）
+	print("[SMOKE-ATTACH] P7结论=实测汇数（共 %d 名）：in_enemies 命中 %d・in_attacks 命中 %d・与 goblin 同一帧表对象 %d・walk 多帧 %d；守卫腿＝slug.gd 的 setup() 对未在册 id 先记一条判错再回退地精（本件 ⛔ 走 setup＝自造假红）・归属与定性交主理人裁・本件 ⛔ 裁决" % [
+		_AT_PROBE_NAMES.size(), p7_e, p7_a, p7_same, p7_multi])
+
+	probe.free()
+	Dev.check(checked == _AT_DECLARED, "attach", "自校验失败: checked(%d) != declared(%d)" % [checked, _AT_DECLARED])
+	print("[SMOKE-ATTACH] done checked=%d declared=%d failed=%d png=%d ids=%d" % [
+		checked, _AT_DECLARED, failed, pngs.size(), ids.size()])
+
+
+## ── SPR48 格径票 §三 G2・跨代门（`[SMOKE-CELL]`）・挂在 P2 之后 ────────────────────────────
+## 裁定＝格径是**条带自身属性**（条带恒单行・格恒正方形 ⇒ 格径==条带高）・⛔ 全局常量当判定尺
+##   ⇒ §H346 两式跨代静默错读（A 128×32 当 2 格＝地上躺两具／B 32×32 按 64 宽取・越界返透明・剪影左移 16 源 px）结构性不可能
+## 判据面＝逐件行（字段名逐字＝验收判据⑱）＋ N-A／N-B 两条**必真跑出红**的负测 ＋ N-C remains 红臂自证
+## ⛔ 拿注释／文档／目视代替日志字段（⑱）・⛔ 拿「0 红」当「分支跑过」（台账 87）・⛔ 往 `resources/` 写测试件（只用内存 Image）
+## 红＝`Dev.err("cell",…)`（与 `_res_red` 同族・⛔ 污染 `_res_failed` 那个死计数・tag 可与留痕腿分开 grep）
+const _CELL_DECLARED := 8          # 条带面 1・remains 面 1・N-A 1・N-B 1・N-C 1・**FAM 家内格径齐门 1**・**SCALE 64 代零窗口尺度臂 1**（门形补票 改点四）・**DUP 条带内重复帧门 1**（自校验臂**不计数**・与 `attach_probe` 的 `_AT_DECLARED` 同例）
+
+
+## 判定核＝真家与负测**共用同一份**（⛔ 负测另写一套＝自证变自）・`cell_used` 由调用方给
+## （真家＝`strip_cell()` 现读・负测＝被复现的那把错尺）・⛔ 就地兜底成常量
+func _cell_judge(fam: String, file: String, w: int, h: int, cell_used: int, cells: int, leg: String, fps: float, frames: int) -> Dictionary:
+	var bad: Array = []
+	if cell_used <= 0:
+		bad.append("cell<=0（形制不合・⛔ 兜底成常量）")
+	elif cell_used != h:
+		bad.append("c!=h（格径须＝件高・取=%d・高=%d）" % [cell_used, h])
+	if cell_used > 0 and w % cell_used != 0:
+		bad.append("宽不整除格径（%d 模 %d）" % [w, cell_used])
+	if cells < 2:
+		bad.append("格数<2（=%d）" % cells)
+	if cell_used != 32 and cell_used != 64:
+		bad.append("代不在册（=%d・⛔ 第三值・票 §七① 两值门・两批收工前 ⛔ 收紧成单值）" % cell_used)
+	if frames != cells:
+		bad.append("派发帧数≠盘上格数（帧=%d・格=%d）" % [frames, cells])
+	if leg == "die" and absf(fps - float(cells) * 3.0) > 0.001:
+		bad.append("die fps≠格数×3（fps=%.1f・格=%d）" % [fps, cells])
+	if leg == "walk" and absf(fps - 8.0) > 0.001:
+		bad.append("walk fps≠8.0（=%.1f）" % fps)
+	return {"line": "家=%s|件=%s|宽=%d|高=%d|cell=%d|cells=%d|last=%d|fps=%.1f|代=%d" % [
+		fam, file, w, h, cell_used, cells, cells - 1, fps, cell_used], "bad": bad}
+
+
+## remains 判定核＝真家与 N-C **共用同一份**（⛔ 两套＝自证变自）・尺＝票 §十 候裁 2 **裁甲（按代次收窄）**
+## 🔴 红＝「该家条带高 == 64 且 remains 缺位」・或「remains 在盘而边长 ≠ 该家条带高」（**边长不合不分代次恒红**＝跨代错读正是本票要杀的・⛔ 随缺位一起放宽）
+## 🔴 32 代家缺位＝**只报**（照打 `回落=是`・⛔ 静默）・⛔ 拿「今日判红=0」当「覆盖=0」＝§十 附②・真正咬人趟＝knight 64 代进仓
+## ⛔ 按家名开豁免口子（那＝在代码里建第二份名册・归《波次总表》）・收窄尺只用**盘上现读的条带高**
+func _cell_remain_judge(fam: String, strip_h: int, tex: Texture2D) -> Dictionary:
+	var red: Array = []
+	var rep: Array = []
+	if tex == null:
+		if strip_h == 64:
+			if _NO_REMAIN_IDS.has(fam):
+				rep.append("家=%s・条带高=64 且 remains 缺位＝消解型豁免（§H393 作者亲裁・§H421）・只报" % fam)
+			else:
+				red.append("家=%s・条带高=64 且 remains 缺位＝回落 body 顶替（§十 甲・裁②「同趟进仓」被破）" % fam)
+		else:
+			rep.append("家=%s・条带高=%d＝32 代缺位・只报（§十 甲・⛔ 静默）・该家换 64 代那趟起同条件转红" % [fam, strip_h])
+	elif _NO_REMAIN_IDS.has(fam):
+		red.append("家=%s・消解豁免家却在盘（%dx%d・条带高=%d）＝违 §H393・⛔ 造件补 G2 洞这条路封死（§H421）" % [
+			fam, int(tex.get_width()), int(tex.get_height()), strip_h])
+	elif int(tex.get_width()) != strip_h or int(tex.get_height()) != strip_h:
+		red.append("家=%s・remains 边长≠该家条带高（%dx%d・条带高=%d）・⛔ 代次豁免不适用此条" % [
+			fam, int(tex.get_width()), int(tex.get_height()), strip_h])
+	return {"red": red, "report": rep}
+
+
+func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
+	var checked := 0
+	var failed := 0
+	var hist := {}
+	var strip_bad: Array = []
+	var strip_rows := 0
+	# ── ① 逐件条带面（walk＋die・格径＝`strip_cell()` 现读・fps／帧数取生产派发器实读・⛔ 抄常量当尺）──
+	for leg in ["walk", "die"]:
+		var suf := _AT_SUFFIX_WALK if leg == "walk" else _AT_SUFFIX_DIE
+		var arr: Array = walk_pngs if leg == "walk" else die_pngs
+		for s in arr:
+			var f0 := String(s).trim_suffix(suf)
+			var tex: Texture2D = load(Assets.MONSTER_TEX_DIR + String(s))
+			var w := int(tex.get_width()) if tex != null else 0
+			var h := int(tex.get_height()) if tex != null else 0
+			var c := int(Assets.call("strip_cell", tex))
+			var cells := int(w / c) if c > 0 else 0
+			var sf := Assets.monster_frames(f0)
+			var frames := int(sf.get_frame_count(leg)) if sf != null else 0
+			var fps := float(sf.get_animation_speed(leg)) if sf != null else 0.0
+			hist[c] = int(hist.get(c, 0)) + 1
+			strip_rows += 1
+			var j := _cell_judge(f0, String(s), w, h, c, cells, leg, fps, frames)
+			print("[SMOKE-CELL] " + String(j["line"]))
+			var jb: Array = j["bad"]
+			if not jb.is_empty():
+				strip_bad.append("%s|红因=%s" % [String(j["line"]), "・".join(jb)])
+	checked += 1
+	if not Dev.check(strip_bad.is_empty(), "cell",
+			"G2 跨代门・条带面红=%d／%d 枚（格径须＝条带高现读・⛔ 全局常量当判定尺）・代分布=%s%s" % [
+				strip_bad.size(), strip_rows, str(hist),
+				"" if strip_bad.is_empty() else "・" + " | ".join(strip_bad)]):
+		failed += 1
+	# ── ② remains 面（票 §七② 裁②＝随该家换件同趟进仓 × §十 候裁 2 裁甲＝红只在「条带高==64 且缺位」・32 代缺位＝只报）──
+	#    ⚠ 该家条带高只对有横条的家有定义 ⇒ 逐家面＝盘上有 walk／die 横条的家（现读＝裁① 的在册 13 家・⛔ 我在代码里建第二份名册）
+	var strip_h := {}
+	for s in walk_pngs:
+		var tw: Texture2D = load(Assets.MONSTER_TEX_DIR + String(s))
+		if tw != null:
+			strip_h[String(s).trim_suffix(_AT_SUFFIX_WALK)] = int(tw.get_height())
+	for s in die_pngs:
+		var fd := String(s).trim_suffix(_AT_SUFFIX_DIE)
+		var td: Texture2D = load(Assets.MONSTER_TEX_DIR + String(s))
+		if td != null and not strip_h.has(fd):
+			strip_h[fd] = int(td.get_height())
+	var fams: Array = strip_h.keys()
+	fams.sort()
+	var no_strip: Array = []
+	for n0 in Assets.MONSTER_NAMES:
+		if not strip_h.has(String(n0)):
+			no_strip.append(String(n0))
+	var rem_pngs := 0
+	for s in pngs:
+		if String(s).ends_with("_remains.png"):
+			rem_pngs += 1
+	var rem_bad: Array = []
+	var rem_rep: Array = []
+	var rem_verdict := {}   # 家 → `判`（OK／只报／红）・门形补票 改点一的跨腿通道（⛔ 留模块字段＝与历轮探针窗口态互扰）
+	for f0 in fams:
+		var fam := String(f0)
+		var sh := int(strip_h[fam])
+		var rt: Texture2D = Assets.call("_monster_attach", fam, "remains")
+		var rj := _cell_remain_judge(fam, sh, rt)
+		var rbad: Array = rj["red"]
+		var rrep: Array = rj["report"]
+		var edge := "缺位" if rt == null else "%dx%d" % [int(rt.get_width()), int(rt.get_height())]
+		var rv := "红" if not rbad.is_empty() else ("只报" if not rrep.is_empty() else "OK")
+		rem_verdict[fam] = rv   # 门形补票 改点一＝供 attach 腿 P4r 正面门现读（⛔ 在 attach 腿重算）
+		print("[SMOKE-CELL] REMAIN|家=%s|条带高=%d|remains件=%s|边长=%s|回落=%s|判=%s%s%s" % [
+			fam, sh, "在盘" if rt != null else "缺位", edge,
+			"是" if rt == null else "否",
+			rv,
+			"" if rbad.is_empty() else "|红因=" + "・".join(rbad),
+			"" if rrep.is_empty() else "|只报因=" + "・".join(rrep)])
+		for rs in rbad:
+			rem_bad.append(String(rs))
+		for rp in rrep:
+			rem_rep.append(String(rp))
+	checked += 1
+	if not Dev.check(rem_bad.is_empty(), "cell",
+			"G2 跨代门・remains 面红=%d 枚（§十 甲＋12-17 §H421＝红只在『条带高==64 且缺位且非消解豁免』或『在盘而边长≠条带高』或『消解豁免家却在盘』）・盘上remains=%d 枚・只报=%d 枚（32 代缺位＋消解豁免）・⛔ 判红=0 不等于覆盖=0・红因=%s" % [
+				rem_bad.size(), rem_pngs, rem_rep.size(), " | ".join(rem_bad)]):
+		failed += 1
+	var ex_hit: Array = []
+	for f2 in fams:
+		if _NO_REMAIN_IDS.has(String(f2)):
+			ex_hit.append(String(f2))
+	print("[SMOKE-CELL] REMAIN-SUMMARY|逐家=%d・无条带家=%d(%s)・盘上remains枚=%d・判红=%d・只报=%d・消解豁免家=%d(%s)・⛔ 无条带家不进断言面（该家条带高无定义）・⛔ 判红=0≠覆盖=0（§十 附②・咬人趟＝knight 64 代进仓）" % [
+		fams.size(), no_strip.size(), ", ".join(no_strip), rem_pngs, rem_bad.size(), rem_rep.size(),
+		ex_hit.size(), ", ".join(ex_hit)])
+	var rot_miss: Array = []
+	for x0 in _NO_REMAIN_IDS:
+		if not _DIE_IDS.has(String(x0)):
+			rot_miss.append(String(x0))
+	Dev.check(rot_miss.is_empty(), "cell",
+		"G2 rot 闸・消解豁免名册腐烂：豁免 ⊄ _DIE_IDS（§H421・⛔ 窗自加名）・越界=%s・ids=%d" % [
+			", ".join(rot_miss), _DIE_IDS.size()])
+	# ── ③ N-A＝128×32 件按 64 请求（§三-A・全局常量当条带格宽）⇒ 门必红且打印 cells=2 ──
+	var na_tex := ImageTexture.create_from_image(Image.create(128, 32, false, Image.FORMAT_RGBA8))
+	var na_w := int(na_tex.get_width())
+	var na_h := int(na_tex.get_height())
+	var na_cell := 64          # 🔴 被复现的那把错尺・⛔ 不是 `strip_cell()` 的现读
+	var na_cells := int(na_w / na_cell)
+	var na_j := _cell_judge("<合成>", "<合成 128×32 按 64 请求>", na_w, na_h, na_cell, na_cells, "walk", 8.0, na_cells)
+	var na_true := int(Assets.call("strip_cell", na_tex))
+	var na_jb: Array = na_j["bad"]
+	print("[SMOKE-CELL] N-A|%s|判红=%s|红因=%s|strip_cell现读=%d（正确尺⇒格数=%d）" % [
+		String(na_j["line"]), "是" if not na_jb.is_empty() else "否", "・".join(na_jb), na_true, int(na_w / na_true) if na_true > 0 else 0])
+	checked += 1
+	if not Dev.check(na_cells == 2 and not na_jb.is_empty() and na_true == 32, "cell",
+			"N-A 未判红＝跨代门瞎（128×32 按 64 请求须红且 cells=2）・实读 cells=%d・strip_cell=%d・红因=%s" % [
+				na_cells, na_true, "・".join(na_jb)]):
+		failed += 1
+	# ── ④ N-B＝`region(0,0,64,32)` 越界请求（§三-B・Godot 不裁剪・越界返透明）⇒ 据「返回宽==请求宽 且 末列 α 全 0」判红 ──
+	var nb_img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	nb_img.fill(Color(1.0, 1.0, 1.0, 1.0))
+	var nb_src_w := nb_img.get_width()
+	var nb_req := 64
+	var nb_g: Image = nb_img.get_region(Rect2i(0, 0, nb_req, nb_img.get_height()))
+	var nb_ret_w := nb_g.get_width()
+	var nb_ret_h := nb_g.get_height()
+	var nb_alpha_zero := true
+	for y in nb_ret_h:
+		if nb_g.get_pixel(nb_ret_w - 1, y).a != 0.0:
+			nb_alpha_zero = false
+	var nb_red := nb_ret_w == nb_req and nb_alpha_zero
+	print("[SMOKE-CELL] N-B|源宽=%d|请求宽=%d|返回宽=%d|返回高=%d|返回宽==请求宽=%s|末列α全0=%s|判红=%s|红因=%s" % [
+		nb_src_w, nb_req, nb_ret_w, nb_ret_h, "是" if nb_ret_w == nb_req else "否",
+		"是" if nb_alpha_zero else "否", "是" if nb_red else "否",
+		"越界不裁剪⇒按 64 宽取格会得半张墨＋透明右边⇒剪影左移 16 源 px（§三-B）" if nb_red else "本机 Godot 裁了越界区＝§三-B 那式不成立・负测失去标本"])
+	checked += 1
+	if not Dev.check(nb_red, "cell",
+			"N-B 未复现『越界不裁剪』＝§三-B 那式在本机不成立・负测失去标本・须报主理人裁（⛔ 我改判据）・实读 返回宽=%d／请求宽=%d／末列α全0=%s" % [
+				nb_ret_w, nb_req, "是" if nb_alpha_zero else "否"]):
+		failed += 1
+	# ── ⑤ N-C＝remains 红臂自证（⛔ 拿「0 红」当「分支跑过」・台账 87 同族）・构造**须保持条带高=64**＝§十 附① ──
+	#    盘上 64 代家＝0 ⇒ 活体标本 0 枚 ⇒ 合成家证明该臂会响（真家与合成家共用 `_cell_remain_judge` 同一份判定核）
+	#    🔴 同条断言兼作**反蒙混闸**＝若有人把构造改成 32 让 §十 豁免生效，`report` 臂会接住它 ⇒ 本断言当场红
+	var nc_tex: Texture2D = Assets.call("_monster_attach", "nc_synth", "remains")
+	var nc_j := _cell_remain_judge("nc_synth", 64, nc_tex)
+	var nc_bad: Array = nc_j["red"]
+	var nc_rep: Array = nc_j["report"]
+	print("[SMOKE-CELL] N-C|家=nc_synth|条带高=64|remains件=%s|边长=%s|回落=%s|判红=%s|落只报=%s|红因=%s" % [
+		"在盘" if nc_tex != null else "缺位",
+		"缺位" if nc_tex == null else "%dx%d" % [int(nc_tex.get_width()), int(nc_tex.get_height())],
+		"是" if nc_tex == null else "否", "是" if not nc_bad.is_empty() else "否",
+		"是" if not nc_rep.is_empty() else "否", "・".join(nc_bad)])
+	checked += 1
+	if not Dev.check(not nc_bad.is_empty() and nc_rep.is_empty(), "cell",
+			"N-C remains 红臂未响＝合成 64 代家缺 remains 时该臂静默・⛔ 恒不响的铃不当门・若「落只报=是」＝构造被改成 32 走 §十 豁免＝蒙混（§十 附①）・红因=%s・只报因=%s" % [
+				"・".join(nc_bad), "・".join(nc_rep)]):
+		failed += 1
+	# ── ⑥ FAM＝家内格径**齐门**（进仓票 §三・B2 核验 §五・12-16 11:2x 裁）・根因＝显示尺度是**逐节点一个值**（`monster_display_scale` 只吃一个 `cell`）・一家混两代＝动画切换当场跳一倍大小 ──
+	#    家集＝② 现读 `strip_h.keys()`・⛔ 在代码里建第二份待升格名册・⛔ 从 `data.gd` 读格径・单格件（remains／基帧／无横条的 idle）以**件高**入集合・⛔ 拿 `strip_cell` 的 0 顶进去（§〇① 边界）
+	var fam_bad: Array = []
+	var fam_rows := 0
+	for f1 in fams:
+		var fam1 := String(f1)
+		var sizes := {}
+		var nband := 0
+		for band in ["walk", "idle", "die"]:
+			var tb: Texture2D = Assets.call("_monster_attach", fam1, String(band))
+			if tb == null:
+				continue
+			nband += 1
+			var cb := int(Assets.call("strip_cell", tb))
+			sizes[cb if cb > 0 else int(tb.get_height())] = true
+		var tr: Texture2D = Assets.call("_monster_attach", fam1, "remains")
+		if tr != null:
+			sizes[int(tr.get_height())] = true
+		var tbase: Texture2D = Assets.call("monster", fam1)
+		if tbase != null:
+			sizes[int(tbase.get_height())] = true
+		var kk: Array = sizes.keys()
+		kk.sort()
+		var jointxt := ""
+		for z in kk:
+			jointxt += ("," if jointxt != "" else "") + str(int(z))
+		var qj := kk.size() == 1
+		fam_rows += 1
+		print("[SMOKE-CELL] FAM|家=%s|格径集合={%s}|条带枚=%d|齐=%s%s" % [
+			fam1, jointxt, nband, "是" if qj else "否",
+			"" if qj else "|红因=一家之内两代并存（walk／idle／die／remains／基帧的格径须全等）"])
+		if not qj:
+			fam_bad.append("%s 格径集合={%s}" % [fam1, jointxt])
+	checked += 1
+	if not Dev.check(fam_bad.is_empty(), "cell",
+			"FAM 家内格径不齐=%d／%d 家（同家全部条带 strip_cell 集合大小须=1・remains／单格件件高并入）・不齐家=%s" % [
+				fam_bad.size(), fam_rows, " | ".join(fam_bad)]):
+		failed += 1
+	# ── ⑧ SCALE＝64 代**零窗口**尺度臂（门形补票 改点四・裁 G＝「做了也得有门证」）・挂在 FAM 段尾 ──
+	#    家集合＝条带面**现读格径==64** 的家（knight 升格后自然入选・后续 8 家同形）・⛔ 硬编码家名・⛔ 拿 32 代家凑覆盖面
+	#    id 集合＝`Data.ENEMIES` 现读里 `tex`（缺省退 id 自身）落到该家的**全部** variant id（⛔ 一家只取一个 id＝同家多 id 须逐一）
+	#    取值一律走在册单一出处 `Assets.monster_display_scale()`・等效 px＝格径×预期显示・对照 32 代＝32×在册 scale
+	#    硬线＝① |Δ|<=0.5（超＝32→64 补偿没生效）② 有 64 代家则系数档须含 0.500（不含＝本臂未真测）③ Δ 逐 id 打印（⛔ 汇总顶）
+	#    ⛔ 为这条杀怪／开新窗／进 `_DIE_IDS`／加素材／加 rng＝纯函数直调即可（裁 G 已把源码链坐实）
+	var g64_fams: Array = []
+	for f3 in fams:
+		if int(strip_h[String(f3)]) == 64:
+			g64_fams.append(String(f3))
+	var sc_bad: Array = []
+	var sc_coefs := {}
+	var sc_ids := 0
+	var sc_dmax := 0.0
+	for fam3 in g64_fams:
+		var c64 := int(strip_h[fam3])
+		var eids: Array = Data.ENEMIES.keys()
+		eids.sort()
+		for eid in eids:
+			var ec: Dictionary = Data.ENEMIES[eid]
+			var efam := String(ec.get("tex", String(eid)))
+			if efam != fam3:
+				continue
+			var e_cfg := float(ec.get("scale", 1.0))
+			var e_coef := float(Assets.monster_display_scale(1.0, c64))
+			var e_show := float(Assets.monster_display_scale(e_cfg, c64))
+			var e_px := float(c64) * e_show
+			var e_ref := 32.0 * e_cfg
+			var e_d := e_px - e_ref
+			var e_ck := "%.3f" % e_coef
+			sc_coefs[e_ck] = true
+			sc_ids += 1
+			if absf(e_d) > absf(sc_dmax):
+				sc_dmax = e_d
+			var e_j := "OK" if absf(e_d) <= 0.5 else "红"
+			print("[SMOKE-CELL] SCALE|家=%s|id=%s|格径=%d|在册scale=%.3f|系数=%.3f|预期显示=%.3f|等效px=%.1f|对照32代=%.1f|Δ=%.1f|判=%s" % [
+				fam3, String(eid), c64, e_cfg, e_coef, e_show, e_px, e_ref, e_d, e_j])
+			if e_j != "OK":
+				sc_bad.append("%s/%s Δ=%.1f（|Δ|>0.5＝等效 px 漂了・32→64 代补偿没生效）" % [fam3, String(eid), e_d])
+	var ck64 := ""
+	for zc in sc_coefs.keys():
+		ck64 += ("," if ck64 != "" else "") + String(zc)
+	var sc_note := ""
+	if g64_fams.is_empty():
+		sc_note = "盘上无 64 代家＝本臂未真测（⛔ 拿这个 0 当通过）・只报"
+	elif not sc_coefs.has("0.500"):
+		sc_bad.append("有 64 代家=%s 却读不到系数 0.500＝本臂未真测・实档={%s}" % [", ".join(g64_fams), ck64])
+		sc_note = "🔴 系数档不含 0.500＝未真测"
+	else:
+		sc_note = "系数档含 0.500＝本臂真测"
+	print("[SMOKE-CELL] SCALE-SUMMARY|64代家=%d(%s)・id枚=%d・系数档={%s}・|Δ|max=%.1f・判红=%d・%s" % [
+		g64_fams.size(), ", ".join(g64_fams), sc_ids, ck64, absf(sc_dmax), sc_bad.size(), sc_note])
+	checked += 1
+	if not Dev.check(sc_bad.is_empty(), "cell",
+			"SCALE 64 代零窗口尺度臂红=%d（硬线＝|等效px−对照32代|<=0.5・有 64 代家须读到系数 0.500）・64代家=%s・id枚=%d・系数档={%s}・红因=%s" % [
+				sc_bad.size(), ", ".join(g64_fams), sc_ids, ck64, " | ".join(sc_bad)]):
+		failed += 1
+	# ── ⑦ DUP＝条带内**重复帧**门（进仓票 §三・12-16 11:5x 现读坐实「cell 腿只报枚／格径／格数・没有一条扫同带两格全等」）──
+	#    像素源＝`get_image()`（与 GRAY 行同口径・现册 `process/fix_alpha_border=true` ⇒ 导入像≠磁盘像）・比对面＝**全对枚举**（⛔ 只扫 8 对＝美术窗那把尺漏报 f2≡f6 的根因）
+	#    判＝**相邻（含末格→首格回环）全等对须=0**（硬门）・**非相邻全等对只报不红**、但 **>=2 对即红**＝"4 格圈复制成 8 格"的形状
+	#    ⚠ idle 带例外＝§二.5 已裁 `f0≡f4／f1≡f5` 字节级同**合法**・⛔ 因此判红 ⇒ idle 的非相邻计数**恒只报**・其红臂只由相邻构成
+	var dup_bad: Array = []
+	var dup_rows := 0
+	for f2 in fams:
+		var fam2 := String(f2)
+		for band2 in ["walk", "idle", "die"]:
+			var td2: Texture2D = Assets.call("_monster_attach", fam2, String(band2))
+			var img2: Image = td2.get_image() if td2 != null else null
+			var c2 := int(Assets.call("strip_cell", td2)) if td2 != null else 0
+			var hgt2 := int(img2.get_height()) if img2 != null else 0
+			var n2 := int(int(img2.get_width()) / c2) if (img2 != null and c2 > 0) else 0
+			var chunks: Array = []
+			if img2 != null and c2 > 0:
+				for i2 in n2:
+					chunks.append(img2.get_region(Rect2i(i2 * c2, 0, c2, hgt2)).get_data())
+			var adj := 0
+			var non := 0
+			var listed := ""
+			for a in n2:
+				for b in range(a + 1, n2):
+					if chunks[a] == chunks[b]:
+						listed += ("、" if listed != "" else "") + "f%d≡f%d" % [a, b]
+						if b - a == 1 or (a == 0 and b == n2 - 1):
+							adj += 1
+						else:
+							non += 1
+			var dr := ""
+			var dj := "绿"
+			if n2 < 2:
+				dj = "只报"
+				dr = "单格件・条带内无对可比（⛔ 拿这个 0 当『件坏了』报红＝§〇① 边界）"
+			elif adj > 0:
+				dj = "红"
+				dr = "相邻全等对=%d（须0）" % adj
+			elif non >= 2 and String(band2) != "idle":
+				dj = "红"
+				dr = "非相邻全等对=%d（上限1＝4 格圈复制成 8 格的形状）・§二.5 只护 idle・本带不在护内" % non
+			elif non > 0 or String(band2) == "idle":
+				dj = "只报"
+				if String(band2) == "idle":
+					dr = "非相邻全等对=%d・永久只报＝裁B・既成事实（§H368 裁 B＝idle 带 f0≡f4／f1≡f5 合法）・⛔ 判红" % non
+				else:
+					dr = "非相邻全等对=%d（只报不红・上限1）" % non
+			dup_rows += 1
+			print("[SMOKE-CELL] DUP|家=%s|带=%s|格数=%d|格径=%d|相邻全等对=%d|非相邻全等对=%d|列出=%s|源=get_image|判=%s%s" % [
+				fam2, String(band2), n2, c2, adj, non, "无" if listed == "" else listed, dj,
+				"" if dr == "" else "|说明=" + dr])
+			if dj == "红":
+				dup_bad.append("%s/%s %s" % [fam2, String(band2), dr])
+	checked += 1
+	if not Dev.check(dup_bad.is_empty(), "cell",
+			"DUP 条带内重复帧红=%d／%d 行（相邻须=0・非相邻 >=2 须逐对列出且非 idle）・红行=%s" % [
+				dup_bad.size(), dup_rows, " | ".join(dup_bad)]):
+		failed += 1
+	Dev.check(checked == _CELL_DECLARED, "cell", "自校验失败: checked(%d) != declared(%d)" % [checked, _CELL_DECLARED])
+	print("[SMOKE-CELL] done checked=%d declared=%d failed=%d 条带枚=%d remains逐家=%d" % [
+		checked, _CELL_DECLARED, failed, strip_rows, fams.size()])
+	return {"rem_verdict": rem_verdict}   # 门形补票 改点一＝交 attach 腿 P4r 正面门现读・⛔ 留模块字段
+
+
+## ── SPR48 波一・D1・死亡段接线自证（票 §三 B′ 语义・开关 SMOKE_DIE）───────────────────
+## 只吃可观测输出：die 源／帧数／末帧可见皆从建好的 SpriteFrames 与运行期 sprite.frame 现读，
+## ⛔ 复制 assets.gd 的路径拼接或判定串（在册教训：门槛串多处＝假绿）。
+const _DIE_IDS := ["goblin", "wraith", "orc", "imp", "skeleton", "plant", "dou_zhai",
+	"wolf", "mush", "flameskull", "vampire", "echo", "zombie", "ogre", "minotaur",
+	"beholder", "slime", "faerie"]  # 裁定①・影族无敌人 id・取常规池 echo（tex=shadow）・⛔ jing_tong（签名单位）・SPR48 批1＝12-17 §H416 裁追加 ogre／minotaur・批2＝§H418 裁追加 beholder／slime／faerie（三家消解型・⛔ _remains・走 body 档）
+# 波二补录 §二・zombie 条带已随补录票入架（P4 die 11→12／png 58→59）・本行走正例面・⛔ 再留负例语义
+# ＝负例面随波三另议（未入架家一律不进 _DIE_IDS）・本表恒空即是票 §二 5 的期望态・⛔ 为它新开判定分支
+const _DIE_FALLBACK_IDS := []
+const _NO_REMAIN_IDS := ["beholder", "slime", "faerie"]  # §H393 作者亲裁消解型・§H421 补票＝G2 缺位豁免名册・⛔ 窗自加名（改此表须主理人票）
+const _DIE_DECLARED := 18
+const _GS_DECLARED := 18
+const _DIE_BEAT1 := 0.10
+const _DIE_BEAT2 := 0.30
+const _DIE_DEADLINE := 0.90
+var _die_checked := 0
+var _gs_checked := 0
+var _gs_failed := 0
+
+
+func _die_leg() -> void:
+	var gm: Node = Game.main
+	var wait := 0
+	while wait < 600:
+		var pl: Node = null
+		if gm != null and is_instance_valid(gm):
+			pl = gm.get("player")
+		if gm != null and is_instance_valid(gm) and gm.get("entities") != null and pl != null and is_instance_valid(pl):
+			break
+		await get_tree().process_frame
+		wait += 1
+		gm = Game.main
+	# 沉降 60 帧：开局换房／清场会灭掉刚生的尸身（快跑实测首枚 goblin 即撞此）
+	for _s in 60:
+		await get_tree().process_frame
+	if gm == null or not is_instance_valid(gm) or gm.get("entities") == null:
+		Dev.err("die", "D1 无从开跑：Game.main 或 entities 在 600 帧内未就绪・⛔ 拿未执行当通过")
+		print("[SMOKE-DIE] UNEXECUTED done checked=0 declared=%d failed=0" % _DIE_DECLARED)
+		return
+	if not Game.playing or get_tree().paused:
+		Dev.err("die", "D1 前置不成立：Game.playing=%s paused=%s ⇒ 真玩局未起・整条腿未跑・⛔ 记 PASS（需 SMOKE=1）" % [str(Game.playing), str(get_tree().paused)])
+		print("[SMOKE-DIE] UNEXECUTED done checked=0 declared=%d failed=0" % _DIE_DECLARED)
+		return
+	# 探针自有容器・⛔ 挂 entities：进房清场（game_main.gd:4733）会 queue_free 掉 entities 除玩家／浮游炮外全部子节点
+	# ＝换房时采样中的尸身被成片灭掉（快跑实测 3／7 枚）・⛔ 为此改生产清场／⛔ 改 enemies 组行为
+	var probe_root := Node2D.new()
+	probe_root.name = "_DieProbe"
+	gm.add_child(probe_root)
+	var failed := 0
+	for mid in _DIE_IDS:
+		var ok: bool = await _die_one(gm, String(mid), probe_root)
+		_die_checked += 1
+		if not ok:
+			failed += 1
+	probe_root.queue_free()
+	Dev.check(_die_checked == _DIE_DECLARED, "die", "自校验失败: checked(%d) != declared(%d)" % [_die_checked, _DIE_DECLARED])
+	print("[SMOKE-DIE] done checked=%d declared=%d failed=%d ids=%d" % [
+		_die_checked, _DIE_DECLARED, failed, _DIE_IDS.size()])
+	Dev.check(_GS_DECLARED == _DIE_IDS.size(), "gshadow", "D2 声明数与 D1 名单不自洽: declared(%d) != ids(%d)" % [
+		_GS_DECLARED, _DIE_IDS.size()])
+	Dev.check(_gs_checked == _GS_DECLARED, "gshadow", "自校验失败: checked(%d) != declared(%d)" % [_gs_checked, _GS_DECLARED])
+	print("[SMOKE-GSHADOW] done checked=%d declared=%d failed=%d ids=%d" % [
+		_gs_checked, _GS_DECLARED, _gs_failed, _DIE_IDS.size()])
+
+
+func _die_one(gm: Node, mid: String, probe_root: Node) -> bool:
+	var ents: Node = gm.get("entities")
+	if ents == null or not is_instance_valid(ents) or ents.get_child_count() == 0:
+		Dev.err("die", "D1 %s：entities 容器不可用・本行未跑" % mid)
+		print("[SMOKE-DIE] id=%s|UNEXECUTED|原因=entities 容器不可用" % mid)
+		return false
+	var at := Vector2.ZERO
+	var player: Node = gm.get("player")
+	if player != null and is_instance_valid(player):
+		var ppos: Vector2 = player.get("global_position")
+		at = ppos + Vector2(96, 96)
+	gm.call("spawn_slug", mid, at)
+	var slug: Node = ents.get_child(ents.get_child_count() - 1)
+	if slug == null or not is_instance_valid(slug) or String(slug.get("variant")) != mid:
+		Dev.err("die", "D1 %s：spawn_slug 后末子节点不是本 id・未取到尸身" % mid)
+		print("[SMOKE-DIE] id=%s|UNEXECUTED|原因=末子节点非本 id" % mid)
+		return false
+	# 摘到探针容器后再等帧：换房清场灭不到本尸身・⛔ 动 entities 语义
+	slug.reparent(probe_root, true)
+	# 等一帧：sprite 与帧表由 slug._ready 建・spawn 同帧未必就绪
+	await get_tree().process_frame
+	if not is_instance_valid(slug):
+		Dev.err("die", "D1 %s：尸身在等帧内被灭（疑开局清场）・本行未跑" % mid)
+		print("[SMOKE-DIE] id=%s|UNEXECUTED|原因=等帧内尸身被灭" % mid)
+		return false
+	# 票 §2.1／§2.2 拍位①＝站姿＋脚下影子（尚未 _die）・只读开关・⛔ 本腿新增 Dev.check
+	var shot_ids := String(OS.get_environment("SMOKE_DIE_SHOT")).split(",", false)
+	var shot_dir := ProjectSettings.globalize_path("res://_tools/s48_wave2/shots_c/")
+	if shot_ids.has(mid):
+		_shot_one(mid, slug, "stand", 0.0, shot_dir + "die_shot_%s_stand.png" % mid)
+	var sp: Node = slug.get("sprite")
+	var sf = sp.get("sprite_frames") if sp != null and is_instance_valid(sp) else null
+	# 摘树后子件数＝自证 reparent 未诱发 _ready 另建 sprite（真重跑则此数 +3：形状／影／精灵）
+	var kidcnt := slug.get_child_count()
+	# ── D2・影件解耦自证（票 §〇步4）・只读可观测属性・⛔ 判定式内出现资源路径字面量
+	var shn: Node = slug.get("_shadow")
+	var sht: Texture2D = shn.get("texture") if shn != null and is_instance_valid(shn) else null
+	var fam: Texture2D = Assets.monster(String(Data.ENEMIES.get(mid, {}).get("tex", mid)))  # 裁定②・tex≠id 的家旧写法 fam=null＝空洞真
+	var same_base: bool = sht != null and fam != null and sht == fam
+	var sw := 0
+	var shh := 0
+	var ncol := -1
+	var amode := -1
+	var fwh := "null"
+	if fam != null:
+		fwh = "%dx%d" % [int(fam.get_width()), int(fam.get_height())]
+	if sht != null:
+		sw = int(sht.get_width())
+		shh = int(sht.get_height())
+		var img: Image = sht.get_image()
+		if img != null and img.get_width() > 0:
+			if img.is_compressed():
+				img.decompress()
+			if img.get_format() != Image.FORMAT_RGBA8:
+				img.convert(Image.FORMAT_RGBA8)
+			var cols := {}
+			var ahist := {}
+			for py in img.get_height():
+				for px in img.get_width():
+					var c: Color = img.get_pixel(px, py)
+					var a8 := int(round(c.a * 255.0))
+					if a8 <= 0:
+						continue
+					var key := "%d,%d,%d" % [int(round(c.r * 255.0)), int(round(c.g * 255.0)), int(round(c.b * 255.0))]
+					cols[key] = cols.get(key, 0) + 1
+					ahist[a8] = ahist.get(a8, 0) + 1
+			ncol = cols.size()
+			for a in ahist:
+				if amode < 0 or int(ahist[a]) > int(ahist[amode]):
+					amode = a
+	var gs_ok: bool = sht != null and not same_base and sw == 20 and shh == 8 and ncol == 1 and amode == 90
+	if not gs_ok:
+		Dev.err("gshadow", "D2 %s：脚下影件不合解耦基准（==家族基帧=%s 影件=%dx%d 独色=%d α众数=%d）・⛔ 记 PASS" % [
+			mid, str(same_base), sw, shh, ncol, amode])
+		_gs_failed += 1
+	_gs_checked += 1
+	print("[SMOKE-GSHADOW] id=%s|影子件==家族基帧=%s|影件=%dx%d|独色=%d|α众数=%d|家族基帧=%s|影件资源=%s" % [
+		mid, str(same_base), sw, shh, ncol, amode, fwh, String(sht.get_path()) if sht != null else "null"])
+	var sc := Engine.time_scale
+	if sc <= 0.0:
+		sc = 1.0
+	var t0 := Time.get_ticks_usec()
+	slug.call("_die")
+	var seen: Array = []
+	var b1 := -1
+	var b2 := -1
+	var b1t := -1.0
+	var b2t := -1.0
+	var t := 0.0
+	var shot_die: bool = shot_ids.has(mid)
+	var cells: int = sf.get_frame_count("die") if sf != null and sf.has_animation("die") else 0   # K1′ 拍位坐标＝本趟条带末格・⛔ 写死格数
+	var why := "不适用"   # K1′ 只读诊断（电 §五2）・⛔ 不当门・初值＝哨兵・落日志的值域＝sp失效／slug失效／deadline
+	var lastt := 0.0
+	var lastfr := -1
+	while is_instance_valid(slug) and t < _DIE_DEADLINE:
+		await get_tree().process_frame
+		t = float(Time.get_ticks_usec() - t0) / 1000000.0 * sc
+		if sp == null or not is_instance_valid(sp):
+			why = "sp失效"   # 退出因＝sprite 先没（活窗常见）・⛔ 因此拍不到末格
+			break
+		var fr: int = int(sp.get("frame"))
+		if not seen.has(fr):
+			seen.append(fr)
+		lastt = t
+		lastfr = fr
+		if b1 < 0 and t >= _DIE_BEAT1:
+			b1 = fr
+			b1t = t
+		if b2 < 0 and t >= _DIE_BEAT2:
+			b2 = fr
+			b2t = t
+		# K1′（主理人 13:4x 电 §三）＝拍位换成本趟条带末格・⛔ 挂钟代理量（活窗采样窗 ≈0.13 s・0.15 物理不可达）・t／absframe 降为只打印・⛔ 动那三条节拍常数
+		if shot_die and cells > 0 and fr == cells - 1:
+			shot_die = false
+			_shot_one(mid, slug, "die", t, shot_dir + "die_shot_%s_die.png" % mid)
+	if why == "不适用":
+		why = "slug失效" if not is_instance_valid(slug) else "deadline"   # K1′ 只读・循环未 break 时按退出条件归位
+	var has_die: bool = sf != null and sf.has_animation("die")
+	var n: int = sf.get_frame_count("die") if has_die else 0
+	var fps: float = sf.get_animation_speed("die") if has_die else -1.0
+	var lp: bool = sf.get_animation_loop("die") if has_die else true
+	var src := "base"
+	if n > 1:
+		src = "strip"
+	elif has_die and sf.has_animation("idle") and sf.get_frame_count("idle") > 0:
+		if sf.get_frame_texture("die", 0) == sf.get_frame_texture("idle", 0):
+			src = "idle"
+	var vis: bool = seen.has(maxi(0, n - 1))
+	print("[SMOKE-DIE] id=%s|die源=%s|帧数=%d|末帧可见=%s|子件=%d|t0.10帧=%d@%.3fs|t0.30帧=%d@%.3fs|采到帧序=%s|fps=%s|循环=%s|采样时长=%.3fs|退出因=%s|尸身最后有效帧时刻=%.3fs|当时格号=%d" % [
+		mid, src, n, "Y" if vis else "N", kidcnt, b1, b1t, b2, b2t, str(seen), fps, lp, t, why, lastt, lastfr])
+	if _DIE_FALLBACK_IDS.has(mid):
+		# 负例行基准＝回退链落到 idle 帧・⛔ 断言 12fps／4 格（那属正例面）・也 ⛔ 断言 die／idle 帧比（票 §二 1・§H283）
+		return src == "idle" and n == 1 and has_die
+	return src == "strip" and (n == 4 or n == 8) and vis and abs(float(n) / fps - (1.0 / 3.0)) <= 0.02 and not lp
+
+# 票 §2.0＋放行硬前置＝建目录・收 save_png 返回码・⛔ 拿 print 行当「图已落盘」的证据・⛔ 因此去动 game_main.gd
+
+
+# ══ SPR48 留痕票 §三・R1–R7 自证腿（`SMOKE_RESIDUE=1`）・只读生产状态・⛔ 把 print 塞进 game_main 生产帧循环
+# 机检面＝张数／格号／帧坐标一类可独证项・🔴 像素"好不好看"不在这条腿上（K1′ 后像素腿历来只报＝人目＋P1 判收）
+const _RES_INK_MIN := 12       # 票 §三 R1 墨量下限（主理人面值）・🔴 只报不当门（他括注"低于则如实报不当门"）
+const _RES_GAP_MAX := 1        # R7 拍差 ∈ {0,1}＝失效当帧或次帧入画
+var _res_failed := 0
+var _res_printed := {}
+var _res_ink := {}
+var _res_hook_windows := 0
+var _res_hook_dirty := 0
+var _res_last := [0, 0, 0, 0, 0, 0]
+var _res_seen := {}                                  # R8② 留存等式＝终身记录集（键见 `_res_emit`）・⛔ 换层后读数组
+var _res_paths := {"失效帧": 0, "即时": 0, "未回房": 0}   # R7 路径分档计数（12-15 裁定二）・只报的类也要数得出来
+var _res_after_floor := -9                           # R8③ 换层后记录数＝引用 R6 同一条读数・⛔ 两处各判各的
+var _res_falls := []                                 # 裁定七＝`入画=兜底` 的家名清单（只报腿用）・⛔ 拿枚数顶家名
+# ── 进仓票 §三「第一条结构缺口」＝本段 `done` 无三元组・该段 `Dev.check` 次数=0 ⇒ 在册门「每探针 done checked=N declared=N」无从判定・㊒ churn 比对键空段
+#    补法＝**段即臂**（与 cell 腿"一个面＝一臂"同例）・臂注册点全在 `_residue_leg` 主线＝⛔ 分支依赖（早退／互斥分支都不会少臂）
+#    🔴 只补门形・⛔ 借这次动任何既有判据的判定值・行内红仍走既有 `_res_red`→`Dev.err`→`[ERR]` 通道・自校验臂不计数
+const _RES_DECLARED := 17          # ①R1 逐家杀趟与NOGHOST ②R7 逐枚路径拍序与退出因 ③R4 灰版形制 ④R3 共用性 ⑤R5 回房复原 ⑥R6 换层清空 ⑦R2 聚合与材质 ⑧R1 尺声明与到腿枚数 ⑨R8② 留存等式 ⑩R8③ 未回房与换层在册 ⑪R8① 入画零rng足迹 ⑫R9 逐枚等值 ⑬R10① 1.0档出现 ⑭R10② 非1.0档出现 ⑮R11 在册⊆data.gd值域 ⑯R11 系数∈{1.0,0.5} ⑰R12 同帧==slug.scale.x
+var _res_checked := 0
+var _res_failed_arms := 0
+var _res_redn := 0                                 # `_res_red` 触发条数・段间差分＝该臂是否红（⛔ 读那条死计数 `_res_failed`）
+var _res_scale := {"枚": 0, "现读枚": 0, "对偶枚": 0, "非1.0枚": 0, "等于1.0枚": 0, "值域外": 0, "系数越档": 0, "家": {}}
+var _res_slug_scale := {}         # sp_id → 死亡当帧 `slug.scale.x`（节点级）・R12 的对照面・⛔ 比 `sprite.scale`（受击压扁写在 sprite 级）
+
+
+## 臂登记＝一条判据跑过即一臂・`reds`（该段新增红条数）>0 ⇒ 该臂入账失败并补一条段级红（⛔ 恒真：reds 由 `_res_red` 真触发数得来）
+func _res_arm(label: String, reds: int, detail: String) -> void:
+	_res_checked += 1
+	if reds > 0:
+		_res_failed_arms += 1
+		_res_red("%s＝臂红（该段新增红条=%d）・%s" % [label, reds, detail])
+
+
+## 某家灰版末格的墨量＝α>8 的像素枚数・按对象 id 缓存（⛔ 每帧重算）
+func _res_ink_of(tex: Texture2D) -> int:
+	var key := str(tex.get_instance_id())
+	if _res_ink.has(key):
+		return int(_res_ink[key])
+	var n := 0
+	var img: Image = tex.get_image() if tex != null else null
+	if img != null:
+		for y in img.get_height():
+			for x in img.get_width():
+				if img.get_pixel(x, y).a * 255.0 > 8.0:
+					n += 1
+	_res_ink[key] = n
+	return n
+
+
+## 记录 ObjectID → 本笔留痕（⛔ 靠数组下标＝自动铺杀会插队・⛔ 拿已释放对象作有类型实参＝R0 趟 12 枚 SCRIPT ERROR）
+func _res_find(recs: Array, sp_id: int) -> Dictionary:
+	for r in recs:
+		if int(r["sp_id"]) == sp_id:
+			return r
+	return {}
+
+
+## R1＝每条死亡一行（首次入画时打・换房重建的二次入画不重复计）
+## §九 R9＝**现读地上那枚节点**的 `scale.x`（⛔ 拿 rec 里的原料再算一遍＝自证空转）・配对＝tex＋pos＋flip 三键内容寻址
+##        同键多枚＝只在该组取值全等时认（⛔ 用"取第一枚"蒙＝探针同位铺杀会撞键）
+func _res_emit(recs: Array, layer: Node) -> void:
+	for r in recs:
+		var seq := int(r["seq"])
+		var ck := "%d:%d:%d" % [seq, int(r["q"]), int(r["sp_id"])]   # 终身键＝`seq` 会被换层重排・⛔ 单独当下标
+		_res_seen[ck] = true                                          # 未入画的记录同样在册（R8②）・⛔ 只数入画的
+		if _res_printed.has(ck) or String(r["enter"]) == "":
+			continue
+		_res_printed[ck] = String(r["enter"])
+		var ink := _res_ink_of(r["tex"])
+		var co := Vector2i(r["coord"])
+		var hit := 0
+		var smin := 0.0
+		var smax := 0.0
+		if layer != null and is_instance_valid(layer):
+			for c in layer.get_children():
+				if c.get("texture") != r["tex"] or not is_instance_valid(c):
+					continue
+				if Vector2(c.get("position")) != Vector2(r["pos"]) or bool(c.get("flip_h")) != bool(r["flip"]):
+					continue
+				if c.is_queued_for_deletion():
+					continue
+				var v := float(c.get("scale").x)
+				hit += 1
+				smin = v if hit == 1 else minf(smin, v)
+				smax = v if hit == 1 else maxf(smax, v)
+		var ok_read := hit > 0 and smax - smin < 0.000001
+		var shown := smin if ok_read else -1.0
+		var shown_txt := "%.3f" % shown if ok_read else ("NA(0枚)" if hit == 0 else "NA(%d枚异值)" % hit)
+		var inscale := float(r["scale"])
+		var cell := int(r["cell"])
+		var coef := float(Assets.monster_display_scale(1.0, cell))
+		var expect := inscale * coef
+		var dom := _res_scale_domain()
+		var sp_id := int(r["sp_id"])
+		_res_scale["枚"] = int(_res_scale["枚"]) + 1
+		var fk := String(r["fam"])
+		if not _res_scale["家"].has(fk):
+			_res_scale["家"][fk] = {"枚": 0, "在册": inscale, "格径": cell, "系数": coef, "显示": -1.0, "册档": {}, "同漂": 0}
+		var fd: Dictionary = _res_scale["家"][fk]
+		fd["枚"] = int(fd["枚"]) + 1
+		var dk := "%.3f/%d" % [inscale, cell]
+		var dang: Dictionary = fd["册档"]
+		dang[dk] = true   # 裁 H＝同家可跨 variant id（`dou_zhai→imp` 设计常态）・按档收・⛔ 拿它当异常
+		var r9hit := ok_read and "%.3f" % shown != "%.3f" % expect
+		if ok_read:
+			if float(fd["显示"]) < 0.0:
+				fd["显示"] = shown
+			if r9hit:
+				fd["同漂"] = int(fd["同漂"]) + 1   # 裁 H＝只有**同一在册档内**现读≠自身 在册×系数 才是异常・与 R9 同一条尺（逐家之和须==R9不符）
+			_res_scale["现读枚"] = int(_res_scale["现读枚"]) + 1
+			if r9hit:
+				_res_scale["R9不符"] = int(_res_scale.get("R9不符", 0)) + 1
+			if absf(shown - 1.0) < 0.0005:
+				_res_scale["等于1.0枚"] = int(_res_scale["等于1.0枚"]) + 1
+			else:
+				_res_scale["非1.0枚"] = int(_res_scale["非1.0枚"]) + 1
+		if _res_slug_scale.has(sp_id) and ok_read:
+			_res_scale["对偶枚"] = int(_res_scale["对偶枚"]) + 1
+			if "%.3f" % shown != "%.3f" % float(_res_slug_scale[sp_id]):
+				_res_scale["R12不符"] = int(_res_scale.get("R12不符", 0)) + 1
+		if not dom.has(inscale):
+			_res_scale["值域外"] = int(_res_scale["值域外"]) + 1
+		if absf(coef - 1.0) > 0.000001 and absf(coef - 0.5) > 0.000001:
+			_res_scale["系数越档"] = int(_res_scale["系数越档"]) + 1
+		print("[SMOKE-RESIDUE] fam=%s|档=%s|tex=%d|末帧索引=%d|格数=%d|墨量=%d|房=%d,%d|入画=%s|拍=%d|显示scale=%s|系数=%.3f|在册scale=%.3f|格径=%d|对偶scale=%s|rng前后=%d→%d%s" % [
+			fk, String(r["grade"]), int(r["tex"].get_instance_id()), int(r["idx"]), int(r["cells"]),
+			ink, int(co.x), int(co.y), String(r["enter"]), int(r["frame"]),
+			shown_txt, coef, inscale, cell,
+			"NA" if not _res_slug_scale.has(sp_id) else "%.3f" % float(_res_slug_scale[sp_id]),
+			int(r["rng0"]), int(r["rng1"]),
+			"" if ink >= _RES_INK_MIN else "（墨量<%d＝该家末格几乎没墨・只报不当门＝实稿决定四自修条）" % _RES_INK_MIN])
+		_res_scale["rng测枚"] = int(_res_scale.get("rng测枚", 0)) + 1   # 裁 E＝**无条件** +1・⛔ 拿 `rng0 >= 0` 当哨兵（state 是 signed int64・负值占一半＝必少计）
+		if int(r["rng0"]) != int(r["rng1"]):
+			_res_scale["R8①不符"] = int(_res_scale.get("R8①不符", 0)) + 1
+
+
+## R11 段一的值域＝`data.gd` **现读**（⛔ 抄一份面值进代码）・只建一次
+var _res_dom_cache := {}
+func _res_scale_domain() -> Dictionary:
+	if not _res_dom_cache.is_empty():
+		return _res_dom_cache
+	for k in Data.ENEMIES:
+		var c: Dictionary = Data.ENEMIES[k]
+		if c.has("scale"):
+			_res_dom_cache[float(c["scale"])] = true
+	return _res_dom_cache
+
+
+## 裁 H 配套（门形补票 改点五）・贴图家 → **用到它的 variant id 清单**＝`data.gd` 现读（缺省 tex 退 id 自身＝与 `game_main.gd:5593` 同一条式）・⛔ 再抄一份名册进代码
+func _res_fam_ids(fam: String) -> String:
+	var out := ""
+	for k in Data.ENEMIES:
+		var c: Dictionary = Data.ENEMIES[k]
+		if String(c.get("tex", String(k))) == fam:
+			out += ("," if out != "" else "") + String(k)
+	return out
+
+
+## §H417 裁二・留痕族链式起射＝await `_residue_leg()` 完成后按 `SMOKE_GREY2` 现读自证再起 `_res_grey2()`
+## 🔴 本函数由 `run()` **不 await** 起射＝起链即交还控制（在册声明照守）・链内的 await 只约束两腿彼此的先后，⛔ 外溢到 run()
+## ⛔ 给 run() 直接加 await（翻时序声明）・⛔ 把 grey2 硬编进 residue 尾（翻「独立开关・可单跑」条款）・⛔ 动 `_res_grey2` 判定逻辑
+func _res_chain() -> void:
+	if OS.get_environment("SMOKE_RESIDUE") != "":
+		await _residue_leg()   # 🔴 必须 await＝含 await 的腿不 await，灰版腿会插进它的让位窗（＝本轮门红的根因）
+	if OS.get_environment("SMOKE_GREY2") != "":
+		await _res_grey2()
+
+
+func _residue_leg() -> void:
+	var gm: Node = Game.main
+	var wait := 0
+	while wait < 600:
+		if gm != null and is_instance_valid(gm) and gm.get("entities") != null and gm.get("player") != null:
+			break
+		await get_tree().process_frame
+		wait += 1
+		gm = Game.main
+	for _s in 60:
+		await get_tree().process_frame
+	var layer: Node = gm.get("_residue_layer") if gm != null and is_instance_valid(gm) else null
+	var recs: Array = gm.get("_residue_records") if gm != null and is_instance_valid(gm) else []
+	var stat: Dictionary = gm.get("_residue_stat") if gm != null and is_instance_valid(gm) else {}
+	if gm == null or not is_instance_valid(gm) or layer == null or stat == {}:
+		Dev.err("residue", "R0 前置不成立＝留痕容器／记录／统计未就绪・整腿未跑・⛔ 记 PASS")
+		print("[SMOKE-RESIDUE] UNEXECUTED done 留痕=0 灰版枚数=0 家数=0 材质=0 rng=0→0 state=0→0 fx=0→0 排除:jie_shou=0,mini=0,boss=0")
+		return
+	var rng0 := int(Game.rng.seed)
+	var st0 := int(Game.rng.state)
+	var fx0 := int(Game.fx_rng.state)
+	var probe_root := Node2D.new()
+	probe_root.name = "_ResidueProbe"   # 探针自有容器・⛔ 挂 entities（换房清场会灭掉采样中的尸身＝die 腿留字同坑）
+	gm.add_child(probe_root)
+	# ── R1／R7＝逐家杀一趟（沿用 _DIE_IDS 那 13 枚＝与 K1′ 补拍趟同 id 集・两侧可比）
+	#    §三 第一条结构缺口（本段 `done` 无三元组・`Dev.check`=0）的补法＝**段即臂**・臂红数由 `_res_tok` 令牌差分得来
+	#    🔴 只补门形・⛔ 借这次动任何既有判据的判定值・行内红仍走既有 `_res_red`→`Dev.err`→`[ERR]` 通道・自校验臂不计数
+	var t_r1 := _res_tk("R1")
+	var t_r7 := _res_tk("R7")
+	for _pass in 2:   # 第二趟＝同家两具・让 R3 共用性从"不适用"变成真测（⛔ 只测一家一枚的薄绿）
+		for mid in _DIE_IDS:
+			await _res_kill_one(gm, probe_root, String(mid))
+			_res_emit(recs, layer)
+	for _s in 90:
+		await get_tree().process_frame   # 让自动铺杀期间产生的痕也进 R1
+		_res_emit(recs, layer)
+	_res_arm("①R1 逐家杀趟与NOGHOST", _res_tk("R1") - t_r1, "13 家 × 2 趟・容器／取尸／等帧三处红同臂・此刻留痕行=%d" % int(_res_scale["枚"]))
+	_res_arm("②R7 逐枚路径拍序与退出因", _res_tk("R7") - t_r7, "钩窗趟数=%d・路径分档 失效帧=%d／即时=%d／未回房=%d・退出因五值域见 `[SMOKE-RESIDUE-NOGHOST]` 逐枚行" % [
+		_res_hook_windows, int(_res_paths["失效帧"]), int(_res_paths["即时"]), int(_res_paths["未回房"])])
+	var t_r4 := _res_tk("R4")
+	_res_grey(recs)              # R4 去色＋N1 相关面
+	_res_arm("③R4 灰版形制", _res_tk("R4") - t_r4, "逐家 r==g==b・α 直方图全等・非透明>0・形制值域见 `[SMOKE-RESIDUE-GREY]` 行")
+	var t_r3 := _res_tk("R3")
+	_res_share(recs)             # R3 共用性
+	_res_arm("④R3 共用性", _res_tk("R3") - t_r3, "同家两具须同一对象・异家不得同对象（第二趟就是为这条铺的）")
+	var t_r5 := _res_tk("R5")
+	await _res_room(gm, layer, recs)   # R5 回房复原・🔴 必须 await＝含 await 的函数不 await 会并发跑・R0 趟把 R6 的换层插进了 R5 中间
+	_res_arm("⑤R5 回房复原", _res_tk("R5") - t_r5, "逐字复原・少一具／多一具／坐标动了都是红（V8）")
+	var t_r6 := _res_tk("R6")
+	await _res_floor(gm, layer, recs)  # R6 换层清空・同上
+	probe_root.queue_free()
+	_res_arm("⑥R6 换层清空", _res_tk("R6") - t_r6, "换层后在册与节点须=0（V5）・⛔ 靠肉眼看屏幕")
+	# ── R2 聚合（🔴 留痕／兜底都从探针侧 `_res_printed` 数＝R6 换层腿会把 `_residue_records` 清空・⛔ 拿被清空的数组当账）
+	var cache: Dictionary = Assets.get("_cache")
+	var m := 0
+	var gfams := {}
+	for k in cache:
+		if String(k).begins_with("resid_") and cache[k]["tex"] != null:
+			m += 1
+			gfams[String(cache[k]["fam"])] = true
+	var f := gfams.size()
+	var mats := 0
+	for c in layer.get_children():
+		if c.get("material") != null:
+			mats += 1
+	var rng1 := int(_res_last[1])
+	var st1 := int(_res_last[3])
+	var fx1 := int(_res_last[5])
+	var bottom := 0
+	var placed := _res_printed.size()
+	for s in _res_printed:
+		if String(_res_printed[s]) == "兜底":
+			bottom += 1
+	# 判据红项（新规⑳・缺一即 Dev.err＝[ERR] 行＝门红・⛔ 静默放行）・🔴 判定值一律沿用在册原样・⛔ 本趟动它（12-17 补票 §H416 之随动即在册裁定・批2 §H418 门 14→17 同口径）
+	var t_r2 := _res_tk("R2")
+	if not (m > 0 and m <= f and f <= 17 and m == f):
+		_res_red("R2 灰版枚数=%d 家数=%d 须满足 0<M≤F≤17 且 M==F（SPR48 批2 在册 17 家＝12-17 §H418 裁）・⛔ 拿 _DIE_IDS.size()=18 当分母" % [m, f])
+	if mats != 0:
+		_res_red("R2 材质=%d 须=0（V3・⛔ 逐实例材质）" % mats)
+	_res_arm("⑦R2 聚合与材质", _res_tk("R2") - t_r2, "灰版枚=%d 家数=%d 材质=%d" % [m, f, mats])
+	# 🔴 12-15 裁定一＝这条硬判作废（钩窗套在整次 `_die()` 两端＝量到 `on_slug_killed` 之上的既有 rng 消费）・⛔ 记编程侧缺陷
+	# 三对值仍逐枚打印（下面 AGG 行与 `[SMOKE-RESIDUE-RNG]` 逐枚行都在）・「留痕零 rng」的硬线移交 R8① 差分腿＝**本趟已落＝臂⑪**
+	print("[SMOKE-RESIDUE-RNG-AGG] 钩窗枚=%d 钩窗内漂移枚=%d 全腿参考 rng=%d→%d state=%d→%d fx=%d→%d（全腿那对含自动驾驶吃掉的 rng・只报不判＝⛔ 记在留痕头上）" % [
+		_res_hook_windows, _res_hook_dirty, rng0, int(Game.rng.seed), st0, int(Game.rng.state), fx0, int(Game.fx_rng.state)])
+	var t_r1b := _res_tk("R1")
+	var argv: PackedStringArray = OS.get_cmdline_args()
+	var ruler := 0
+	var rsrc := "未声明"
+	for i in argv.size() - 1:
+		if String(argv[i]) == "--quit-after":
+			ruler = int(argv[i + 1])
+			rsrc = "cmdline"
+	if ruler == 0 and OS.get_environment("SMOKE_RESIDUE_RULER") != "":
+		ruler = int(OS.get_environment("SMOKE_RESIDUE_RULER"))
+		rsrc = "env"   # 只作兜底・cmdline 命中即优先・⛔ 拿自报 env 顶现读
+	print("[SMOKE-RESIDUE-FALLBACK] 尺=%d・尺源=%s・兜底枚=%d・家=%s・分档=%s（裁定七原档＝3200 尺须=0／9000 尺只报）・判=只报（12-16 格径票 §十一 裁7④＝本条永久降只报・⛔ 再进断言面＝恒绿死门・⛔ 拿 3200 尺绿去否 9000 尺红）" % [
+		ruler, rsrc, bottom, str(_res_falls), ("须=0" if ruler == 3200 else "只报")])
+	if ruler == 0:
+		_res_red("R1 兜底分档失效＝尺未声明（cmdline 未命中 `--quit-after` 且无 env 兜底）・⛔ 拿『未声明』当只报放行＝假绿")
+	if placed < 13:
+		_res_red("R1 到腿留痕=%d 枚（<13＝逐家一趟没建齐）・先查队列宿主" % placed)
+	_res_arm("⑧R1 尺声明与到腿枚数", _res_tk("R1") - t_r1b, "尺=%d 源=%s 入画枚=%d（须>=13）・兜底枚=%d" % [ruler, rsrc, placed, bottom])
+	# ── R8②／③＝留存等式与未回房对账（12-15 新增）・🔴 ⛔ 拿 `入画枚数` 当留存数（未回房的记录本就该在册而不在屏）
+	var seen := _res_seen.size()
+	var deaths := int(stat["deaths"])
+	var no_tex := int(stat["no_tex"])
+	var no_sp := int(stat["no_sp"])
+	var qd := int(stat["queue_drop"])
+	var fc := int(stat["floor_clear"])
+	var unplaced := int(_res_paths["未回房"])
+	var keep_ok := seen == deaths - no_tex - no_sp
+	print("[SMOKE-RESIDUE-KEEP] 记录数=%d|到腿死亡总数=%d|无档可贴=%d|无sp=%d|等式=%s|入画枚数=%d|路径:失效帧=%d,即时=%d,未回房=%d|队列清空=%d|换层清空=%d|未回房≤清空和=%s|换层后记录数=%s" % [
+		seen, deaths, no_tex, no_sp, str(keep_ok), placed,
+		int(_res_paths["失效帧"]), int(_res_paths["即时"]), unplaced, qd, fc,
+		str(unplaced <= qd + fc), "NA" if _res_after_floor < 0 else str(_res_after_floor)])
+	var t_r82 := _res_tk("R8②")
+	if not keep_ok:
+		_res_red("R8② 留存等式不合＝记录数=%d ≠ 到腿死亡总数−无档可贴−无sp=%d・⛔ 拿入画枚数当留存数（差=%d・先查上账点是否漏帧）" % [
+			seen, deaths - no_tex - no_sp, seen - (deaths - no_tex - no_sp)])
+	_res_arm("⑨R8② 留存等式", _res_tk("R8②") - t_r82, "记录=%d 须=%d−%d−%d" % [seen, deaths, no_tex, no_sp])
+	var t_r83 := _res_tk("R8③")
+	if unplaced > qd + fc:
+		_res_red("R8③ 未回房枚=%d > 队列清空+换层清空=%d＝账不平・有记录既没入队也没被计数・⛔ 静默丢弃" % [unplaced, qd + fc])
+	if _res_after_floor != 0:
+		_res_red("R8③ 换层后记录数=%d 须=0（与 R6 同一条口径・⛔ 两处漂移）・此刻在册=%d" % [_res_after_floor, recs.size()])
+	_res_arm("⑩R8③ 未回房与换层在册", _res_tk("R8③") - t_r83, "未回房=%d 清空和=%d・换层后在册=%s" % [unplaced, qd + fc, "NA" if _res_after_floor < 0 else str(_res_after_floor)])
+	# ── §九／§九补 尺度面（R9 逐枚等值・R10 双阴性・R11 两段值域・R12 节点对偶）＋ R8① 入画零 rng 足迹
+	#    逐枚实测值全在 `[SMOKE-RESIDUE]` 行（显示scale／系数／在册scale／格径／对偶scale／rng前后）・下面只给聚合与判定・⛔ 拿汇总顶替逐枚
+	var sc_n := int(_res_scale["枚"])
+	var sc_read := int(_res_scale["现读枚"])
+	var sc_pair := int(_res_scale["对偶枚"])
+	var sc_rng := int(_res_scale.get("rng测枚", 0))
+	var r8bad := int(_res_scale.get("R8①不符", 0))
+	var r9bad := int(_res_scale.get("R9不符", 0))
+	var r12bad := int(_res_scale.get("R12不符", 0))
+	var coef_seen := {}
+	var cell_seen := {}
+	var fam_xid := 0          # 裁 H＝跨 variant id 异尺的家数＝**设计常态**（`dou_zhai→imp` 同贴图家两档）・⛔ 当异常
+	var fam_samedrift := 0    # 裁 H＝同 id 内漂移（现读≠自身 在册×系数）的家数＝**这才是异常**（与 R12／R9 同族）
+	var sd_tot := 0           # 逐家同漂枚和・须== 聚合行 `R9不符`（两把尺同源・⛔ 各算各的）
+	for fk2 in _res_scale["家"]:
+		var fd2: Dictionary = _res_scale["家"][fk2]
+		coef_seen["%.3f" % float(fd2["系数"])] = true
+		cell_seen[str(int(fd2["格径"]))] = true
+		var dang2: Dictionary = fd2.get("册档", {})
+		var nx := dang2.size()
+		var nd := int(fd2.get("同漂", 0))
+		if nx > 1:
+			fam_xid += 1
+		if nd > 0:
+			fam_samedrift += 1
+		sd_tot += nd
+		var dk2 := ""
+		for dz in dang2.keys():
+			dk2 += ("," if dk2 != "" else "") + String(dz)
+		print("[SMOKE-RESIDUE-SCALE-FAM] fam=%s|ids=%s|枚=%d|在册scale=%.3f|在册档={%s}|格径=%d|系数=%.3f|显示scale=%s|异尺档=%d|异尺=%s|同id内漂移=%d" % [
+			String(fk2), _res_fam_ids(String(fk2)), int(fd2["枚"]), float(fd2["在册"]), dk2,
+			int(fd2["格径"]), float(fd2["系数"]),
+			"NA(未现读)" if float(fd2["显示"]) < 0.0 else "%.3f" % float(fd2["显示"]), nx, ("是" if nx > 1 else "否"), nd])
+	var dom := _res_scale_domain()
+	var ck := ""
+	for z in coef_seen.keys():
+		ck += ("," if ck != "" else "") + String(z)
+	var gk := ""
+	for z2 in cell_seen.keys():
+		gk += ("," if gk != "" else "") + String(z2)
+	print("[SMOKE-RESIDUE-SCALE] 枚=%d・值域外=%d・非1.0枚=%d・等于1.0枚=%d・现读枚=%d・对偶枚=%d・rng测枚=%d・格径档={%s}・系数档={%s}・家数=%d・值域枚=%d・R9不符=%d・R12不符=%d・R8①不符=%d・异尺家=%d・同id内漂移家=%d・同漂枚和=%d" % [
+		sc_n, int(_res_scale["值域外"]), int(_res_scale["非1.0枚"]), int(_res_scale["等于1.0枚"]), sc_read, sc_pair, sc_rng,
+		gk, ck, int(_res_scale["家"].size()), dom.size(), r9bad, r12bad, r8bad, fam_xid, fam_samedrift, sd_tot])
+	_res_arm("⑪R8① 入画零 rng 足迹", 1 if (r8bad > 0 or sc_rng != sc_n or sc_n == 0) else 0,
+		"逐枚 `_residue_place` 前后 `rng前后=` 须全等・不等枚=%d・测到枚=%d／打印枚=%d（裁 E＝测到须==打印・⛔ 拿 state 正负当哨兵）・裁 J＝打印枚 0⇒空过必红（本腿一枚没印⇒R8①不符=0 是空话）・不等⇒差分腿漏枚或入画真吃了 rng" % [r8bad, sc_rng, sc_n])
+	_res_arm("⑫R9 逐枚等值", 1 if (r9bad > 0 or sc_read < 1) else 0,
+		"逐枚 显示scale 须== 在册scale×系数（现读地上节点）・不符枚=%d・现读枚=%d（＝0 ⇒ 内容寻址配对没成功・本臂未真测）" % [r9bad, sc_read])
+	_res_arm("⑬R10① 1.0 档出现", 1 if int(_res_scale["等于1.0枚"]) < 1 else 0,
+		"显示scale=1.000 须出现 >=1 枚・实=%d・若到腿只剩另一档＝构造面不足・报主理人裁・⛔ 我改判据" % int(_res_scale["等于1.0枚"]))
+	_res_arm("⑭R10② 非 1.0 档出现", 1 if int(_res_scale["非1.0枚"]) < 1 else 0,
+		"显示scale!=1.000 须出现 >=1 枚（与 ⑬ 分别成判・⛔ 合并成『有一档就行』）・实=%d・若本机到腿只剩 1.0 那档＝构造面不足・报主理人裁・⛔ 我改判据" % int(_res_scale["非1.0枚"]))
+	_res_arm("⑮R11 在册⊆data.gd 值域", 1 if int(_res_scale["值域外"]) > 0 else 0,
+		"在册scale 须⊆ data.gd **现读**值域（%d 个）・越域枚=%d・⛔ 拿乘完系数的积去卡值域＝64 代家必假红" % [dom.size(), int(_res_scale["值域外"])])
+	_res_arm("⑯R11 系数∈{1.0,0.5}", 1 if int(_res_scale["系数越档"]) > 0 else 0,
+		"系数=monster_display_scale(1.0, 格径) 须∈{1.0,0.5}・越档枚=%d・系数档={%s}・格径档={%s}（格径=0＝条带读不出・退化成 1.0・显形于此）" % [
+			int(_res_scale["系数越档"]), ck, gk])
+	_res_arm("⑰R12 同帧==slug.scale.x", 1 if (r12bad > 0 or sc_pair < 1) else 0,
+		"节点级对偶・显示scale 须逐字== 该具死亡当帧 `slug.scale.x`・不符枚=%d・对偶枚=%d（＝0 ⇒ 未登记对偶・本臂未真测）・异尺家=%d（设计常态・⛔ 当异常）・同id内漂移家=%d" % [r12bad, sc_pair, fam_xid, fam_samedrift])
+	# ── 三元组（§三 第一条结构缺口的交付面）・自校验臂**不计数**・返回值不丢（⛔ 学 `:1946` 那种丢法）
+	var self_ok := Dev.check(_res_checked == _RES_DECLARED, "residue", "自校验失败: checked(%d) != declared(%d)" % [_res_checked, _RES_DECLARED])
+	print("[SMOKE-RESIDUE] done checked=%d declared=%d failed=%d 红条=%d 自校验=%s 留痕=%d 灰版枚数=%d 家数=%d 材质=%d rng=%d→%d state=%d→%d fx=%d→%d 排除:jie_shou=%d,mini=%d,boss=%d" % [
+		_res_checked, _RES_DECLARED, _res_failed_arms, _res_redn, "是" if self_ok else "否", placed, m, f, mats, rng0, rng1, st0, st1, fx0, fx1,
+		int(stat["jie_shou"]), int(stat["mini"]), int(stat["boss"])])
+	print("[SMOKE-RESIDUE-EXCL] 到达:jie_shou=%d,mini=%d,boss=%d 无档可贴=%d 无档家=%s 无sp=%d 队列清空=%d 换层清空=%d 到腿死亡总数=%d 兜底=%d 换层后在册=%d" % [
+		int(stat["jie_shou"]), int(stat["mini"]), int(stat["boss"]), int(stat["no_tex"]),
+		str(stat["no_tex_fams"]), int(stat["no_sp"]), int(stat["queue_drop"]), int(stat["floor_clear"]),
+		int(stat["deaths"]), bottom, recs.size()])
+
+
+## 红条统一入口・🔴 同时记两本账：`_res_redn`＝总条数・`_res_tok[前缀令牌]`＝按判据号分账（段即臂靠令牌差分・⛔ 按行号硬切＝互斥分支会少臂）
+var _res_tok := {}
+func _res_tk(t: String) -> int:
+	return int(_res_tok.get(t, 0))
+
+
+func _res_red(msg: String) -> void:
+	_res_failed += 1
+	_res_redn += 1
+	var tk := ""
+	for i in msg.length():
+		var ch := msg[i]
+		if "R0123456789①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰".find(ch) < 0:
+			break
+		tk += ch
+	_res_tok[tk] = int(_res_tok.get(tk, 0)) + 1
+	Dev.err("residue", msg)
+
+
+func _res_kill_one(gm: Node, probe_root: Node, mid: String) -> void:
+	var ents: Node = gm.get("entities")
+	var recs: Array = gm.get("_residue_records")
+	var layer: Node = gm.get("_residue_layer") if gm != null and is_instance_valid(gm) else null   # R9／R12 要现读**地上那枚节点**・⛔ 拿 rec 里的原料再算一遍＝自证空转
+	if ents == null or not is_instance_valid(ents) or ents.get_child_count() == 0:
+		_res_red("R1 %s：entities 容器不可用・本行未跑・⛔ 记 PASS" % mid)
+		return
+	var at := Vector2.ZERO
+	var player: Node = gm.get("player")
+	if player != null and is_instance_valid(player):
+		at = Vector2(player.get("global_position")) + Vector2(96, 96)
+	gm.call("spawn_slug", mid, at)
+	var slug: Node = ents.get_child(ents.get_child_count() - 1)
+	if slug == null or not is_instance_valid(slug) or String(slug.get("variant")) != mid:
+		_res_red("R1 %s：spawn_slug 后末子节点不是本 id・未取到尸身" % mid)
+		return
+	var sp: Node = slug.get("sprite")
+	slug.reparent(probe_root, true)   # 摘到探针容器＝换房清场灭不到本尸身・⛔ 动 entities 语义
+	await get_tree().process_frame
+	if not is_instance_valid(slug) or sp == null or not is_instance_valid(sp):
+		_res_red("R1 %s：尸身在等帧内被灭・本行未跑" % mid)
+		return
+	# §H417 裁一・remains 档要现读**本家 die 动的格数**＝趁 sp 还活着抓 SpriteFrames 引用（尸身 0.35 s 后就是自由对象）
+	#   该对象＝`Assets.monster_frames` 的在册缓存件＝运行期真正在用的同一份・⛔ 探针另切一条带・⛔ 拿残尸件格数顶・⛔ 写死 4
+	var die_sf: SpriteFrames = sp.get("sprite_frames") as SpriteFrames
+	var sp_id := int(sp.get_instance_id())   # 🔴 尸身 0.35 s 后就是自由对象・此后 ⛔ 把它当有类型实参传（R0 趟 12 枚 SCRIPT ERROR 的教训）
+	var k_s0 := int(Game.rng.seed)
+	var k_t0 := int(Game.rng.state)
+	var k_f0 := int(Game.fx_rng.state)
+	var slg: Slug = slug as Slug   # R12 对照面＝死亡当帧 slug **自身节点**尺度（受击压扁写在 sprite 级・⛔ 比 `sprite.scale`）・非 Slug 则不登记＝`对偶scale=NA`＝该臂红・⛔ 假绿
+	if slg != null:
+		_res_slug_scale[sp_id] = float(slg.scale.x)
+	slug.call("_die")   # 留痕唯一创建点就在这一次同步调用里・窗口两端取值＝V4 的真测面（整腿首尾那对只能算参考）
+	var k_s1 := int(Game.rng.seed)
+	var k_t1 := int(Game.rng.state)
+	var k_f1 := int(Game.fx_rng.state)
+	_res_hook_windows += 1
+	if k_s1 != k_s0 or k_t1 != k_t0 or k_f1 != k_f0:
+		_res_hook_dirty += 1
+	_res_last = [k_s0, k_s1, k_t0, k_t1, k_f0, k_f1]
+	print("[SMOKE-RESIDUE-RNG] id=%s|seed=%d→%d|state=%d→%d|fx=%d→%d|钩窗内漂移=%s" % [
+		mid, k_s0, k_s1, k_t0, k_t1, k_f0, k_f1, str(k_s1 != k_s0 or k_t1 != k_t0 or k_f1 != k_f0)])
+	var rec: Dictionary = {}
+	var ticks := 0
+	var sc := Engine.time_scale if Engine.time_scale > 0.0 else 1.0   # 🔴 只把挂钟读数换算成日志参考秒・⛔ 不进任何判据
+	while ticks < 300:
+		await get_tree().process_frame
+		ticks += 1
+		rec = _res_find(recs, sp_id)
+		_res_emit(recs, layer)
+		if rec != {} and String(rec["enter"]) != "":
+			break
+	if rec == {}:
+		_res_red("R7 %s：300 拍内连记录都没等到＝留痕被吃掉／队列宿主用错・⛔ 记 PASS" % mid)
+		print("[SMOKE-RESIDUE-NOGHOST] id=%s|路径=未回房|失效拍=NA|入画拍=NA|拍差=NA|失效时格号=NA|条带格数=NA|尸身最后有效帧时刻=NA|退出因=未回房" % mid)
+		return
+	var enter := String(rec["enter"])
+	var dead := int(rec["dead"])
+	var frame := int(rec["frame"])
+	var dcell := int(rec["dead_cell"])
+	var cells := int(rec["cells"])
+	var secs: float = float(int(rec["last_us"]) - int(rec["q_us"])) / 1000000.0 * sc
+	# 🔴 路径＝行内自派（12-15 裁定二）・当场死＝失效帧／回房重建＝即时（§二④ 正常语义）・窗口内没回本房＝未回房（只报）
+	var path := "未回房"
+	if enter == "兜底":
+		_res_falls.append(mid)   # 裁定七＝逐枚列家名・⛔ 只报就把名单丢了
+	if enter in ["失效帧", "兜底"]:
+		path = "失效帧"
+	elif enter == "即时":
+		path = "即时"
+	_res_paths[path] = int(_res_paths[path]) + 1
+	var why := String(rec["why"])
+	if path == "即时":
+		why = "回房即时"
+	elif path == "未回房":
+		why = "未回房"
+	var na: bool = path != "失效帧"
+	print("[SMOKE-RESIDUE-NOGHOST] id=%s|路径=%s|失效拍=%s|入画拍=%s|拍差=%s|失效时格号=%s|条带格数=%s|尸身最后有效帧时刻=%s|退出因=%s" % [
+		mid, path,
+		"NA" if na else str(dead),
+		"NA" if path == "未回房" else str(frame),
+		"NA" if na else str(frame - dead),
+		"NA" if na else str(dcell),
+		"NA" if cells < 0 else str(cells),
+		"NA" if secs < 0.0 else "%.3fs" % secs, why])
+	# 附加行（字段只加不减）・失效读数缺失即 NA・⛔ 让 `-1 - -1 = 0` 混进判据（＝上轮自曝的那枚假绿）
+	print("[SMOKE-RESIDUE-NOGHOST-X] id=%s|末见拍=%s|失效拍=%s|空窗拍=%s|队列拍龄=%s|档=%s|采样时长=%s" % [
+		mid, "NA" if int(rec["last_q"]) < 0 else str(int(rec["last_q"])), "NA" if dead < 0 else str(dead),
+		"NA" if dead < 0 or int(rec["last_q"]) < 0 else str(dead - int(rec["last_q"])),
+		"NA" if frame < 0 else str(frame - int(rec["q"])), String(rec["grade"]),
+		"NA" if secs < 0.0 else "%.3fs" % secs])
+	if path == "失效帧":
+		if dead < 0 or frame < 0:
+			_res_red("R7 %s：路径=失效帧 却带负拍号（失效拍=%d 入画拍=%d）＝NA 化没生效・停" % [mid, dead, frame])
+		else:
+			var gap := frame - dead
+			if gap < 0 or gap > _RES_GAP_MAX:
+				_res_red("R7 %s：拍差=%d ∉ {0,1}＝%s・⛔ 拿秒坐标补判" % [mid, gap, "抢跑（重影）" if gap < 0 else "空窗过长"])
+			if why in ["sp失效", "slug失效"]:   # 裁定六＝末格不变式只裁真事件行・⛔ 摊给编程侧
+				# §H417 按档分式（在册不变式原只对 body 档成立・remains 档系首撞）・body 档语义零触碰・⛔ 放宽成不判
+				if String(rec["grade"]) == "remains":
+					var die_cells: int = die_sf.get_frame_count("die") if die_sf != null and die_sf.has_animation("die") else 0   # :2291 同款读法
+					if not (die_cells > 0 and dcell >= 0 and dcell == die_cells - 1):
+						_res_red("R7 %s：残尸档失效时格号=%d ≠ die 条带格数-1=%d＝末格没到过（该家 SpriteFrames 现读・⛔ 写死 4）" % [mid, dcell, die_cells - 1])
+					if cells != 1:
+						_res_red("R7 %s：残尸档形制＝残尸件格数=%d 须=1（实稿决定四＝单枚末格恒 0）・⛔ 拿上一条款盖掉" % [mid, cells])
+				elif not (cells > 0 and dcell >= 0 and dcell == cells - 1):
+					_res_red("R7 %s：失效时格号=%d ≠ 条带格数-1=%d＝末格没到过（锚＝K1′ 那条・⛔ 写死 3）" % [mid, dcell, cells - 1])
+			else:
+				print("[SMOKE-RESIDUE-NOGHOST-G] id=%s|退出因=%s|失效时格号=%d|条带格数=%d|格判=只报（裁定六＝该行读的是空转上限前一拍的尸身读数・非入画当帧）・⛔ 记绿也 ⛔ 记红" % [mid, why, dcell, cells])
+	elif path == "即时":
+		# 正常语义、不打红；但若它身上还挂着失效读数＝`-1` 混进了算术位・当场钉死
+		if dead >= 0 or dcell >= 0 or frame < 0:
+			_res_red("R7 %s：路径=即时 但读数未 NA 化（失效拍=%d 失效时格号=%d 入画拍=%d）・⛔ 拿 -1 顶 NA" % [mid, dead, dcell, frame])
+		if int(rec["last_q"]) >= 0 and frame >= 0 and frame - int(rec["last_q"]) < 0:
+			_res_red("R7 %s：路径=即时 入画拍=%d 早于尸身末见拍=%d＝重影（回房重建抢在尸身前）・⛔ 拿『正常语义』盖掉" % [
+				mid, frame, int(rec["last_q"])])
+	else:
+		pass   # 路径=未回房＝探针窗口选不到・只报不判（12-15 裁定三②）・账由 R8②／③ 承当
+	if not (why in ["sp失效", "slug失效", "deadline", "回房即时", "未回房"]):
+		_res_red("R7 %s：退出因=[%s] 不在五值域（12-15 裁定二・三改五）・⛔ 出现『不适用』" % [mid, why])
+
+
+## 形制＝源条带切不切得出正方形格（12-16 格径票 §十一 裁5・值域 {OK／非整除／件高<=0／源null}）
+## 🔴 立这条的原因＝「形制不合交空」与「附件缺失交空」在探针面上原本同形（都只表现为 `非透明=0`）＝两因一红
+func _res_form_of(src: Texture2D) -> String:
+	if src == null:
+		return "源null"
+	var si: Image = src.get_image()
+	if si == null:
+		return "源null"
+	var h := int(si.get_height())
+	if h <= 0:
+		return "件高<=0"
+	if int(si.get_width()) % h != 0:
+		return "非整除"
+	return "OK"
+
+
+## R4 去色＝拿**同一个 `get_image()` 源**比（⛔ 拿磁盘 png 当基准）・α 直方图逐 bin 全等＋r==g==b
+func _res_grey(recs: Array) -> void:
+	var fams := {}
+	for r in recs:
+		fams[String(r["fam"]) + "|" + String(r["grade"])] = r
+	for k in fams:
+		var r: Dictionary = fams[k]
+		var fam := String(r["fam"])
+		var grade := String(r["grade"])
+		var tex: Texture2D = r["tex"]
+		var src: Texture2D = Assets.call("_monster_attach", fam, "die" if grade == "body" else "remains")
+		if tex == null or src == null:
+			_res_red("R4 %s/%s＝灰版或源条带为 null・该枚不可判" % [fam, grade])
+			print("[SMOKE-RESIDUE-GRAY] fam=%s|非透明=0|r==g==b=false|α直方图全等=false|源=%s|形制=%s" % [fam, "null", _res_form_of(src)])
+			continue
+		var gi: Image = tex.get_image()
+		var si: Image = src.get_image()
+		if gi == null or si == null or gi.get_format() != Image.FORMAT_RGBA8 or si.get_format() != Image.FORMAT_RGBA8:
+			_res_red("R4 %s/%s＝get_image 格式不合（gi=%s si=%s）＝去色核按票面返回空、没降级" % [fam, grade,
+				str(gi.get_format()) if gi != null else "null", str(si.get_format()) if si != null else "null"])
+			continue
+		var cell := int(si.get_height())   # 🔴 票 G1「同规则」＝格径是条带自身属性・与生产者 `_grey_last_cell()` 同一把尺（件高）・⛔ 拿常量重切源条带
+		si = si.get_region(Rect2i(int(r["idx"]) * cell, 0, cell, int(si.get_height())))   # 🔴 同格同尺寸才可比・R0 趟拿 128 宽整条对 32 宽单格＝12 枚全假红
+		var same := gi.get_width() == si.get_width() and gi.get_height() == si.get_height()
+		var opaque := 0
+		var eq := true
+		var ah := {}
+		var ah0 := {}
+		for y in gi.get_height():
+			for x in gi.get_width():
+				var c: Color = gi.get_pixel(x, y)
+				var c0: Color = si.get_pixel(x, y)
+				var a8 := int(round(c.a * 255.0))
+				var a8b := int(round(c0.a * 255.0))
+				ah[a8] = int(ah.get(a8, 0)) + 1
+				ah0[a8b] = int(ah0.get(a8b, 0)) + 1
+				if a8 > 0.0:
+					opaque += 1
+					if not (absf(c.r - c.g) < 0.0001 and absf(c.g - c.b) < 0.0001):
+						eq = false
+		var ah_eq := str(ah) == str(ah0)
+		print("[SMOKE-RESIDUE-GRAY] fam=%s|非透明=%d|r==g==b=%s|α直方图全等=%s|源=get_image|形制=%s" % [
+			fam, opaque, str(eq and same), str(ah_eq and same), _res_form_of(src)])
+		if not eq:
+			_res_red("R4 %s＝非透明像素 r/g/b 不全等＝没去色（N1 那条真缺陷就是这个）・⛔ 拿 self_modulate 压暗当去色" % fam)
+		if not ah_eq:
+			_res_red("R4 %s＝α 直方图与原帧不逐 bin 全等＝透明像素被动过（V7）" % fam)
+		if opaque <= 0:
+			_res_red("R4 %s＝非透明像素=0＝贴了张全透明的纸" % fam)
+
+
+## 裁 D ②（§H387 裁 O）・灰版末帧**直调 API** 腿・独立开关 SMOKE_GREY2（⛔ 挂 SMOKE_RESIDUE）
+## 🔴 立这条的原因＝既有 R4（`_res_grey`）的判据面取自**采样窗**拍到的留痕枚（`recs`）⇒ 窗没拍到＝该家一行不打
+##   ＝判据被窗口选点绑架（票面明禁：⛔ 依赖采样窗拍到尸）⇒ 本腿 boot 即判・与窗口零关系。
+## 🔴 分母＝`resources/` 运行时可加载面・DirAccess 递归现读（⛔ 写死家名・⛔ 按「_」切家名＝skeleton_king 假阴性案在册）
+##   ⛔ 以 `production/sprint-48/_frametable/`（ogre・minotaur 已交件未进仓）或 `_tools/spr48_art/`（含 out_rejected_v1 废件）为分母。
+## 🔴 无 `_remains` 的家印「不适用」・⛔ 写 true 冒充绿（`[SMOKE-RESIDUE-SHARE]` 第三形同一纪律）・
+##   且「不适用」**不计入** checked／declared（⛔ 拿不适用冒充判过）。
+## 🔴 checked 由「盘上分母枚×3」导出・declared 由「API 路径可加载枚×3」导出・两条枚举路各自现读（⛔ 写死常量）
+##   ⇒ 两枚不等＝盘上有件而运行时取不到（件不在可加载面）＝机械核须红・⛔ 当判过。
+## 零 rng 消费・零新持久状态：计数全为函数内局部量（⛔ 与历轮探针窗口态互扰）・⛔ 走 `_res_red`（那本账属留痕腿 17 臂）。
+func _res_grey2() -> void:
+	var checked := 0
+	var failed := 0
+	var names: Array = Assets.MONSTER_NAMES
+	var stack: Array = ["res://resources/"]
+	var seen := {}
+	var denom: Array = []
+	while not stack.is_empty():
+		var dpath: String = stack.pop_back()
+		if seen.has(dpath):
+			continue
+		seen[dpath] = true
+		var da := DirAccess.open(dpath)
+		if da == null:
+			Dev.err("residue-grey2", "盘枚举腿打不开 " + dpath + "・分母无从现读・整条探针未跑・⛔ 拿未执行当通过")
+			print("[SMOKE-RESIDUE-GREY2] UNEXECUTED|分母面=" + dpath + " 不可读・⛔ 记 PASS")
+			return
+		for sub in da.get_directories():
+			stack.append(dpath + String(sub) + "/")
+		for f in da.get_files():
+			if String(f).ends_with(_AT_SUFFIX_REMAINS):
+				denom.append(dpath + String(f))
+	denom.sort()
+	var judged: Array = []
+	var api_ok := 0
+	for p in denom:
+		var dstem := String(p).get_file().trim_suffix(_AT_SUFFIX_REMAINS)
+		var apath := Assets.MONSTER_TEX_DIR + dstem + _AT_SUFFIX_REMAINS
+		if ResourceLoader.exists(apath):
+			api_ok += 1
+		else:
+			Dev.err("residue-grey2", "裁D② 分母家 %s＝盘上有 *_remains.png 而 API 路径取不到（%s）・⛔ 当判过" % [dstem, apath])
+		judged.append({"stem": dstem, "path": String(p), "api": apath, "same": String(p) == apath})
+	var na: Array = []
+	var stray: Array = []
+	for n in names:
+		var hit := false
+		for j in judged:
+			if String(j["stem"]) == String(n):
+				hit = true
+		if not hit:
+			na.append(String(n))
+	for j in judged:
+		if not names.has(String(j["stem"])):
+			stray.append(String(j["stem"]))
+	var fams: Array = []
+	for j in judged:
+		fams.append(String(j["stem"]))
+	if not stray.is_empty():
+		print("[SMOKE-RESIDUE-GREY2] 不在册的分母家=%s・⛔ 当判过（隐形件＝零装载点或错名・同 [SMOKE-ATTACH] P4b 纪律）" % ", ".join(stray))
+	print("[SMOKE-RESIDUE-GREY2] 分母自陈|依据面=res://resources/（DirAccess 递归现读・⛔ 写死家名）|在册家枚=%d|分母枚=%d|分母家=%s|不适用家枚=%d|API可加载枚=%d|⛔非分母面=production/sprint-48/_frametable・_tools/spr48_art" % [
+		names.size(), judged.size(), "(无)" if judged.is_empty() else ", ".join(fams), na.size(), api_ok])
+	for j in judged:
+		var stem := String(j["stem"])
+		var grey: Dictionary = Assets.monster_grey_residue(stem, "remains")
+		var tex: Texture2D = grey.get("tex")
+		var idx := int(grey.get("idx", -1))
+		var cells := int(grey.get("cells", 0))
+		var src: Texture2D = Assets.call("_monster_attach", stem, "remains")
+		var opaque := 0
+		var eq := true
+		var same := false
+		var ah := {}
+		var ah0 := {}
+		if tex != null and src != null and idx >= 0:
+			var gi: Image = tex.get_image()
+			var si: Image = src.get_image()
+			if gi != null and si != null and gi.get_format() == Image.FORMAT_RGBA8 and si.get_format() == Image.FORMAT_RGBA8:
+				var cell := int(si.get_height())   # 🔴 票 G1＝格径是**件自身属性**（件高）・与生产者 `_grey_last_cell()` 同一把尺・⛔ 走 `strip_cell`（那把尺要 w/h>=2・单格 remains 件会被它判 0＝本腿自造假红）
+				if _res_form_of(src) == "OK" and idx * cell + cell <= int(si.get_width()):
+					si = si.get_region(Rect2i(idx * cell, 0, cell, si.get_height()))
+					same = gi.get_width() == si.get_width() and gi.get_height() == si.get_height()
+					for y in gi.get_height():
+						for x in gi.get_width():
+							var c: Color = gi.get_pixel(x, y)
+							var c0: Color = si.get_pixel(x, y)
+							var a8 := int(round(c.a * 255.0))
+							var a8b := int(round(c0.a * 255.0))
+							ah[a8] = int(ah.get(a8, 0)) + 1
+							ah0[a8b] = int(ah0.get(a8b, 0)) + 1
+							if a8 > 0:
+								opaque += 1
+								if not (absf(c.r - c.g) < 0.0001 and absf(c.g - c.b) < 0.0001):
+									eq = false
+		var c1 := Dev.check(same and eq, "residue-grey2", "裁D② %s＝r/g/b 不全等或两格尺寸不同＝没去色（N1 那条真缺陷同形）・⛔ 拿 self_modulate 压暗当去色" % stem)
+		var c2msg := "裁D② %s＝α 直方图与原帧不逐 bin 全等＝透明像素被动过（V7）・⛔ 拿磁盘 png 当基准" % stem
+		var c2 := Dev.check(same and str(ah) == str(ah0), "residue-grey2", c2msg)
+		var c3 := Dev.check(opaque > 0, "residue-grey2", "裁D② %s＝非透明像素=0＝贴了张全透明的纸" % stem)
+		checked += 3
+		if not c1:
+			failed += 1
+		if not c2:
+			failed += 1
+		if not c3:
+			failed += 1
+		print("[SMOKE-RESIDUE-GREY2] fam=%s|grade=remains|盘上=%s|API路径同==%s|tex=%s|idx=%d|cells=%d|非透明=%d|r==g==b=%s|α直方图全等=%s|源=get_image|形制=%s" % [
+			stem, j["path"], str(j["same"]), "取到" if tex != null else "null", idx, cells, opaque,
+			str(same and eq), str(same and str(ah) == str(ah0)), _res_form_of(src)])
+	for n in na:
+		print("[SMOKE-RESIDUE-GREY2] fam=%s|三断言=不适用|依据=res://resources/ 面无 %s%s・⛔ 写 true 冒充绿" % [n, n, _AT_SUFFIX_REMAINS])
+	var cov := Dev.check(judged.size() + na.size() == names.size(), "residue-grey2", "裁D② 覆盖自校验失败：分母 %d + 不适用 %d != 在册 %d（有分母家不在册＝隐形件・⛔ 记 PASS）" % [judged.size(), na.size(), names.size()])
+	var nonempty := Dev.check(judged.size() > 0, "residue-grey2", "裁D② 分母空＝resources/ 面无任何 *_remains.png・本腿不可判・⛔ 记 PASS")
+	print("[SMOKE-RESIDUE-GREY2] done checked=%d declared=%d failed=%d・分母枚=%d・API可加载枚=%d・不适用枚=%d・在册枚=%d・覆盖自校验=%s・空分母闸=%s・判据＝裁D②三条（r==g==b／α直方图全等／非透明>0）・基准＝get_image 源末格（⛔ 磁盘 png）" % [
+		checked, api_ok * 3, failed, judged.size(), api_ok, na.size(), names.size(), "是" if cov else "否", "是" if nonempty else "否"])
+
+## R3 共用性＝同家两具必须同一对象・异家必须不等・同层只一枚＝写"不适用"（⛔ 写 true 冒充绿）
+func _res_share(recs: Array) -> void:
+	var by := {}
+	for r in recs:
+		var fam := String(r["fam"])
+		if not by.has(fam):
+			by[fam] = []
+		by[fam].append(r["tex"])
+	var single := ""
+	var first := ""
+	for fam in by:
+		var arr: Array = by[fam]
+		if arr.size() < 2:
+			single = fam
+			_res_single_line(String(fam))
+			continue
+		var same: bool = arr[0] == arr[1]
+		print("[SMOKE-RESIDUE-SHARE] fam=%s|两枚tex=%d,%d|同一对象=%s" % [fam, int(arr[0].get_instance_id()), int(arr[1].get_instance_id()), str(same)])
+		if not same:
+			_res_red("R3 %s＝同家两具拿到不同纹理＝按实例重算／按 id 建缓存（V2）" % fam)
+		if first == "":
+			first = fam
+	if single != "" and first != "" and single != first:
+		var a: Array = by[first]
+		var b: Array = by[single]
+		var diff: bool = a[0] != b[0]
+		print("[SMOKE-RESIDUE-SHARE] fam=%s↔%s|两枚tex=%d,%d|同一对象=%s" % [first, single, int(a[0].get_instance_id()), int(b[0].get_instance_id()), str(not diff)])
+		if not diff:
+			_res_red("R3 异家（%s／%s）拿到同一对象＝缓存键串了（V2）" % [first, single])
+
+
+func _res_single_line(fam: String) -> void:
+	print("[SMOKE-RESIDUE-SHARE] fam=%s|两枚tex=不适用|同一对象=不适用（同层只出现一枚・⛔ 写 true 冒充绿）" % fam)
+
+
+## R5 回房复原＝离开→进别房→回本房・逐字复原＋pos 漂移 0
+func _res_room(gm: Node, layer: Node, recs: Array) -> void:
+	var dg: Object = gm.get("dungeon")
+	if dg == null or not is_instance_valid(dg) or not ("rooms" in dg):
+		print("[SMOKE-RESIDUE-RT] 房=不适用|去房前=0|回房后=0|逐字复原=false|pos漂移=-1")
+		_res_red("R5 dungeon／dungeon.rooms 读不到＝回房腿不可判・⛔ 记 PASS")
+		return
+	var rooms: Dictionary = dg.get("rooms")
+	_res_emit(recs, layer)   # R8②・进腿先把在册全数上账
+	var a: Vector2i = dg.get("current")
+	var before: Array = []
+	for r in recs:
+		if Vector2i(r["coord"]) == a and String(r["enter"]) != "":
+			before.append(Vector2(r["pos"]))
+	var other := Vector2i(9999, 9999)
+	for k in rooms:
+		if Vector2i(k) != a:
+			other = Vector2i(k)
+			break
+	if other == Vector2i(9999, 9999):
+		print("[SMOKE-RESIDUE-RT] 房=%d,%d|去房前=%d|回房后=不适用|逐字复原=false|pos漂移=-1" % [int(a.x), int(a.y), before.size()])
+		_res_red("R5 本层只有一间房＝回房腿不可判・⛔ 记 PASS")
+		return
+	gm.call("_enter_room", other, Vector2i.ZERO)
+	for _s in 24:
+		await get_tree().process_frame
+		_res_emit(recs, layer)   # 离场期间的死亡也要上账・⛔ 漏记＝留存等式假红
+	gm.call("_enter_room", a, Vector2i.ZERO)
+	for _s in 24:
+		await get_tree().process_frame
+		_res_emit(recs, layer)   # 回房重建＝`路径=即时` 的读数在 R7・这里只补账
+	var after: Array = []
+	for c in layer.get_children():
+		after.append(Vector2(c.get("position")))
+	var drift := 0
+	for p in before:
+		var hit := false
+		for q in after:
+			if Vector2(p).distance_to(Vector2(q)) < 0.001:
+				hit = true
+				break
+		if not hit:
+			drift += 1
+	var ok: bool = before.size() == after.size() and drift == 0
+	print("[SMOKE-RESIDUE-RT] 房=%d,%d|去房前=%d|回房后=%d|逐字复原=%s|pos漂移=%d" % [
+		int(a.x), int(a.y), before.size(), after.size(), str(ok), drift])
+	if not ok:
+		_res_red("R5 回房复原不合＝去房前=%d 回房后=%d 漂移=%d（V8・少一具／多一具／坐标动了都是红）" % [before.size(), after.size(), drift])
+
+
+## R6 换层清空＝记录＋节点归零・且下一层首个 R1 行的 `房` 属新层
+func _res_floor(gm: Node, layer: Node, recs: Array) -> void:
+	var f0 := int(Game.floor_num)
+	_res_emit(recs, layer)   # R8②・`next_floor()` 是同步清记录・调用前必须先把在册全数上账
+	var n0 := recs.size()
+	var c0 := layer.get_child_count()
+	gm.call("next_floor")
+	var ticks := 0
+	while ticks < 600 and int(Game.floor_num) == f0:
+		await get_tree().process_frame
+		ticks += 1
+	for _s in 30:
+		await get_tree().process_frame
+	var n1 := recs.size()
+	var c1 := layer.get_child_count()
+	_res_after_floor = n1   # R8③ 与 R6 同一条口径（⛔ 两处各判各的）
+	print("[SMOKE-RESIDUE-CLR] 层=%d→%d|换层前在册=%d（节点=%d）|换层后=%d（节点=%d）" % [f0, int(Game.floor_num), n0, c0, n1, c1])
+	if int(Game.floor_num) == f0:
+		_res_red("R6 next_floor 600 拍内没换层（floor %d）＝该腿未跑・⛔ 记 PASS" % f0)
+	elif n1 != 0 or c1 != 0:
+		_res_red("R6 换层后在册=%d 节点=%d 须=0（V5・⛔ 靠肉眼看屏幕）" % [n1, c1])
+func _shot_one(mid: String, slug: Node, tag: String, t: float, out: String) -> void:
+	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
+	var img: Image = get_viewport().get_texture().get_image()
+	var e := img.save_png(out)
+	var spp: Node = slug.get("sprite")   # K1′＝格号与条带格数在函数内自取・⛔ 改两个调用点的签名
+	var sff = spp.get("sprite_frames") if spp != null and is_instance_valid(spp) else null
+	var nc: int = sff.get_frame_count("die") if sff != null and sff.has_animation("die") else -1
+	var frs: int = int(spp.get("frame")) if spp != null and is_instance_valid(spp) else -1
+	print("[SMOKE-DIE-SHOT] id=%s|位=%s|帧=%d|条带格数=%d|t=%.3f|absframe=%d|pos=%s|scr=%s|vis=%s|save_err=%s|path=%s|file=%s" % [
+		mid, tag, frs, nc, t, Engine.get_frames_drawn(), str(slug.get("global_position")),
+		str(get_viewport().get_canvas_transform() * Vector2(slug.get("global_position"))), str(slug.is_visible_in_tree()),
+		error_string(e), str(slug.get_path()), out])

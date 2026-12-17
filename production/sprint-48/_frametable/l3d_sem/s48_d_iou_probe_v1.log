@@ -1,0 +1,12 @@
+S48・单 D 逐 pose IoU 独立复算探针 v1（旁证・⛔ 判定）
+尺＝an_a1_sil.norm_canvas／iou・H_CAN 64・W_CAN 128・α≥64・紧框・与 A1c 同一把尺
+源件门＝b5m_clips 60e895a9・b5m_sprites 46e236d1・masks 82ea58fd・iou aa64cb50
+pair1 slot1_idle代表・A=idle(8帧)×B=idle(10帧)・对数 80・IoU min 0.5217 med 0.8276 max 0.9636（帧对 2×8）
+pair1 slot2_攻击1・A=skill1(12帧)×B=cast(10帧)・对数 120・IoU min 0.6622 med 0.8929 max 0.9818（帧对 11×9）
+pair1 slot3_攻击2・A=skill2(8帧)×B=spawnDemon(12帧)・对数 96・IoU min 0.6250 med 0.8485 max 1.0000（帧对 4×0）
+pair2 slot1_idle代表・A=idle(8帧)×B=idle(10帧)・对数 80・IoU min 0.7500 med 0.8125 max 0.8281（帧对 7×8）
+pair2 slot2_攻击1代位・A=run(8帧)×B=cast(10帧)・对数 80・IoU min 0.7656 med 0.8281 max 0.8438（帧对 7×9）
+pair2 slot3_攻击2代位・A=run(8帧)×B=hover1(6帧)・对数 48・IoU min 0.9844 med 0.9846 max 1.0000（帧对 7×4）
+代表帧同源核对：
+pair1・A1c 面 0.5197・本探针代表帧（0×8）0.9138・差 0.3941
+pair2・A1c 面 0.5071・本探针代表帧（0×8）0.8281・差 0.3210

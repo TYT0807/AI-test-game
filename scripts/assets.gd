@@ -11,6 +11,7 @@ const T_TILES := preload("res://resources/texture/瓦片.png")
 const T_DYN := preload("res://resources/texture/动态瓦片.png")
 const T_UI := preload("res://resources/texture/道具ui.png")
 const T_ENEMY2 := preload("res://resources/texture/generated/虫群2.png")
+const T_GROUND_SHADOW := preload("res://resources/texture/ground_shadow.png")
 
 const SFX := {
 	"shoot": preload("res://resources/audio/sfx_shoot.wav"),
@@ -108,8 +109,12 @@ const MONSTER_NAMES := [
 ]
 
 const MONSTER_TEX_DIR := "res://resources/texture/monsters/"
+## 🔴 `MONSTER_WALK_CELL` 语义（SPR48 格径票 §三 G1・v1.1 `bdfd3729`）＝**缺省值**・⛔ 判定尺・⛔ 跨代兜底・⛔ 当条带真实格宽
+##    取格一律走 `strip_cell()`（＝条带高现读）・混代共存是**受支持的长期态**（票 §七①）・本趟 ⛔ 把 32 改成 64（升格令后另批）
 const MONSTER_WALK_CELL := 32
 const MONSTER_WALK_FPS := 8.0
+# die 条带时长守恒：fps＝格数 × MONSTER_DIE_CELLS_PER_SECOND＝格数 ÷ (1/3) s・4格→12・8格→24・单格恒 0.333 s；walk／idle 仍 8 fps，⛔ 外溢
+const MONSTER_DIE_CELLS_PER_SECOND := 3.0   # 时长守恒：每 1/3 秒一格 ⇒ fps = 格数 × 3・4格→12・8格→24・⛔ 保留旧名做别名
 
 const GEN_NAMES := [
 	"wpn_zhushan", "wpn_liechi", "wpn_guanglei", "wpn_fushe",
@@ -181,9 +186,34 @@ func _monster_attach(name: String, suffix: String) -> Texture2D:
 	return load(p) as Texture2D
 
 
+## ── SPR48 格径票 §三 G1・格径逐件化：格径＝**条带自身属性**・由件现读 ──────────────────────
+## 依据＝本仓从未破坏过的结构不变量：怪物条带恒单行・格恒正方形 ⇒ **格径 == 条带高**（128×32→32・512×64→64）
+## 🔴 纯函数・无副作用・可被 validate 直调（`Assets.call("strip_cell", tex)`）・⛔ 新常量／新表／新配置读取
+## 🔴 ⛔ 按文件名猜代次・⛔ 用 `MONSTER_NAMES` 索引做特例・⛔「先试 64 不行退 32」的猜测链（票 §五3＝退回旧常量就是本票要消灭的东西）
+##    形制不合即返回 **0**＝交件不合・由调用方让探针红・⛔ 就地兜底成 `MONSTER_WALK_CELL`・⛔ 降级切法
+func strip_cell(strip: Texture2D) -> int:
+	if strip == null:
+		return 0
+	var h := int(strip.get_height())
+	var w := int(strip.get_width())
+	if h > 0 and w % h == 0 and w / h >= 2:
+		return h
+	return 0
+
+
+## ── SPR48 §九补 改点四・显示尺度**单一出处**（主理人裁定二）──────────────────────────────
+## 依据＝在册 `Data.ENEMIES[vid].scale` 是 **32 代基准**上的设计值・64 代件像素翻倍 ⇒ 系数＝32／格径（32 代＝1.0・64 代＝0.5）
+## 🔴 纯函数・无副作用・可被 validate 直调（判据「系数」就是这么读的）・⛔ 在别处再乘第二次（第三次乘＝双补偿硬伤）
+## 🔴 ⛔ 写死 0.5（那会把 32 代十二家全体砍半）・⛔ 新增第二份尺度表／常量・⛔ 读 `_tools/` 里任何尺面
+## 🔴 cell<=0（单格件・形制不合）＝格径现读不出来 ⇒ 退回在册值不补偿・由 `[SMOKE-RESIDUE-SCALE]` 行的 `格径=0` 显形・⛔ 就地猜一个代次
+static func monster_display_scale(cfg_scale: float, cell: int) -> float:
+	if cell <= 0:
+		return cfg_scale
+	return cfg_scale * (32.0 / float(cell))
+
 ## 怪物动画：默认 walk/die 各一帧（Bob 由代码做），保持与游魂聚合体接口一致。
-## 挂了 `_walk.png` 横条的怪 ⇒ walk 按 32px 切成多帧、8fps；挂了 `_idle.png` 的怪 ⇒ 多一档 idle，
-## 且 die 取 idle 那一帧（⛔ die 落回旧单帧＝怪一死就换成另一只）。
+## 挂了 `_walk.png` 横条的怪 ⇒ walk 按 `strip_cell()`（＝该件条带高・⛔ 全局常量）切格・格数现算・8fps；挂了 `_idle.png` 的怪 ⇒ 多一档 idle，
+## 且 die 取 idle 那一帧（⛔ die 落回旧单帧＝怪一死就换成另一只）；挂了 _die.png 横条的怪 ⇒ die 单次播放不循环・fps＝格数×3（格数现算・⛔ 写死 12fps 四格）。
 func monster_frames(name: String) -> SpriteFrames:
 	var key := "mon_" + name
 	if _cache.has(key):
@@ -195,21 +225,93 @@ func monster_frames(name: String) -> SpriteFrames:
 		tex = white_tex
 	var strip: Texture2D = _monster_attach(name, "walk")
 	var idle: Texture2D = _monster_attach(name, "idle")
-	if strip != null:
+	var wcell := strip_cell(strip)
+	if strip != null and wcell > 0:
 		var rects: Array = []
-		for i in maxi(1, int(strip.get_width()) / MONSTER_WALK_CELL):
-			rects.append(Rect2(float(i * MONSTER_WALK_CELL), 0.0, float(MONSTER_WALK_CELL), float(strip.get_height())))
+		for i in int(strip.get_width()) / wcell:
+			rects.append(Rect2(float(i * wcell), 0.0, float(wcell), float(strip.get_height())))
 		_add_anim(f, strip, "walk", rects, MONSTER_WALK_FPS, true)
 	else:
+		if strip != null:
+			push_warning("[ASSETS-STRIP] 形制不合＝不切格・走单帧（不降级切法）・跨代门 [SMOKE-CELL] 须红：%s_walk.png" % name)
 		f.add_animation("walk")
 		f.add_frame("walk", tex)
 	if idle != null:
 		f.add_animation("idle")
 		f.add_frame("idle", idle)
-	f.add_animation("die")
-	f.add_frame("die", idle if idle != null else tex)
+	var die_strip: Texture2D = _monster_attach(name, "die")
+	var dcell := strip_cell(die_strip)
+	if die_strip != null and dcell > 0:
+		var drects: Array = []
+		for i in int(die_strip.get_width()) / dcell:
+			drects.append(Rect2(float(i * dcell), 0.0, float(dcell), float(die_strip.get_height())))
+		_add_anim(f, die_strip, "die", drects, float(drects.size()) * MONSTER_DIE_CELLS_PER_SECOND, false)
+	else:
+		if die_strip != null:
+			push_warning("[ASSETS-STRIP] 形制不合＝不切格・die 落回单帧（不降级切法）・跨代门 [SMOKE-CELL] 须红：%s_die.png" % name)
+		f.add_animation("die")
+		f.add_frame("die", idle if idle != null else tex)
 	_cache[key] = f
 	return f
+
+## ── SPR48 留痕层（residue）唯一像素生产者・票 `SPR48-IMPL-RESIDUE` §一・实稿决定一／决定四 ──────────
+## 🔴 末帧索引＝int(宽 / 该件格径) - 1・格径＝`src.get_image()` 的高（票 G1・⛔ 全局常量）・⛔ 写死 3 或 7（4 格／8 格两代都要成立）・⛔ 每帧重算
+## 🔴 只吃 `get_image()`（现册 `process/fix_alpha_border=true` ⇒ 导入像 ≠ 磁盘 png 像・比色基准只能用它）
+## 🔴 格式不合即返回空＝让探针红・⛔ 就地 convert 降级・⛔ 拿 white_tex 顶替
+## 🔴 body／remains 两条路共用这**一份**像素循环（⛔ 复制第二份＝票 §三 N3 独证面）
+func _grey_last_cell(src: Texture2D) -> Dictionary:
+	var out := {"tex": null, "idx": -1, "cells": 0}
+	if src == null:
+		return out
+	var img: Image = src.get_image()
+	if img == null or img.get_format() != Image.FORMAT_RGBA8:
+		return out
+	var cell := int(img.get_height())   # 🔴 票 G1＝格径是**件自身属性**（条带恒单行・格恒正方形 ⇒ 格径==件高）・⛔ MONSTER_WALK_CELL
+	if cell <= 0 or img.get_width() % cell != 0:
+		return out                       # 形制不合＝交空让探针红・⛔ 就地兜底成常量・⛔ 降级切法
+	var cells: int = maxi(1, int(img.get_width()) / cell)
+	var last: int = cells - 1
+	if last < 0:
+		return out
+	var g: Image = img.get_region(Rect2i(last * cell, 0, cell, img.get_height()))   # 🔴 裁图只准 get_region(Rect2i)
+	for y in g.get_height():
+		for x in g.get_width():
+			var c: Color = g.get_pixel(x, y)
+			if c.a <= 0.0:
+				continue   # 🔴 透明像素逐字不动（α 与 RGB 都不动）＝V7 的 α 直方图全等由此保证
+			var lum: float = (c.r * 0.299 + c.g * 0.582 + c.b * 0.114) * 0.72
+			g.set_pixel(x, y, Color(lum, lum, lum, c.a))
+	out["tex"] = ImageTexture.create_from_image(g)
+	out["idx"] = last
+	out["cells"] = cells
+	return out
+
+
+## 缓存族＝`resid_body_<家>`／`resid_remains_<家>`・键**必须是贴图家名**（⛔ variant id＝dou_zhai 与 imp 各算一枚同像素＝V1 红）
+func _grey_residue(fam: String, grade: String) -> Dictionary:
+	var key := "resid_" + grade + "_" + fam
+	if _cache.has(key):
+		return _cache[key]
+	var d: Dictionary = _grey_last_cell(_monster_attach(fam, "die" if grade == "body" else "remains"))
+	d["fam"] = fam
+	d["grade"] = grade
+	_cache[key] = d
+	return d
+
+
+## 探针取末帧索引／格数走同一条路＝零重算・⛔ 在探针里再裁一次图
+func monster_grey_residue(fam: String, grade: String) -> Dictionary:
+	return _grey_residue(fam, grade)
+
+
+## 整具灰版末帧（body 档）・⛔ 顺手给 walk／idle 做灰版・⛔ 动 `MONSTER_DIE_*`（接架票地盘）
+func monster_grey_cell(fam: String) -> Texture2D:
+	return _grey_residue(fam, "body")["tex"]
+
+
+## elite／大怪档＝`<家>_remains.png` 附件在不在决定一切・⛔ 按 variant id 或 scale 分档（实稿决定四）
+func monster_grey_remains(fam: String) -> Texture2D:
+	return _grey_residue(fam, "remains")["tex"]
 
 
 func g(name: String) -> Texture2D:

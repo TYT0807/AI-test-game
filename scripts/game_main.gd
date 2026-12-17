@@ -77,6 +77,12 @@ var player: CharacterBody2D
 var turret: Node2D
 var entities: Node2D
 var telegraphs: Node2D
+# ── SPR48 留痕层（residue）・票 §二・⛔ 挂 entities（换房清场会成片灭掉）・⛔ 进存档・零 rng
+const _RESIDUE_FRAMES_MAX := 60   # 兜底上界＝在册 `_DIE_DEADLINE 0.90 s` 的帧数换算・⛔ 新秒数常数（票 §二③）
+var _residue_layer: Node2D = null      # z_index=-8・地板(-10)／墙(-9) 之上、entities(0) 之下
+var _residue_records: Array = []       # 记录常在、节点随房（实稿决定三）
+var _residue_pending: Array = []       # 待入画队列・只存 sp 引用・⛔ 保存 slug 引用（它 0.35 s 后就是自由对象）
+var _residue_stat := {"deaths": 0, "jie_shou": 0, "mini": 0, "boss": 0, "no_tex": 0, "no_tex_fams": [], "no_sp": 0, "queue_drop": 0, "floor_clear": 0}
 var _attack_tells: Dictionary = {}
 var _r106_tell_checked := 0
 var _r106_tell_failed := 0
@@ -205,6 +211,10 @@ func _ready() -> void:
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
 	add_child(entities)
+	_residue_layer = Node2D.new()
+	_residue_layer.name = "_ResidueLayer"
+	_residue_layer.z_index = -8   # 票 §〇3・⛔ 挤进 _room_nodes（那族是换房回收的装饰）
+	add_child(_residue_layer)
 	telegraphs = Node2D.new()
 	telegraphs.name = "AttackTelegraphs"
 	add_child(telegraphs)
@@ -248,6 +258,9 @@ func _ready() -> void:
 	if _smoke:
 		print("[SMOKE] validate problems=%d" % problems.size())
 	add_child(DevOverlayScript.new())
+	# SPR48・贴图约定装配探针（只读腿）・独立开关 SMOKE_ATTACH=1・⛔ 挂 _smoke：关主烟测时本腿须能单跑，否则＝静默无覆盖坑
+	if OS.get_environment("SMOKE_ATTACH") != "":
+		Validate.attach_probe()
 
 	# 坑 7 回归：面板查一个不存在的图标 key，必须走 xicon 白图回退而不是直接查表抛错
 	if _smoke and OS.get_environment("SMOKE_RG7") != "":
@@ -456,7 +469,7 @@ func _ready() -> void:
 ## 传参处那串字面量不会被自己匹配到（实码行前面是真的换行＋制表符，字面量里是 `\n` 两个字符）。
 ## 手法沿用本项目既有先例：门禁本来就 `FileAccess.get_file_as_string` 回读源码做字面断言
 ## （`:955` 读 `attack_tell.gd` 断言它无自有 process 回调；`validate.gd` 的 `_slice(main_src, ...)`）。
-## ⛔ 不计进任何 `declared`（`ad_declared` 恒 8、`_LING_DECLARED` 恒 21）——护栏不是被测对象。
+## ⛔ 不计进任何 `declared`（`ad_declared` 恒 9（门形补票 改点二・步频门拆①②）、`_LING_DECLARED` 恒 21）——护栏不是被测对象。
 func _spr44_gate_entry(needle: String, expect_fn: String) -> Dictionary:
 	var res := {"fn": "", "line": 0, "wall": "NOT-FOUND", "ok": false}
 	var src := FileAccess.get_file_as_string("res://scripts/game_main.gd")
@@ -484,7 +497,7 @@ func _smoke_s43_audio_probe() -> void:
 	if _s43_audio_done:
 		return
 	_s43_audio_done = true
-	# 裁-245 门前提断言（⛔ 不占 `ad_declared` 计数——它是护栏、不是被验断言；那条恒为 8）：
+	# 裁-245 门前提断言（⛔ 不占 `ad_declared` 计数——它是护栏、不是被验断言；那条恒为 9）：
 	# 音频门挪墙而文字还说旧墙，这种错在本项目能躺一整季（`_smoke_ling_probe` 里那条就是）。
 	# ⇒ 入口墙从盘上源码回读 + 两侧帧数各印；任一不成立＝取样窗口不对，整条探针不算数。
 	var _ad_src := _spr44_gate_entry(
@@ -501,7 +514,7 @@ func _smoke_s43_audio_probe() -> void:
 		str(_ad_src.get("wall")), str(_ad_src.get("line")), _smoke_frame, Engine.get_physics_frames(), _ad_walk])
 	var ad_checked := 0
 	var ad_failed := 0
-	var ad_declared := 8
+	var ad_declared := 9   # 门形补票 改点二（裁 I／D′）・步频门拆①②＝8→9・自校验句随动
 	var ad_suffix_res: Resource = Assets.SFX.get("suffix") as Resource
 	var ad_power_res: Resource = Assets.SFX.get("powerup") as Resource
 	var ad_step_res: Resource = Assets.SFX.get("footstep") as Resource
@@ -528,9 +541,12 @@ func _smoke_s43_audio_probe() -> void:
 			"footstep 放的是那支孤儿件本身（实测 %s）" % ad_step_path],
 		[Game.sfx_missing_hits == 0,
 			"V-C10 本进程未注册键命中数 == 0（实测 %d，键 %s）" % [Game.sfx_missing_hits, str(Game.sfx_missing_keys)]],
-		[player._step_plays >= 3,
-			"步频门真的在响：plays >= 3（实测 %d／行走 %.1f sim 秒／移动 %.1f sim 秒）" % [
+		[player._step_plays >= 1,
+			"步频门① 真的在响：plays >= 1（实测 %d／行走 %.4f sim 秒／移动 %.4f sim 秒）" % [
 				player._step_plays, ad_walk_sec, ad_moving_sec]],
+		[ad_cycle > 0.0 and absi(player._step_plays - int(ad_walk_sec / ad_cycle)) <= 1,
+			"步频门② 时长归一（裁 D′・floor 非 round・替代旧绝对阈值 3・⛔ 下调成 2）：|plays − floor(行走sim秒 ÷ cycle)| <= 1（实测 plays=%d／行走 %.4f sim 秒 ÷ cycle %.4f s → 预期=%d・Δ=%d）" % [
+				player._step_plays, ad_walk_sec, ad_cycle, int(ad_walk_sec / ad_cycle), absi(player._step_plays - int(ad_walk_sec / ad_cycle))]],
 		[ad_cycle > 0.0 and ad_hz_ceiling < 4.0 and ad_hz_walk < 4.0 and ad_hz_moving < 4.0,
 			"⛔ 机关枪：构造上限 1/周期=%.2f Hz、行走秒=%.2f Hz、移动秒=%.2f Hz 三者皆 < 4.0（周期 %.3f s＝%d 物理帧）" % [
 				ad_hz_ceiling, ad_hz_walk, ad_hz_moving, ad_cycle, ad_cycle_frames]],
@@ -543,10 +559,10 @@ func _smoke_s43_audio_probe() -> void:
 		ad_checked += 1
 		if not Dev.check(bool(ad_c[0]), "s43audio", str(ad_c[1])):
 			ad_failed += 1
-	print(("[SMOKE-S43-AUDIO] done checked=%d declared=%d failed=%d missing_hits=%d missing_keys=%s "
+	print(("[SMOKE-S43-AUDIO] done checked=%d declared=%d failed=%d walk_sec=%.4f expect_plays=%d expect_delta=%d missing_hits=%d missing_keys=%s "
 		+ "step_plays=%d walk_ticks=%d moving_ticks=%d hz_ceiling=%.2f hz_walk=%.2f hz_moving=%.2f "
 		+ "cycle=%.4fs/%df gap=%d—%d suppressed=%d vol_db=-9.0 time_scale=%.1f frame=%d self_consistent=%s") % [
-			ad_checked, ad_declared, ad_failed, Game.sfx_missing_hits, str(Game.sfx_missing_keys),
+			ad_checked, ad_declared, ad_failed, ad_walk_sec, int(ad_walk_sec / ad_cycle) if ad_cycle > 0.0 else -1, absi(player._step_plays - int(ad_walk_sec / ad_cycle)) if ad_cycle > 0.0 else -1, Game.sfx_missing_hits, str(Game.sfx_missing_keys),
 			player._step_plays, player._step_walk_ticks, player._step_moving_ticks,
 			ad_hz_ceiling, ad_hz_walk, ad_hz_moving, ad_cycle, ad_cycle_frames,
 			player._step_gap_min, player._step_gap_max, player._step_suppressed,
@@ -586,6 +602,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_residue_tick()   # SPR48 留痕入画巡检＝事件驱动・⛔ 新定时器・⛔ 门在 _smoke 内（玩家局也要入画）
 	if _smoke:
 		_smoke_frame += 1
 		# SPR43 音频接线探针：一车只印一行（⛔ 进 `% 150` 报告块，那会染 `[SMOKE] t=` 的日志形状）。
@@ -4730,6 +4747,7 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 	for c in entities.get_children():
 		if c != player and c != turret:
 			c.queue_free()
+	_residue_rebuild(coord)   # SPR48 留痕＝记录常在、节点随房（实稿决定三）・⛔ 套延迟
 
 	_build_arena(coord)
 	_spawn_decor()
@@ -5020,6 +5038,7 @@ func next_floor() -> void:
 	var nf := Game.floor_num + 1
 	_fade_to(func() -> void:
 		Game.floor_num = nf
+		_residue_clear_floor()   # SPR48 留痕换层清空（钉在 floor_num 之后、_clear_calamity_effects 之前）・⛔ 挪 _calamity 那句
 		Game.max_floor = maxi(Game.max_floor, nf)
 		_clear_calamity_effects()
 		_calamity = ""   # 核验 #5：消除换层瞬间 _calamity 残留（圣所 purify 过滤读过期状态的时序不对称）
@@ -5554,9 +5573,123 @@ func _ling_all_count() -> int:
 	return n
 
 
+## ── SPR48 留痕层（residue）・票 §二・实稿决定一／二／三 ──────────────────────────────────────
+## 🔴 入画时机＝事件驱动（尸身 sprite 失效当帧）・⛔ 任何挂钟秒数当基准・⛔ `safe_delay(0.36,…)`・⛔ 新建定时器
+##    （K1′ 补拍趟两侧 26 枚实测＝同事件活窗 0.099–0.310 s ⇄ headless 0.329–0.877 s・差 2.9×・主理人 14:2x 自改票）
+## 🔴 宿主与队列只能属于本文件＝实稿 §三.5 那条"owner 用错不会报错、只是地上什么都没有"的最坏假绿
+## 🔴 不参与任何判定・零 rng **取数**（R8① 只现读 `Game.rng.state` 作入画前后差分・⛔ 调任何 randf／randi）・零新素材・零新存档字段（作者裁定④＋八帧实稿 §五.6）・分档 ⛔ 用 `scale`（决定四）・显示必取 `Data.ENEMIES[vid].scale`（§九 改点一・经 `Assets.monster_display_scale` 单一出处）
+func _residue_note_death(slug) -> void:
+	if slug == null or not is_instance_valid(slug) or _residue_layer == null:
+		return
+	_residue_stat["deaths"] += 1
+	var vid := String(slug.get("variant"))
+	var cfg: Dictionary = Data.ENEMIES.get(vid, {})   # 🔴 用只读字典而非 `Data.enemy()`＝后者对未知 id 会 `Dev.err("data",…)`・留痕 ⛔ 有权新增 [ERR] 行
+	# 排除面三条＝**只数不拦**（票 §二②）・现读事实：jie_shou 在 `slug.gd:_die` 的借命分支 0.35 s 后直接 return、
+	# 根本不到本函数；mini／boss 类**会**到本函数（boss.gd:936 也调），靠"该家无 `_die.png`／`_remains.png`"天然不建痕＝
+	# 排除成立于**资产面**而不是调用链面（🔴 与实稿决定五③的理由不同、已在交件 §如实报 里报主理人）
+	if vid == "jie_shou":
+		_residue_stat["jie_shou"] += 1
+	elif vid == "mini":
+		_residue_stat["mini"] += 1
+	elif String(cfg.get("ai", "")) == "boss" or (String(slug.get("codex_id")) if "codex_id" in slug else "") != "":
+		_residue_stat["boss"] += 1
+	var fam := String(cfg.get("tex", vid))   # 🔴 贴图家名・⛔ variant id（echo→shadow／dou_zhai→imp／hui_jin→knight）
+	# 档＝资产驱动（实稿决定四）・⛔ 按 id 或 scale 分档
+	var d: Dictionary = Assets.monster_grey_residue(fam, "remains")
+	if d["tex"] == null:
+		d = Assets.monster_grey_residue(fam, "body")
+	if d["tex"] == null:
+		_residue_stat["no_tex"] += 1
+		if not Array(_residue_stat["no_tex_fams"]).has(fam):
+			_residue_stat["no_tex_fams"].append(fam)
+		return
+	var sp: Node = slug.get("sprite")   # 只存引用・入队后 ⛔ 解引用（只在 is_instance_valid 为真时读 frame）
+	if sp == null or not is_instance_valid(sp):
+		_residue_stat["no_sp"] += 1
+		return
+	var rec := {
+		"seq": _residue_records.size(), "coord": dungeon.current, "pos": Vector2(slug.get("global_position")),
+		"fam": fam, "grade": String(d["grade"]), "tex": d["tex"], "idx": int(d["idx"]), "cells": int(d["cells"]),
+		# §九 改点一(2)・改点四＝尺度走**在册静态值**（⛔ 读 slug.scale・受击压扁 0.8／bob 呼吸都在瞬时 transform 上）
+		#   格径＝灰版件现读高（⛔ 全局常量）・显示＝Assets.monster_display_scale 单一出处（入画处算・此处只存原料）
+		"scale": float(cfg.get("scale", 1.0)), "cell": int((d["tex"] as Texture2D).get_height()),
+		"flip": bool(sp.get("flip_h")), "sp": sp, "sp_id": sp.get_instance_id(),   # 探针按 id 配对＝已释放对象 ⛔ 作有类型实参（Godot 会 SCRIPT ERROR）
+		"q": Engine.get_frames_drawn(), "q_us": Time.get_ticks_usec(),
+		"last_us": Time.get_ticks_usec(), "last_cell": -1, "last_q": Engine.get_frames_drawn(),
+		"dead": -1, "dead_cell": -1, "enter": "", "frame": -1, "why": "", "rng0": -1, "rng1": -1,
+	}
+	_residue_records.append(rec)
+	_residue_pending.append(rec)
+
+
+## 逐帧巡检＝挂在既有 `_process` 里（⛔ 新建定时器）・失效当帧入画＝拍差 0・超 60 拍＝兜底（如实计数、⛔ 静默丢弃）
+func _residue_tick() -> void:
+	if _residue_pending.is_empty():
+		return
+	var now: int = Engine.get_frames_drawn()
+	var i: int = _residue_pending.size() - 1
+	while i >= 0:
+		var r: Dictionary = _residue_pending[i]
+		var alive: bool = is_instance_valid(r["sp"])
+		if alive and now - int(r["q"]) < _RESIDUE_FRAMES_MAX:
+			r["last_us"] = Time.get_ticks_usec()
+			r["last_cell"] = int((r["sp"] as Node).get("frame"))
+			r["last_q"] = now
+			i -= 1
+			continue
+		r["dead"] = now
+		r["dead_cell"] = int(r["last_cell"])
+		r["why"] = "deadline" if alive else "sp失效"
+		_residue_pending.remove_at(i)
+		_residue_place(r, "兜底" if alive else "失效帧")
+		i -= 1
+
+
+func _residue_place(r: Dictionary, mode: String) -> void:
+	if _residue_layer == null or not is_instance_valid(_residue_layer):
+		return
+	var rs0: int = int(Game.rng.state)   # R8① 差分腿・入画前现读（⛔ 取数・⛔ 只在汇总行比＝须逐枚）
+	var s := Sprite2D.new()
+	s.texture = r["tex"]
+	s.position = Vector2(r["pos"])
+	s.flip_h = bool(r["flip"])
+	# §九 改点一(3)／改点四＝显示尺度必落节点（⛔ 写死 0.5）・原料取在册 `scale` ＋ 件现读 `cell`・单一出处在 Assets
+	s.scale = Vector2.ONE * Assets.monster_display_scale(float(r["scale"]), int(r["cell"]))
+	s.region_enabled = false   # 贴整枚灰版・⛔ AtlasTexture・⛔ material／shader（V3）・z 由容器层给
+	_residue_layer.add_child(s)
+	r["rng0"] = rs0
+	r["rng1"] = int(Game.rng.state)   # 出画后现读・不等即红（入画须零 rng 足迹）
+	r["enter"] = mode
+	r["frame"] = Engine.get_frames_drawn()
+
+
+## 换房＝清节点＋按 `房 == 新 coord` 逐条**立即**重建（尸早凉透了）・队列同刻清空（⛔ 让上一房的失效事件在新房里触发）
+func _residue_rebuild(coord: Vector2i) -> void:
+	if _residue_layer == null or not is_instance_valid(_residue_layer):
+		return
+	_residue_stat["queue_drop"] += _residue_pending.size()
+	_residue_pending.clear()
+	for c in _residue_layer.get_children():
+		c.queue_free()
+	for r in _residue_records:
+		if Vector2i(r["coord"]) == coord:
+			_residue_place(r, "即时")
+
+
+## 换层＝记录＋节点全清（实稿决定三）・`next_floor` 本批唯一改动者（S33 W3 默认裁语＝现状不动・⛔ 顺手挪那句）
+func _residue_clear_floor() -> void:
+	_residue_stat["floor_clear"] += 1
+	_residue_pending.clear()
+	_residue_records.clear()
+	if _residue_layer != null and is_instance_valid(_residue_layer):
+		for c in _residue_layer.get_children():
+			c.queue_free()
+
+
 func on_slug_killed(slug) -> void:
 	Game.sfx("die", Game.fx_rng.randf_range(0.9, 1.15), -6.0)
 	Game.register_kill(slug.score_value)
+	_residue_note_death(slug)   # SPR48 留痕唯一创建点（票 §二②）・只读・零 rng・⛔ 保存 slug 引用
 	# Sprint 14 A：Boss 图鉴登记改「codex_id 优先、variant 回退」（§3.1/§3.2）——
 	# boss.gd _die 实际会走本回调：守望者 variant="warden" 曾零登记（假阴性）、
 	# boss2 variant="boss" 曾误登记巨岩虫之王（假阳性）；专用 id 隔离后两者各归其位

@@ -1,0 +1,13 @@
+S48・单 D clipboard v1（2 对 × 3 槽并排板・SCALE 3・出板 6・缺 0）
+源件门＝b5m_clips 60e895a9・b5m_sprites 46e236d1・a1c_boss_masks 82ea58fd・a1c_boss_iou aa64cb50
+越线注记＝pair1 0.5197・pair2 0.5071（现读 a1c_boss_iou.json 口径A top_worst・⛔ 当判定）
+waterball 零攻击 clip（defaultDeath／idle／run・死亡帧⛔口径）⇒ slot2/3 以 run 代槽・如实上报
+bosswitchform＝姊妹 .psd 纹理 644×612 ASTC 4x4・sprite core=unit_magic_bosswitchform.psd
+代表帧同位＝三核 idle 代表 rect 均在帧列同位命中
+缺件＝0 无
+　pair1 slot1_idle代表・664x385・md5-8 80583639
+　pair1 slot2_攻击1・804x388・md5-8 631ce3a1
+　pair1 slot3_攻击2・870x587・md5-8 9dcb2936
+　pair2 slot1_idle代表・664x355・md5-8 eb8c612d
+　pair2 slot2_攻击1代位・694x356・md5-8 ac3da88b
+　pair2 slot3_攻击2代位・432x344・md5-8 704872aa

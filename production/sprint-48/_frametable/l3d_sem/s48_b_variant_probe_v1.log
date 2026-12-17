@@ -1,0 +1,14 @@
+S48・单 B 变体探针 v1（基＝组内首件・比其余・alpha 异 0＋几何同＝纯配色可承接）
+jpn_geisha_main/combo（帧16）　jpn_geisha_purple/combo・RGB异69328・alpha异0・尺寸不齐11・几何异・offset异⇒不可承接
+jpn_tengo1/combo0（帧14）　moye_tengu/combo0・RGB异0・alpha异0・尺寸不齐0・几何同・offset同⇒可承接
+jpn_tengo1/heavyCombo（帧12）　moye_tengu/heavyCombo・RGB异0・alpha异0・尺寸不齐0・几何同・offset同⇒可承接
+jpn_umbrella/combo0（帧6）　jpn_umbrella_plus/combo0・RGB异0・alpha异0・尺寸不齐6・几何异・offset异⇒不可承接
+west_swordsman/combo1（帧13）　west_swordsman_plus/combo1・RGB异11640・alpha异0・尺寸不齐0・几何异・offset同⇒不可承接
+grandknight_axasheirmelee/combo1（帧20）　moye_axasheirmelee/combo1・RGB异0・alpha异0・尺寸不齐0・几何同・offset同⇒可承接
+forest_darkelvesbattlemage/combo0（帧13）　forest_fireelvesbattlemage_plus/combo0・RGB异46124・alpha异0・尺寸不齐0・几何异・offset同⇒不可承接　forest_whiteelvesbattlemage/combo0・RGB异16274・alpha异0・尺寸不齐0・几何同・offset同⇒可承接
+asura_xiuluodao/combo（帧20）　asura_xiuluodao_max/combo・RGB异0・alpha异0・尺寸不齐20・几何异・offset异⇒不可承接
+rl_heartlessknight/skill1（帧10）　rl_heartlessknight/skill1_alt・RGB异36614・alpha异0・尺寸不齐0・几何同・offset同⇒可承接
+ex_halloweenpumpkinhead/head_skill2（帧16）　ex_halloweenpumpkinhead/head_skill2_alt・RGB异57669・alpha异0・尺寸不齐0・几何同・offset同⇒可承接
+arab_rogueplus/combo1（帧10）　arab_shieldman/combo・RGB异0・alpha异0・尺寸不齐10・几何异・offset异⇒不可承接
+
+纯配色组（alpha 异 0＋几何同）＝5 组：jpn_tengo1.combo0；jpn_tengo1.heavyCombo；grandknight_axasheirmelee.combo1；rl_heartlessknight.skill1；ex_halloweenpumpkinhead.head_skill2

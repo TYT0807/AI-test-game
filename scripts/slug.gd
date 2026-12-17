@@ -115,7 +115,7 @@ func _ready() -> void:
 	add_child(shape)
 
 	_shadow = Sprite2D.new()
-	_shadow.texture = Assets.monster("shadow")
+	_shadow.texture = Assets.T_GROUND_SHADOW
 	_shadow.position = Vector2(0, 12)
 	_shadow.z_index = -1
 	add_child(_shadow)
@@ -134,6 +134,18 @@ func _frames_for(id: String) -> SpriteFrames:
 	if c.get("atlas", "") == "slug":
 		return Assets.slug_frames(int(c.get("row", 0)))
 	return Assets.monster_frames(String(c.get("tex", "goblin")))
+
+
+## SPR48 §九补 改点四・显示尺度格径的**现读**入口（⛔ 新增尺度常量／尺度表・⛔ 读 MONSTER_WALK_CELL）
+## 依据＝本仓不变量「怪物条带恒单行・格恒正方形」⇒ 帧贴图（AtlasTexture 区域）的高 == 格径；walk 档恒由 _frames_for 产出
+## ⛔ 按文件名猜代次・⛔ 就地兜底；拿不到帧即返回 0 ⇒ Assets.monster_display_scale 原样退回在册值（显形于 [SMOKE-RESIDUE-SCALE] 的 格径=0）
+func _display_cell(sf: SpriteFrames) -> int:
+	if sf == null or not sf.has_animation("walk") or sf.get_frame_count("walk") <= 0:
+		return 0
+	var t: Texture2D = sf.get_frame_texture("walk", 0)
+	if t == null:
+		return 0
+	return int(t.get_height())
 
 
 ## 停走切档：挂了 `<名>_idle.png` 的怪才有 idle 这一拍，站定播 idle、走动播 walk。
@@ -195,7 +207,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		dmg = int(_cfg["dmg"])
 		xp_value = int(_cfg["xp"])
 		score_value = int(_cfg["score"])
-		scale = Vector2.ONE * float(_cfg["scale"])
+		scale = Vector2.ONE * Assets.monster_display_scale(float(_cfg["scale"]), _display_cell(_frames_for(id)))
 		affix = ""
 		shield_hits = 0
 		signature_mode = String(_cfg.get("mode", ""))
@@ -242,7 +254,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 	dmg = int(_cfg["dmg"])
 	xp_value = int(_cfg["xp"])
 	score_value = int(_cfg["score"])
-	scale = Vector2.ONE * float(_cfg["scale"])
+	scale = Vector2.ONE * Assets.monster_display_scale(float(_cfg["scale"]), _display_cell(_frames_for(id)))
 	if is_inside_tree() and sprite:
 		sprite.sprite_frames = _frames_for(id)
 		sprite.play("walk")
