@@ -1,6 +1,6 @@
 86c9466a751c0b932db142ae2626c891 *scripts/ally.gd
 f63cd9892e9c40d44b4627b7d20816f9 *scripts/answer_director.gd
-d3f19a42093219ed493ab82cc343c6e4 *scripts/assets.gd
+78130bb69a715a3e04955e55bfa0949c *scripts/assets.gd
 019ab7c90bf09de153c52e2c6ac84656 *scripts/attack_tell.gd
 fa7acbc36e849a88aad52b2b084a6986 *scripts/bomb.gd
 0bab1e3367f21b8f48b1084a0a534b93 *scripts/boss.gd
@@ -35,5 +35,5 @@ abfb0a9eb4d6cc7cf48617cfa6aaaf2e *scripts/prop.gd
 ed0857bbc0fad891f877b3b84d956669 *scripts/turret.gd
 7768f40e2a606d2debbe1fb32e7660d5 *scripts/upgrade_panel.gd
 6360f9163af1233df963192b79a0e99c *scripts/upgrades.gd
-e14332f0abf499df34743474e4101d3d *scripts/validate.gd
+b42bd2134b41bfd75c41a2613836d283 *scripts/validate.gd
 b80ef59d3b82c33f7e552dcf48d30d53 *scripts/weapons.gd

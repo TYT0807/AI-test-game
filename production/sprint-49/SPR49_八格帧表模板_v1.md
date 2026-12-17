@@ -156,5 +156,26 @@ row_id=1 ogre run8（ai-1・TRIAL46・源表 3744eaa7）
 ### 8.3 候件与盘上异动登记（现读 12-17 深夜・⛔ 本窗擅填）
 
 - **beholder run 重拍件＝未到盘**：ai_relift 无 beholder 新目录（仅 `out_f8_beholder_run` 19:30＝已判 REJECTED 件・strip `3fd331ef` 面未变）。到件即目视→填表→判卡。
-- **美术窗已续产（本批令外）**：`out_f8b_slime_{idle,run}`（20:25・strip `b2ad9495`／`e5ab60dc`≠已收终面 `42b174c7`／`a87cc0dc`）＝slime 又出一版 b 替换・**无主理人令・本窗不填表只登记**；die 扩容批已见 `out_d8b_*`／`out_d8c_slime`／`out_d8d_slime` 等新目录＝候令续填（§七·1 口径不变）。
+- **美术窗已续产（本批令外）**：`out_f8b_slime_{idle,run}`（20:25・strip `b2ad9495`／`e5ab60dc`≠已收终面 `42b174c7`／`a87cc0dc`）＝slime 又出一版 b 替换・**无主理人令・本窗不填表只登记**；die 扩容批已见 `out_d8b_*`／`out_d8c_slime`／`out_d8d_slime` 等新目录＝候令续填（§七·1 口径不变）。⚠ 本节候件面已由 **§H461 落地**（见 §八.4）・`out_f8b_slime_*` 与终面 `76c3aca5` 不同面＝c 批又后再替・仍无令登记。
+
+### 8.4 §H461 终面件回填（12-17 晚・六面到齐・目视先行）
+
+- 令＝「终面件逐件回填帧表＋机检（D10 等）报我；九件已收件正表定稿一并报」。六面全盘坐实（strip md5-8 逐字合电文）＝beholder run v2 `b669b706`（out_f8c）・beholder die v3 `f7cac897`（out_d8c）・slime 黑砂 hurt `bc542215`（out_f_slime_hurt_v7・**4 格**）・idle `76c3aca5`／run `a7b572eb`（out_f8c）・die `d3d6fb50`（out_d8e）。各目录 cells 齐・64×64・**主副跑（_r2）逐字节同**。
+- prov 构建器＝`build_prov_h461_v1.py`（B 4,125／`9636b112`／`0ff9ba6f`／LF84／CR0）：输入段面全盘验证（RAW TRIAL65/67/53/54/60/38・prompt 六件・palette v7 现盘 63,068／`9d4d86e2`・脚本两件＝美术窗声称逐字合）。**§五.7 色板矛盾随 v7 换面自解**（盘＝报）。
+- 🔴 **touch_edge 自报漂移**：五件源表 provenance.touch_edge 自报全零・本窗从 cells 重算＝beholder run c1/c5・beholder die c3/c4・slime idle c0/c1/c2/c3/c7・slime run 六格・slime die c6 触边＝**5/6 件不符**（登记于各 prov・只报不判＝非闸面）。
+- 填表器换面＝B 5,404／`1945494e`／`c8b9ee0d`／LF120／CR0（初面 `9575a158`）：**die 末对豁免入填表口径**（pairs 附 in_min・measured_min 与尺同集＝取数方法自裁面）。批驱动＝`run_h461_batch_v1.py`。
+- 黑砂身份自证：slime idle/run v2 与 v1 **α 掩码逐格 8/8 全同**＝同链换槽换色非重拍 ⇒ D10/ops 与 v1 同值属必然；hurt v7 ops 较现册 ±3（同 TRIAL38 换槽・归一边缘微差）。
+- 六表（f8_pilot/・全 R2=SAME・审计同区）：
+
+| 件 | 表 md5-8（B） | D10 min（档/道） | boil max（报） | 带闸⑤ | 判定 |
+|---|---|---|---|---|---|
+| beholder_run8_v2 | `1c190243`（5,568） | **0.6033＜0.61 判道红**（弱对 c1⇄c2・次弱 c5⇄c6 0.6038） | 36.7% c4⇄c5 | 1011,3093 过 | **REJECTED 候裁**（较 v1 +0.061・目视连贯同体） |
+| beholder_die8_v1 | `bd6d0184`（5,422） | 0.6012（0.26・报・末对 c6⇄c7 0.2408 不计 min） | 55.5% c6⇄c7 | 首件无锚・报带 | ACCEPTED（报值） |
+| slime_hurt4_v1 | `45c37be0`（3,518） | 0.4360（0.51・报） | 45.9% c2⇄c3 | 650,1554 过 | ACCEPTED（报值） |
+| slime_idle8_v2 | `8f0ba325`（5,535） | 0.6012（0.55・报） | 39.2% c2⇄c3 | 909,2756 过 | ACCEPTED |
+| slime_run8_v2 | `64b8c2fd`（5,526） | 0.3181（0.61・报最弱） | 66.5% c3⇄c4 | 630,2523 过 | ACCEPTED（报值） |
+| slime_die8_v1 | `b58f435a`（5,373） | 0.6259（0.26・报） | 26.4% c5⇄c6 | 首件无锚・报带 | ACCEPTED |
+
+- 定稿面更新：slime idle/run 以 **v2 替换 v1**（`03c69d04`／`f82f70be` 降为在册旧面・纪律㊓）；九件定稿＝§八.2 中 ogre×2・minotaur×2・faerie×2・beholder idle 六面不变＋slime idle/run 换 v2 面。
+
 

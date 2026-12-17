@@ -236,7 +236,14 @@ func monster_frames(name: String) -> SpriteFrames:
 			push_warning("[ASSETS-STRIP] 形制不合＝不切格・走单帧（不降级切法）・跨代门 [SMOKE-CELL] 须红：%s_walk.png" % name)
 		f.add_animation("walk")
 		f.add_frame("walk", tex)
-	if idle != null:
+	# §H458＝idle 条带照 walk 段同法逐格（格径＝strip_cell 现读该家自己的 idle 件・⛔ 全局常量／⛔ 按文件名猜代次）・单格件保持现形
+	var icell := strip_cell(idle)
+	if idle != null and icell > 0:
+		var irects: Array = []
+		for i in int(idle.get_width()) / icell:
+			irects.append(Rect2(float(i * icell), 0.0, float(icell), float(idle.get_height())))
+		_add_anim(f, idle, "idle", irects, MONSTER_WALK_FPS, true)
+	elif idle != null:
 		f.add_animation("idle")
 		f.add_frame("idle", idle)
 	var die_strip: Texture2D = _monster_attach(name, "die")

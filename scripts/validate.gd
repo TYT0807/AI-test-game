@@ -1513,7 +1513,7 @@ const _AT_SUFFIX_DIE := "_die.png"
 const _AT_SUFFIX_REMAINS := "_remains.png"   # 门形补票 改点一（裁 C）・与三枚同族同段・分类链第四支的键
 const _AT_SUFFIX_HURT := "_hurt.png"       # SPR49 §H427 改点二・与四枚同族同段・分类链第五支的键（hurt＝素材属性・⛔ 复用 `_DIE_IDS` 名单）
 const _AT_PROBE_NAMES := ["contact", "direct", "fan"]
-const _AT_DECLARED := 10        # 9＋**P4r remains 正面门 1**（门形补票 改点一・自校验臂仍不计数）
+const _AT_DECLARED := 11        # 10＋**P4r remains 正面门 1**＋**§H458 P8 idle 注册自证 1**（自校验臂仍不计数）
 
 
 func attach_probe() -> void:
@@ -1791,6 +1791,40 @@ func attach_probe() -> void:
 	print("[SMOKE-ATTACH] P7结论=实测汇数（共 %d 名）：in_enemies 命中 %d・in_attacks 命中 %d・与 goblin 同一帧表对象 %d・walk 多帧 %d；守卫腿＝slug.gd 的 setup() 对未在册 id 先记一条判错再回退地精（本件 ⛔ 走 setup＝自造假红）・归属与定性交主理人裁・本件 ⛔ 裁决" % [
 		_AT_PROBE_NAMES.size(), p7_e, p7_a, p7_same, p7_multi])
 
+	# ── P8・§H458・idle 槽注册自证（逐盘上 `*_idle.png`：条带件＝逐格＋MONSTER_WALK_FPS＋loop・单格件＝单帧）──────
+	#    尺＝生产注册点 `Assets.monster_frames()` 现读＋`_monster_attach`／`strip_cell` 取该家自己的 idle 件（SMOKE-HURT 同款・⛔ 在本腿另切一份＝两份尺・⛔ 写死格数）
+	var p8_bad: Array = []
+	var p8_rows: Array = []
+	var p8_multi := 0
+	var p8_single := 0
+	for s in idle_pngs:
+		var stem8 := String(s).trim_suffix(_AT_SUFFIX_IDLE)
+		var sf8: SpriteFrames = Assets.monster_frames(stem8)
+		var reg8 := sf8 != null and sf8.has_animation("idle")
+		var src8: Texture2D = Assets.call("_monster_attach", stem8, "idle")
+		var cell8 := int(Assets.call("strip_cell", src8))
+		var cells8 := 0
+		if src8 != null and cell8 > 0:
+			cells8 = int(src8.get_width()) / cell8
+		var frames8 := int(sf8.get_frame_count("idle")) if reg8 else 0
+		var fps8 := float(sf8.get_animation_speed("idle")) if reg8 else 0.0
+		var loop8 := bool(sf8.get_animation_loop("idle")) if reg8 else false
+		if cell8 > 0:
+			p8_multi += 1
+			if not (reg8 and frames8 == cells8 and is_equal_approx(fps8, Assets.MONSTER_WALK_FPS) and loop8):
+				p8_bad.append("%s(条带件 格=%d 帧=%d fps=%.1f loop=%s・须 %d/%.1f/true)" % [stem8, cells8, frames8, fps8, str(loop8), cells8, Assets.MONSTER_WALK_FPS])
+		else:
+			p8_single += 1
+			if not (reg8 and frames8 == 1):
+				p8_bad.append("%s(单格件 格径=%d 帧=%d・须 1)" % [stem8, cell8, frames8])
+		p8_rows.append("%s:%d格/%d帧/fps%.1f/loop=%s" % [stem8, cells8, frames8, fps8, str(loop8)])
+	checked += 1
+	if not Dev.check(p8_bad.is_empty(), "attach",
+			"P8 idle 槽注册形制红=%d（分母＝盘上 idle_pngs=%d・条带件=%d・单格件=%d）：%s" % [
+				p8_bad.size(), idle_pngs.size(), p8_multi, p8_single, " | ".join(p8_bad)]):
+		failed += 1
+	print("[SMOKE-ATTACH] P8|idle件=%d|条带件=%d|单格件=%d|fps须=%.1f|行=%s" % [
+		idle_pngs.size(), p8_multi, p8_single, Assets.MONSTER_WALK_FPS, " ".join(p8_rows)])
 	probe.free()
 	Dev.check(checked == _AT_DECLARED, "attach", "自校验失败: checked(%d) != declared(%d)" % [checked, _AT_DECLARED])
 	print("[SMOKE-ATTACH] done checked=%d declared=%d failed=%d png=%d ids=%d" % [
