@@ -5444,7 +5444,7 @@ func _arena_push(out: Array, seen: Dictionary, p: Vector2i) -> void:
 	out.append(p)
 
 
-## 只读面：取某格现值（无格＝(-1,-1)）・仅 SMOKE_BOSS 门内调用 ⇒ 出货路径仍是"只写不读"
+## 只读面：取某格现值（无格＝(-1,-1)）・仅 SMOKE_ARENA 门内调用 ⇒ 出货路径仍是"只写不读"
 func _arena_cell_at(c: Vector2i, layer_name: String) -> Vector2i:
 	var l: TileMapLayer = _floor_layer if layer_name == "floor" else _wall_layer
 	if l == null:
@@ -5486,7 +5486,7 @@ func _arena_coord_name(c: Vector2i) -> String:
 
 
 func _arena_probe_on() -> bool:
-	return OS.get_environment("SMOKE_BOSS") != ""
+	return OS.get_environment("SMOKE_ARENA") != ""  # §H525②・⛔ 复用 SMOKE_BOSS（那枚还驱动 :381 火力×5 提速＝与拍数判据一字两用）
 
 
 # ---------------- 竞技场/装饰 ----------------
