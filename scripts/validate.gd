@@ -2548,12 +2548,23 @@ var _res_falls := []                                 # 裁定七＝`入画=兜�
 # ── 进仓票 §三「第一条结构缺口」＝本段 `done` 无三元组・该段 `Dev.check` 次数=0 ⇒ 在册门「每探针 done checked=N declared=N」无从判定・㊒ churn 比对键空段
 #    补法＝**段即臂**（与 cell 腿"一个面＝一臂"同例）・臂注册点全在 `_residue_leg` 主线＝⛔ 分支依赖（早退／互斥分支都不会少臂）
 #    🔴 只补门形・⛔ 借这次动任何既有判据的判定值・行内红仍走既有 `_res_red`→`Dev.err`→`[ERR]` 通道・自校验臂不计数
-const _RES_DECLARED := 17          # ①R1 逐家杀趟与NOGHOST ②R7 逐枚路径拍序与退出因 ③R4 灰版形制 ④R3 共用性 ⑤R5 回房复原 ⑥R6 换层清空 ⑦R2 聚合与材质 ⑧R1 尺声明与到腿枚数 ⑨R8② 留存等式 ⑩R8③ 未回房与换层在册 ⑪R8① 入画零rng足迹 ⑫R9 逐枚等值 ⑬R10① 1.0档出现 ⑭R10② 非1.0档出现 ⑮R11 在册⊆data.gd值域 ⑯R11 系数∈{1.0,0.5} ⑰R12 同帧==slug.scale.x
+const _RES_DECLARED := 18          # ①R1 逐家杀趟与NOGHOST ②R7 逐枚路径拍序与退出因 ③R4 灰版形制 ④R3 共用性 ⑤R5 回房复原 ⑥R6 换层清空 ⑦R2 聚合与材质 ⑧R1 尺声明与到腿枚数 ⑨R8② 留存等式 ⑩R8③ 未回房与换层在册 ⑪R8① 入画零rng足迹 ⑫R9 逐枚等值 ⑬R10① 1.0档出现 ⑭R10② 非1.0档出现 ⑮R11 在册⊆data.gd值域 ⑯R11 系数∈{1.0,0.5} ⑰R12 同帧==slug.scale.x ⑱T3 档位定义与单档不变量（开关 `SMOKE_RESIDUE_TIER`・裁③入册＝17→18・关＝未跑仅登记额度・⛔ 顶在册 R2）
 var _res_checked := 0
 var _res_failed_arms := 0
 var _res_redn := 0                                 # `_res_red` 触发条数・段间差分＝该臂是否红（⛔ 读那条死计数 `_res_failed`）
 var _res_scale := {"枚": 0, "现读枚": 0, "对偶枚": 0, "非1.0枚": 0, "等于1.0枚": 0, "值域外": 0, "系数越档": 0, "家": {}}
 var _res_slug_scale := {}         # sp_id → 死亡当帧 `slug.scale.x`（节点级）・R12 的对照面・⛔ 比 `sprite.scale`（受击压扁写在 sprite 级）
+# ── SPR50 T004・档位定义机检腿（`SMOKE_RESIDUE_TIER`）・🔴 下列累加器**只在开关为真时**被写（关＝既有腿行为逐字不变）
+#    证据面＝留痕腿尾 `_residue_records` 已被 R6 换层腿清空（:2754 在册原话）・故逐枚证据必须在册腿的让位窗内快照
+var _res_tier_on := false
+var _res_tier_ran := false
+var _res_gmeas := {}              # `fam|grade` → 在册 R4（`_res_grey`:3056）像素三元组・T2 回读・⛔ 本腿另起一把尺
+var _res_rooms := {}              # `fam|房` → {tex 对象 id: true}＝T4 跨房共用性累加器・⛔ 关时打一行
+var _res_rt_rec := [-9, -9, -9, -9]   # T10＝R5 窗 [去房前记录数, 回房后记录数, 两侧 `floor_clear` 现读]・-9＝该窗未测（⛔ 拿 0 当"没留痕"）
+var _res_png0 := -1               # T7＝本趟起腿时 `res://resources/` 面 png 枚数（增量基准现读・⛔ 写死 87）
+var _res_peak := 0                # T9＝本层记录数峰值（测得）・裁①＝**只报不封顶**・⛔ 任何淘汰实现
+const _RES_TIER_PAT := ["resid", "grey", "gray", "remains", "record"]   # T8 存档面词表（键名与档内命中）・⛔ 与 `_NO_REMAIN_IDS` 混用
+const _RES_TIER_GREY_PAT := ["grey", "gray", "resid"]                     # T7 灰版命名件词表＝⛔ 含 `remains`（三枚正典残肢件必命中＝假红・首轮实测 3）
 
 
 ## 臂登记＝一条判据跑过即一臂・`reds`（该段新增红条数）>0 ⇒ 该臂入账失败并补一条段级红（⛔ 恒真：reds 由 `_res_red` 真触发数得来）
@@ -2596,6 +2607,16 @@ func _res_emit(recs: Array, layer: Node) -> void:
 		var seq := int(r["seq"])
 		var ck := "%d:%d:%d" % [seq, int(r["q"]), int(r["sp_id"])]   # 终身键＝`seq` 会被换层重排・⛔ 单独当下标
 		_res_seen[ck] = true                                          # 未入画的记录同样在册（R8②）・⛔ 只数入画的
+		if _res_tier_on:
+			# 🔴 T4／T9 证据逐枚快照＝在册腿尾读不到记录数组（R6 换层腿已 clear）・⛔ 顶任何在册判据值・关＝一行不写
+			if recs.size() > _res_peak:
+				_res_peak = recs.size()
+			var tx: Texture2D = r["tex"]
+			if tx != null:
+				var tk2 := "%s|%d,%d" % [String(r["fam"]), int(Vector2i(r["coord"]).x), int(Vector2i(r["coord"]).y)]
+				if not _res_rooms.has(tk2):
+					_res_rooms[tk2] = {}
+				_res_rooms[tk2][int(tx.get_instance_id())] = true
 		if _res_printed.has(ck) or String(r["enter"]) == "":
 			continue
 		_res_printed[ck] = String(r["enter"])
@@ -2701,6 +2722,13 @@ func _res_chain() -> void:
 
 func _residue_leg() -> void:
 	var gm: Node = Game.main
+	# 🔴 T004 开关现读＝本腿唯一入口（⛔ 挂 SMOKE_RESIDUE 之外再起独立腿＝本臂对照面是生产路真建的档）・
+	#    关＝`_res_tier_on=false` ⇒ 下列所有累加点一行不写不打＝既有日志面逐字不变・png 基准只在开时走一趟盘
+	if OS.get_environment("SMOKE_RESIDUE_TIER") != "":
+		_res_tier_on = true
+		_res_png0 = _res_png_walk()
+		if _res_png0 < 0:
+			Dev.err("residue", "T7 png 基准面 res://resources/ 起腿即不可读＝零新素材闸无从对照・⛔ 拿未执行当通过")
 	var wait := 0
 	while wait < 600:
 		if gm != null and is_instance_valid(gm) and gm.get("entities") != null and gm.get("player") != null:
@@ -2883,6 +2911,13 @@ func _residue_leg() -> void:
 			int(_res_scale["系数越档"]), ck, gk])
 	_res_arm("⑰R12 同帧==slug.scale.x", 1 if (r12bad > 0 or sc_pair < 1) else 0,
 		"节点级对偶・显示scale 须逐字== 该具死亡当帧 `slug.scale.x`・不符枚=%d・对偶枚=%d（＝0 ⇒ 未登记对偶・本臂未真测）・异尺家=%d（设计常态・⛔ 当异常）・同id内漂移家=%d" % [r12bad, sc_pair, fam_xid, fam_samedrift])
+	# ── ⑱ T004・档位定义机检腿（🔴 挂点＝在册 R2 聚合与 R4 实测都跑完之后＝本腿自己补的 `resid_*` 键不会被在册 17 臂吃进）・
+	#    关＝一行不打・但额度照裁③ 登记（⛔ 不登记＝`checked` 17 != `declared` 18＝自校验当场红・两条款本相冲・已披露）
+	var t_r18 := _res_tk("⑱")
+	if _res_tier_on:
+		_res_tier(recs, stat)
+	_res_arm("⑱T3 档位定义与单档不变量", _res_tk("⑱") - t_r18, "开关 `SMOKE_RESIDUE_TIER` %s・在册 R2(:2777) 判据一字不动（仍为闸）・本臂只补族级定位面" % (
+		"开" if _res_tier_on else "关＝本臂未跑・仅登记额度（17→18 只在 `done` 行数字上显形）"))
 	# ── 三元组（§三 第一条结构缺口的交付面）・自校验臂**不计数**・返回值不丢（⛔ 学 `:1946` 那种丢法）
 	var self_ok := Dev.check(_res_checked == _RES_DECLARED, "residue", "自校验失败: checked(%d) != declared(%d)" % [_res_checked, _RES_DECLARED])
 	print("[SMOKE-RESIDUE] done checked=%d declared=%d failed=%d 红条=%d 自校验=%s 留痕=%d 灰版枚数=%d 家数=%d 材质=%d rng=%d→%d state=%d→%d fx=%d→%d 排除:jie_shou=%d,mini=%d,boss=%d" % [
@@ -2906,7 +2941,8 @@ func _res_red(msg: String) -> void:
 	var tk := ""
 	for i in msg.length():
 		var ch := msg[i]
-		if "R0123456789①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰".find(ch) < 0:
+		# 🔴 `⑱` 必须在册＝否则 T004 臂⑱ 自己发的红取不到令牌＝`_res_tk("⑱")` 恒 0＝本臂恒绿死门（在册臂⑪ 那条教训同形）・纯加法・⛔ 动既有判据
+		if "R0123456789①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱".find(ch) < 0:
 			break
 		tk += ch
 	_res_tok[tk] = int(_res_tok.get(tk, 0)) + 1
@@ -3095,6 +3131,9 @@ func _res_grey(recs: Array) -> void:
 		var ah_eq := str(ah) == str(ah0)
 		print("[SMOKE-RESIDUE-GRAY] fam=%s|非透明=%d|r==g==b=%s|α直方图全等=%s|源=get_image|形制=%s" % [
 			fam, opaque, str(eq and same), str(ah_eq and same), _res_form_of(src)])
+		if _res_tier_on:
+			# 🔴 T004 的 T2 像素三列**只回读**这把在册尺的实测值（⛔ 在档位腿里再跑一遍像素循环＝第二条基准）・判定值一字未动
+			_res_gmeas["%s|%s" % [fam, grade]] = {"非透明": opaque, "r==g==b": (eq and same), "α直方图全等": (ah_eq and same)}
 		if not eq:
 			_res_red("R4 %s＝非透明像素 r/g/b 不全等＝没去色（N1 那条真缺陷就是这个）・⛔ 拿 self_modulate 压暗当去色" % fam)
 		if not ah_eq:
@@ -3218,6 +3257,488 @@ func _res_grey2() -> void:
 	print("[SMOKE-RESIDUE-GREY2] done checked=%d declared=%d failed=%d・分母枚=%d・API可加载枚=%d・不适用枚=%d・在册枚=%d・覆盖自校验=%s・空分母闸=%s・判据＝裁D②三条（r==g==b／α直方图全等／非透明>0）・基准＝get_image 源末格（⛔ 磁盘 png）" % [
 		checked, api_ok * 3, failed, judged.size(), api_ok, na.size(), names.size(), "是" if cov else "否", "是" if nonempty else "否"])
 
+## ══ SPR50 T004・留痕层「档位定义」机检腿（票 `SPR50-TKT-RESIDUE-GREY` §五 T1–T10・实施单 `2876d771` §二五裁）・
+## 独立开关 `SMOKE_RESIDUE_TIER`・默认关＝**一行不打**＝现有日志面逐字不变（只在 `_res_arm` 的 `checked` 数字上显形 17→18＝裁③ 自带）・
+## 🔴 只作 `SMOKE_RESIDUE` 留痕腿的**修饰腿**（挂 `_residue_leg()` 尾）・⛔ 造一条无生产对照的独立腿＝本臂的对照面是「生产路真建的档」
+## 本腿只钉一句话＝「谁走哪档」的唯一出处是**资产面**（盘上 `<家>_remains.png` 在否）・三路必须对上：
+##   甲路＝盘上 `res://resources/` 递归现读 ⇄ 乙路＝`_DIE_IDS` 折算名册（裁5＝`tex` 键归一＝「在架怪种数」正定义・⛔ 新写第三份名册）
+##   ⇄ 生产路＝真用的档（`resid_*` 缓存现读）・旧态「肉眼数 png 才知道谁升了档」在此变成会响的门（缺件／越名册／双档／未真测＝红）
+## 🔴 ⛔ 第二条像素尺＝T2 的 `非透明／r==g==b／α直方图全等` 三列一律**回读在册 R4（`_res_grey`:3056）实测**（`_res_gmeas`）・
+##   本腿自己只读尺寸（cells／idx／件高）・⛔ 从磁盘 png 取基准（导入像≠磁盘像）・⛔ 比 die 末格⇄remains（裁4＝那条要求已废・knight 同源只报）
+## 🔴 挂点＝在册 R2 聚合(:2777)＋R4 实测＋R6 换层腿**都跑完**之后＝本腿自己补的 `resid_*` 键不会被在册 17 臂吃进（§H417 腿交错污染同坑）・
+##   代价＝`_residue_records` 已被换层腿清空 ⇒ 逐枚证据在 `_res_emit`／`_res_room` 里**开关内**快照（关＝零动作・⛔ 顶任何在册判据值）
+## 🔴 裁3＝在册 R2 判据一字不动（仍为闸）・本臂只补定位面・双档同现＝同一红因只记一笔（红条以 `⑱` 起头分账进本臂・红因归属 T3）
+## 🔴 裁1＝「≤24/层」原表述作废・双量（在册节点数＝当房枚数・记录数＝本层死亡数）**只报不封顶**・⛔ 任何封顶／淘汰实现
+func _rt(msg: String, tag := "SMOKE-RESIDUE-TIER") -> void:
+	if _res_tier_on:
+		# 标签可换＝票 §五 给 T7 定的是 `[SMOKE-RESIDUE-NOASSET]`・其余一律 `[SMOKE-RESIDUE-TIER]`
+		print("[" + tag + "] " + msg)
+
+
+## 本腿闸＝一条断言一枚额度・`false` 即红（走 `_res_red` 的 `⑱` 令牌＝与在册 17 臂分账）・⛔ 只 print 不判
+## `cnt`＝[declared, checked, failed]・Array 是引用型＝三枚计数就地累加（⛔ 返回值丢掉＝`:1946` 那种丢法在册教训）
+func _res_tier_gate(cnt: Array, gname: String, ok: bool, detail: String) -> void:
+	cnt[0] += 1
+	cnt[1] += 1
+	_rt("GATE|%s=%s|%s" % [gname, "true" if ok else "false", detail])
+	if not ok:
+		cnt[2] += 1
+		_res_red("⑱%s=%s・%s・⛔ 顶替或放宽在册判据（本腿只补定位面）" % [gname, "false" if not ok else "true", detail])
+
+
+## 去**行内**注释的源码面・在册 `_strip_comments`:1389 只去整行注释＝留痕区 `game_main.gd:5935` 那句「⛔ material／shader」会让本闸自己判红
+## 🔴 引号态**逐行复位**（⛔ 跨行沿用＝一处未闭合引号能把后面整片源码吞成字符串＝假绿）・⛔ 当通用解析器用
+func _res_strip_hash(text: String) -> String:
+	var keep := []
+	for ln in text.split("\n"):
+		var s := String(ln)
+		var q := false
+		var cut := -1
+		for i in s.length():
+			var ch := s[i]
+			if ch == "\"":
+				q = not q
+			elif ch == "#" and not q:
+				cut = i
+				break
+		keep.append(s if cut < 0 else s.substr(0, cut))
+	return "\n".join(keep)
+
+
+## 子串出现枚数（String 无 `count`・⛔ 引正则＝本仓机检腿一律裸扫）・单行版＝T5 逐行分类用
+func _res_hits(hay: String, needle: String) -> int:
+	var n := 0
+	var p := hay.find(needle)
+	while p >= 0:
+		n += 1
+		p = hay.find(needle, p + needle.length())
+	return n
+
+
+func _res_join(arr: Array) -> String:
+	var s := ""
+	for x in arr:
+		s += ("," if s != "" else "") + str(x)   # 🔴 `str()` 而非 `String()`＝后者对 int／bool 无构造器（首轮实测 SCRIPT ERROR 14 枚・腿断在 T2 前）
+	return s
+
+
+## 盘上 png 枚数现读（T7 的起腿基准与终点同**一条尺**）・打不开即返 -1＝交红・⛔ 拿 0 当「没新增」
+func _res_png_walk() -> int:
+	var n := 0
+	var stack: Array = ["res://resources/"]
+	var seen := {}
+	while not stack.is_empty():
+		var dp: String = String(stack.pop_back())
+		if seen.has(dp):
+			continue
+		seen[dp] = true
+		var da := DirAccess.open(dp)
+		if da == null:
+			return -1
+		for sub in da.get_directories():
+			stack.append(dp + String(sub) + "/")
+		for f in da.get_files():
+			if String(f).get_file().ends_with(".png"):
+				n += 1
+	return n
+
+
+## T8・`user://` 面现读（⛔ 写死四张档名＝换 env 隔离档即漂移）・返回 { "枚": n, "命中": [..] }
+func _res_save_face() -> Dictionary:
+	var hits: Array = []
+	var n := 0
+	var da := DirAccess.open("user://")
+	if da == null:
+		return {"ok": false, "枚": 0, "命中": ["user:// 不可读"]}
+	for f in da.get_files():
+		var fn := String(f).get_file()
+		if not fn.ends_with(".cfg"):
+			continue
+		n += 1
+		var txt := FileAccess.get_file_as_string("user://" + fn)
+		for pat in _RES_TIER_PAT:
+			var c := _res_hits(txt, pat)
+			if c > 0:
+				hits.append("%s:%s×%d" % [fn, pat, c])
+	return {"ok": true, "枚": n, "命中": hits}
+
+
+func _res_tier(recs: Array, stat: Dictionary) -> void:
+	if _res_tier_ran:
+		return                       # 幂等＝一趟只跑一次・⛔ 臂⑱ 计两次＝`checked` 漂
+	_res_tier_ran = true
+	var cnt := [0, 0, 0]             # [declared, checked, failed]
+	var bad := {"eq": 0, "shape": 0, "pix": 0}
+	var judged := 0
+	var chk := 0                     # 本腿真判掉的逐家断言枚（checked 侧）・与 api_ok（declared 侧）各自现读＝裁D② 同形
+	var na := 0
+	var api_ok := 0
+	var ruler := 0
+	var argv: PackedStringArray = OS.get_cmdline_args()
+	for i in argv.size() - 1:
+		if String(argv[i]) == "--quit-after":
+			ruler = int(argv[i + 1])
+	if ruler == 0 and OS.get_environment("SMOKE_RESIDUE_RULER") != "":
+		ruler = int(OS.get_environment("SMOKE_RESIDUE_RULER"))
+	# ── T1・甲路＝盘上递归现读（与裁D② `_res_grey2`:3116 同形尺）・⛔ 写死家名／枚数・⛔ 按「_」切家名（skeleton_king 假阴性案在册）
+	var die_disk := {}
+	var rem_disk := {}
+	var png_now := 0
+	var grey_named := 0
+	var stack: Array = ["res://resources/"]
+	var seen := {}
+	var unreadable := ""
+	while not stack.is_empty():
+		var dp: String = String(stack.pop_back())
+		if seen.has(dp):
+			continue
+		seen[dp] = true
+		var da := DirAccess.open(dp)
+		if da == null:
+			unreadable = dp
+			break
+		for sub in da.get_directories():
+			stack.append(dp + String(sub) + "/")
+		for f in da.get_files():
+			var fn := String(f).get_file()
+			if fn.ends_with(".png"):
+				png_now += 1
+				for pat in _RES_TIER_GREY_PAT:
+					if fn.contains(pat):
+						grey_named += 1
+						break
+			if fn.ends_with(_AT_SUFFIX_DIE):
+				die_disk[fn.trim_suffix(_AT_SUFFIX_DIE)] = dp + fn
+			elif fn.ends_with(_AT_SUFFIX_REMAINS):
+				rem_disk[fn.trim_suffix(_AT_SUFFIX_REMAINS)] = dp + fn
+	if unreadable != "":
+		Dev.err("residue", "T1 甲路盘枚举打不开 " + unreadable + "・家集无从现读・整条腿未跑・⛔ 拿未执行当通过")
+		_rt("UNEXECUTED|分母面=" + unreadable + "・⛔ 记 PASS")
+		_res_red("⑱T1 分母面不可读＝%s・本臂未跑" % unreadable)
+		return
+	# ── T1・乙路＝在册名册折算（裁5）・宇宙＝`Data.ENEMIES` ∪ `Assets.MONSTER_NAMES`（无 die 件者＝不入痕家）・
+	#    ⛔ 复用 `_DIE_IDS`／`_NO_REMAIN_IDS` 当档名册（素材属性⇄死亡属性⇄档名册＝三件事・§六）
+	var roster := {}
+	for mid in _DIE_IDS:
+		var ec: Dictionary = Data.ENEMIES.get(String(mid), {})
+		roster[String(ec.get("tex", String(mid)))] = true
+	var uni := {}
+	for vid in Data.ENEMIES:
+		var vc: Dictionary = Data.ENEMIES[vid]
+		uni[String(vc.get("tex", String(vid)))] = true
+	for nm in Assets.MONSTER_NAMES:
+		uni[String(nm)] = true
+	var fams: Array = []
+	for k in roster:
+		if die_disk.has(k):
+			fams.append(String(k))
+	fams.sort()
+	var gradeR: Array = []
+	var gradeB: Array = []
+	for k in fams:
+		if rem_disk.has(k):
+			gradeR.append(String(k))
+		else:
+			gradeB.append(String(k))
+	var notIn: Array = []
+	for k in uni:
+		if not die_disk.has(k):
+			notIn.append(String(k))
+	notIn.sort()
+	var offRoster: Array = []
+	for k in roster:
+		if not die_disk.has(k):
+			offRoster.append(String(k))
+	offRoster.sort()
+	var orphan: Array = []
+	for k in rem_disk:
+		if not roster.has(k) or not die_disk.has(k):
+			orphan.append(String(k))
+	orphan.sort()
+	# ── T3・单档不变量＝拿**生产路已建**的 `resid_*` 缓存现读（此刻本腿一次 API 都没调＝腿尾挂点的意义）
+	var cache: Dictionary = Assets.get("_cache")
+	var m_keys := 0
+	var m2 := 0
+	var byfam := {}
+	for key in cache:
+		var ks := String(key)
+		if not ks.begins_with("resid_"):
+			continue
+		m_keys += 1
+		var cd: Dictionary = cache[ks]
+		if cd.get("tex") == null:
+			continue                                    # 负缓存（生产路先试 remains 再退 body）・票 T3＝⛔ 计入 m
+		m2 += 1
+		var fm := String(cd.get("fam"))
+		if not byfam.has(fm):
+			byfam[fm] = {}
+		byfam[fm][String(cd.get("grade"))] = true
+	var fcnt := byfam.size()
+	var dual: Array = []
+	for fm in byfam:
+		var gd: Dictionary = byfam[fm]
+		if gd.size() > 1:
+			var gl: Array = []
+			for g in gd:
+				gl.append(String(g))
+			gl.sort()
+			dual.append("%s={%s}" % [fm, _res_join(gl)])
+	dual.sort()
+	_rt("AGG|resid键枚=%d|非空tex=%d|家数=%d|双档家=%s|双档数=%d" % [m_keys, m2, fcnt, ("(无)" if dual.is_empty() else " | ".join(dual)), dual.size()])
+	_res_tier_gate(cnt, "T3 双档数==0", dual.is_empty(), "一家两枚非空灰版＝按档并存・双档家=%s" % ("(无)" if dual.is_empty() else " | ".join(dual)))
+	_res_tier_gate(cnt, "T3 非空tex==家数", m2 == fcnt, "m2=%d f=%d・不合＝有 `resid_*` 键挂在家集外（缓存键 ⛔ 含 variant id／坐标＝V1／V2 同族各建一枚）" % [m2, fcnt])
+	_res_tier_gate(cnt, "T1 B+R==F", gradeR.size() + gradeB.size() == fams.size(), "R=%d B=%d F=%d" % [gradeR.size(), gradeB.size(), fams.size()])
+	_res_tier_gate(cnt, "T1 名册折算家盘上必有 die 件", offRoster.is_empty(), "名册有而盘面无件＝名册腐烂・=%s" % ("[]" if offRoster.is_empty() else _res_join(offRoster)))
+	_res_tier_gate(cnt, "T1 档R==盘上 _remains.png 枚", gradeR.size() == rem_disk.size(), "R=%d 盘上=%d" % [gradeR.size(), rem_disk.size()])
+	_res_tier_gate(cnt, "T1 隐形件（有 remains 而无 die／越名册）", orphan.is_empty(), "越界家=%s・⛔ 让它悄悄生效（T7 灰版命名件同族）" % ("[]" if orphan.is_empty() else _res_join(orphan)))
+	# ── T7・零新素材・三口全现读（基准＝本腿起腿时的 `_res_png_walk()`）・⛔ 为让某家升档先画一张 png
+	var png_delta := png_now - _res_png0
+	var grey_n_list: Array = []
+	for k in die_disk:
+		if not roster.has(String(k)):
+			grey_n_list.append(String(k))
+	_rt("remains枚=%d|灰版命名件=%d|名册外家=%s|png总增量=%d|png基准=%d|png现读=%d|png面=res://resources/ 整面（含 texture／bg／generated）・⛔ 写死 87（那枚是 monsters 子集＝在册 [SMOKE-ATTACH] 的尺）" % [
+		rem_disk.size(), grey_named, ("[]" if grey_n_list.is_empty() else _res_join(grey_n_list)), png_delta, _res_png0, png_now],
+		"SMOKE-RESIDUE-NOASSET")
+	_res_tier_gate(cnt, "T7 灰版命名件==0", grey_named == 0, "盘上以 grey／gray／resid 命名的 png=%d（灰版只能运行时派生）・⛔ 新素材进 resources/（§六）" % grey_named)
+	_res_tier_gate(cnt, "T7 名册外家==[]", grey_n_list.is_empty(), "盘上有 die 件而不在 `_DIE_IDS` 折算名册＝隐形家・=%s" % ("[]" if grey_n_list.is_empty() else _res_join(grey_n_list)))
+	_res_tier_gate(cnt, "T7 png总增量==0", _res_png0 >= 0 and png_delta == 0, "本趟增量=%d（基准 %d・现读 %d）・⛔ 写死 87 当恒真" % [png_delta, _res_png0, png_now])
+	# ── T4・共用性延伸（在册 R3 只测同层同房・本腿测**跨房**＝缓存键 ⛔ 含坐标）・只报不判的家＝`_res_share`:3222 在册原样
+	var cross: Array = []
+	var cross_bad: Array = []
+	for fam in fams:
+		var coords := {}
+		for ck2 in _res_rooms:
+			var ks2 := String(ck2)
+			if ks2.begins_with(String(fam) + "|"):
+				coords[ks2.substr(ks2.find("|") + 1)] = true
+		if coords.size() < 2:
+			continue
+		var ids := {}
+		var clist: Array = []
+		for cc in coords:
+			var m3: Dictionary = _res_rooms[String(fam) + "|" + String(cc)]
+			for tid in m3:
+				ids[tid] = true
+			clist.append("%s→%s" % [String(cc), _res_join(m3.keys())])
+		var one: bool = ids.size() == 1
+		if not one:
+			cross_bad.append(String(fam))
+		cross.append("%s|跨房数=%d|同一对象=%s|%s" % [fam, coords.size(), "true" if one else "false", " | ".join(clist)])
+	for row in cross:
+		_rt("SHARE-X|" + String(row))
+	if cross.is_empty():
+		_rt("SHARE-X|跨房样本=不适用・两路证据都没拍到同家跨房（R3 在册同层只一枚＝不适用・⛔ 把该家从家集删掉）・本闸不计额度")
+	else:
+		_res_tier_gate(cnt, "T4 同家跨房仍同一对象", cross_bad.is_empty(), "越界家=%s・缓存键含坐标＝V2・测到样本=%d 家" % [
+			("[]" if cross_bad.is_empty() else _res_join(cross_bad)), cross.size()])
+	# ── T2・逐家档面（家集每族恰一行）・生效档只认生产路缓存・等值＝生效档 ⇄ 推导档（裁4＝⛔ 要求 remains==die 末格）
+	var rows := 0
+	for fam in fams + notIn:
+		var fs := String(fam)
+		var onDisk := die_disk.has(fs) or rem_disk.has(fs)
+		var isR := rem_disk.has(fs)
+		var exp := "不入痕"
+		if onDisk:
+			exp = "R" if isR else "B"
+		var suffix := _AT_SUFFIX_REMAINS if isR else _AT_SUFFIX_DIE
+		var apath := Assets.MONSTER_TEX_DIR + fs + suffix
+		var loadable := ResourceLoader.exists(apath) and onDisk
+		var live := "未入册"
+		if byfam.has(fs):
+			var gl2: Array = []
+			for g2 in (byfam[fs] as Dictionary):
+				gl2.append(String(g2))
+			gl2.sort()
+			live = _res_join(gl2)
+		var eq := "不适用"
+		if live != "未入册" and onDisk:
+			eq = "true" if (byfam[fs] as Dictionary).has("remains" if isR else "body") else "false"
+		if not onDisk:
+			_rt("fam=%s|盘上remains=否|推导档=不入痕|生效档=未入册|等值=不适用|cells=0|idx=-1|非透明=不适用|r==g==b=不适用|α直方图全等=不适用|形制=源null|依据=盘上无 %s%s・⛔ 写 true 冒充绿" % [fs, fs, _AT_SUFFIX_DIE])
+			na += 1
+			continue
+		var g: Dictionary = Assets.monster_grey_residue(fs, "remains" if isR else "body")   # 🔴 只在 T3 快照之后・⛔ 顶掉在册 R4 的实测面
+		var cells := int(g.get("cells", 0))
+		var idx := int(g.get("idx", -1))
+		var src: Texture2D = Assets.call("_monster_attach", fs, "die" if not isR else "remains")
+		var w := 0
+		var h := 0
+		if src != null and src.get_image() != null:
+			w = int(src.get_image().get_width())
+			h = int(src.get_image().get_height())
+		var mm: Dictionary = _res_gmeas.get("%s|%s" % [fs, "remains" if isR else "body"], {})
+		var opaque := int(mm.get("非透明", -1))
+		var rgbq := str(mm.get("r==g==b", "不适用"))      # 🔴 `str()`＝R4 存的是 bool・`String(bool)` 无构造器
+		var aheq := str(mm.get("α直方图全等", "不适用"))
+		var shape_ok := false
+		if isR:
+			shape_ok = cells == 1 and idx == 0
+		else:
+			shape_ok = h > 0 and cells == int(float(w) / float(h)) and cells > 0 and idx == cells - 1
+		_rt("fam=%s|盘上remains=%s|推导档=%s|生效档=%s|等值=%s|cells=%d|idx=%d|非透明=%d|r==g==b=%s|α直方图全等=%s|形制=%s|件=%dx%d|回读=%s" % [
+			fs, "是" if isR else "否", exp, live, eq, cells, idx, opaque, rgbq, aheq, _res_form_of(src), w, h,
+			"在册R4实测" if not mm.is_empty() else "无（该家该档未被 R4 测到）"])
+		rows += 1
+		if loadable:
+			api_ok += 1                     # 裁D② 同形＝declared 由「运行时可加载面 ×3」导出・与本腿是否真判**互不由来**
+		if live == "未入册":
+			na += 1                         # ⛔ 计入 checked／declared（票 T2 边界态）・⛔ 写 true 冒充绿
+			_rt("fam=%s|三断言=不适用・依据=生产路从未请求该家（本趟没杀死过它）・⛔ 拿未执行当通过" % fs)
+			continue
+		if not loadable:
+			_res_red("⑱T2 %s＝生产路已入册而运行时件取不到（%s）・⛔ 当判过（同 [SMOKE-ATTACH] P4b 隐形件纪律）" % [fs, apath])
+			continue
+		# 三条真判＝等值／格序形制／R4 像素三元组回读・⛔ 本腿另起像素尺（回读不到即「未真测」＝红・不退化成不适用）
+		chk += 3
+		if eq != "true":
+			bad["eq"] += 1
+			_res_red("⑱T2 %s＝等值=false 行（须 0）・生效档=%s ⇄ 推导档=%s・⛔ 写 true 冒充绿" % [fs, live, exp])
+		if not shape_ok:
+			bad["shape"] += 1
+			_res_red("⑱T2 %s＝档 %s 的格序／形制等式不合・cells=%d idx=%d 件=%dx%d 形制=%s（档R 须 1格0号・档B 须 idx==cells-1 且 cells==宽/件高）" % [
+				fs, exp, cells, idx, w, h, _res_form_of(src)])
+		if mm.is_empty():
+			bad["pix"] += 1
+			_res_red("⑱T2 %s＝R4 像素实测回读不到＝本腿未真测（⛔ 另起第二条尺冒充）・生效档=%s" % [fs, live])
+		elif rgbq != "true" or aheq != "true" or opaque <= 0:
+			bad["pix"] += 1
+			_res_red("⑱T2 %s＝回读到 R4 三断言有不成立・非透明=%d r==g==b=%s α直方图全等=%s（在册 R4 已红・本行是同根复述）" % [fs, opaque, rgbq, aheq])
+		else:
+			judged += 1
+	# declared＝盘上可加载家 ×3・checked＝本腿真判 ×3・两路各自现读（⛔ 互相由来）・不等＝有件没判＝红＝裁D② 立的因
+	cnt[0] += api_ok * 3
+	cnt[1] += chk
+	var cov := rows == fams.size()
+	var nonempty := fams.size() > 0
+	# 🔴 本腿一切红走 `_res_red("⑱…")` 单一通道＝`[ERR]` 行＋`⑱` 令牌分账＋臂⑱ 差分三处同时成立・⛔ 另用 `Dev.check`（那只在 `[ERR]` 面上响・
+	#    在册臂⑱ 差分不到＝段绿而 `failed=1` 的裂面）・额度仍照裁D② 同形计入 declared
+	_res_tier_gate(cnt, "T2 覆盖自校验（档面行==家集）", cov, "行=%d 家集=%d・有家无行＝隐形件／有行无家＝重复行・⛔ 拿未执行当通过" % [rows, fams.size()])
+	_res_tier_gate(cnt, "T1 家集非空", nonempty, "家集=0＝`_DIE_IDS` 折算与盘上 die 无交集・整条腿不可判")
+	if bad["eq"] > 0 or bad["shape"] > 0 or bad["pix"] > 0:
+		cnt[2] += bad["eq"] + bad["shape"] + bad["pix"]
+	# ── T5・零材质（源码面单源闸＝留痕函数区）・🔴 双口径＝去行内注释面**判**・原表面**报行号**（§六 词表双口径复测）
+	var raw_src := FileAccess.get_file_as_string("res://scripts/game_main.gd")
+	if raw_src == "":
+		_res_red("⑱T5 源码面读不到 res://scripts/game_main.gd＝本闸未跑・⛔ 拿未执行当通过")
+	else:
+		var body := ""
+		var inbody := false
+		var raw_hits: Array = []
+		var ln := 0
+		for srow in raw_src.split("\n"):
+			ln += 1
+			var s := String(srow)
+			if s.begins_with("func "):
+				inbody = s.begins_with("func _residue")
+			if not inbody:
+				continue
+			for wd in ["material", "shader", "self_modulate"]:
+				if s.find(wd) >= 0:
+					raw_hits.append(":%d %s" % [ln, wd])
+			body += _res_strip_hash(s) + "\n"
+		var code_hits := 0
+		var per := ""
+		for wd in ["material", "shader", "self_modulate"]:
+			var c := _res_hits(body, wd)
+			code_hits += c
+			per += ("," if per != "" else "") + "%s=%d" % [wd, c]
+		_rt("SRC|留痕函数枚=%d|判据面(去行内注释)命中=%d・%s|原面命中=%d・%s|点名排除=slug.gd:1252 既有死亡／借命演出（乘色压暗、非去色）・⛔ 计入本闸" % [
+			_res_hits(raw_src, "\nfunc _residue"), code_hits, per, raw_hits.size(), " | ".join(raw_hits)])
+		_res_tier_gate(cnt, "T5 留痕函数区 material／shader／self_modulate==0", code_hits == 0,
+			"去行内注释面命中=%d（%s）・原面那 %d 处全在注释里＝在册 :5935 那句禁令本身・⛔ 逐实例材质（V3）" % [code_hits, per, raw_hits.size()])
+		# ── T9・边界态源码面＝`_residue_records` 只允许声明／append／clear／只读触及・出现 pop_*／resize／下标 ⇒ 当场红
+		var rec_kinds: Array = []
+		var rec_bad: Array = []
+		ln = 0
+		for srow2 in raw_src.split("\n"):
+			ln += 1
+			var s2 := String(srow2)
+			if s2.find("_residue_records") < 0:
+				continue
+			var code2 := _res_strip_hash(s2)
+			if code2.find("_residue_records") < 0:
+				continue
+			var kind := "其它"
+			for toks in ["pop_front", "pop_back", "pop_at", "resize(", "erase(", "_residue_records["]:
+				if code2.find(toks) >= 0:
+					kind = "越界(" + toks + ")"
+					break
+			if kind == "其它":
+				if code2.strip_edges().begins_with("var _residue_records"):
+					kind = "声明"
+				elif code2.find("_residue_records.append(") >= 0:
+					kind = "append"
+				elif code2.find("_residue_records.clear(") >= 0:
+					kind = "clear"
+				elif code2.find("_residue_records.size()") >= 0:
+					kind = "size只读"
+				elif code2.strip_edges().begins_with("for "):
+					kind = "迭代只读"
+			rec_kinds.append("%d:%s" % [ln, kind])
+			if kind.begins_with("越界"):
+				rec_bad.append("%d:%s" % [ln, kind])
+		var n_rec := _res_seen.size()          # 🔴 在册 R8② 同一条尺＝**终身**记录集（`_res_printed` 那只数入画的・首轮差 1 枚即此坑）
+		var eq9: bool = int(stat.get("deaths", -1)) - int(stat.get("no_tex", -1)) - int(stat.get("no_sp", -1)) == n_rec
+		# 🔴 字段名逐字照票 §五 T9＝`记录数／到腿死亡总数／无档可贴／无sp／等式／入画枚数／队列清空／换层清空`（在册 `[SMOKE-RESIDUE-EXCL]` 同一条尺）・
+		#    新增两量＝本层记录数峰值（测得）・换层后记录数・封顶一栏恒印「无」＝裁① 双量只报不封顶的显式留痕
+		# 🔴 ⛔ 再印一条 `[SMOKE-RESIDUE-KEEP]`＝在册 :2841 那条同名不同形（本腿只补票 §五 T9 的**新增两量**＝峰值与源面触及）
+		_rt("KEEP-X|记录数峰值=%d|等式（在册同尺）=%s|峰值==记录数=%s|换层后记录数=%d|封顶=无（裁①＝双量只报不封顶・⛔ 任何淘汰／按数量丢弃）・在册 KEEP(:2841) 原样不动|源面触及=%s|越界枚=%d" % [
+			_res_peak, str(eq9), str(_res_peak == n_rec), _res_after_floor,
+			_res_join(rec_kinds), rec_bad.size()])
+		_res_tier_gate(cnt, "T9 _residue_records 无 pop_*／resize／下标", rec_bad.is_empty(),
+			"越界=%s・只允许 声明／append／clear／只读・⛔ 自定阈值当上界" % ("[]" if rec_bad.is_empty() else " | ".join(rec_bad)))
+		_res_tier_gate(cnt, "T9 记录数等式 s==d-x-y（在册 R8② 同尺）・换层后==0", eq9 and _res_after_floor == 0,
+			"s=%d d=%d x=%d y=%d 换层后=%d（-9＝R6 未读数）・峰值=%d・⛔ 拿枚数顶家名・⛔ 自定阈值当上界" % [
+				n_rec, int(stat.get("deaths", -1)), int(stat.get("no_tex", -1)), int(stat.get("no_sp", -1)), _res_after_floor, _res_peak])
+		# ── T10・换房不清记录（在册 R5 那条 `[SMOKE-RESIDUE-RT]` 行原样不动・本腿只补**记录数**那一对）・⛔ 顶 R5 判据
+		var t10 := "不适用"
+		var fc_cross: bool = _res_rt_rec[2] != _res_rt_rec[3]
+		if _res_rt_rec[0] >= 0 and _res_rt_rec[1] >= 0 and not fc_cross:
+			t10 = "true" if _res_rt_rec[0] == _res_rt_rec[1] else "false"
+		_rt("RT-REC|去房前=%d|回房后=%d|换房后记录数==去房前记录数=%s|窗内换层=%s|依据=R5 窗内两侧现读（-9＝该窗未测）・⛔ 拿路径缺档当『无需清』" % [
+			_res_rt_rec[0], _res_rt_rec[1], t10, "是（换层即清＝本条不适用）・" if fc_cross else "否"])
+		if t10 != "不适用":
+			_res_tier_gate(cnt, "T10 换房不清记录", t10 == "true", "去房前=%d 回房后=%d（窗内被 R6 换层腿清过＝不适用）・路径档 未回房=%d" % [
+				_res_rt_rec[0], _res_rt_rec[1], int(_res_paths.get("未回房", 0))])
+		# ── T8・⛔ 新存档字段（在册 `[SMOKE-SAVE]` 行在生产文件＝本票 ⛔ 动 game_main ⇒ 等价断言落本腿・已披露形制偏差）
+		var sd: Dictionary = Game.to_dict()
+		var skeys: Array = []
+		for k3 in sd:
+			skeys.append(String(k3))
+		skeys.sort()
+		var save_res := 0
+		for k4 in skeys:
+			for pat2 in _RES_TIER_PAT:
+				if k4.contains(pat2):
+					save_res += 1
+					break
+		var fd_src := _res_strip_hash(FileAccess.get_file_as_string("res://scripts/game_state.gd"))
+		var fd_body := _slice(fd_src, "func from_dict", "func ")   # 🔴 `to` 给空串＝一直取到文件尾（首轮命中在后面的无关函数里＝假红）・⛔ 拿整文件当射程
+		var fd_hits := 0
+		for pat3 in _RES_TIER_PAT:
+			fd_hits += _res_hits(fd_body, pat3)
+		var face := _res_save_face()
+		_rt("SAVE|to_dict键枚=%d|留痕键=%d|键名=%s|meta档=%s|codex档=%s|user档枚=%d|档内模式命中=%s|from_dict命中=%d" % [
+			skeys.size(), save_res, _res_join(skeys), String(Game.meta_path()), String(Game.codex_path()),
+			int(face["枚"]), ("[]" if (face["命中"] as Array).is_empty() else " | ".join(face["命中"])), fd_hits])
+		_res_tier_gate(cnt, "T8 to_dict 键集==在册 18 枚且留痕键==0", skeys.size() == 18 and save_res == 0,
+			"键枚=%d 留痕键=%d（%s）・⛔ 新存档字段・生产文件那句 `留痕键=` 在 game_main.gd:3957＝本票禁改面・等价断言落本行（已披露）" % [
+				skeys.size(), save_res, _res_join(skeys)])
+		_res_tier_gate(cnt, "T8 user:// 档面模式命中==0", bool(face["ok"]) and (face["命中"] as Array).is_empty() and fd_hits == 0,
+			"档枚=%d 命中=%s from_dict=%d・模式=%s・⛔ 用存档复原留痕（作者裁④＝换层即清）" % [
+				int(face["枚"]), " | ".join(face["命中"]), fd_hits, _res_join(_RES_TIER_PAT)])
+	# ── T1・done（字段名照票面逐字・⛔ 拿未执行当通过）
+	var checked: int = cnt[1]
+	var declared: int = cnt[0]
+	var failed: int = cnt[2]
+	_rt("done checked=%d declared=%d failed=%d・家集=%d・档R=%d・档B=%d・不入痕=%d・尺=%d・两路枚举=盘上递归⇄运行时・" % [
+		checked, declared, failed, fams.size(), gradeR.size(), gradeB.size(), notIn.size(), ruler] +
+		"档R家=%s・等值false行=%d（须0）・形制不符=%d・像素不符=%d・判过家=%d・不适用家=%d・API可加载=%d・双档数=%d・覆盖自校验=%s・空家集闸=%s" % [
+			_res_join(gradeR), bad["eq"], bad["shape"], bad["pix"], judged, na, api_ok, dual.size(),
+			"是" if cov else "否", "是" if nonempty else "否"])
+
+
 ## R3 共用性＝同家两具必须同一对象・异家必须不等・同层只一枚＝写"不适用"（⛔ 写 true 冒充绿）
 func _res_share(recs: Array) -> void:
 	var by := {}
@@ -3264,6 +3785,10 @@ func _res_room(gm: Node, layer: Node, recs: Array) -> void:
 	_res_emit(recs, layer)   # R8②・进腿先把在册全数上账
 	var a: Vector2i = dg.get("current")
 	var before: Array = []
+	if _res_tier_on:
+		# 🔴 T10 只取「记录数」这一对（在册 R5 那条 `[SMOKE-RESIDUE-RT]` 判据一字不动）・两侧各带换层计数＝窗内被 R6 清过即不适用
+		_res_rt_rec[0] = recs.size()
+		_res_rt_rec[2] = int(gm.get("_residue_stat")["floor_clear"])
 	for r in recs:
 		if Vector2i(r["coord"]) == a and String(r["enter"]) != "":
 			before.append(Vector2(r["pos"]))
@@ -3284,6 +3809,9 @@ func _res_room(gm: Node, layer: Node, recs: Array) -> void:
 	for _s in 24:
 		await get_tree().process_frame
 		_res_emit(recs, layer)   # 回房重建＝`路径=即时` 的读数在 R7・这里只补账
+	if _res_tier_on:
+		_res_rt_rec[1] = recs.size()
+		_res_rt_rec[3] = int(gm.get("_residue_stat")["floor_clear"])
 	var after: Array = []
 	for c in layer.get_children():
 		after.append(Vector2(c.get("position")))
