@@ -599,6 +599,7 @@ func _physics_process(delta: float) -> void:
 	if not _game_over:
 		_tick_room(delta)
 		_tick_floor_theme(delta)
+	_arena_event_tick()  # SPR50 §H513 三拍推进（放在 _game_over 闸外＝玩家恰在发生／残留之间阵亡也不吞掉收口行・空件即返）
 	if _smoke:
 		# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
 		_smoke_campaign_controller(delta)
@@ -5217,10 +5218,282 @@ func clamp_to_arena(p: Vector2) -> Vector2:
 		clampf(p.y, 24.0, ARENA_H * TILE - 24.0))
 
 
+# ---------------- SPR50 §H513・Boss 场地破坏（六件・三拍・只破坏不回填） ----------------
+
+## 事件表＝票 §一 六件 × §H513 裁三格类。键＝`codex_id|相位索引`：身份串现读在册值・⛔ 自造名
+## （boss.gd:32 `prism_warden`／boss2.gd:12 `pyrothalassian`／boss3.gd:15 `third_boss`——注意第三只的**在册键不是设计稿的"玄渊/abyss"**）。
+## `phase`＝§H513 令「相位字符串键作日志字段」，取法与 boss.gd:659 `[ACTIVE,PHASE_2,PHASE_3][k]` 同义；
+## ⛔ 用 `_warden_phase_key()`：那只读 `_warden_phase_index`，而该字段只在 warden 分支写（:675），熔潮／玄渊恒读成 ACTIVE。
+## 四条硬律落点：①只破坏不回填＝每格本局只写一次・⛔ 任何恢复原 coord 的路径；②三拍可读＝预告（`pre` 拍）→发生→残留（`post` 拍后回读）；
+## ③产物走在册素材＝`to` 只用已注册的 VOID_COORD／HAZARD_COORD・预告记号用已注册从未画过的 Assets.TILE_TRIM・⛔ 新素材；
+## ④数值不进＝只 `set_cell`・⛔ 碰 hp/dmg/掉落/经验/碰撞定义。
+## 几何＝焦点格＋`span`・纯算术（⛔ Game.rng・⛔ fx_rng）⇒ 同焦点必得同格集（可机读证）。
+const ARENA_BREAKS := {
+	"prism_warden|1": {"name": "浮晶棱碎", "phase": "PHASE_2", "layer": "wall", "to": VOID_COORD, "shape": "pierce", "span": 3, "pre": 4, "post": 8},
+	"prism_warden|2": {"name": "光环扫场", "phase": "PHASE_3", "layer": "floor", "to": VOID_COORD, "shape": "ring", "span": 6, "pre": 4, "post": 8},
+	"pyrothalassian|1": {"name": "裂纹被砸开", "phase": "PHASE_2", "layer": "floor", "to": HAZARD_COORD, "shape": "band", "span": 9, "pre": 4, "post": 8},
+	"pyrothalassian|2": {"name": "熔沟合围", "phase": "PHASE_3", "layer": "floor", "to": HAZARD_COORD, "shape": "twin", "span": 9, "pre": 6, "post": 8},
+	"third_boss|1": {"name": "浮碑落砸", "phase": "PHASE_2", "layer": "wall", "to": VOID_COORD, "shape": "corner", "span": 3, "pre": 4, "post": 8},
+	"third_boss|2": {"name": "黑潮上涌", "phase": "PHASE_3", "layer": "floor", "to": HAZARD_COORD, "shape": "rim", "span": 1, "pre": 6, "post": 8},
+}
+
+## 三拍状态机・空＝无件在走。⛔ 新存档字段（纯运行期内存・`_build_arena` 重建即清＝裁二「房内残留」）・
+## ⛔ 新计时体系（拍＝`Engine.get_physics_frames()`，与 :623 同一条在册物理拍时钟・⛔ create_timer）
+var _arena_ev: Dictionary = {}
+
+
+## 唯一入口＝PrismWarden._enter_phase 头部一处（三 Boss 同源・boss2/3 覆写体只 super 后改色 ⇒ 一处即覆盖九次迁移）
+func arena_event(codex_id: String, phase_k: int, focus_world: Vector2) -> void:
+	if phase_k < 1:
+		return   # ACTIVE 入场不是场地大事（票 §一＝每 Boss 只在两阈值各一件）
+	var id := "%s|%d" % [codex_id, phase_k]
+	if not ARENA_BREAKS.has(id):
+		return
+	if dungeon == null or not dungeon.has_room(dungeon.current):
+		return
+	if String(dungeon.room(dungeon.current).get("kind", "")) != "boss":
+		return   # 票 §二 硬前置・⛔ 只动 Boss 房（取法同 :634 的在册读房型）
+	if _floor_layer == null or _wall_layer == null:
+		return
+	if not _arena_ev.is_empty():
+		return   # ⛔ 叠拍：上一件的残留拍未落即不再接（现网两阈值间隔远・此为闸不是玩法）
+	var e: Dictionary = ARENA_BREAKS[id]
+	var focus := Vector2i(floori(focus_world.x / float(TILE)), floori(focus_world.y / float(TILE)))
+	var cells: Array = _arena_break_cells(String(e["shape"]), int(e["span"]), focus, String(e["layer"]) == "wall")
+	if cells.is_empty():
+		# 空集＝几何尺不合（焦点贴边等极端），显式留痕・⛔ 静默当无事・⛔ 拿"没印"当"没坏"
+		print("[SMOKE-BREAK] 拍=落空 件=", id, " 形=", String(e["shape"]), " 焦点=", focus.x, ",", focus.y, " 格数=0")
+		return
+	_arena_ev = {
+		"id": id, "name": String(e["name"]), "phase": String(e["phase"]), "layer": String(e["layer"]),
+		"to": e["to"], "focus": focus, "cells": cells, "pre": int(e["pre"]), "post": int(e["post"]),
+		"step": 0, "t0": Engine.get_physics_frames(), "t1": 0,
+		"before": _arena_cells_state(cells, String(e["layer"])) if _arena_probe_on() else [],
+	}
+	_arena_preview()
+
+
+## 拍=预告：内场目标先在场上落一格 TILE_TRIM 刻痕（纯视觉・无碰体）⇒ 三拍不只可读于日志、亦可读于场地。
+## 墙目标⛔ 落记号：TRIM 无碰体・提前铺＝把墙的可通行性在游戏之前改掉・违 §H513 裁三「WALL 破坏＝真改通行」的发生拍语义。
+func _arena_preview() -> void:
+	if String(_arena_ev["layer"]) == "floor":
+		for c in _arena_ev["cells"]:
+			_floor_layer.set_cell(c, 0, Assets.TILE_TRIM)
+	if _arena_probe_on():
+		var mark := "记号=TILE_TRIM" if String(_arena_ev["layer"]) == "floor" else "墙层⛔ 预铺（碰体等发生拍）"
+		var b := ""
+		for i in (_arena_ev["cells"] as Array).size():
+			b += _arena_coord_name(_arena_state_at(_arena_ev["before"], i)) + " "
+		print("[SMOKE-BREAK] 拍=预告 件=", String(_arena_ev["id"]), " 名=", String(_arena_ev["name"]),
+			" 相位=", String(_arena_ev["phase"]), " 层=", String(_arena_ev["layer"]),
+			" 格数=", (_arena_ev["cells"] as Array).size(),
+			" 焦点=", Vector2i(_arena_ev["focus"]).x, ",", Vector2i(_arena_ev["focus"]).y,
+			" 前摇=", int(_arena_ev["pre"]),
+			" 帧=", int(_arena_ev["t0"]), " ", mark, " 改前=", b.strip_edges())
+
+
+## 拍=发生：一次性写定（⛔ 逐帧重刷・⛔ 轮询补帧——set_cell 改一次即定格＝§H511 现读 §二.1）
+func _arena_fire() -> void:
+	var layer: TileMapLayer = _floor_layer if String(_arena_ev["layer"]) == "floor" else _wall_layer
+	var to: Vector2i = _arena_ev["to"]
+	for c in _arena_ev["cells"]:
+		layer.set_cell(c, 0, to)
+	_arena_ev["step"] = 1
+	_arena_ev["t1"] = Engine.get_physics_frames()
+	if _arena_probe_on():
+		print("[SMOKE-BREAK] 拍=发生 件=", String(_arena_ev["id"]), " 层=", String(_arena_ev["layer"]),
+			" 改后=", _arena_coord_name(to), " 格数=", (_arena_ev["cells"] as Array).size(),
+			" 帧=", int(_arena_ev["t1"]), " 距预告=", int(_arena_ev["t1"]) - int(_arena_ev["t0"]))
+
+
+## 拍=残留：`post` 拍后**回读盘面**（不是复述写过的数）⇒ 「只破坏不回填」在此可证伪：回填＝现值退回改前值・须 0
+func _arena_residue() -> void:
+	var layer_name := String(_arena_ev["layer"])
+	var cells: Array = _arena_ev["cells"]
+	var to: Vector2i = _arena_ev["to"]
+	var before: Array = _arena_ev["before"]
+	var same := 0
+	var refilled := 0
+	var opened := 0
+	for i in cells.size():
+		var now := _arena_cell_at(cells[i], layer_name)
+		if now == to:
+			same += 1
+		elif layer_name == "floor" and i < before.size() and now == _arena_state_at(before, i):
+			refilled += 1
+		if layer_name == "wall" and i < before.size() and _arena_state_at(before, i) == WALL_COORD:
+			opened += 1   # 改前是真墙（有碰体）・改后 VOID ⇒ 可走面积**真**变大
+	if _arena_probe_on():
+		print("[SMOKE-BREAK] 拍=残留 件=", String(_arena_ev["id"]), " 层=", layer_name,
+			" 格数=", cells.size(), " 一致=", same, " 回填=", refilled,
+			" 可走变化=", opened if layer_name == "wall" else 0,
+			" 帧=", Engine.get_physics_frames(), " 距发生=", Engine.get_physics_frames() - int(_arena_ev["t1"]))
+	_arena_ev = {}
+
+
+## 三拍推进＝挂在既有物理拍循环里的一枚整数计数（形制出处＝boss.gd:157-158 `_core_exposure_frames_left`／:707 `shift_frames_left`）
+## ⛔ `_process` 轮询补帧、⛔ 新定时器；空档只付一次 `is_empty()` 读，无件即零开销。
+func _arena_event_tick() -> void:
+	if _arena_ev.is_empty():
+		return
+	var now := Engine.get_physics_frames()
+	if int(_arena_ev["step"]) == 0:
+		if now - int(_arena_ev["t0"]) >= int(_arena_ev["pre"]):
+			_arena_fire()
+	elif now - int(_arena_ev["t1"]) >= int(_arena_ev["post"]):
+		_arena_residue()
+
+
+## 几何单源＝纯函数（焦点＋尺＋层）→格集・⛔ 读引擎状态・⛔ rng ⇒ 独立只读探针可直接调它复算
+func _arena_break_cells(shape: String, span: int, focus: Vector2i, on_wall: bool) -> Array:
+	var out: Array = []
+	var seen := {}
+	var max_x := ARENA_W - 1
+	var max_y := ARENA_H - 1
+	var f := Vector2i(clampi(focus.x, 0, max_x), clampi(focus.y, 0, max_y))
+	if on_wall:
+		# 墙类只碰边框格（内场格在正典里没有墙＝:5281-5295）
+		var dl := f.x
+		var dr := max_x - f.x
+		var du := f.y
+		var dd := max_y - f.y
+		if shape == "corner":
+			var cx := 0 if dl <= dr else max_x
+			var cy := 0 if du <= dd else max_y
+			_arena_push(out, seen, Vector2i(cx, cy))
+			_arena_push(out, seen, Vector2i(cx + (-1 if cx == max_x else 1), cy))
+			_arena_push(out, seen, Vector2i(cx, cy + (-1 if cy == max_y else 1)))
+			return out
+		var c := f
+		var m := mini(mini(dl, dr), mini(du, dd))
+		if m == dl:
+			c = Vector2i(0, f.y)
+		elif m == dr:
+			c = Vector2i(max_x, f.y)
+		elif m == du:
+			c = Vector2i(f.x, 0)
+		else:
+			c = Vector2i(f.x, max_y)
+		var half: int = maxi(0, (span - 1) / 2)
+		for i in range(-half, half + 1):
+			var p := c
+			if c.x == 0 or c.x == max_x:
+				p.y = clampi(c.y + i, 0, max_y)
+			else:
+				p.x = clampi(c.x + i, 0, max_x)
+			_arena_push(out, seen, p)
+		return out
+	# 内场类只碰非边框格（⛔ 覆盖墙＝那是墙类事件的活）
+	match shape:
+		"band":
+			_arena_band(out, seen, f, span, 0, _arena_long_axis(f))
+		"twin":
+			var horiz := _arena_long_axis(f)
+			_arena_band(out, seen, f, span, -3, horiz)
+			_arena_band(out, seen, f, span, 3, horiz)
+		"ring":
+			var r: int = maxi(1, span)
+			for dx in range(-r, r + 1):
+				for dy in range(-r, r + 1):
+					if maxi(absi(dx), absi(dy)) == r:
+						_arena_inner(out, seen, Vector2i(f.x + dx, f.y + dy))
+		"rim":
+			for t in range(1, maxi(1, span) + 1):
+				for x in range(t, ARENA_W - t):
+					_arena_inner(out, seen, Vector2i(x, t))
+					_arena_inner(out, seen, Vector2i(x, max_y - t))
+				for y in range(t, ARENA_H - t):
+					_arena_inner(out, seen, Vector2i(t, y))
+					_arena_inner(out, seen, Vector2i(max_x - t, y))
+		_:
+			pass
+	return out
+
+
+## 带＝沿「居中容得下」的那条轴排 span 格（⛔ 写死横平竖直：焦点贴左右墙时自动转竖）；off＝垂直偏移
+func _arena_band(out: Array, seen: Dictionary, center: Vector2i, span: int, off: int, horiz: bool) -> void:
+	var max_x := ARENA_W - 1
+	var max_y := ARENA_H - 1
+	var half: int = maxi(0, (span - 1) / 2)
+	for i in range(-half, half + 1):
+		var p := center
+		if horiz:
+			p.x = clampi(center.x + i, 1, max_x - 1)
+			p.y = clampi(center.y + off, 1, max_y - 1)
+		else:
+			p.y = clampi(center.y + i, 1, max_y - 1)
+			p.x = clampi(center.x + off, 1, max_x - 1)
+		_arena_inner(out, seen, p)
+
+
+func _arena_long_axis(f: Vector2i) -> bool:
+	return mini(f.x - 1, ARENA_W - 2 - f.x) >= mini(f.y - 1, ARENA_H - 2 - f.y)
+
+
+func _arena_inner(out: Array, seen: Dictionary, p: Vector2i) -> void:
+	if p.x <= 0 or p.y <= 0 or p.x >= ARENA_W - 1 or p.y >= ARENA_H - 1:
+		return
+	_arena_push(out, seen, p)
+
+
+func _arena_push(out: Array, seen: Dictionary, p: Vector2i) -> void:
+	var key := "%d,%d" % [p.x, p.y]
+	if seen.has(key):
+		return
+	seen[key] = true
+	out.append(p)
+
+
+## 只读面：取某格现值（无格＝(-1,-1)）・仅 SMOKE_BOSS 门内调用 ⇒ 出货路径仍是"只写不读"
+func _arena_cell_at(c: Vector2i, layer_name: String) -> Vector2i:
+	var l: TileMapLayer = _floor_layer if layer_name == "floor" else _wall_layer
+	if l == null:
+		return Vector2i(-9, -9)
+	if l.get_cell_source_id(c) < 0:
+		return Vector2i(-1, -1)
+	return l.get_cell_atlas_coords(c)
+
+
+func _arena_cells_state(cells: Array, layer_name: String) -> Array:
+	var out: Array = []
+	for c in cells:
+		out.append(_arena_cell_at(c, layer_name))
+	return out
+
+
+func _arena_state_at(before: Array, i: int) -> Vector2i:
+	if i < 0 or i >= before.size():
+		return Vector2i(-9, -9)
+	return before[i]
+
+
+func _arena_coord_name(c: Vector2i) -> String:
+	if c == Vector2i(-1, -1):
+		return "无格"
+	if c == VOID_COORD:
+		return "VOID"
+	if c == WALL_COORD:
+		return "WALL"
+	if c == HAZARD_COORD:
+		return "HAZARD"
+	if c == CABLE_COORD:
+		return "CABLE"
+	if c == Assets.TILE_TRIM:
+		return "TRIM"
+	if (Assets.TILE_FLOORS as Array).has(c):
+		return "FLOOR"
+	return "%d,%d" % [c.x, c.y]
+
+
+func _arena_probe_on() -> bool:
+	return OS.get_environment("SMOKE_BOSS") != ""
+
+
 # ---------------- 竞技场/装饰 ----------------
 
 func _build_arena(coord: Vector2i) -> void:
 	# 每个房间重建瓦片层（含门口豁口）；旧门/装饰一并清掉
+	_arena_ev = {}   # SPR50 §H513 裁二＝房内残留・重建即洗（⛔ 跨房记账・⛔ 未收的三拍打进新房的层）
 	for d in _doors:
 		if is_instance_valid(d):
 			d.queue_free()

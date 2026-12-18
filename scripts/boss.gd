@@ -655,6 +655,10 @@ func _tick_combat(dt: float) -> void:
 
 
 func _enter_phase(k: int) -> void:
+	# SPR50 §H513・场地大事＝唯一挂点放在相位迁移入口（三 Boss 同源：boss2.gd:36／boss3.gd:40 的覆写体只 super() 后改色 ⇒ 一处覆盖三只）
+	# k=0（INTRO→ACTIVE）由 Main 侧首行即退＝票 §一 只在两阈值各一件；本行⛔ rng、⛔ 数值（只递交身份＋相位索引＋焦点世界坐标）
+	if Game.main != null and is_instance_valid(Game.main):
+		Game.main.arena_event(codex_id, k, global_position)
 	if codex_id != "prism_warden":
 		st = [St.ACTIVE, St.PHASE_2, St.PHASE_3][k]
 		_core_exposure_frames_left = 0
