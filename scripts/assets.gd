@@ -115,6 +115,11 @@ const MONSTER_WALK_CELL := 32
 const MONSTER_WALK_FPS := 8.0
 # die 条带时长守恒：fps＝格数 × MONSTER_DIE_CELLS_PER_SECOND＝格数 ÷ (1/3) s・4格→12・8格→24・单格恒 0.333 s；walk／idle 仍 8 fps，⛔ 外溢
 const MONSTER_DIE_CELLS_PER_SECOND := 3.0   # 时长守恒：每 1/3 秒一格 ⇒ fps = 格数 × 3・4格→12・8格→24・⛔ 保留旧名做别名
+## SPR50 §H510・三动作槽 fps **单一出处**（attack／combo／skill）・来源＝终面表 `d7a3955f`
+##   （combo T90 row_id5・attack T94 row_id4・skill T95 row_id6・三件皆 loop=false）
+## 🔴 依据＝《SPR50_动作名册扩编方案_v1》§二：三动作**无时长恒等约束**（上面 :116-117 只管 walk/idle 8fps 与 die/hurt 格数×3）⇒ fps＝设计自由度
+## 🔴 ⛔ 套 `MONSTER_DIE_CELLS_PER_SECOND`（8格×3＝24 不是这三动作的值）・⛔ 美术自报 fps・⛔ 读 `_tools/` 里任何尺面・⛔ 第二份尺度表／常量
+const MONSTER_ACTION_FPS := {"attack": 12.0, "combo": 16.0, "skill": 16.0}
 
 const GEN_NAMES := [
 	"wpn_zhushan", "wpn_liechi", "wpn_guanglei", "wpn_fushe",
@@ -271,6 +276,20 @@ func monster_frames(name: String) -> SpriteFrames:
 		_add_anim(f, hurt_strip, "hurt", hrects, float(hrects.size()) * MONSTER_DIE_CELLS_PER_SECOND, false)
 	elif hurt_strip != null:
 		push_warning("[ASSETS-STRIP] 形制不合＝不注册 hurt 槽（⛔ 单帧回落・不降级切法）・[SMOKE-HURT] 须红：%s_hurt.png" % name)
+	# ── SPR50 §H510・三动作段（attack／combo／skill・第五段・照上面 hurt 段同形）・⛔ 动 walk/idle/die/hurt 四支逐字 ──
+	# 🔴 无件＝**不注册该槽**（同 hurt 现例）・形制不合＝push_warning 不注册（⛔ 单帧回落・⛔ 降级切法・⛔ 写死格数）
+	# 🔴 fps＝`MONSTER_ACTION_FPS` 单一出处（终面表 `d7a3955f`）・loop=false（三动作皆单次）・⛔ 套格数×3・⛔ 新计时体系
+	# 🔴 播放入口（slug.gd 触发面）＝另票（票 §四）・本段只落「槽」⇒ 运行期行为零变化（既有触发面逐字不读这三槽）
+	for act in ["attack", "combo", "skill"]:
+		var a_strip: Texture2D = _monster_attach(name, String(act))
+		var acell := strip_cell(a_strip)
+		if a_strip != null and acell > 0:
+			var arects: Array = []
+			for ai in int(a_strip.get_width()) / acell:
+				arects.append(Rect2(float(ai * acell), 0.0, float(acell), float(a_strip.get_height())))
+			_add_anim(f, a_strip, String(act), arects, float(MONSTER_ACTION_FPS[act]), false)
+		elif a_strip != null:
+			push_warning("[ASSETS-STRIP] 形制不合＝不注册 %s 槽（⛔ 单帧回落・不降级切法）：%s_%s.png" % [act, name, act])
 	_cache[key] = f
 	return f
 

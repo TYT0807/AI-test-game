@@ -1512,6 +1512,9 @@ const _AT_SUFFIX_IDLE := "_idle.png"
 const _AT_SUFFIX_DIE := "_die.png"
 const _AT_SUFFIX_REMAINS := "_remains.png"   # 门形补票 改点一（裁 C）・与三枚同族同段・分类链第四支的键
 const _AT_SUFFIX_HURT := "_hurt.png"       # SPR49 §H427 改点二・与四枚同族同段・分类链第五支的键（hurt＝素材属性・⛔ 复用 `_DIE_IDS` 名单）
+const _AT_SUFFIX_ATTACK := "_attack.png"   # SPR50 §H510 改点三・与五枚同族同段・分类链第六支的键（三动作＝素材属性・⛔ 复用 `_DIE_IDS` 名单・⛔ 动 P4b 判据式本身）
+const _AT_SUFFIX_COMBO := "_combo.png"     # SPR50 §H510 改点三・分类链第七支的键
+const _AT_SUFFIX_SKILL := "_skill.png"     # SPR50 §H510 改点三・分类链第八支的键
 const _AT_PROBE_NAMES := ["contact", "direct", "fan"]
 const _AT_DECLARED := 11        # 10＋**P4r remains 正面门 1**＋**§H458 P8 idle 注册自证 1**（自校验臂仍不计数）
 
@@ -1552,6 +1555,9 @@ func attach_probe() -> void:
 	var die_pngs: Array = []
 	var remains_pngs: Array = []
 	var hurt_pngs: Array = []
+	var attack_pngs: Array = []   # SPR50 §H510 改点三・三动作各自成类（⛔ 落进 base_pngs＝P4b 红源・同一个坑不踩第三次）
+	var combo_pngs: Array = []
+	var skill_pngs: Array = []
 	for s in pngs:
 		if s.ends_with(_AT_SUFFIX_WALK):
 			walk_pngs.append(s)
@@ -1563,6 +1569,12 @@ func attach_probe() -> void:
 			remains_pngs.append(s)   # 🔴 改点一＝第四类・⛔ 落进 base_pngs（那条 else 支把 remains 当基帧＝P4b 红源）
 		elif s.ends_with(_AT_SUFFIX_HURT):
 			hurt_pngs.append(s)   # 🔴 SPR49 改点二＝第五类・同一个坑不踩第二次（hurt 条带落进 else＝被当基帧＝P4b 红源）
+		elif s.ends_with(_AT_SUFFIX_ATTACK):
+			attack_pngs.append(s)   # 🔴 SPR50 §H510 改点三＝第六类・三动作条带落进 else＝被当基帧＝P4b 红源（§H507 已实测兑现）
+		elif s.ends_with(_AT_SUFFIX_COMBO):
+			combo_pngs.append(s)    # 🔴 改点三＝第七类・同坑同修
+		elif s.ends_with(_AT_SUFFIX_SKILL):
+			skill_pngs.append(s)    # 🔴 改点三＝第八类・同坑同修
 		else:
 			base_pngs.append(s)
 
@@ -1676,8 +1688,9 @@ func attach_probe() -> void:
 			"P4r remains 正面门红=%d（盘上remains=%d 枚・配OK=%d・缺项=%s）・尺＝逐枚须『名在册＋该家 REMAIN 行判=OK』・⛔ 拿总数减一减顶替配OK" % [
 				p4r_bad.size(), remains_pngs.size(), p4r_ok, ", ".join(p4r_bad)]):
 		failed += 1
-	print("[SMOKE-ATTACH] P4 png=%d base=%d walk=%d idle=%d die=%d hurt=%d orphans=%d 不在名单的基帧=%s remains=%d 配OK=%d" % [
-		pngs.size(), base_pngs.size(), walk_pngs.size(), idle_pngs.size(), die_pngs.size(), hurt_pngs.size(), p4_orphans.size(),
+	print("[SMOKE-ATTACH] P4 png=%d base=%d walk=%d idle=%d die=%d hurt=%d attack=%d combo=%d skill=%d orphans=%d 不在名单的基帧=%s remains=%d 配OK=%d" % [
+		pngs.size(), base_pngs.size(), walk_pngs.size(), idle_pngs.size(), die_pngs.size(), hurt_pngs.size(),
+		attack_pngs.size(), combo_pngs.size(), skill_pngs.size(), p4_orphans.size(),
 		"(无)" if p4_extra.is_empty() else ", ".join(p4_extra), remains_pngs.size(), p4r_ok])
 
 	# ── P5・运行期实测：逐 ENEMIES id 走生产派发器 _frames_for（零逻辑复制）──────────
