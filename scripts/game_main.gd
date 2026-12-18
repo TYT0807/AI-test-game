@@ -4255,6 +4255,7 @@ func _apply_floor_theme() -> void:
 	enemy_speed_mult = _mod_enemy_speed_mult
 	diamond_mult = _mod_diamond_mult
 	var th: Dictionary = Data.theme_for_floor(Game.floor_num)
+	_bg_apply(th)   # SPR50 §H500 裁甲④／§H498 D-10：换图钩・键于 rule 字符串・⛔ 挪到下面早退之后（1–3 层 th 空＝要走 silent 默认底＝§H500 裁甲③）
 	if th.is_empty():
 		if is_instance_valid(hud):
 			hud.refresh_meta()
@@ -5263,8 +5264,8 @@ func _build_arena(coord: Vector2i) -> void:
 	add_child(_floor_layer)
 	add_child(_wall_layer)
 	var tint: Color = FLOOR_TINTS[(Game.floor_num - 1) % FLOOR_TINTS.size()]
-	_floor_layer.modulate = tint
-	_wall_layer.modulate = tint
+	_floor_layer.modulate = Color(tint.r, tint.g, tint.b, 0.55)   # SPR50 §H500 裁甲①・k=0.55・⛔ 动色值（只补 alpha・否则背景被全不透明地板遮死＝§H498 停报 b9b33c8d）
+	_wall_layer.modulate = tint   # SPR50 §H500 裁甲②：墙层保持不透明当边框・⛔ 加 alpha
 
 	# 门位：朝向相邻房间的墙中央开 3 格豁口
 	var gaps := {}
@@ -10938,4 +10939,47 @@ func _smoke_hero_atlas_probe() -> void:
 	Dev.check(_ha_checked == _HA_DECLARED, "hero-atlas", "自校验失败: checked(%d) != declared(%d)" % [_ha_checked, _HA_DECLARED])
 	print("[SMOKE-HERO-ATLAS] done checked=%d declared=%d failed=%d real=%d static=%d degenerate=%d static_names=%s" % [
 		_ha_checked, _HA_DECLARED, _ha_failed, n_real, n_static, degenerate.size(), ",".join(static_names)])
+
+
+# ══ SPR50・楼层主题背景接线（§H498 裁 D-1/D-2/D-5/D-10 ＋ §H500 裁甲③④）・主理人令「照此开工」
+# 挂位＝Main 直接子节点 z_index=-11（地板 -10／墙 -9 之下）；⛔ 进 _room_nodes、⛔ 挂 _floor_layer：
+# 那两层每进一房都 queue_free 重建（见 _build_arena 头部），本节点须跨房存活。
+# ⛔ 动 scripts/assets.gd 冻结面 ⇒ 沿用 menu.gd 的 cellar_bg 直 load() 先例，不进 Assets 注册表。
+var _bg_layer: Sprite2D
+var _bg_tex: Dictionary = {}   # rule -> Texture2D・懒载（D-5）＋LRU 上限 2 枚（≈12 MiB 常驻，⛔ 八枚全载 ≈48 MiB）
+var _bg_lru: Array[String] = []
+
+
+## 按当前主题铺楼层背景。th 空（1–3 层）＝回落 silent 默认底（§H500 裁甲③・D-4 修订）。
+## 铺法＝整层 cover（D-2）：以 704×448（ARENA_W/H × TILE）为框取较大缩放、居中、允许裁边。
+func _bg_apply(th: Dictionary) -> void:
+	var rule := String(th.get("rule", ""))
+	if rule == "":
+		rule = "silent"
+	if _bg_layer == null or not is_instance_valid(_bg_layer):
+		_bg_layer = Sprite2D.new()
+		_bg_layer.z_index = -11
+		_bg_layer.centered = true
+		add_child(_bg_layer)
+	if not _bg_tex.has(rule):
+		var tex: Texture2D = load("res://resources/texture/bg/floor_" + rule + ".png")
+		if tex == null:
+			push_warning("[SPR50-BG] rule=%s 底图载入失败・背景留空" % rule)
+			_bg_layer.texture = null
+			return
+		_bg_tex[rule] = tex
+		while _bg_lru.size() >= 2:
+			_bg_tex.erase(_bg_lru.pop_front())
+	_bg_lru.erase(rule)
+	_bg_lru.append(rule)
+	var t: Texture2D = _bg_tex[rule]
+	_bg_layer.texture = t
+	_bg_layer.position = _arena_center()
+	var s := maxf(float(ARENA_W * TILE) / float(maxi(1, t.get_width())),
+			float(ARENA_H * TILE) / float(maxi(1, t.get_height())))
+	_bg_layer.scale = Vector2.ONE * s
+	if _smoke:
+		print("[SMOKE-BG] floor=%d rule=%s img=%dx%d scale=%.4f draw=%.0fx%.0f arena=%dx%d lru=%s" % [
+			Game.floor_num, rule, t.get_width(), t.get_height(), s,
+			t.get_width() * s, t.get_height() * s, ARENA_W * TILE, ARENA_H * TILE, ",".join(_bg_lru)])
 

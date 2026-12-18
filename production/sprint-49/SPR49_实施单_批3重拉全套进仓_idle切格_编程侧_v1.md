@@ -8,7 +8,7 @@
 
 | 家 | hurt ←（256×64・4格） | idle ←（512×64・8格） | walk ← run（512×64・8格） | die ←（512×64・8格） |
 |---|---|---|---|---|
-| beholder | `9622f219` | `f02ce3d4` | `b669b706` | `f7cac897` |
+| beholder | `9622f219` | `47345bd1` | `dcd37a99` | `ee230f94` |
 | faerie | `e25b47d5` | `903fa7ce` | `74de46d4` | `1bd1bfc0` |
 | minotaur | `8f65e434` | `19b8bdec` | `defa382c` | `a10c63ff` |
 | ogre | `51a35300` | `fac990fc` | `d77005c0` | `cdc84191` |
