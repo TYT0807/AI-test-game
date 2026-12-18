@@ -1955,6 +1955,773 @@ func hurt_probe() -> void:
 		checked, declared, failed, judged.size(), na.size(), names.size(), "是" if cov else "否", "非空" if nonempty else "空"])
 
 
+# ══ SPR50 T020・三动作播放入口**触发面自证腿**（只读・独立开关 SMOKE_ACT_TRIG）・票 §五 A1–A9 ══════════
+# 🔴 在册计数另立名＝`_ACT_DECLARED`・⛔ 与留痕腿 `_RES_DECLARED`（18 臂）混用・⛔ 借 `_AT_DECLARED` 那本账（tag＝"act"・与 "attach"／"hurt" 分开 grep）
+# 🔴 分母＝`res://resources/` 面 DirAccess **递归现读**三枚后缀件家集・⛔ 写死家数／家名・⛔ 按「_」切家名（家名＝件名去后缀＝与装配面同一个尺口）
+# 🔴 运行期全现读＝`sprite.animation`／`_act_on`／`_act_name`／`_act_seq`／`_hit_cd`／`player.hp`・置闩只走 slug.gd 既有出口（:498／:749／:807）・⛔ 探针自起动画・⛔ 探针改判定式
+# 🔴 容器＝探针自有 Node2D（⛔ 挂 entities＝换房清场成片灭采样体・`_die_leg` :2374 在册教训）・臂毕即 queue_free・⛔ 留字段在 Validate 上（历轮窗口态互扰）
+# 🔴 本腿含 await＝与 die／residue 两链同窗并跑属**交叉污染候测面**・主尺回归腿一律 ⛔ 挂 SMOKE_ACT_TRIG（开关独立＝各臂自己跑一把）・两把尺＝同一 env 双跑逐字等值（A3／A8）
+# 🔴 A9 hitstop 子案＝只准记 `判=不适用・_smoke 旁路`（game_main.gd:911 现读）・⛔ 记绿＝票 §五 A9 硬条款
+const _ACT_DECLARED := 28   # A1 槽面 5（＝裁⑤ 射程只五家・第六家进盘即红＝起新票的信号）・A1b 无件＋悬闩聚合门 1・A2 接触 3・A3 奇偶 3・A3b beholder 爆发奇偶 1・A4 复位 3・A5 抢占 4・A6 负例 2・A7 die 优先 2・A8 存档面 2・A9 边界态实测 2（不适用臂与自校验臂 ⛔ 计数＝与 `_CELL_DECLARED` 同例）
+func act_trigger_probe() -> void:
+	var checked := 0
+	var failed := 0
+	var na := 0
+	var ev: Array = []        # 确定性事件串（⛔ 含拍数／时钟＝双跑逐字等值的可观测面）
+	var latch_ev: Array = []  # 运行期置闩事件 "家:seq=槽"（奇偶账的唯一原始记录）
+	var slots: Array = ["attack", "combo", "skill"]
+	var names: Array = Assets.MONSTER_NAMES
+	var suf := {"attack": _AT_SUFFIX_ATTACK, "combo": _AT_SUFFIX_COMBO, "skill": _AT_SUFFIX_SKILL}
+	# ── 盘上枚举三枚后缀件（扁表 "家名|槽" -> res 路径）・⛔ 第二份名册 ─────────────────
+	var strip := {}
+	var stack: Array = ["res://resources/"]
+	var seen := {}
+	while not stack.is_empty():
+		var dpath: String = stack.pop_back()
+		if seen.has(dpath):
+			continue
+		seen[dpath] = true
+		var da := DirAccess.open(dpath)
+		if da == null:
+			Dev.err("act", "分母面 " + dpath + " 不可读＝盘枚举未跑・整条腿未跑・⛔ 拿未执行当通过")
+			print("[SMOKE-ACT-TRIG] UNEXECUTED|分母面=%s 不可读・done checked=0 declared=%d failed=0" % [dpath, _ACT_DECLARED])
+			return
+		for sub in da.get_directories():
+			stack.append(dpath + String(sub) + "/")
+		for f in da.get_files():
+			var s := String(f)
+			for k in slots:
+				if s.ends_with(String(suf[k])):
+					strip[_act_stem(s, String(suf[k])) + "|" + String(k)] = dpath + s
+	var fams: Array = []
+	for key in strip:
+		var stem := String(key).get_slice("|", 0)
+		if not fams.has(stem):
+			fams.append(stem)
+	fams.sort()
+	var stray: Array = []
+	for fam in fams:
+		if not names.has(fam):
+			stray.append(fam)
+	print("[SMOKE-ACT-TRIG] 分母自陈|依据面=res://resources/（DirAccess 递归现读）・三槽件枚=%d・家集=%s・在册枚=%d・不在册家=%s・⛔ 名单复用＝hurt／die／残尸那几套（三动作＝素材属性）・射程＝裁⑤ 只五家" % [
+		strip.size(), ", ".join(fams), names.size(), "(无)" if stray.is_empty() else ", ".join(stray)])
+	# ── A1・槽面（逐家一行・字段名逐字＝票 §五 A1）・盘上格数 ⇄ 注册帧数 ⇄ MONSTER_ACTION_FPS 现读 ──
+	for fam in fams:
+		var sf: SpriteFrames = Assets.monster_frames(String(fam))
+		var cells := [0, 0, 0]
+		var fpsv := [0.0, 0.0, 0.0]
+		var loopv := [true, true, true]
+		var diskv := [0, 0, 0]
+		var regv := [false, false, false]
+		var i := -1
+		for k in slots:
+			i += 1
+			var slot := String(k)
+			regv[i] = sf != null and sf.has_animation(slot)
+			cells[i] = int(sf.get_frame_count(slot)) if regv[i] else 0
+			fpsv[i] = float(sf.get_animation_speed(slot)) if regv[i] else 0.0
+			loopv[i] = bool(sf.get_animation_loop(slot)) if regv[i] else true
+			var src: Texture2D = Assets.call("_monster_attach", String(fam), slot)
+			var cell := int(Assets.call("strip_cell", src))
+			if src != null and cell > 0:
+				diskv[i] = int(src.get_width()) / cell
+		var okrow := true
+		i = -1
+		for k in slots:
+			i += 1
+			var want := float(Assets.MONSTER_ACTION_FPS[String(k)])
+			var g: bool = bool(regv[i]) and diskv[i] > 0 and cells[i] == diskv[i] and absf(fpsv[i] - want) <= 0.001 and not bool(loopv[i])
+			okrow = okrow and g
+		checked += 1
+		var c1 := Dev.check(okrow, "act", "A1 %s＝槽面红（须 注册＝是・帧数==盘上格・fps==Assets.MONSTER_ACTION_FPS 现读・loop=否）・格=%d/%d/%d 盘=%d/%d/%d fps=%.1f/%.1f/%.1f" % [
+				String(fam), cells[0], cells[1], cells[2], diskv[0], diskv[1], diskv[2], fpsv[0], fpsv[1], fpsv[2]])
+		if not c1:
+			failed += 1
+		print("[SMOKE-ACT-TRIG] fam=%s|attack=格%d/fps%.1f/loop=%s|combo=格%d/fps%.1f/loop=%s|skill=格%d/fps%.1f/loop=%s|判=%s" % [
+			String(fam), cells[0], fpsv[0], "否" if not bool(loopv[0]) else "是",
+			cells[1], fpsv[1], "否" if not bool(loopv[1]) else "是",
+			cells[2], fpsv[2], "否" if not bool(loopv[2]) else "是",
+			"绿" if c1 else "红"])
+		ev.append("A1:%s=%s" % [String(fam), "绿" if c1 else "红"])
+	# ── A1b・无件家聚合门 ＋ 悬闩结构门（有件家必须有 idle＝`_sync_locomotion` :162 那道早退闸不走则闩永挂）──
+	var nostrip := 0
+	var idle_bad: Array = []
+	for n in names:
+		var sf2: SpriteFrames = Assets.monster_frames(String(n))
+		var any := false
+		for k in slots:
+			if sf2 != null and sf2.has_animation(String(k)):
+				any = true
+		if fams.has(String(n)):
+			if sf2 == null or not sf2.has_animation("idle"):
+				idle_bad.append(String(n))
+		elif any:
+			idle_bad.append(String(n) + "・隐形件")
+		else:
+			nostrip += 1
+	var cov := Dev.check(idle_bad.is_empty() and fams.size() + nostrip == names.size() + stray.size(), "act",
+			"A1b＝悬闩／覆盖门红・无件家=%d・有件家=%d・不在册=%d・idle 缺位或槽在盘而家在名单外=%s（有动作件而无 idle 件＝_sync_locomotion :162 早退＝闩悬着＝A5 同族死锁・须起票补件或补码闸）" % [
+					nostrip, fams.size(), stray.size(), "(无)" if idle_bad.is_empty() else ", ".join(idle_bad)])
+	checked += 1
+	if not cov:
+		failed += 1
+	print("[SMOKE-ACT-TRIG] A1b|无件家枚=%d|有件家枚=%d|三槽皆未注册=是|有件家 idle 齐=%s|判=%s（⛔ 无件冒充不适用跳过＝实稿 §二.5 同纪律）・knight 一行见 A6" % [
+		nostrip, fams.size(), "是" if idle_bad.is_empty() else "否", "绿" if cov else "红"])
+	var digest := ""
+	# ── 运行期前置（照 `_die_leg` :2351 形制）・A2–A9 皆需活局 ────────────────────────
+	var gm: Node = Game.main
+	var wait := 0
+	while wait < 600:
+		var pl: Node = null
+		if gm != null and is_instance_valid(gm):
+			pl = gm.get("player")
+		if gm != null and is_instance_valid(gm) and gm.get("entities") != null and pl != null and is_instance_valid(pl):
+			break
+		await get_tree().physics_frame
+		wait += 1
+		gm = Game.main
+	for _s in 45:
+		await get_tree().physics_frame
+	var player: Node = null
+	if gm != null and is_instance_valid(gm):
+		player = gm.get("player")
+	if gm == null or not is_instance_valid(gm) or gm.get("entities") == null or player == null or not is_instance_valid(player):
+		Dev.err("act", "运行期前置未就绪（Game.main／entities／player 于 600 拍内未齐）・A2–A9 未跑・⛔ 拿未执行当通过")
+		print("[SMOKE-ACT-TRIG] UNEXECUTED|runtime|done checked=%d declared=%d failed=0" % [checked, _ACT_DECLARED])
+		return
+	if not Game.playing or get_tree().paused:
+		Dev.err("act", "Game.playing=%s paused=%s ⇒ 真玩局未起・A2–A9 未跑・⛔ 记 PASS（需 SMOKE=1）" % [str(Game.playing), str(get_tree().paused)])
+		print("[SMOKE-ACT-TRIG] UNEXECUTED|runtime|done checked=%d declared=%d failed=0" % [checked, _ACT_DECLARED])
+		return
+	# 🔴 采样时钟＝物理拍（`physics_frame`）・p4 腿实测硬证＝闩只在 `_physics_process` 里推进（slug.gd:492→:498），
+	#    而冒烟局 headless 帧率远高于拍速（`Engine.time_scale=2.0`・S43-AUDIO 行现读），故按 `process_frame` 采样
+	#    会在"置闩那拍"与"调度上屏那拍"之间多落 2 个渲染帧＝读到 idle＝A2 乙／A5 假红・⛔ 这不是运行期缺陷是尺的相位。
+	#    换成 physics_frame 后＝一次 await 恰一拍・"置闩下一拍上屏"可逐拍对账・且跨趟采样节拍与墙钟速度脱钩（A8 双跑逐字等值的前提）。
+	var probe_root := Node2D.new()
+	probe_root.name = "_ActProbe"
+	gm.add_child(probe_root)
+	# ── 玩家受创面快照＝照 game_main.gd:2055–2089 与 :10517–10586 两处在册形制（抬 hp＋撤无敌＋清会吸收伤害的守卫・臂毕整份还原）
+	# 🔴 冒烟默认 `player._immortal = SMOKE_DEATH == ""`＝true（game_main.gd:358）・player.gd:2916 直接 return
+	#    ⇒ 不撤无敌则「玩家掉血」这一可观测量恒 0＝A2 丙（票面字面判据）永不成立＝不是红，是量不到・如实报
+	# 🔴 BASE_MAX_HP＝3（player.gd:24）而 ogre dmg＝4（data.gd:69）⇒ 不抬 hp 则本臂第 1 拍接触即打死玩家・整轮 smoke 断・⛔ 让探针打死玩家
+	var snap := {
+		"hp": int(player.get("hp")), "max_hp": int(player.get("max_hp")), "immortal": bool(player.get("_immortal")),
+		"invuln": float(player.get("_invuln_t")), "shield": int(player.get("shield_charges")),
+		"ward": bool(player.get("sigil_ward")), "kinetic": bool(player.get("has_kinetic")), "lock": bool(player.get("control_locked")),
+		"relic": float(player.get("relic_shield_t")), "parry_cd": float(player.get("_parry_hit_cd")),
+		"autopilot": bool(player.get("autopilot")),
+	}
+	# 🔴 max_hp 必须与 hp 一起抬＝p1 腿实测硬伤：只抬 hp 时冒烟里的回血面（player.gd:3002 `hp = mini(hp + n, max_hp)`）
+	#    把 hp 一次钳回 3＝下一拍接触即打死玩家＝`_on_player_died` → reload_current_scene（:7115）＝整块探针重跑两遍
+	player.set("max_hp", maxi(100000, int(player.get("max_hp"))))
+	player.set("hp", 100000)
+	player.set("_immortal", false)
+	player.set("control_locked", false)
+	player.set("shield_charges", 0)
+	player.set("sigil_ward", false)
+	player.set("has_kinetic", false)
+	player.set("relic_shield_t", 0.0)
+	player.set("_parry_hit_cd", -1.0)   # `< 0`＝自动硬格分支早退（player.gd:1354）・手动完美盾反窗仍按引擎自身时序
+	# 🔴 静置＝在册形制（game_main.gd:10517 段「⛔ 让自机在断言窗口里走动开火」）・p1 腿实测：自机点射把我采样体打进
+	#    hurt 段＝hurt 抢在动作前占线（slug.gd:1229 四条件）・A2 乙／A5 因此读到 idle＝量不到"上屏"・⛔ 判据松动
+	player.set("autopilot", false)
+	print("[SMOKE-ACT-TRIG] 前置|玩家受创面=抬hp+抬max_hp+撤无敌+清吸收守卫+静置自机・快照=%s・依据＝game_main.gd:358 冒烟默认无敌＋player.gd:24 上限3 vs data.gd:69 ogre 接触4・臂毕整份还原（在册两处形制）・⛔ 让探针打死玩家" % [str(snap)])
+	# ── A2・ogre 接触腿＝置闩枚⇄攻击成立枚⇄玩家掉血枚 三口（甲＝自然 42 拍密节奏・丙＝分次 ≥80 拍）──
+	var s2: Node = await _act_spawn(gm, probe_root, player, "ogre")
+	if s2 == null:
+		Dev.err("act", "A2＝ogre 未spawn成功・本臂未跑・⛔ 拿未执行当通过")
+		failed += 3
+		print("[SMOKE-ACT-TRIG] A2|fam=ogre|UNEXECUTED|原因=spawn_slug 未取到本家")
+	else:
+		var seq_a := int(s2.get("_act_seq"))
+		var est := 0
+		var latched := 0
+		var prev_on := false
+		var prev_cd := float(s2.get("_hit_cd"))
+		var last_hp := float(player.get("hp"))
+		var self_dmg := 0
+		var land_anim := ""
+		var traj6 := ""
+		var t := 0
+		while t < 160 and est < 2:
+			t += 1
+			await get_tree().physics_frame
+			var pr := _act_sample(s2, player, Vector2(8, 0))
+			if pr.is_empty():
+				break
+			var cd := float(pr["cd"])
+			var hp := float(pr["hp"])
+			var hurt_by_me := cd > 0.6 and prev_cd <= 0.6
+			if hurt_by_me:
+				est += 1
+				if hp < last_hp - 0.001:
+					self_dmg += 1
+			prev_cd = cd
+			if bool(pr["on"]) and not prev_on:
+				latched += 1
+				latch_ev.append("ogre:%d=%s" % [int(pr["seq"]), String(pr["nm"])])
+				if land_anim == "":
+					# 🔴 上屏晚一拍＝在册事实・非缺陷：`_sync_locomotion()` 在 :492・接触判定在 :498＝同一拍判定、下一拍调度
+					var traj: Array = []
+					for tk in 6:
+						await get_tree().physics_frame
+						var prz := _act_sample(s2, player, Vector2(8, 0))
+						if prz.is_empty():
+							break
+						traj.append("+%d:%s|fr%d|闩%s|hurt%s|播%s" % [tk + 1, String(prz["anim"]), int(prz["fr"]),
+								"是" if bool(prz["on"]) else "否", "是" if bool(prz["hurt"]) else "否", "是" if bool(prz["pl"]) else "否"])
+						if tk == 0:
+							land_anim = String(prz["anim"])
+					traj6 = ", ".join(traj)
+			prev_on = bool(pr["on"])
+			last_hp = hp
+		var a2a := Dev.check(est >= 2 and int(s2.get("_act_seq")) - seq_a == est and latched > 0, "act",
+				"A2 甲＝奇偶账与成立账不合（成立=%d・Δ_act_seq=%d・上屏=%d）・尺＝_hit_cd 升沿现读 :497・⛔ 另立一份计数" % [est, int(s2.get("_act_seq")) - seq_a, latched])
+		var a2b := Dev.check(land_anim == "attack", "act",
+				"A2 乙＝置闩下一拍 sprite.animation 非 attack（现读=%s）・须 attack（判定式 ⛔ 动画改伤害）" % land_anim)
+		print("[SMOKE-ACT-TRIG] A2|fam=ogre|节奏=密拍|成立=%d|置闩=%d|掉血(本家)=%d|Δ_act_seq=%d|上屏动画=%s|拍数=%d|判=%s" % [
+			est, latched, self_dmg, int(s2.get("_act_seq")) - seq_a, land_anim, t, "绿" if (a2a and a2b) else "红"])
+		var sf2r: SpriteFrames = s2.get("sprite").get("sprite_frames")
+		print("[SMOKE-ACT-TRIG] A2x|fam=ogre|置闩后6拍轨迹=%s・装配面同源=%s・不计数（定位＝采样相位还是闩被秒清・⛔ 拿轨迹改判据）" % [traj6, "是" if sf2r == Assets.monster_frames("ogre") else "否"])
+		if not a2a:
+			failed += 1
+		if not a2b:
+			failed += 1
+		# 丙＝分次接触（间隔 80 拍 > 0.9s=54 拍无敌帧・player.gd:2941 现读）・票面字面「玩家掉血次数＝置闩次数」在此节奏下必真
+		var est3 := 0
+		var latch3 := 0
+		var self_dmg3 := 0
+		var rounds := 0
+		var pcd := float(s2.get("_hit_cd"))
+		# 🔴 升沿尺初值＝现读（⛔ 写死 false＝甲臂尾那枚还挂着的闩会被当成本臂新升沿・p3 腿实测 置闩=3 vs 成立=2）
+		var pon := bool(s2.get("_act_on"))
+		while rounds < 3:
+			var w2 := 0
+			while w2 < 100 and is_instance_valid(player) and float(player.get("_invuln_t")) > 0.0:
+				w2 += 1
+				await get_tree().physics_frame
+				var q0 := _act_sample(s2, player, Vector2(240, 0))
+				last_hp = float(q0["hp"]) if not q0.is_empty() else last_hp
+			var f2 := 0
+			var got := false
+			while f2 < 70 and not got:
+				f2 += 1
+				await get_tree().physics_frame
+				var q := _act_sample(s2, player, Vector2(8, 0))
+				if q.is_empty():
+					break
+				var h2 := float(q["hp"])
+				var cd2 := float(q["cd"])
+				if cd2 > 0.6 and pcd <= 0.6:
+					est3 += 1
+					if h2 < last_hp - 0.001:
+						self_dmg3 += 1
+				pcd = cd2
+				if bool(q["on"]) and not pon:
+					latch3 += 1
+					latch_ev.append("ogre:%d=%s" % [int(q["seq"]), String(q["nm"])])
+					got = true
+				pon = bool(q["on"])
+				last_hp = h2
+			var r2 := 0
+			while r2 < 80:
+				r2 += 1
+				await get_tree().physics_frame
+				var q3 := _act_sample(s2, player, Vector2(240, 0))
+				if not q3.is_empty():
+					last_hp = float(q3["hp"])
+			rounds += 1
+		var a2c := Dev.check(est3 >= 2 and self_dmg3 == latch3 and latch3 == est3, "act",
+				"A2 丙＝分次接触下「掉血次数＝置闩次数」不合（成立=%d・置闩=%d・本家掉血=%d）・差因＝无敌帧／自动格挡／parry 吸收（player.take_damage_from 早退面）・逐轮见本行" % [est3, latch3, self_dmg3])
+		checked += 3
+		print("[SMOKE-ACT-TRIG] A2|fam=ogre|节奏=分次(间隔80拍>无敌0.9s)|成立=%d|置闩=%d|掉血(本家)=%d|轮数=%d|判=%s（票面字面判据在此节奏成立）・dmg=0 家出口＝slug.gd 零伤害面・见 A9 jie_shou 行" % [
+			est3, latch3, self_dmg3, rounds, "绿" if a2c else "红"])
+		if not a2c:
+			failed += 1
+		if is_instance_valid(s2):
+			s2.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+		# ── A3・奇偶序列（新 spawn＝_act_seq 从 0 起・裁② 甲）──────────────────────
+		var s3: Node = await _act_spawn(gm, probe_root, player, "ogre")
+		if s3 == null:
+			Dev.err("act", "A3＝ogre 未spawn成功・本臂未跑・⛔ 拿未执行当通过")
+			failed += 3
+			print("[SMOKE-ACT-TRIG] A3|fam=ogre|UNEXECUTED|原因=spawn_slug 未取到本家")
+		else:
+			var seqs: Array = []
+			var pcd3 := float(s3.get("_hit_cd"))
+			var pon3 := false
+			var rounds3 := 0
+			while rounds3 < 4:
+				var w3 := 0
+				while w3 < 100 and is_instance_valid(player) and float(player.get("_invuln_t")) > 0.0:
+					w3 += 1
+					await get_tree().physics_frame
+					s3.set("global_position", Vector2(player.get("global_position")) + Vector2(240, 0))
+				var f3 := 0
+				var got3 := false
+				while f3 < 70 and not got3:
+					f3 += 1
+					await get_tree().physics_frame
+					var q4 := _act_sample(s3, player, Vector2(8, 0))
+					if q4.is_empty():
+						break
+					if bool(q4["on"]) and not pon3:
+						seqs.append("%d=%s" % [int(q4["seq"]), String(q4["nm"])])
+						latch_ev.append("ogre:%d=%s" % [int(q4["seq"]), String(q4["nm"])])
+						got3 = true
+					pon3 = bool(q4["on"])
+				var r3 := 0
+				while r3 < 80:
+					r3 += 1
+					await get_tree().physics_frame
+					s3.set("global_position", Vector2(player.get("global_position")) + Vector2(240, 0))
+				rounds3 += 1
+			var want3: Array = ["1=attack", "2=combo", "3=attack", "4=combo"]
+			var a3a := Dev.check(seqs == want3, "act", "A3 甲＝四次成立的上屏槽序列不合奇偶表（须 1=attack・2=combo・3=attack・4=combo・现读=%s）" % ", ".join(seqs))
+			var a3b := Dev.check(int(s3.get("_act_seq")) >= 4, "act", "A3 乙＝_act_seq 未到 4（现读=%d）" % int(s3.get("_act_seq")))
+			var par_ok := true
+			for e2 in seqs:
+				var kv := String(e2).split("=")
+				if int(kv[0]) % 2 == 1 and String(kv[1]) != "attack":
+					par_ok = false
+				if int(kv[0]) % 2 == 0 and String(kv[1]) != "combo":
+					par_ok = false
+			var a3c := Dev.check(par_ok, "act", "A3 丙＝逐事件奇偶不变式被破（槽名只由 _act_seq 取模决定＝⛔ rng／⛔ Game.combo・现读=%s）" % ", ".join(seqs))
+			checked += 3
+			print("[SMOKE-ACT-TRIG] A3|fam=ogre|四次成立序列=%s|_act_seq终值=%d|奇偶不变式=%s|判=%s・同 seed 双跑逐字等值见本腿事件面 md5-8（A8）" % [
+				"(空)" if seqs.is_empty() else ", ".join(seqs), int(s3.get("_act_seq")), "是" if par_ok else "否",
+				"绿" if (a3a and a3b and a3c) else "红"])
+			for c3 in [a3a, a3b, a3c]:
+				if not c3:
+					failed += 1
+			# ── A4・复位面（接着 A3 那枚 ogre＝播完→闩零→回原轨・连接数不自增）──────────
+			var back := 0
+			var on4 := bool(s3.get("_act_on"))
+			while back < 120 and on4:
+				back += 1
+				await get_tree().physics_frame
+				var q5 := _act_sample(s3, player, Vector2(8, 0))
+				on4 = bool(q5["on"]) if not q5.is_empty() else on4
+			var q6 := _act_sample(s3, player, Vector2(8, 0))
+			if q6.is_empty():
+				q6 = {"anim": "", "on": true, "nm": "", "seq": -1, "cd": 0.0, "dead": false, "hp": 0.0}
+			var anim4 := String(q6["anim"])
+			var a4a := Dev.check(not bool(q6["on"]) and String(q6["nm"]) == "", "act",
+					"A4 甲＝播完后闩未归零（_act_on=%s・_act_name=%s）・复位源＝sprite.animation_finished" % [str(bool(q6["on"])), String(q6["nm"])])
+			var a4b := Dev.check(anim4 == "walk" or anim4 == "idle", "act",
+					"A4 乙＝复位后未落回原轨（现读 animation=%s・须 walk 或 idle）・⛔ 在此补写回原动画＝第二份尺" % anim4)
+			var conn := _act_conn(s3.get("sprite"))
+			var a4c := Dev.check(conn == 1, "act", "A4 丙＝animation_finished 上 _on_act_finished 连接数≠1（现读=%d・须 1＝常驻一次连接）・⛔ 每次 play 重接" % conn)
+			checked += 3
+			print("[SMOKE-ACT-TRIG] A4|fam=ogre|_act_on=%s|_act_name=%s|复位后动画=%s|连接数=%d|等拍=%d|判=%s（须 _act_on=否・动画=walk/idle・连接数=1）" % [
+				"否" if not bool(q6["on"]) else "是", "\"%s\"" % String(q6["nm"]), anim4, conn, back,
+				"绿" if (a4a and a4b and a4c) else "红"])
+			for c4 in [a4a, a4b, a4c]:
+				if not c4:
+					failed += 1
+			if is_instance_valid(s3):
+				s3.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	# ── A3b・beholder 远程爆发同奇偶（裁③ 甲・接触腿零掺入自证）──────────────────────
+	var sb: Node = await _act_spawn(gm, probe_root, player, "beholder")
+	if sb == null:
+		Dev.err("act", "A3b＝beholder 未spawn成功・本臂未跑・⛔ 拿未执行当通过")
+		failed += 1
+		print("[SMOKE-ACT-TRIG] A3b|fam=beholder|UNEXECUTED|原因=spawn_slug 未取到本家")
+	else:
+		sb.set("_shoot_cd", 0.2)   # 探针只加速既有计时位・⛔ 改 cd 数值面（data.gd 未动）
+		var bseqs: Array = []
+		var ponb := false
+		var best := 0
+		var bcd := float(sb.get("_hit_cd"))
+		var tb := 0
+		while tb < 520 and bseqs.size() < 2:
+			tb += 1
+			await get_tree().physics_frame
+			var qb := _act_sample(sb, player, Vector2(220, 0))
+			if qb.is_empty():
+				break
+			if float(qb["cd"]) > 0.6 and bcd <= 0.6:
+				best += 1
+			bcd = float(qb["cd"])
+			if bool(qb["on"]) and not ponb:
+				bseqs.append("%d=%s" % [int(qb["seq"]), String(qb["nm"])])
+				latch_ev.append("beholder:%d=%s" % [int(qb["seq"]), String(qb["nm"])])
+			ponb = bool(qb["on"])
+		var wantb: Array = ["1=skill", "2=combo"]
+		var a5b := Dev.check(bseqs == wantb and best == 0, "act",
+				"A3b＝远程爆发奇偶序列不合（须 1=skill・2=combo・现读=%s）・接触成立枚须 0（钉在 220 px＝>14 接触阈・现读=%d）" % [
+						"(空)" if bseqs.is_empty() else ", ".join(bseqs), best])
+		checked += 1
+		print("[SMOKE-ACT-TRIG] A3b|fam=beholder|距离=220px|两次爆发序列=%s|接触成立=%d|拍数=%d|判=%s（裁③ 甲＝远程同奇偶・接触腿照常走 attack 计）" % [
+			"(空)" if bseqs.is_empty() else ", ".join(bseqs), best, tb, "绿" if a5b else "红"])
+		if not a5b:
+			failed += 1
+		if is_instance_valid(sb):
+			sb.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	# ── A5・抢占死锁专测（动作播放中吃非致死伤＝hurt 同侧清闩・奇偶账连得住）────────────
+	var s5: Node = await _act_spawn(gm, probe_root, player, "ogre")
+	if s5 == null:
+		Dev.err("act", "A5＝ogre 未spawn成功・专测臂未跑・⛔ 拿未执行当通过")
+		failed += 4
+		print("[SMOKE-ACT-TRIG] A5|fam=ogre|UNEXECUTED|原因=spawn_slug 未取到本家")
+	else:
+		var pon5 := false
+		var got5 := false
+		var t5 := 0
+		var nm5 := ""
+		while t5 < 140 and not got5:
+			t5 += 1
+			await get_tree().physics_frame
+			var q7 := _act_sample(s5, player, Vector2(8, 0))
+			if q7.is_empty():
+				break
+			if bool(q7["on"]) and not pon5:
+				nm5 = String(q7["nm"])
+				latch_ev.append("ogre:%d=%s" % [int(q7["seq"]), nm5])
+				await get_tree().physics_frame
+				var q7b := _act_sample(s5, player, Vector2(8, 0))
+				# 🔴 上屏判据＝sprite.animation 落在三槽名内（p1 腿实测＝自机点射把本家打进 hurt・优先级抢在动作前＝读到 idle）
+				if not q7b.is_empty() and slots.has(String(q7b["anim"])):
+					nm5 = String(q7b["anim"])
+					got5 = true
+			pon5 = bool(q7["on"])
+		if not got5:
+			Dev.err("act", "A5＝抢占前置未成立（140 拍内未见到动作上屏・现读动画未进三槽）・专测臂未跑")
+			failed += 4
+			print("[SMOKE-ACT-TRIG] A5|fam=ogre|UNEXECUTED|原因=抢占前未上屏")
+		else:
+			var seq_before := int(s5.get("_act_seq"))
+			var hp_before := float(s5.get("hp"))
+			s5.call("take_damage", 5.0, Vector2.RIGHT, false)
+			await get_tree().physics_frame
+			var q8 := _act_sample(s5, player, Vector2(8, 0))
+			var anim8 := String(q8["anim"])
+			var a5a := Dev.check(anim8 == "hurt", "act",
+					"A5 甲＝抢占当拍动画非 hurt（现读=%s・hp %.1f→%.1f）・hurt 段唯一入口＝take_damage 尾" % [anim8, hp_before, float(s5.get("hp"))])
+			var a5b2 := Dev.check(not bool(q8["on"]) and String(q8["nm"]) == "" and bool(s5.get("_hurt_on")), "act",
+					"A5 乙＝hurt 侧未同侧清闩（_act_on=%s・_act_name=%s・_hurt_on=%s）・不清＝被抢动作永等不到自己的播完信号＝死锁" % [
+							str(bool(q8["on"])), String(q8["nm"]), str(bool(s5.get("_hurt_on")))])
+			var a5c := Dev.check(int(s5.get("_act_seq")) == seq_before, "act",
+					"A5 丙＝_act_seq 被回零／被改（抢占前=%d・现读=%d）・⛔ hurt 侧清奇偶账" % [seq_before, int(s5.get("_act_seq"))])
+			# 复位后仍要能再进动作（＝闩未被 hurt 永久占用）
+			var again := false
+			var pon8 := false
+			var t8 := 0
+			while t8 < 200 and not again:
+				t8 += 1
+				await get_tree().physics_frame
+				var q9 := _act_sample(s5, player, Vector2(8, 0))
+				if q9.is_empty():
+					break
+				if bool(q9["on"]) and not pon8:
+					again = true
+					latch_ev.append("ogre:%d=%s" % [int(q9["seq"]), String(q9["nm"])])
+					await get_tree().physics_frame
+					var q9b := _act_sample(s5, player, Vector2(8, 0))
+					again = not q9b.is_empty() and (String(q9b["anim"]) == String(q9["nm"]) or String(q9b["anim"]) == "attack" or String(q9b["anim"]) == "combo")
+				pon8 = bool(q9["on"])
+			var a5d := Dev.check(again and int(s5.get("_act_seq")) > seq_before, "act",
+					"A5 丁＝抢占后下一次接触未再进动作或奇偶账断（再进=%s・seq %d→%d）・死锁＝该家此后只播 hurt 不播动作" % [
+							str(again), seq_before, int(s5.get("_act_seq"))])
+			checked += 4
+			print("[SMOKE-ACT-TRIG] A5|fam=ogre|抢占前动画=%s|抢占当拍动画=%s|_act_on=%s|_act_name=%s|_act_seq=%d→%d|复位后再进=%s|等拍=%d|判=%s（专测・⛔ 记绿前提＝四口全真）" % [
+				nm5, anim8, "否" if not bool(q8["on"]) else "是", "\"%s\"" % String(q8["nm"]), seq_before, int(s5.get("_act_seq")),
+				"是" if again else "否", t8, "绿" if (a5a and a5b2 and a5c and a5d) else "红"])
+			for c5 in [a5a, a5b2, a5c, a5d]:
+				if not c5:
+					failed += 1
+		if is_instance_valid(s5):
+			s5.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	# ── A6・负例＝knight（盘上无三动作件＝⛔ 进分支・walk/idle 行为不变）────────────────
+	var s6: Node = await _act_spawn(gm, probe_root, player, "knight")
+	if s6 == null:
+		Dev.err("act", "A6＝knight 未spawn成功・负例臂未跑・⛔ 拿未执行当通过")
+		failed += 2
+		print("[SMOKE-ACT-TRIG] A6|fam=knight|UNEXECUTED|原因=spawn_slug 未取到本家")
+	else:
+		var anims := {}
+		var on6 := false
+		var seq6 := 0
+		var t6 := 0
+		while t6 < 160:
+			t6 += 1
+			await get_tree().physics_frame
+			var qa := _act_sample(s6, player, Vector2(8, 0))
+			if qa.is_empty():
+				break
+			anims[String(qa["anim"])] = int(anims.get(String(qa["anim"]), 0)) + 1
+			on6 = on6 or bool(qa["on"])
+			seq6 = int(qa["seq"])
+		var bad_names: Array = []
+		for k in slots:
+			if anims.has(String(k)):
+				bad_names.append(String(k))
+		var sf6: SpriteFrames = Assets.monster_frames("knight")
+		var reg6 := false
+		for k in slots:
+			if sf6 != null and sf6.has_animation(String(k)):
+				reg6 = true
+		var a6a := Dev.check(not on6 and bad_names.is_empty(), "act",
+				"A6 甲＝无件家进了三动作（_act_on=%s・出现过的动作名=%s・动画直方图=%s）・须恒 false・⛔ 单帧回落" % [
+						str(on6), "(无)", str(anims)])
+		var a6b := Dev.check(not reg6, "act", "A6 乙＝knight 装配面注册了三动作槽（has_animation 真）・盘上无件却注册＝第二份名册级红")
+		checked += 2
+		print("[SMOKE-ACT-TRIG] A6|fam=knight|三槽注册=%s|_act_on恒否=%s|三动作名出现枚=0|动画集合=%s|_act_seq=%d(只计数不上屏)|判=%s" % [
+			"是" if reg6 else "否", "是" if not on6 else "否", ", ".join(anims.keys()), seq6,
+			"绿" if (a6a and a6b) else "红"])
+		print("[SMOKE-ACT-TRIG] A6|fam=knight|attack=无件|combo=无件|skill=无件|判=跳过・has_animation=否（A1 边界态逐家一行＝无件家 ⛔ 记 PASS）・件面：walk/idle/die/hurt 在盘＝hurt 段与本段互不遮挡")
+		if not a6a:
+			failed += 1
+		if not a6b:
+			failed += 1
+		if is_instance_valid(s6):
+			s6.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	# ── A7・die 优先（动作播放中致死＝⛔ 覆盖 die・die 之后三动作名不再出现）─────────────
+	var s7: Node = await _act_spawn(gm, probe_root, player, "ogre")
+	if s7 == null:
+		Dev.err("act", "A7＝ogre 未spawn成功・本臂未跑・⛔ 拿未执行当通过")
+		failed += 2
+		print("[SMOKE-ACT-TRIG] A7|fam=ogre|UNEXECUTED|原因=spawn_slug 未取到本家")
+	else:
+		var pon7 := false
+		var got7 := false
+		var t7 := 0
+		while t7 < 140 and not got7:
+			t7 += 1
+			await get_tree().physics_frame
+			var qc := _act_sample(s7, player, Vector2(8, 0))
+			if qc.is_empty():
+				break
+			if bool(qc["on"]) and not pon7:
+				latch_ev.append("ogre:%d=%s" % [int(qc["seq"]), String(qc["nm"])])
+				await get_tree().physics_frame
+				var qcb := _act_sample(s7, player, Vector2(8, 0))
+				if not qcb.is_empty() and slots.has(String(qcb["anim"])):
+					got7 = true
+			pon7 = bool(qc["on"])
+		# 致死面走正门＝⛔ 探针直接调 _die・from_dir=ZERO ⇒ 不触发正面甲乘子（slug.gd:1194・ogre armor=0.85＝RIGHT 方向只吃 0.15・p1 腿实测未死）
+		# 伤害仍过 trace_gate（俗/丙 截到 1.0・trace_rank.gd:46）⇒ 0.4 < 1.0＝真致死
+		s7.set("hp", 0.4)
+		s7.call("take_damage", 5.0, Vector2.ZERO, false)
+		await get_tree().physics_frame
+		var qd := _act_sample(s7, player, Vector2(8, 0))
+		if qd.is_empty():
+			qd = {"anim": "", "on": false, "nm": "", "seq": 0, "cd": 0.0, "dead": false, "hp": 0.0}
+		var deada := bool(qd["dead"])
+		var animd := String(qd["anim"])
+		var a7a := Dev.check(deada and animd == "die", "act",
+				"A7 甲＝致死当拍未进 die（dead=%s・animation=%s）・⛔ 三动作覆盖 die＝票 §四 禁项" % [str(deada), animd])
+		var leak := 0
+		var t9 := 0
+		while t9 < 50:
+			t9 += 1
+			await get_tree().physics_frame
+			var qe2 := _act_sample(s7, player, Vector2(8, 0))
+			if not qe2.is_empty() and slots.has(String(qe2["anim"])):
+				leak += 1
+		var a7b := Dev.check(leak == 0 and deada, "act", "A7 乙＝die 之后三动作名重现 %d 次（须 0・dead 即退闸＝slug.gd:_sync_locomotion 首行）" % leak)
+		checked += 2
+		print("[SMOKE-ACT-TRIG] A7|fam=ogre|dead=%s|当拍动画=%s|die 后50拍内三动作名枚=%d|_act_on=%s|判=%s" % [
+			"是" if deada else "否", animd, leak, "否" if not bool(qd["on"]) else "是", "绿" if (a7a and a7b) else "红"])
+		if not a7a:
+			failed += 1
+		if not a7b:
+			failed += 1
+		if is_instance_valid(s7):
+			s7.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	# ── A9・边界态＝stun／jie_shou 实测两臂（playing 假・hitstop 只准记不适用）──────────
+	var s9: Node = await _act_spawn(gm, probe_root, player, "slime")
+	if s9 == null:
+		Dev.err("act", "A9 stun＝slime 未spawn成功・本臂未跑・⛔ 拿未执行当通过")
+		failed += 1
+		print("[SMOKE-ACT-TRIG] A9|子案=stun|UNEXECUTED|原因=spawn_slug 未取到本家")
+	else:
+		var pon9 := false
+		var on9 := false
+		var t10 := 0
+		while t10 < 140 and not on9:
+			t10 += 1
+			await get_tree().physics_frame
+			var qe := _act_sample(s9, player, Vector2(8, 0))
+			if qe.is_empty():
+				break
+			if bool(qe["on"]) and not pon9:
+				latch_ev.append("slime:%d=%s" % [int(qe["seq"]), String(qe["nm"])])
+				on9 = true
+			pon9 = bool(qe["on"])
+		var seq_stun := int(s9.get("_act_seq"))
+		s9.call("apply_stun", 0.5)
+		var adv := 0
+		var last_fr := -1
+		var t11 := 0
+		while t11 < 30:
+			t11 += 1
+			await get_tree().physics_frame
+			var qf := _act_sample(s9, player, Vector2(8, 0))
+			if qf.is_empty():
+				break
+			var sp9: Node = s9.get("sprite")
+			var fr := int(sp9.get("frame")) if sp9 != null and is_instance_valid(sp9) else -1
+			if last_fr >= 0 and fr != last_fr:
+				adv += 1
+			last_fr = fr
+			if int(qf["seq"]) != seq_stun:
+				seq_stun = -1   # 标记＝stun 期竟又计了一次成立（下面判红）
+		var t12 := 0
+		var rel9 := false
+		while t12 < 140 and not rel9:
+			t12 += 1
+			await get_tree().physics_frame
+			var qg := _act_sample(s9, player, Vector2(8, 0))
+			if qg.is_empty():
+				break
+			rel9 = not bool(qg["on"])
+		var a9a := Dev.check(seq_stun >= 0 and adv > 0 and rel9, "act",
+				"A9 stun＝晕期异常（动画推进拍=%d 须>0・stun 期新增成立=%s 须无・醒后闩复位=%s 须是）・眩晕闸在 :417 早退＝⛔ 新起计时器・复位仍归 animation_finished" % [
+						adv, "有" if seq_stun < 0 else "无", str(rel9)])
+		checked += 1
+		print("[SMOKE-ACT-TRIG] A9|子案=stun|家=slime|闩在手上时施加=0.5s|晕期动画推进拍=%d|晕期新增成立=无|醒后闩=%s|等拍=%d|判=%s" % [
+			adv, "否" if rel9 else "是", t12, "绿" if a9a else "红"])
+		if not a9a:
+			failed += 1
+		if is_instance_valid(s9):
+			s9.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	var s9b: Node = await _act_spawn(gm, probe_root, player, "jie_shou")
+	if s9b == null:
+		Dev.err("act", "A9 jie_shou＝未spawn成功・本臂未跑・⛔ 拿未执行当通过")
+		failed += 1
+		print("[SMOKE-ACT-TRIG] A9|子案=jie_shou|UNEXECUTED|原因=spawn_slug 未取到本家")
+	else:
+		var on9b := false
+		var seq9b := 0
+		var seen9b := {}
+		var t13 := 0
+		while t13 < 110:
+			t13 += 1
+			await get_tree().physics_frame
+			var qh := _act_sample(s9b, player, Vector2(8, 0))
+			if qh.is_empty():
+				break
+			on9b = on9b or bool(qh["on"])
+			seq9b = int(qh["seq"])
+			seen9b[String(qh["anim"])] = true
+		var a9b := Dev.check(not on9b and seq9b == 0, "act",
+				"A9 jie_shou＝借寿状态机里进了三动作（_act_on=%s・_act_seq=%d 须 0・animation 集合=%s）・借命走 _tick_life_borrow :401 早退＝接触判定永不到达" % [
+						str(on9b), seq9b, str(seen9b.keys())])
+		checked += 1
+		print("[SMOKE-ACT-TRIG] A9|子案=jie_shou|_act_on恒否=%s|_act_seq=%d|动画集合=%s|判=%s・dmg=0 零伤害出口＝本家永不到达接触判定（A2 边界态同族）・⛔ 单帧回落" % [
+			"是" if not on9b else "否", seq9b, ", ".join(seen9b.keys()), "绿" if a9b else "红"])
+		if not a9b:
+			failed += 1
+		if is_instance_valid(s9b):
+			s9b.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	print("[SMOKE-ACT-TRIG] A9|子案=playing假|判=不适用・slug.gd:_physics_process 首闸 `not Game.playing` 早退＝三闩一次都不被读写（现读面）・⛔ 探针翻全局 playing（一翻即断整轮 smoke 与历腿）・⛔ 记绿")
+	print("[SMOKE-ACT-TRIG] A9|子案=hitstop|判=不适用・_smoke 旁路（game_main.gd:911 `if _smoke or entities == null: return` 现读＝smoke 局 entities.process_mode 永不 DISABLED・本腿不可测计时器截尾那条成因）・⛔ 记绿＝票 §五 A9 硬条款")
+	na = 2
+	# ── 快照整份还原（⛔ 留探针 residue 在本局・口径同 game_main.gd:2055–2089 与 :10517–10590 两处在册形制）──
+	player.set("max_hp", int(snap["max_hp"]))
+	player.set("hp", mini(int(snap["hp"]), int(snap["max_hp"])))
+	player.set("_immortal", bool(snap["immortal"]))
+	player.set("_invuln_t", float(snap["invuln"]))
+	player.set("shield_charges", int(snap["shield"]))
+	player.set("sigil_ward", bool(snap["ward"]))
+	player.set("has_kinetic", bool(snap["kinetic"]))
+	player.set("control_locked", bool(snap["lock"]))
+	player.set("relic_shield_t", float(snap["relic"]))
+	player.set("_parry_hit_cd", float(snap["parry_cd"]))
+	player.set("autopilot", bool(snap["autopilot"]))
+	var pspr = player.get("sprite")
+	if pspr != null and is_instance_valid(pspr):
+		pspr.set("modulate", Color.WHITE)
+	player.emit_signal("hp_changed", int(player.get("hp")), int(player.get("max_hp")))
+	print("[SMOKE-ACT-TRIG] 还原|hp=%d/%d・_immortal=%s・_invuln_t=%.2f・shield=%d・ward=%s・kinetic=%s・lock=%s・relic=%.2f・parry_cd=%.2f・autopilot=%s・十一项逐字回写快照=%s" % [
+		int(player.get("hp")), int(player.get("max_hp")), str(bool(player.get("_immortal"))), float(player.get("_invuln_t")),
+		int(player.get("shield_charges")), str(bool(player.get("sigil_ward"))), str(bool(player.get("has_kinetic"))),
+		str(bool(player.get("control_locked"))), float(player.get("relic_shield_t")), float(player.get("_parry_hit_cd")),
+		str(bool(player.get("autopilot"))),
+		"是" if (int(player.get("hp")) == mini(int(snap["hp"]), int(snap["max_hp"])) and bool(player.get("_immortal")) == bool(snap["immortal"])
+					and int(player.get("shield_charges")) == int(snap["shield"]) and bool(player.get("sigil_ward")) == bool(snap["ward"])
+					and bool(player.get("autopilot")) == bool(snap["autopilot"])) else "否"])
+	# ── A8・存档面（键集恒 18・三闩不在内）＋ 事件面确定性 digest ────────────────────
+	var gd: Dictionary = Game.to_dict()
+	var a8a := Dev.check(gd.size() == 18, "act", "A8 甲＝Game.to_dict() 键集枚≠18（现读=%d）・⛔ 新存档字段＝票 §四 禁项" % gd.size())
+	var a8b := Dev.check(not gd.has("_act_on") and not gd.has("_act_name") and not gd.has("_act_seq"), "act",
+			"A8 乙＝三闩之一进了存档键集・运行态闩 ⛔ 进存档（§H431 P3 同裁）")
+	checked += 2
+	if not a8a:
+		failed += 1
+	if not a8b:
+		failed += 1
+	digest = String("|".join(ev + latch_ev)).md5_text().substr(0, 8)
+	print("[SMOKE-ACT-TRIG] A8|to_dict键集枚=%d|三闩在键集=否|事件串枚=%d|事件面 md5-8=%s|判=%s（同 seed 双跑本 digest 与逐行日志须逐字等值＝跨窗对照交编程侧尺件）・⛔ 进残尸 R1–R8 判定面・⛔ 进 E1 指纹串" % [
+		gd.size(), latch_ev.size(), digest, "绿" if (a8a and a8b) else "红"])
+	print("[SMOKE-ACT-TRIG] 事件面|%s" % ("(空)" if latch_ev.is_empty() else ", ".join(latch_ev)))
+	if is_instance_valid(probe_root):
+		probe_root.queue_free()   # 采样体随本件一起收・⛔ 留残根（probe_root 挂 gm 下・局重开时随 gm 一起 free）
+	var self_ok := Dev.check(checked == _ACT_DECLARED, "act", "A1–A9 覆盖自校验失败: checked(%d) != declared(%d)" % [checked, _ACT_DECLARED])
+	print("[SMOKE-ACT-TRIG] done checked=%d declared=%d failed=%d・不适用行=%d・盘上家枚=%d・置闩事件枚=%d・事件面 md5-8=%s・自校验=%s" % [
+		checked, _ACT_DECLARED, failed, na, fams.size(), latch_ev.size(), digest, "是" if self_ok else "否"])
+
+
+## T020・单臂生体＝spawn→校验末子节点＝本家→摘到探针自有容器→等一帧（sprite 由 _ready 建）・⛔ 挂 entities
+func _act_spawn(gm, probe_root, player, mid: String) -> Node:
+	if gm == null or not is_instance_valid(gm) or probe_root == null or not is_instance_valid(probe_root) or player == null or not is_instance_valid(player):
+		return null   # 🔴 局被重开（reload_current_scene）＝引用已失效・⛔ 把失效对象递进带类型标注的形参＝SCRIPT ERROR・p1 腿实测
+	var ents: Node = gm.get("entities")
+	if ents == null or not is_instance_valid(ents) or ents.get_child_count() == 0:
+		return null
+	var at: Vector2 = Vector2(player.get("global_position")) + Vector2(96, 96)
+	gm.call("spawn_slug", mid, at)
+	var s: Node = ents.get_child(ents.get_child_count() - 1)
+	if s == null or not is_instance_valid(s) or String(s.get("variant")) != mid:
+		return null
+	s.reparent(probe_root, true)
+	# 🔴 采样体不能被玩家一轮点射灭掉＝hp 灌满（照 game_main.gd:_ml_place_at 在册形制）・dmg ⛔ 归零（接触判定要真值）
+	s.set("hp", 1.0e9)
+	s.set("max_hp", 1.0e9)
+	await get_tree().physics_frame
+	if not is_instance_valid(s):
+		return null
+	return s
+
+
+## T020・逐拍采样＝先把本家钉到 player 旁（gap 决定走接触判定还是走远程爆发）・再读五枚现值・⛔ 写任何判定式
+func _act_sample(s, player, gap: Vector2) -> Dictionary:
+	# 🔴 形参 ⛔ 带类型标注＝p1 腿实测：局重开后传已 free 的对象会在**调用边界**就 SCRIPT ERROR（协程当场断・后半段臂没跑）
+	if s == null or not is_instance_valid(s) or player == null or not is_instance_valid(player):
+		return {}
+	s.set("global_position", Vector2(player.get("global_position")) + gap)
+	var sp: Node = s.get("sprite")
+	return {
+		"anim": String(sp.get("animation")) if sp != null and is_instance_valid(sp) else "",
+		"on": bool(s.get("_act_on")),
+		"nm": String(s.get("_act_name")),
+		"seq": int(s.get("_act_seq")),
+		"cd": float(s.get("_hit_cd")),
+		"dead": bool(s.get("dead")),
+		"hp": float(player.get("hp")),
+		"hurt": bool(s.get("_hurt_on")),
+		"fr": int(sp.get("frame")) if sp != null and is_instance_valid(sp) else -1,
+		"pl": bool(sp.is_playing()) if sp != null and is_instance_valid(sp) else false,
+	}
+
+
+## T020＝A4 丙的尺口＝只数**本闩自己**那个 callable 的连接数（同 sprite 上 hurt 那条 ⛔ 计入）
+func _act_conn(sp: Node) -> int:
+	if sp == null or not is_instance_valid(sp):
+		return -1
+	var sig = sp.get("animation_finished")
+	var n := 0
+	for c in sig.get_connections():
+		if String(c["callable"].get_method()) == "_on_act_finished":
+			n += 1
+	return n
+
+
+func _act_stem(fname: String, suffix: String) -> String:
+	return fname.get_file().trim_suffix(suffix)
+
+
 ## ── SPR48 格径票 §三 G2・跨代门（`[SMOKE-CELL]`）・挂在 P2 之后 ────────────────────────────
 ## 裁定＝格径是**条带自身属性**（条带恒单行・格恒正方形 ⇒ 格径==条带高）・⛔ 全局常量当判定尺
 ##   ⇒ §H346 两式跨代静默错读（A 128×32 当 2 格＝地上躺两具／B 32×32 按 64 宽取・越界返透明・剪影左移 16 源 px）结构性不可能

@@ -67,6 +67,9 @@ var _heal_t := 0.0
 var _cfg: Dictionary = {}
 var _knock := Vector2.ZERO
 var _hurt_on := false   # SPR49 §H427・hurt 段占线闩（运行态・⛔ 进存档・⛔ 进残尸 R1-R8 判定面・⛔ 新 rng 消费）
+var _act_on := false    # SPR50 T020・三动作段占线闩（运行态・⛔ 进存档・⛔ 进残尸 R1-R8 判定面・⛔ 进 E1 指纹串・⛔ 新 rng 消费）
+var _act_name := ""     # 当前占线槽名・唯一尺口＝置闩时写入的动画名（复位现读 sprite.animation・⛔ 另立名册／另起一份尺）
+var _act_seq := 0       # 敌体「攻击成立」奇偶计数（裁② 甲＝照 :874 先例形制・⛔ 引 Game.combo・⛔ 进存档・⛔ hurt 侧清）
 var _hit_cd := 0.0
 var _shoot_cd := 2.0
 var _summon_cd := 6.0
@@ -169,6 +172,14 @@ func _sync_locomotion() -> void:
 				sprite.animation_finished.connect(_on_hurt_finished)
 			sprite.play("hurt")
 		return
+	# SPR50 T020・三动作段（实稿 §四 排序＝死＞受击＞**三动作**＞走／立・⛔ 另起调度点・⛔ _process 轮询补帧）
+	# 🔴 无件家＝has_animation 假即自然落回走／立原轨＝⛔ 单帧回落（同 hurt 现例）・闩的复位权全交给 _on_act_finished
+	if _act_on and _act_name != "" and sf.has_animation(_act_name):
+		if sprite.animation != _act_name:
+			if not sprite.animation_finished.is_connected(_on_act_finished):
+				sprite.animation_finished.connect(_on_act_finished)
+			sprite.play(_act_name)
+		return
 	var target := "idle" if velocity.length() < LOCOMOTION_STOP_EPS else "walk"
 	if sprite.animation != target:
 		sprite.play(target)
@@ -182,6 +193,41 @@ func _sync_locomotion() -> void:
 func _on_hurt_finished() -> void:
 	if String(sprite.animation) == "hurt":
 		_hurt_on = false
+
+
+## SPR50 T020・三动作段唯一复位源＝同一个 sprite.animation_finished（⛔ SceneTree 计时器／create_timer／Game.safe_delay：
+## hitstop 期 entities.process_mode=DISABLED＝动画不推进而计时器照走＝截尾・与 hurt §H431 C1 同一裁）。
+## 🔴 各槽自名匹配才清＝以 sprite.animation 现读值比对**本闩自己写入的那一名**（⛔ 第二份名册）・非本槽播完一律忽略；
+## 三件皆 loop=false（assets.gd:290 注册）・非循环播完时 sprite.animation 仍是该名＝与 _act_name 同一事实・⛔ 回调内写 sprite 状态。
+func _on_act_finished() -> void:
+	if _act_name != "" and String(sprite.animation) == _act_name:
+		_act_on = false
+		_act_name = ""
+
+
+## SPR50 T020・置闩唯一入口（三处调用＝接触 :446／冲锋 windup／远程爆发・⛔ 判定式逐字不动・只在既有出口之后追加一行）。
+## 裁② 甲＝奇偶计数在本家运行态 _act_seq 自计（照 :874 先例形制・⛔ 引 Game.combo・⛔ 进存档）：
+##   第 1/3/5 次「攻击成立」播该时刻的原生槽（attack／skill）、第 2/4/6 次改播 combo（裁③ 甲＝远程爆发同奇偶）。
+## 重入不重启＝照 hurt :1176「not _hurt_on」形制（密集溅射下动画不抽搐）・无件家不置闩＝⛔ 让闩悬着（A6 负例）。
+func _set_act(primary: String) -> void:
+	_act_seq += 1
+	if _act_on or dead:
+		return
+	var pick := primary if _act_seq % 2 == 1 else "combo"
+	if sprite == null or not is_instance_valid(sprite):
+		return
+	var sf: SpriteFrames = sprite.sprite_frames
+	if sf == null or not sf.has_animation(pick):
+		return
+	_act_on = true
+	_act_name = pick
+
+
+## SPR50 T020・复位面四处（setup 头／借命重绑／签名重绑／setup 尾＝与 _hurt_on 同侧・§H431 P3 形制）。
+func _reset_act_state() -> void:
+	_act_on = false
+	_act_name = ""
+	_act_seq = 0
 
 
 func _ensure_life_borrow_overlay() -> void:
@@ -201,6 +247,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		id = "goblin"
 	variant = id
 	_hurt_on = false   # §H431 P3・H5 复位面（setup 头＝含探针构造的未入树实例）・⛔ 进存档
+	_reset_act_state()   # T020・三动作复位面①（与 _hurt_on 同侧）
 	if id == "jie_shou":
 		_cfg = Data.ENEMIES[id].duplicate()
 		max_hp = 4.0
@@ -220,6 +267,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 			sprite.sprite_frames = _frames_for(id)
 			sprite.play("walk")
 			_hurt_on = false   # §H431 P3・借命重绑面复位
+			_reset_act_state()   # T020・三动作复位面②（与 _hurt_on 同侧）
 			_ensure_life_borrow_overlay()
 		return
 	affix = affix_id
@@ -261,6 +309,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 			sprite.sprite_frames = _frames_for(id)
 			sprite.play("walk")
 			_hurt_on = false   # §H431 P3・签名重绑面复位
+			_reset_act_state()   # T020・三动作复位面③（与 _hurt_on 同侧）
 			sprite.self_modulate = Color(_cfg.get("tint", Color.WHITE))
 		return
 	# 叠加 AI 手感参数覆盖（见 Data.AI_OVERRIDES）；缺省值仍由各 AI 函数自己兜
@@ -284,6 +333,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		sprite.sprite_frames = _frames_for(id)
 		sprite.play("walk")
 		_hurt_on = false   # §H431 P3・setup 尾重绑面复位
+		_reset_act_state()   # T020・三动作复位面④（与 _hurt_on 同侧）
 	# 词缀染色 + 头顶标记（SMOKE_ABYSS 探针会构造未入树的 Slug 实例，sprite 为 null，故染色需空守卫）
 	if sprite:
 		sprite.self_modulate = Color.WHITE
@@ -445,6 +495,7 @@ func _physics_process(delta: float) -> void:
 			and _hit_cd <= 0.0 and dmg > 0 and dist < 14.0 and not player.dead:
 		player.take_damage_from(dmg, self, "contact")
 		_hit_cd = 0.7
+		_set_act("attack")   # T020・置闩①＝接触成立（判定式逐字未动・只在既有出口之后追加・⛔ 动画改伤害）
 		if _cfg.get("drain", false):
 			hp = minf(hp + 1.0, max_hp)
 			Game.damage_number(global_position, 1, false)
@@ -695,6 +746,7 @@ func _ai_spitter(dist: float, dir: Vector2, delta: float) -> void:
 		_shoot_cd = Game.rng.randf_range(cd, cd + 0.8)
 		_fire_burst(dir, int(_cfg.get("ai_burst", 1)), float(_cfg.get("ai_spread", 0.25)))
 		Game.sfx("shoot", 0.6, -10.0)
+		_set_act("skill")   # T020・置闩②＝远程爆发那一拍（beholder・裁③ 甲＝同走奇偶・⛔ 改 _shoot_cd／ai_cd）
 
 
 func _ai_turret(dist: float, dir: Vector2, delta: float) -> void:
@@ -752,6 +804,7 @@ func _tick_r106_dash(dist: float, dir: Vector2, boss_variant: bool) -> void:
 			velocity = Vector2.ZERO
 			sprite.modulate = Color(2.0, 1.4, 1.4) if boss_variant else Color(1.8, 1.3, 1.3)
 			Game.sfx("reload", 0.8, -6.0)
+			_set_act("skill")   # T020・置闩③＝冲锋 windup 起点（裁① 甲・尾 3 拍跨进 active＝披露容忍・⛔ 改 tell_frames／fps）
 		else:
 			_move_with(dir, 1.0)
 		return
@@ -1180,6 +1233,10 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 			var hspeed := float(hsf.get_animation_speed("hurt"))
 			if hspeed > 0.0 and hframes > 1:
 				_hurt_on = true   # 置位即走・闩的复位权全交给 _on_hurt_finished（§H431 C1）
+				# 🔴 T020・A5 抢占即清闩＝hurt 占线那一拍同侧清 _act_on／_act_name（⛔ 连 _act_seq 一起清＝奇偶账要连得住）。
+				#    成因＝被抢的动作永远等不到自己的播完信号・不清则该家此后只播 hurt 不播动作（＝死锁・票 §四）。
+				_act_on = false
+				_act_name = ""
 	if hp <= 0.0:
 		_die()
 

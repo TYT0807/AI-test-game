@@ -264,6 +264,9 @@ func _ready() -> void:
 	# SPR49・hurt 段注册自证腿（只读）・独立开关 SMOKE_HURT=1・§H427 实施票 §四・⛔ 挂 SMOKE_ATTACH（关装配探针时本腿须能单跑）
 	if OS.get_environment("SMOKE_HURT") != "":
 		Validate.hurt_probe()
+	# SPR50 T020・三动作播放入口**触发面**自证腿（只读・含 await＝前置未齐时自己等 600 拍）・独立开关 SMOKE_ACT_TRIG=1・实施单 §一・⛔ 挂 SMOKE_ATTACH／SMOKE_HURT／_smoke（关别的探针时本腿须能单跑）・⛔ 入 ENVBASE 回归臂
+	if OS.get_environment("SMOKE_ACT_TRIG") != "":
+		Validate.act_trigger_probe()
 
 	# 坑 7 回归：面板查一个不存在的图标 key，必须走 xicon 白图回退而不是直接查表抛错
 	if _smoke and OS.get_environment("SMOKE_RG7") != "":
