@@ -76,3 +76,50 @@ PACE=default SCRIPT=res://_tools/spr51_break/SPR51B__live_b.gd SPR51B_BOSS=sov \
 # 对照＝加速跑（与 §H513 旧 log 同尺）
 PACE=smoke bash _tools/spr51_break/SPR51B__live_leg.sh <新TAG>
 ```
+
+## §八・§H529 判收后追加实测（12-18 20:52–20:55・编程侧窗）・append 不改 §〇–§七
+
+电令逐字＝§H529「两项判收 PASS。①**冻结表九取已办** `6eeb16e3→0266dec8`・commit `3d9f3a0` 已推。②**准 1 腿** 新面下标准 ENVBASE 回归（验 E1 `a67ff557`）。③**准 2 腿** prism/third 在 SMOKE_ARENA 新钩下活体复量。④**准删** 作者 `app_userdata` 下那 5 枚引擎 log（只这 5 枚・⛔ 动其他）。NEG 支形制偏离收。」
+
+### §八1・九取面坐实（本窗现读）
+
+commit `3d9f3a0`（20:51）・`production/sprint-21/SPR21-FROZEN.md5` 现面 **`0266dec8`／39 行**・表内 `:18` 钉 `69b30ea7e011b604f49be00ead31d81b` ＝ **盘上 game_main 现面同值＝表与码合**・`porcelain` 枚=0（本窗工作件已随该 commit 入库）・`validate 8f91886b`／`boss cac2c26b`／`assets ccd34a3a` 三枚未动。腿件登记＝`SPR52A__leg.sh` `40c23230 → 7bb34e4a`（FROZEN 面钉更新为九取面）・`SPR51B__reg_leg.sh` `b5451640`・`SPR51B__live_leg.sh` `91aa56fd` 未再动。
+
+### §八2・② 标准 ENVBASE 回归 1 腿＝PASS（准 1 实花 1）
+
+`TAG=reg3 bash _tools/spr51_break/SPR51B__reg_leg.sh`・raw `SPR51B__reg3.log` 面 **`e86aab04`／943 LF／109,430 B**・`RG|VERDICT|PASS`・`rc=0`
+
+| 尺 | 期望 | 实测 |
+|---|---|---|
+| E1 指纹 | `a67ff557` 不漂 | **`a67ff557`・漂=0**・指纹 3 行逐字对照不等枚 **0** |
+| validate | `problems=0` | `[SMOKE] validate problems=0`（枚=1）・九段 `done` 全 `checked==declared`／`failed=0`・不符枚=0（含 ATTACH `checked=11 declared=11 png=87`） |
+| 错误面 | 全 0 | `^[ERR]`=0・含 `[ERR]`=0・`SCRIPT ERROR`=0・`Parse Error`=0・`UNEXECUTED`=0・`红=非零枚`=0・`seed钉住`=2 |
+| 卫生 | 0 | 真档内新于起程文件枚=0・`resources` porcelain=0・`[SMOKE-BREAK]` 枚=0（本 campaign 撞不到相位＝反证：新钩下无 env 即全惰） |
+
+🔴 **行数漂 1055 → 943 逐条归因（⛔ 未解释项）**＝① `WARNING` 22→11，全是 `[S47-XICON-FALLBACK]` 回落**栈**（每枚带 7 行调用栈＋`at:`＋backtrace 头＝11×10≈110 行）・族集与 §H516 已归因的完全一致（同 9 键），差在每键被请求次数＝UI 图标回落随自动驾驶走到哪一屏抖；② 尾态 `RESIDUE state=2670981940372460203→…` 第二值三腿各异（基准 `…-8338237367003557755`／reg2 `…-3521617056593396525`／reg3 `8121647676521744578`）而**起始值三腿逐字同**・末条 `[SMOKE] t=123.5 floor=2 room=(0,-2)` 同、`kills 98→105`・`enemies 5→0` ⇒ 9000 拍预算切在战斗不同点＝墙钟相关噪声（基线腿自身已如此）、⛔ 本票引入；③ `^ERROR` 1 枚＝`ERROR: 1 resources still in use at exit`＝退出族（基准 2・reg2 1・reg3 1）。
+
+### §八3・③ prism／third 新钩活体复量 2 腿＝全 PASS（准 2 实花 2）
+
+节奏选 `PACE=smoke`＝**与各自旧控件同节奏**（唯一变量＝多一个 `SMOKE_ARENA=1`）・默认节奏已由 §二 `pace1` 钉住（⛔ 拿加速拍子当默认节奏・两者各归各）。
+
+| 腿 | raw 面／LF | 件1（wall） | 件2（地板） | 盘快照对照旧控件 | 收口 |
+|---|---|---|---|---|---|
+| `prism3` | `d4911fc5`／189 | `prism_warden\|1` 帧序 **207→211→219**・距预告 4（≥4）・距发生 8・格数 3・可走变化 **+3**・回填 0・闭合 T | `\|2` 帧序 **351→355→363**・距预告 4・距发生 8・格数 48・改前枚和 48・可走变化 0・闭合 T | `live2` vs `prism3` 四枚 `L5|盘|`：**wall 137→134→134→137／VOID 0/0/48/0／HAZARD 31/31/28/20／TRIM 0／帧 100/255/400/408 逐字同**・唯一差异＝现面多印一列 `地板CABLE`（=19/19/17/16・§八4） | `PSUM=0`・`rc=0`・`VERDICT=PASS`・落空 0 |
+| `third2` | `09a65d94`／82 | `third_boss\|1` 浮碑落砸 帧序 **101→105→113**・距预告 4・距发生 8・格数 3・可走变化 **+3**・回填 0 | `\|2` 黑潮上涌 帧序 **146→152→160**・距预告 6・距发生 8・格数 **132**＝表内 rim 尺・改前枚和 132・可走变化 0 | `third` vs `third2` 四枚盘快照 **diff 全空＝逐字同**・三拍字段逐字同 | `PSUM=0`・`rc=0`・`VERDICT=PASS` |
+
+⇒ 六件表在 `SMOKE_ARENA` 新钩下**全部有活体实测**（pyro 两件走默认节奏・prism／third 四件走加速节奏＋新钩）・三拍拍数与拆钩前控件逐字同＝拆钩零行为改变。
+
+### §八4・同类出处不精确补记（承 §四・⛔ 只报不修）
+
+`SPR51B__live.gd` 同 `live_b.gd` 一例：§三（交付 v1）prism 行记面 `f6d8415c`＝**交付时现面**・而 `live2.log` 里 `L5|盘|` 行**无 `地板CABLE` 列**＝该 log 由更早的产出面跑成（现面已加该列）・我在 §三 把「现面」当「产出面」记了。订正登此・⛔ 回改旧文（铁律③）。
+
+### §八5・④ 删件记录（准删・只这 5 枚）
+
+`C:/Users/TangUser/AppData/Roaming/Godot/app_userdata/test_1/logs/` 内 5 枚引擎日志＝**先证后删**：4 枚轮转件逐枚 grep 命中 `SPR52A__geom.gd`（枚=2/4/4/4・＝本窗 20:41 裸跑那轮的 Parse Error 转储）＋ `godot.log`（70 B・仅版本头）；`rm -f` 逐名点删（⛔ 通配）・删后该目录**余 0 枚**（该目录本就只有这 5 枚・⛔ 动其它）・真档根目录新于今日 18:00 的文件枚=0・`settings.cfg`（12-09）／`codex.cfg`（12-02）未碰。
+
+### §八6・额度与卫生收口
+
+- 额度＝§H529② 准 1 腿实花 1（`reg3`）・③ 准 2 腿实花 2（`prism3`／`third2`）・④ 删件 1 次・⛔ 另计额度冒・⛔ 为省一步重跑双腿（`geom` 腿未再跑＝① 已判收・无必要）。
+- 每腿先 `guard_instance.sh` 全 rc=0（godot 匹配 0）・沙箱 `appdata`／`appdata_reg`・⛔ 覆写旧 log（`live2`／`sov2`／`third`／`pace1`／`reg2`／`prism3`／`third2`／`reg3` 并存）・⛔ git 写・⛔ 刷冻结表・每份 raw log 配 `__parse.txt`（`reg3` 配 `.driver.txt`）。
+- 本件现面由本刀 append 后不可自含・由链台账与回电现读登记（照 §八1 谱系自陈）・⛔ 本窗自宣通过・判收权在主理人（新规②）。
+
