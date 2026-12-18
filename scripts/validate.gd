@@ -3110,6 +3110,10 @@ const _GS_DECLARED := 19
 const _DIE_BEAT1 := 0.10
 const _DIE_BEAT2 := 0.30
 const _DIE_DEADLINE := 0.90
+# S51-1 案甲・有界兜底（主理人 12-19 裁照准・照 :3120-3128 的 600 帧形制）＝采样循环拍上界。
+# ⛔ 当窗用：窗仍只由 _DIE_DEADLINE 定・本数只防「面板永不自动选（SMOKE_NO_AUTOPICK）⇒ 永久暂停 ⇒ 无限等」。
+# 量级自证：正常腿一家 ≈63 非暂停拍（0.45 墙秒 × ~140 idle fps）＋每段暂停 ≈35 拍 ⇒ 1800 ≈ 12× 余量。
+const _DIE_GUARD_MAX := 1800
 var _die_checked := 0
 var _gs_checked := 0
 var _gs_failed := 0
@@ -3251,12 +3255,33 @@ func _die_one(gm: Node, mid: String, probe_root: Node) -> bool:
 	var t := 0.0
 	var shot_die: bool = shot_ids.has(mid)
 	var cells: int = sf.get_frame_count("die") if sf != null and sf.has_animation("die") else 0   # K1′ 拍位坐标＝本趟条带末格・⛔ 写死格数
-	var why := "不适用"   # K1′ 只读诊断（电 §五2）・⛔ 不当门・初值＝哨兵・落日志的值域＝sp失效／slug失效／deadline
+	var why := "不适用"   # K1′ 只读诊断（电 §五2）・⛔ 不当门・初值＝哨兵・落日志的值域＝sp失效／slug失效／deadline／暂停超时（S51-1 案甲增末一枚）
 	var lastt := 0.0
 	var lastfr := -1
-	while is_instance_valid(slug) and t < _DIE_DEADLINE:
+	# 🔴 S51-1 案甲（主理人 12-19 裁照准）＝窗只吃非暂停量。因：面板期 get_tree().paused=true
+	#   （暂停源三家＝upgrade_panel.gd:163・shrine_panel.gd:151・menu.gd:68・autopilot 各 0.5 仿真秒后自拣）
+	#   会把 AnimatedSprite2D（slug.gd:1324）与尸身计时器 safe_delay(0.35,…,false,…)（slug.gd:1342・game_state.gd:998-1004・process_always=false）
+	#   一起冻住，而旧口径的 t＝墙钟×sc ⇒ 暂停期窗照烧 ⇒ _DIE_DEADLINE 在条带走完之前先到 ⇒ 末帧可见=N。
+	#   只读普查（logs/ 正本・帧数=8 行 174 枚）：被拉长（采样时长>0.5s）19 枚・2 枚红全在这 19 枚内・未拉长 155 枚零红。
+	#   ⛔ 动三条节拍常数值（:3110-3112 一字不动）・⛔ 改判定式五项（`src == "strip" and (n == 4 or n == 8) and vis and … and not lp` 一字不动）・⛔ 新增 print 行
+	#   ⇒ 只把 t 的入账改为「墙钟 − 暂停累计」＋暂停期不采样。
+	var pause_us := 0     # 暂停累计（墙微秒）・落日志时折仿真秒（×sc）＝旧口径会被窗吃掉多少
+	var pause_n := 0      # 暂停段枚（进入暂停的段数・一段＝一块面板）・只读诊断面
+	var pstart := -1      # 本段暂停起点（墙微秒）・-1＝不在暂停期
+	var guard := 0        # 有界兜底计数（照 :3120-3128 形制）・⛔ 当窗用
+	while is_instance_valid(slug) and t < _DIE_DEADLINE and guard < _DIE_GUARD_MAX:
+		guard += 1
 		await get_tree().process_frame
-		t = float(Time.get_ticks_usec() - t0) / 1000000.0 * sc
+		var now_us := Time.get_ticks_usec()
+		if get_tree().paused:
+			if pstart < 0:
+				pstart = now_us
+				pause_n += 1
+			continue   # 🔴 暂停期不入账・不采样（窗不烧・seen 不增・lastt／lastfr 不动）
+		if pstart >= 0:
+			pause_us += now_us - pstart
+			pstart = -1
+		t = float(now_us - t0 - pause_us) / 1000000.0 * sc
 		if sp == null or not is_instance_valid(sp):
 			why = "sp失效"   # 退出因＝sprite 先没（活窗常见）・⛔ 因此拍不到末格
 			break
@@ -3275,8 +3300,10 @@ func _die_one(gm: Node, mid: String, probe_root: Node) -> bool:
 		if shot_die and cells > 0 and fr == cells - 1:
 			shot_die = false
 			_shot_one(mid, slug, "die", t, shot_dir + "die_shot_%s_die.png" % mid)
+	if pstart >= 0:
+		pause_us += Time.get_ticks_usec() - pstart   # 收尾段入账（退出时仍在暂停期）・⛔ 漏记会让暂停累计小于真值
 	if why == "不适用":
-		why = "slug失效" if not is_instance_valid(slug) else "deadline"   # K1′ 只读・循环未 break 时按退出条件归位
+		why = "slug失效" if not is_instance_valid(slug) else ("暂停超时" if guard >= _DIE_GUARD_MAX else "deadline")   # K1′ 只读・循环未 break 时按退出条件归位・S51-1 案甲增「暂停超时」一枚
 	var has_die: bool = sf != null and sf.has_animation("die")
 	var n: int = sf.get_frame_count("die") if has_die else 0
 	var fps: float = sf.get_animation_speed("die") if has_die else -1.0
@@ -3288,8 +3315,8 @@ func _die_one(gm: Node, mid: String, probe_root: Node) -> bool:
 		if sf.get_frame_texture("die", 0) == sf.get_frame_texture("idle", 0):
 			src = "idle"
 	var vis: bool = seen.has(maxi(0, n - 1))
-	print("[SMOKE-DIE] id=%s|die源=%s|帧数=%d|末帧可见=%s|子件=%d|t0.10帧=%d@%.3fs|t0.30帧=%d@%.3fs|采到帧序=%s|fps=%s|循环=%s|采样时长=%.3fs|退出因=%s|尸身最后有效帧时刻=%.3fs|当时格号=%d" % [
-		mid, src, n, "Y" if vis else "N", kidcnt, b1, b1t, b2, b2t, str(seen), fps, lp, t, why, lastt, lastfr])
+	print("[SMOKE-DIE] id=%s|die源=%s|帧数=%d|末帧可见=%s|子件=%d|t0.10帧=%d@%.3fs|t0.30帧=%d@%.3fs|采到帧序=%s|fps=%s|循环=%s|采样时长=%.3fs|退出因=%s|尸身最后有效帧时刻=%.3fs|当时格号=%d|暂停累计=%.3fs|暂停段枚=%d" % [
+		mid, src, n, "Y" if vis else "N", kidcnt, b1, b1t, b2, b2t, str(seen), fps, lp, t, why, lastt, lastfr, pause_us / 1000000.0 * sc, pause_n])
 	if _DIE_FALLBACK_IDS.has(mid):
 		# 负例行基准＝回退链落到 idle 帧・⛔ 断言 12fps／4 格（那属正例面）・也 ⛔ 断言 die／idle 帧比（票 §二 1・§H283）
 		return src == "idle" and n == 1 and has_die
