@@ -605,6 +605,7 @@ func _physics_process(delta: float) -> void:
 		_tick_break_hazard(delta)   # SPR51 C1・照票面：紧随 `_tick_floor_theme(delta)` 之后、`_game_over` 闸内（与 `_arena_event_tick` 闸外理由不同＝它带伤、不是收口行）
 	_arena_event_tick()  # SPR50 §H513 三拍推进（放在 _game_over 闸外＝玩家恰在发生／残留之间阵亡也不吞掉收口行・空件即返）
 	_tick_break_use_probe(delta)   # SPR51 C1・新腿探针（`SMOKE_BREAK_USE` 门内自驱・空件即返・⛔ 复用 SMOKE_ARENA）；闸外＝照 :606 `_arena_event_tick()` 三拍的理由不吞收口行
+	_tick_cal_break_probe(delta)   # T026・钩一・新腿探针（`SMOKE_CAL_BREAK` 门内自驱・⛔ 复用 `SMOKE_BREAK_USE`／`SMOKE_ARENA`・H4）；闸外与计数独立同 :607 理由
 	if _smoke:
 		# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
 		_smoke_campaign_controller(delta)
@@ -5302,6 +5303,12 @@ var _break_t0 := -1
 ## ⛔ 打在 `_theme_damage_tick()` 体内——:2812／:2821／:2823 三处探针直调点会污染它（直调不是周期结算）。
 var _break_theme_frame := -99999
 
+## SPR51 T026・钩一（实施单 §一・六裁 H1+H2）：破坏件 `pre` 预警拍的**灾祸档快照**。
+## 形制照 `_calamity_theme_rule`（:187・其行注即「施加瞬间快照・禁现查 floor_num——陷阱 1：换层时 floor_num 已先自增」）⇒
+## ⛔ 现查、⛔ 落存档（纯运行期内存・寿命与 `_break_haz` 同＝`_build_arena` 重建即洗）、⛔ 新计时体系（拍＝`Engine.get_physics_frames()`）。
+## 只 `frenzy` 一档有语义（H2・⛔ 给四键硬凑语义）⇒ 其余三档快照了也不用（`arena_event` 的 `pre` 三元只认 `frenzy`）。
+var _break_cal := ""
+
 
 ## 唯一入口＝PrismWarden._enter_phase 头部一处（三 Boss 同源・boss2/3 覆写体只 super 后改色 ⇒ 一处即覆盖九次迁移）
 func arena_event(codex_id: String, phase_k: int, focus_world: Vector2) -> void:
@@ -5325,9 +5332,12 @@ func arena_event(codex_id: String, phase_k: int, focus_world: Vector2) -> void:
 		# 空集＝几何尺不合（焦点贴边等极端），显式留痕・⛔ 静默当无事・⛔ 拿"没印"当"没坏"
 		print("[SMOKE-BREAK] 拍=落空 件=", id, " 形=", String(e["shape"]), " 焦点=", focus.x, ",", focus.y, " 格数=0")
 		return
+	# T026・钩一：施加瞬间快照灾祸档（形制照 :187 `_calamity_theme_rule` 的行注＝「施加瞬间快照・禁现查」）⇒ 下面 `pre` 只读它。
+	# ⛔ 落存档・⛔ 现查 `Game.floor_num`・寿命与 `_break_haz` 同（`_build_arena` 的 `_break_haz.clear()` 同点清）。
+	_break_cal = _calamity
 	_arena_ev = {
 		"id": id, "name": String(e["name"]), "phase": String(e["phase"]), "layer": String(e["layer"]),
-		"to": e["to"], "focus": focus, "cells": cells, "pre": int(e["pre"]), "post": int(e["post"]),
+		"to": e["to"], "focus": focus, "cells": cells, "pre": maxi(1, int(e["pre"]) - 2) if _break_cal == "frenzy" else int(e["pre"]), "post": int(e["post"]),
 		"step": 0, "t0": Engine.get_physics_frames(), "t1": 0,
 		"before": _arena_cells_state(cells, String(e["layer"])) if _arena_probe_on() else [],
 	}
@@ -6137,12 +6147,317 @@ func _bu_s14() -> void:
 	_break_use_done = true
 
 
+## ==================== T026・[SMOKE-CAL-BREAK] 探针族（CB0–CB4／CB6／CB7・票面 §三・实施单 §一／§二・六裁 H1–H6・主窗裁① 后加 CB7）====================
+## 开关＝`SMOKE_CAL_BREAK`（⛔ 复用 `SMOKE_BREAK_USE`／`SMOKE_ARENA`・理由在册「一字两用会污染旧腿判据」）
+##   ⇒ `_cb_on()` **只**读 `SMOKE_CAL_BREAK` 一枚 ⇒ 旧腿不给它时本族恒 0 行＝零污染（CB5 由**腿侧**坐实・⛔ 入 `_CB_DECLARED`）。
+## 计数**独立** `_CB_DECLARED`（⛔ 并入 `_break_use_checked`／`_BREAK_USE_DECLARED := 7`・那会撑爆九段 done）。
+## 标号用 **CB**（⛔ 撞 `SC`：`SC1..SC9` 已被 `[SMOKE-SHRINE-CAL]` 与 `[SMOKE-BREAK-USE]` 两族两用＝腿侧解析会串）。
+## 断言器形制照 `_break_use_assert`（checked 递增＋`Dev.check`＋`#%02d … ok=%s` 行）。
+## 灾祸置入＝窗内**直调** `_calamity = id`＋`_apply_calamity()`（形制照 `_smoke_cal_theme_probe` 的 `save_*`／`_clear_calamity_effects()`／`_calamity = ""` 清单）
+##   ＋出口逐项还原；🔴 ⛔ 拿 `SMOKE_CALAMITY=1` 当两腿对照＝`_roll_calamity` rng 消耗**不对称**⇒下游地牢重排⇒E1 必漂＝假差异淹没真差异。
+## 600 拍推迟闸＝照 `_tick_break_use_probe` 形制继承（S43-AUDIO 教训・⛔ 拆别人的门）⇒ CB6 量它。
+## ⛔ 新 rng：`_apply_calamity()`／`arena_event()` 现读＝**各自零抽取**（前者 `frenzy` 臂只读 `Data.theme_for_floor`＋写字段＋⛔ 发信号・后者只走纯函数＋`set_cell`）。
+## 🔴 裁① 更正（本窗自曝・⛔ 藏）：上面那句「各自零抽取」**⛔ 推得出**「跨 s0→s5 全程 `Game.rng.state` 不变」——
+##   因本探针是**跨帧状态机**（s0@拍600→s5・其间 ~680 物理拍活体仿真一直在跑）⇒ 票面点名的 SC8 形制是**单帧同步**
+##   （save→紧嵌套纯函数→assert・之间无活体帧）⇒ 前提不同。在册的**多帧**形制（C1 BU restore :6141）本来也只断 hp／max_hp／shield・⛔ 断 rng。
+##   ⇒ 「改点路径零 rng」改由 **CB7 单帧同步窗**主张（`_apply_calamity()`／`arena_event` 前后各取一次 `state`・之间无活体帧）；
+##   ⇒ **CB4 只断 `rng.seed`＋灾祸＋倍率＋主题规则**・跨帧 `rng.state` 漂移**照实披露、⛔ 当断言**（裁① 明判不成立）。
+## ⛔ 新存档字段：`_break_cal` 纯运行期内存・寿命与 `_break_haz` 同。⛔ 新计时体系：拍＝`Engine.get_physics_frames()`。
+## 🔴 射程如实披露两条（⛔ 当正典事实报・⛔ 藏在脚注里）：
+##   ① **只量 2 件**（`pyrothalassian|1` 表值 pre=4・`pyrothalassian|2` 表值 pre=6・现读 ARENA_BREAKS 区）
+##      ⇒ H2「4→2・6→4」两档各一件；其余四件不量（⛔ 拿 2 件的账冒充 6 件）。⛔ 改盘面／⛔ 改伤害 ⇒ 六件的 `cells`／伤害语义未受本票核。
+##   ② `Game.calamity_floors` **本探针不动**：登记点在 `_roll_calamity`（🔴 实施单 §四 禁项「⛔ 改 `_ROLL`/`_roll_calamity` 面」）
+##      ⇒ 票面 §三 明令的「直调 `_calamity=id`＋`_apply_calamity()`」置入形制**按设计不登记** `calamity_floors`
+##      ⇒ CB3 点名的「`calamity_floors` 真变」在该形制下**不可得**（⛔ 拿假登记冒充・⛔ 拿它当通过）
+##      ⇒ CB3 改断「`_calamity`／`_break_cal`／`Game.calamity_speed_mult` 三项真变」＋`calamity_floors` **只如实报未变＋成因**（候裁）。
+## ⚠ 与 `[SMOKE-BREAK-USE]` 族**⛔ 同腿**：两族都发件・`arena_event` 的 `_arena_ev.is_empty()` 闸＝「⛔ 叠拍」⇒ 同腿会互塞成假红。
+const _CB_DECLARED := 7   # 裁① 后＝CB0／CB1／CB2／CB3／CB4／CB6／CB7 七枚（CB5＝腿侧零污染・⛔ 入计数）
+const _CB_CAL := "frenzy"
+const _CB_IDS := ["pyrothalassian|1", "pyrothalassian|2"]
+const _CB_DEFER := 600
+
+var _cb_checked := 0
+var _cb_failed := 0
+var _cb_done := false
+var _cb_gate := -1
+var _cb_state := 0
+var _cb_qi := 0
+var _cb_left := 0
+var _cb_rng0 := 0
+var _cb_rngseed0 := 0
+var _cb_spd0 := 1.0
+var _cb_cfloors0 := 0
+var _cb_rule0 := ""
+var _cb_id := ""
+var _cb_pe: Array[int] = []
+var _cb_pf: Array[int] = []
+var _cb_ne: Array[int] = []
+var _cb_nf: Array[int] = []
+var _cb_hg: Array[int] = []
+var _cb_rd: Array[int] = []
+var _cb_ok3: Array[bool] = []
+var _cb_haz0 := 0
+var _cb_rd0 := 0
+var _cb_froze := false
+var _cb_spd_f := 1.0
+var _cb_cfloors_f := 0
+var _cb_rule_f := ""
+var _cb_drop := 0
+var _cb_hp0 := 0
+## 裁① CB7 用：单帧同步零 rng 窗的逐窗留痕＋其中漂移窗枚数（⛔ 跨帧窗不入此列＝CB4 只披露）
+var _cb_zr: Array[String] = []
+var _cb_zr_nz := 0
+
+
+func _cb_on() -> bool:
+	return OS.get_environment("SMOKE_CAL_BREAK") != ""
+
+
+func _cb_assert(ok: bool, nn: String, what: String, measured, expect) -> void:
+	_cb_checked += 1
+	if not ok:
+		_cb_failed += 1
+	Dev.check(ok, "cal_break", "%s %s | measured=%s expect=%s" % [nn, what, str(measured), str(expect)])
+	print("[SMOKE-CAL-BREAK] #%02d %s %s measured=%s expect=%s ok=%s" % [
+		_cb_checked, nn, what, str(measured), str(expect), str(ok)])
+
+
+## 裁① 形制＝**SC8 的真射程**：单帧同步零 rng 窗。取前数→被测调用→取后数 全在同一函数体内⇒之间**无活体帧**
+##   ⇒「零抽取」在此可断（跨帧窗不可断＝CB4 只披露不断言）。本函数自身零抽取（只读两枚 `.state`）。
+func _cb_zr_note(jid: String, what: String, z0: int, z1: int) -> void:
+	if z0 != z1:
+		_cb_zr_nz += 1
+	_cb_zr.append("%s・%s・rng.state %d→%d%s" % [jid, what, z0, z1, "" if z0 == z1 else " 🔴漂移"])
+
+
+func _tick_cal_break_probe(delta: float) -> void:
+	if _cb_done or not _smoke:
+		return
+	if _cb_gate < 0:
+		_cb_gate = 1 if _cb_on() else 0
+	if _cb_gate == 0:
+		return
+	if not is_instance_valid(player) or dungeon == null or _floor_layer == null or _wall_layer == null:
+		return
+	if Engine.get_physics_frames() < _CB_DEFER:
+		return
+	match _cb_state:
+		0: _cb_s0()
+		1: _cb_s1()
+		2: _cb_s2()
+		3: _cb_s3()
+		_: _cb_s5()
+
+
+func _cb_enter(n: int) -> void:
+	_cb_state = n
+
+
+## 置入／撤出灾祸档（形制照 `_smoke_cal_theme_probe`：先清档、再 `_calamity=id`＋`_apply_calamity()`）
+## 裁①：`_apply_calamity()` 的调用**包进单帧同步零 rng 窗**（前后各取一次 `rng.state`・之间无活体帧）⇒ CB7 量它。
+func _cb_set_cal(cal: String) -> void:
+	if _calamity != "":
+		_clear_calamity_effects()
+		_calamity = ""
+	if cal != "":
+		_calamity = cal
+		var z0 := int(Game.rng.state)
+		_apply_calamity()
+		_cb_zr_note(_cb_id, "_apply_calamity", z0, int(Game.rng.state))
+
+
+## 纯函数复算（票面 §三 CB2・`_arena_break_cells` 自述「独立只读探针可直接调它复算」・零 rng・⛔ 起第二份尺）
+## ⚠ 如实报其强度：`arena_event` 用的就是这同一枚函数⇒本复算证的是「生产路走纯函数＋同焦点同格集（确定性）」・
+## ⛔ 证「几何正确」（那要另起一把尺＝票面明禁）。0＝逐格等・-1＝不等（枚数或任一格不同）。
+func _cb_recompute_diff() -> int:
+	var e: Dictionary = ARENA_BREAKS[_cb_id]
+	var again: Array = _arena_break_cells(String(e["shape"]), int(e["span"]), Vector2i(_arena_ev["focus"]), String(e["layer"]) == "wall")
+	var live: Array = _arena_ev["cells"] as Array
+	if again.size() != live.size():
+		return -1
+	for i in live.size():
+		if Vector2i(again[i]) != Vector2i(live[i]):
+			return -1
+	return 0
+
+
+# ---- 态 0：入口（快照＋CB6 推迟闸自证＋冻结＋进 Boss 房）----
+func _cb_s0() -> void:
+	_cb_pe.clear()
+	_cb_pf.clear()
+	_cb_ne.clear()
+	_cb_nf.clear()
+	_cb_hg.clear()
+	_cb_rd.clear()
+	_cb_ok3.clear()
+	_cb_assert(Engine.get_physics_frames() >= _CB_DEFER, "CB6", "继承 600 拍推迟闸（S43-AUDIO 教训・⛔ 拆别人的门）",
+		"入口物理拍=%d" % Engine.get_physics_frames(), ">=%d" % _CB_DEFER)
+	var bc := _smoke_room_coord("boss")
+	if bc == Vector2i(999, 999):
+		print("[SMOKE-CAL-BREAK] 🔴 本层无 Boss 房⇒两件全不可触（照 C1 形制＝报未受核・⛔ 当绿）")
+		for nn in ["CB0", "CB1", "CB2", "CB3", "CB4", "CB7"]:
+			_cb_assert(false, nn, "本层无 Boss 房⇒件全不可触（未受核）", "不可触", "可触")
+		# 🔴 就地收口・⛔ 再走 s5（本窗实现裁① 时自查出的两处潜在缺陷・⛔ 藏・⛔ 当未发生）：
+		#   ① s5 会**二断** CB4／CB7⇒`checked` 超 `declared`；② s5 的 `player.hp = _cb_hp0` 在本路**未快照**（`_cb_hp0` 仍是 0）⇒会把血清零。
+		_cb_done = true
+		return
+	_enter_room(bc, Vector2i.ZERO)
+	_bu_freeze()   # 复用 C1 冻结件（⛔ 起第二份冻结机制・⛔ 让物理推挤把「站桩」变成「走位」⇒ 换房即 `_build_arena` 洗账）
+	_cb_froze = true
+	# 🔴 快照一律取在 `_enter_room` **之后**：`_build_arena` 的装饰撒点 consumes `Game.rng`（在册 `leg_breakuse.sh` 头注同因）
+	#   ⇒ 取在进房前会让 `_cb_rng0` 成陈旧基线⇒CB4 必红＝假红（本窗自曝并就地改正・⛔ 起腿后才知）。
+	_cb_rng0 = int(Game.rng.state)
+	_cb_rngseed0 = int(Game.rng.seed)
+	_cb_spd0 = Game.calamity_speed_mult
+	_cb_cfloors0 = Game.calamity_floors.size()
+	_cb_rule0 = _calamity_theme_rule
+	_cb_hp0 = player.hp
+	_cb_haz0 = _break_haz.size()
+	print("[SMOKE-CAL-BREAK] 入口 物理拍=%d floor=%d 主题='%s' Boss房=%s 名单=%d 灾祸='%s' rng.state=%d rng.seed=%d 倍率=%.3f calamity_floors=%d 主题规则='%s'" % [
+		Engine.get_physics_frames(), Game.floor_num, _theme_rule, str(bc), _cb_haz0, _calamity,
+		_cb_rng0, _cb_rngseed0, _cb_spd0, _cb_cfloors0, _cb_rule0])
+	_cb_enter(1)
+
+
+# ---- 态 1：置**空**灾祸档（H5＝C1 腿原态）＋直调 `arena_event` ⇒ 录第一态 ----
+func _cb_s1() -> void:
+	if _cb_qi >= _CB_IDS.size():
+		_cb_enter(5)
+		return
+	_cb_id = String(_CB_IDS[_cb_qi])
+	var parts := _cb_id.split("|")
+	_cb_set_cal("")
+	_cb_haz0 = _break_haz.size()
+	var z0 := int(Game.rng.state)
+	arena_event(String(parts[0]), int(parts[1]), _arena_center())
+	_cb_zr_note(_cb_id, "arena_event(空态)", z0, int(Game.rng.state))
+	if _arena_ev.is_empty():
+		print("[SMOKE-CAL-BREAK] 🔴 落空 件=%s 空灾祸态（`arena_event` 闸未过）⇒ 如实报・⛔ 当绿" % _cb_id)
+		_cb_assert(false, "CB1", "覆盖（格数枚>0）", "件=%s 落空⇒格数=0" % _cb_id, ">0")
+		_cb_enter(5)
+		return
+	_cb_ne.append((_arena_ev["cells"] as Array).size())
+	_cb_pe.append(int(_arena_ev["pre"]))
+	var rd0 := _cb_recompute_diff()
+	_cb_rd0 = rd0
+	_cb_rd.append(rd0)
+	print("[SMOKE-CAL-BREAK] 空态 件=%s 层='%s' 前摇=%d 格数=%d 复算差=%d 名单起=%d 快照灾祸='%s' 快照拍=%d" % [
+		_cb_id, String(_arena_ev["layer"]), int(_arena_ev["pre"]), (_arena_ev["cells"] as Array).size(), rd0,
+		_cb_haz0, _break_cal, int(_arena_ev["t0"])])
+	_cb_left = int(_arena_ev["pre"]) + int(_arena_ev["post"]) + 8
+	_cb_enter(2)
+
+
+# ---- 态 2：走完三拍（固定倒数＝⛔ 轮询 `_arena_ev`・⛔ 新定时器）⇒ 转狂乱态发第二件 ----
+func _cb_s2() -> void:
+	_cb_left -= 1
+	if _cb_left > 0:
+		return
+	_cb_set_cal(_CB_CAL)
+	var parts := _cb_id.split("|")
+	var z0 := int(Game.rng.state)
+	arena_event(String(parts[0]), int(parts[1]), _arena_center())
+	_cb_zr_note(_cb_id, "arena_event(狂乱态)", z0, int(Game.rng.state))
+	if _arena_ev.is_empty():
+		print("[SMOKE-CAL-BREAK] 🔴 落空 件=%s 狂乱态（`arena_event` 闸未过）⇒ 如实报・⛔ 当绿" % _cb_id)
+		_cb_assert(false, "CB1", "覆盖（格数枚>0）", "件=%s 狂乱态落空⇒格数=0" % _cb_id, ">0")
+		_cb_enter(5)
+		return
+	_cb_nf.append((_arena_ev["cells"] as Array).size())
+	_cb_pf.append(int(_arena_ev["pre"]))
+	_cb_spd_f = Game.calamity_speed_mult
+	_cb_cfloors_f = Game.calamity_floors.size()
+	_cb_rule_f = _calamity_theme_rule
+	var rd1 := _cb_recompute_diff()
+	print("[SMOKE-CAL-BREAK] 狂乱态 件=%s 层='%s' 前摇=%d 格数=%d 复算差=%d 名单起=%d 灾祸='%s' 快照灾祸='%s' 倍率=%.3f 主题规则='%s' calamity_floors=%d" % [
+		_cb_id, String(_arena_ev["layer"]), int(_arena_ev["pre"]), (_arena_ev["cells"] as Array).size(), rd1,
+		_cb_haz0, _calamity, _break_cal, _cb_spd_f, _cb_rule_f, _cb_cfloors_f])
+	_cb_ok3.append((_calamity == _CB_CAL) and (_break_cal == _CB_CAL))
+	_cb_rd[_cb_qi] = -1 if (rd1 < 0 or _cb_rd0 < 0) else 0
+	_cb_left = int(_arena_ev["pre"]) + int(_arena_ev["post"]) + 8
+	_cb_enter(3)
+
+
+# ---- 态 3：走完第二件三拍 ⇒ 攒够两件后断 CB0／CB1／CB2／CB3 ----
+func _cb_s3() -> void:
+	_cb_left -= 1
+	if _cb_left > 0:
+		return
+	_cb_hg.append(_break_haz.size() - _cb_haz0)
+	_cb_qi += 1
+	if _cb_qi < _CB_IDS.size():
+		_cb_enter(1)
+		return
+	# CB0＝票面「今日基线必红」判据：两态 `pre` 不相等。修后应绿（差=2）；修前恒 0⇒必红（反事实见交付件・⛔ 当实测报）
+	var d0: Array[String] = []
+	for i in _cb_pe.size():
+		d0.append("%s:%d→%d" % [String(_CB_IDS[i]), _cb_pe[i], _cb_pf[i]])
+	_cb_assert(_cb_pe.size() == _CB_IDS.size() and _cb_pf.size() == _CB_IDS.size() and _cb_pe != _cb_pf,
+		"CB0", "同一件在灾祸有／无两态下 pre 不相等（今日基线必红判据）", ",".join(d0), "两态不等")
+	# CB1＝覆盖：格数枚>0（两态各一枚・⛔ 拿 1 件的账冒充 2 件）
+	_cb_assert(_cb_ne.size() == _CB_IDS.size() and _cb_nf.size() == _CB_IDS.size()
+		and not _cb_ne.has(0) and not _cb_nf.has(0),
+		"CB1", "覆盖（格数枚>0・两态各一件）", "空态=%s・狂乱态=%s" % [str(_cb_ne), str(_cb_nf)], "皆>0")
+	# CB2＝纯函数复算逐格等（⚠ 强度自陈见 `_cb_recompute_diff` 头注）
+	_cb_assert(_cb_rd.size() == _CB_IDS.size() and not _cb_rd.has(-1),
+		"CB2", "纯函数复算 `_arena_break_cells` 逐格等（两态各一件）", str(_cb_rd), "皆 0")
+	# CB3＝置入自证（🔴 射程收窄两条已在块头披露・⛔ 拿 `calamity_floors` 冒充）
+	var ok3_all := true
+	for i in _cb_ok3.size():
+		if not _cb_ok3[i]:
+			ok3_all = false
+	_cb_assert(_cb_ok3.size() == _CB_IDS.size() and ok3_all and _cb_spd_f != _cb_spd0,
+		"CB3", "置入自证（`_calamity`／`_break_cal` 真变＋倍率真变）",
+		"ok3=%s・倍率 %.3f→%.3f・calamity_floors %d→%d（🔴 按设计不变＝`_roll_calamity` 才是登记点・禁项面）" % [
+			str(_cb_ok3), _cb_spd0, _cb_spd_f, _cb_cfloors0, _cb_cfloors_f],
+		"三项真变")
+	print("[SMOKE-CAL-BREAK] 情报 名单增量=%s・主题规则 '%s'→'%s'・`Game.calamity_floors` 现读 %d→%d（🔴 未变＝成因见块头披露②・候裁）" % [
+		str(_cb_hg), _cb_rule0, _cb_rule_f, _cb_cfloors0, _cb_cfloors_f])
+	_cb_enter(5)
+
+
+# ---- 态 5：出口逐项还原＋CB4＋done 行 ----
+func _cb_s5() -> void:
+	_cb_set_cal("")   # 清档（`_clear_calamity_effects()`＋`_calamity=""`＝形制照 `_smoke_cal_theme_probe` 出口）
+	_cb_drop = _cb_hp0 - player.hp
+	player.hp = _cb_hp0
+	if _cb_froze:
+		_bu_thaw()   # ⚠ 只在真冻过时解冻（s0 无 Boss 房路未冻⇒`_bu_sv_*` 是陈旧值・解冻会把 autopilot 写成假值）
+		_cb_froze = false
+	# 裁①：CB4 **去掉** `rng.state` 一枚（跨 ~680 拍活体窗上该主张不成立）⇒ 只断 `rng.seed`＋灾祸档＋倍率＋主题规则
+	#   ＝与在册**多帧**形制（C1 BU restore :6141・只断 hp／max_hp／shield）同射程。跨帧 `rng.state` 漂移**照实披露、⛔ 当断言**。
+	var ok_r: bool = (Game.rng.seed == _cb_rngseed0) \
+		and (_calamity == "") and is_equal_approx(Game.calamity_speed_mult, _cb_spd0) \
+		and (_calamity_theme_rule == _cb_rule0)
+	_cb_assert(ok_r, "CB4", "出口还原（`rng.seed`＋灾祸档＋倍率＋主题规则・射程照 C1 BU restore :6141）",
+		"rng.seed %d→%d・灾祸='%s'・倍率 %.3f→%.3f・主题规则 '%s'→'%s'・🔴 跨帧 rng.state %d→%d（裁① 明判不成立＝~680 拍活体仿真・只披露⛔断言）" % [
+			_cb_rngseed0, int(Game.rng.seed), _calamity,
+			_cb_spd0, Game.calamity_speed_mult, _cb_rule0, _calamity_theme_rule,
+			_cb_rng0, int(Game.rng.state)],
+		"四项逐项还原・跨帧 rng.state ⛔ 不断言")
+	# CB7＝票面 SC8 的**真射程**（裁①）：改点路径**单帧同步**零 rng＝每件的 `_apply_calamity()` 与两态 `arena_event()`
+	#   前后各取一次 `rng.state`・之间**无活体帧**⇒「零抽取」在此可证。⛔ 跨帧窗另论（CB4 只披露）。
+	_cb_assert(_cb_zr.size() == 6 and _cb_zr_nz == 0, "CB7",
+		"改点路径零 rng（单帧同步窗・SC8 真射程・裁①）",
+		"窗枚=%d・漂移窗枚=%d・逐窗=%s" % [_cb_zr.size(), _cb_zr_nz, str(_cb_zr)],
+		"窗枚=6（2件×3窗＝`_apply_calamity` 1＋`arena_event` 2）・漂移=0")
+	print("[SMOKE-CAL-BREAK] restore 名单还=%d・掉血=%d・hp 还原=%d・灾祸='%s'・快照灾祸还='%s'・倍率还原=%.3f・物理拍进程已还=%s・restore已核=%s" % [
+		_break_haz.size(), _cb_drop, player.hp, _calamity, _break_cal, Game.calamity_speed_mult,
+		str(is_instance_valid(player) and player.is_physics_processing()), str(ok_r)])
+	print("[SMOKE-CAL-BREAK] done checked=%d declared=%d failed=%d" % [
+		_cb_checked, _CB_DECLARED, _cb_failed])
+	_cb_done = true
+	# 出口洗账：`_break_cal` 与 `_break_haz` 同寿命⇒本探针留下的快照在此洗（⛔ 跨族带档）
+	_break_cal = ""
+
+
 # ---------------- 竞技场/装饰 ----------------
 
 func _build_arena(coord: Vector2i) -> void:
 	# 每个房间重建瓦片层（含门口豁口）；旧门/装饰一并清掉
 	_arena_ev = {}   # SPR50 §H513 裁二＝房内残留・重建即洗（⛔ 跨房记账・⛔ 未收的三拍打进新房的层）
 	_break_haz.clear()   # SPR51 C1 裁 G：名单与 `_arena_ev` 同寿命 ⇒ 换房重建即归零（SC5 后半的清空点）
+	_break_cal = ""   # T026・钩一：灾祸档快照与 `_break_haz`／`_arena_ev` 同寿命 ⇒ 换房重建即洗（⛔ 跨房带档・⛔ 落存档）
 	_break_t = 0.0
 	_break_t0 = -1
 	for d in _doors:

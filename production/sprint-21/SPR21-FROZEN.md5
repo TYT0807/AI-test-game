@@ -15,7 +15,7 @@ e10b4dcc5f7d1ae547212f101b688fcd *scripts/dev_overlay.gd
 96d44e6beafd5ba20f44baa09aea7943 *scripts/dungeon.gd
 9248ff72854c353576134c1979b844ab *scripts/explosion.gd
 f5a3e74f5a173a8e5e8dc4fd2aac839f *scripts/faceless.gd
-e4e90ee8415920c57ce46c6fc9f87b51 *scripts/game_main.gd
+5bb7cc96bed95450d0f6873e2ee3c1dd *scripts/game_main.gd
 a31dfc30a1b0ca607f215178686a00ba *scripts/game_state.gd
 fbebe1d26ee4d77f7d699e694171af93 *scripts/hud.gd
 e2cf2958417c8b4eb64e5463f5939283 *scripts/menu.gd
