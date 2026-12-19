@@ -104,6 +104,10 @@ var _poison_acc := 0.0
 var sprite: AnimatedSprite2D
 var _shadow: Sprite2D
 var _life_borrow_overlay: Sprite2D
+## SPR54 Z1甲・尺度接线分工＝**self 只承担逻辑缩**（`data.gd` 在册 cfg）・**sprite 承担显示补偿**（32／格径）＝与主角 `player.gd:267` 同构。
+## 单一出处＝`Assets.monster_display_scale(1.0, 格径)`（＝系数）・⛔ 新增第二份尺度表／常量・⛔ 就地猜代次・⛔ 在两处各乘同一个数
+var _vis_scale := 1.0
+var _hit_shape: CollisionShape2D
 
 
 func _ready() -> void:
@@ -117,10 +121,11 @@ func _ready() -> void:
 	circle.radius = 9.0
 	shape.shape = circle
 	add_child(shape)
+	_hit_shape = shape
 
 	_shadow = Sprite2D.new()
 	_shadow.texture = Assets.T_GROUND_SHADOW
-	_shadow.position = Vector2(0, 12)
+	_shadow.position = Vector2(0, 12 * _vis_scale)
 	_shadow.z_index = -1
 	add_child(_shadow)
 
@@ -150,6 +155,42 @@ func _display_cell(sf: SpriteFrames) -> int:
 	if t == null:
 		return 0
 	return int(t.get_height())
+
+
+## SPR54 Z1甲・尺度接线**唯一入口**（setup 三处共用＝原 :259／:282／:331 同一条式）・改后世界受击半径＝9.0×cfg（与 32 代同值）
+## 净显示缩放仍＝cfg×32/格径（＝改前 `slug.scale` 一字不差）・故屏上尺寸逐像素不变；差异只在**受击框不再随降显减半**
+## ⛔ 在别处再乘一次 `_vis_scale`（＝双补偿硬伤）・⛔ 把 32／格径写成本文件常量
+func _apply_display_scale(id: String) -> void:
+	_vis_scale = Assets.monster_display_scale(1.0, _display_cell(_frames_for(id)))
+	scale = Vector2.ONE * float(_cfg["scale"])
+	if is_instance_valid(sprite):
+		sprite.scale = Vector2.ONE * _vis_scale
+	if is_instance_valid(_shadow):
+		_shadow.position = Vector2(0, 12 * _vis_scale)
+		_shadow.scale = Vector2.ONE * _vis_scale
+
+
+## SPR54 Z1甲／Z5・世界受击半径＝**现读**在册形状半径 × self 缩放（＝9.0×cfg）・⛔ 另立第二份 9.0・⛔ 拿 cfg 反算
+func hit_radius_world() -> float:
+	if _hit_shape == null or not is_instance_valid(_hit_shape):
+		return 0.0
+	var sh := _hit_shape.shape as CircleShape2D
+	if sh == null:
+		return 0.0
+	return float(sh.radius) * global_transform.get_scale().x
+
+
+## SPR54 Z3・接触伤害门＝半径和（世界受击圆 + 玩家 r7.0）・主窗裁语字面值＝9.0×cfg+7.0
+## 🔴 门序幅度按家 12.4（mini cfg0.6）→28.6（cfg2.4）＝「形状相触即伤」是本意・⛔ 另加 cap／分档（§H667 补条②）
+## ⛔ 动 boss.gd:218 的 22.0・⛔ 动 :860 冲锋胶囊那条 `+ 7.0` 镜像（裁-226 作废＝照旧）
+func contact_gate() -> float:
+	return hit_radius_world() + 7.0
+
+
+## SPR54 Z5・本具的**显示**尺度＝self 逻辑缩 × sprite 显示补偿（＝改前 `slug.scale.x` 的取值）・给 R12 对偶口用
+## 🔴 ⛔ 现读 `sprite.scale.x`（受击压扁 0.8／1.0 写在 sprite 级＝瞬时态）・本口只读 `_vis_scale` 底值
+func display_world_scale() -> float:
+	return scale.x * _vis_scale
 
 
 ## 停走切档：挂了 `<名>_idle.png` 的怪才有 idle 这一拍，站定播 idle、走动播 walk。
@@ -256,7 +297,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		dmg = 0
 		xp_value = 0
 		score_value = 0
-		scale = Vector2.ONE
+		_apply_display_scale(id)   # SPR54 Z1甲（原 `scale = Vector2.ONE`＝本家 cfg 现读 1.0・格径 32 ⇒ 取值逐字不变）
 		affix = ""
 		shield_hits = 0
 		life_borrow_state = "DORMANT"
@@ -279,7 +320,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		dmg = int(_cfg["dmg"])
 		xp_value = int(_cfg["xp"])
 		score_value = int(_cfg["score"])
-		scale = Vector2.ONE * Assets.monster_display_scale(float(_cfg["scale"]), _display_cell(_frames_for(id)))
+		_apply_display_scale(id)   # SPR54 Z1甲・原＝`scale = Vector2.ONE * Assets.monster_display_scale(cfg, 格径)`（＝cfg×32/格径・现挪到 sprite 级）
 		affix = ""
 		shield_hits = 0
 		signature_mode = String(_cfg.get("mode", ""))
@@ -328,7 +369,7 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 	dmg = int(_cfg["dmg"])
 	xp_value = int(_cfg["xp"])
 	score_value = int(_cfg["score"])
-	scale = Vector2.ONE * Assets.monster_display_scale(float(_cfg["scale"]), _display_cell(_frames_for(id)))
+	_apply_display_scale(id)   # SPR54 Z1甲・原＝`scale = Vector2.ONE * Assets.monster_display_scale(cfg, 格径)`（＝cfg×32/格径・现挪到 sprite 级）
 	if is_inside_tree() and sprite:
 		sprite.sprite_frames = _frames_for(id)
 		sprite.play("walk")
@@ -349,8 +390,8 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 			_mender_cfg = Data.AFFIXES["mender"]
 		var ic := Sprite2D.new()
 		ic.texture = Assets.xicon(String(Data.AFFIXES[affix_id].get("icon", "")))
-		ic.position = Vector2(0, -20)
-		ic.scale = Vector2(0.7, 0.7)
+		ic.position = Vector2(0, -20 * _vis_scale)
+		ic.scale = Vector2(0.7, 0.7) * _vis_scale
 		ic.z_index = 6
 		add_child(ic)
 	if variant == "boss":
@@ -487,12 +528,12 @@ func _physics_process(delta: float) -> void:
 	_r106_collect_dash_hit(_r106_prev_position, player)
 	sprite.flip_h = dir.x < 0.0
 	# 呼吸/浮动：静态贴图也能看出「活着」
-	sprite.position.y = sin(_bob * 6.0 + _phase) * 1.2 - 1.0
-	_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+	sprite.position.y = (sin(_bob * 6.0 + _phase) * 1.2 - 1.0) * _vis_scale
+	_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04) * _vis_scale
 	_sync_locomotion()
 
 	if not _primed and _r106_attack_phase == "idle" \
-			and _hit_cd <= 0.0 and dmg > 0 and dist < 14.0 and not player.dead:
+			and _hit_cd <= 0.0 and dmg > 0 and dist < contact_gate() and not player.dead:
 		player.take_damage_from(dmg, self, "contact")
 		_hit_cd = 0.7
 		_set_act("attack")   # T020・置闩①＝接触成立（判定式逐字未动・只在既有出口之后追加・⛔ 动画改伤害）
@@ -543,9 +584,9 @@ func _tick_life_borrow(player: Node2D, dist: float, dir: Vector2) -> void:
 	move_and_slide()
 	if sprite:
 		sprite.flip_h = dir.x < 0.0
-		sprite.position.y = sin(_bob * 6.0 + _phase) * 1.2 - 1.0
+		sprite.position.y = (sin(_bob * 6.0 + _phase) * 1.2 - 1.0) * _vis_scale
 	if _shadow:
-		_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04)
+		_shadow.scale = Vector2.ONE * (1.0 + sin(_bob * 6.0) * 0.04) * _vis_scale
 
 
 func _tick_life_borrow_contract(player: Node2D, dir: Vector2) -> void:
@@ -1211,16 +1252,17 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0)
 			Game.hitstop_t = (Game.HITSTOP_STEPS_BOSS_HEAVY if Game.hitstop_heavy else Game.HITSTOP_STEPS_BOSS) * Game.FIXED_DT
 		Game.boss_hp_changed.emit(maxf(hp, 0.0), max_hp)
 	# [S41-R99-V] 受击方向＝from_dir 入参既有面复用：sprite.scale 沿打击轴压扁 0.8、0.08s 与闪白同回调还原；⛔ 动 collision_shape；boss 只闪不扁。击退＝_knock += from_dir * knock_in（缺省 60.0＝老装备轨迹逐字不变）；⛔ apply_blast_push（player.gd:770 dash 196—210px 纠缠禁令）。
+	# SPR54 Z1甲＝sprite.scale 的底值不再是 `Vector2.ONE` 而是 `_vis_scale`（＝32/格径）⇒ 压扁与还原皆**乘底**・还原基值＝`Vector2.ONE * _vis_scale`（⛔ 还原成 ONE＝64 代会在压扁后放大一倍）
 	if variant != "boss":
 		if absf(from_dir.x) >= absf(from_dir.y):
-			sprite.scale = Vector2(0.8, 1.0)
+			sprite.scale = Vector2(0.8, 1.0) * _vis_scale
 		else:
-			sprite.scale = Vector2(1.0, 0.8)
+			sprite.scale = Vector2(1.0, 0.8) * _vis_scale
 	sprite.modulate = Color(1.9, 1.25, 1.25)
 	get_tree().create_timer(0.08, false, true).timeout.connect(func() -> void:
 		if is_instance_valid(sprite) and not dead:
 			sprite.modulate = Color.WHITE
-			sprite.scale = Vector2.ONE)
+			sprite.scale = Vector2.ONE * _vis_scale)
 	# ── SPR49 §H427・hurt 段触发（唯一入口＝本面・实稿 §二.1）・四条件同真 ──────────────────
 	# 非致死（hp>0.0・致死伤直进下面 _die・⛔ 出现「die 前最后一拍 hurt」）・非 boss（§二.2「只闪不扁」的延伸）・
 	# 未占线（重入不重启不回摆＝密集溅射下动画不抽搐）・该家注册了 hurt 槽（无件家＝false・⛔ 单帧回落）

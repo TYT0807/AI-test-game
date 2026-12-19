@@ -119,6 +119,9 @@ func run() -> Array:
 	#   根因定性＝两条腿并列不 await 时，灰版腿在留痕腿的让位窗内写 `resid_*` 键＝R2 聚合吃进＝**腿交错污染**・非聚合口径错
 	if OS.get_environment("SMOKE_RESIDUE") != "" or OS.get_environment("SMOKE_GREY2") != "":
 		_res_chain()
+	# SPR54 Z5・受击圆三闸＝新立段 `[SMOKE-HITCIRCLE]`・⛔ 新开关（标准 ENVBASE 即跑）・⛔ 并入在册九段（另起第 10 条 done 行）
+	# 纯同步＝建→读→free 全在本调用栈内（零 await）・故与 `_res_chain()`／`_die_leg()` 的让位窗天然互斥・位置在 ⛔ 动既有腿序
+	_hitcircle_leg()
 	if problems.is_empty():
 		Dev.info("validate", "自检通过：敌人 %d / 房间 %d / 地图池 %d 层" % [
 			Data.ENEMIES.size(), Data.ROOM_META.size(), Data.FLOOR_POOLS.size()])
@@ -3474,12 +3477,12 @@ var _res_falls := []                                 # 裁定七＝`入画=兜�
 # ── 进仓票 §三「第一条结构缺口」＝本段 `done` 无三元组・该段 `Dev.check` 次数=0 ⇒ 在册门「每探针 done checked=N declared=N」无从判定・㊒ churn 比对键空段
 #    补法＝**段即臂**（与 cell 腿"一个面＝一臂"同例）・臂注册点全在 `_residue_leg` 主线＝⛔ 分支依赖（早退／互斥分支都不会少臂）
 #    🔴 只补门形・⛔ 借这次动任何既有判据的判定值・行内红仍走既有 `_res_red`→`Dev.err`→`[ERR]` 通道・自校验臂不计数
-const _RES_DECLARED := 18          # ①R1 逐家杀趟与NOGHOST ②R7 逐枚路径拍序与退出因 ③R4 灰版形制 ④R3 共用性 ⑤R5 回房复原 ⑥R6 换层清空 ⑦R2 聚合与材质 ⑧R1 尺声明与到腿枚数 ⑨R8② 留存等式 ⑩R8③ 未回房与换层在册 ⑪R8① 入画零rng足迹 ⑫R9 逐枚等值 ⑬R10① 1.0档出现 ⑭R10② 非1.0档出现 ⑮R11 在册⊆data.gd值域 ⑯R11 系数∈{1.0,0.5} ⑰R12 同帧==slug.scale.x ⑱T3 档位定义与单档不变量（开关 `SMOKE_RESIDUE_TIER`・裁③入册＝17→18・关＝未跑仅登记额度・⛔ 顶在册 R2）
+const _RES_DECLARED := 18          # ①R1 逐家杀趟与NOGHOST ②R7 逐枚路径拍序与退出因 ③R4 灰版形制 ④R3 共用性 ⑤R5 回房复原 ⑥R6 换层清空 ⑦R2 聚合与材质 ⑧R1 尺声明与到腿枚数 ⑨R8② 留存等式 ⑩R8③ 未回房与换层在册 ⑪R8① 入画零rng足迹 ⑫R9 逐枚等值 ⑬R10① 1.0档出现 ⑭R10② 非1.0档出现 ⑮R11 在册⊆data.gd值域 ⑯R11 系数∈{1.0,0.5} ⑰R12 同帧==slug 显示尺度（＝self×sprite・SPR54 Z1甲随动・改前＝`slug.scale.x`） ⑱T3 档位定义与单档不变量（开关 `SMOKE_RESIDUE_TIER`・裁③入册＝17→18・关＝未跑仅登记额度・⛔ 顶在册 R2）
 var _res_checked := 0
 var _res_failed_arms := 0
 var _res_redn := 0                                 # `_res_red` 触发条数・段间差分＝该臂是否红（⛔ 读那条死计数 `_res_failed`）
 var _res_scale := {"枚": 0, "现读枚": 0, "对偶枚": 0, "非1.0枚": 0, "等于1.0枚": 0, "值域外": 0, "系数越档": 0, "家": {}}
-var _res_slug_scale := {}         # sp_id → 死亡当帧 `slug.scale.x`（节点级）・R12 的对照面・⛔ 比 `sprite.scale`（受击压扁写在 sprite 级）
+var _res_slug_scale := {}         # sp_id → 死亡当帧 `slug:display_world_scale()`（＝self 逻辑缩 × sprite 显示补偿）・R12 的对照面・SPR54 Z1甲随动（⛔ 现读 `sprite.scale`＝受击压扁写在 sprite 级）
 # ── SPR50 T004・档位定义机检腿（`SMOKE_RESIDUE_TIER`）・🔴 下列累加器**只在开关为真时**被写（关＝既有腿行为逐字不变）
 #    证据面＝留痕腿尾 `_residue_records` 已被 R6 换层腿清空（:2754 在册原话）・故逐枚证据必须在册腿的让位窗内快照
 var _res_tier_on := false
@@ -3827,16 +3830,16 @@ func _residue_leg() -> void:
 	_res_arm("⑫R9 逐枚等值", 1 if (r9bad > 0 or sc_read < 1) else 0,
 		"逐枚 显示scale 须== 在册scale×系数（现读地上节点）・不符枚=%d・现读枚=%d（＝0 ⇒ 内容寻址配对没成功・本臂未真测）" % [r9bad, sc_read])
 	_res_arm("⑬R10① 1.0 档出现", 1 if int(_res_scale["等于1.0枚"]) < 1 else 0,
-		"显示scale=1.000 须出现 >=1 枚・实=%d・若到腿只剩另一档＝构造面不足・报主理人裁・⛔ 我改判据" % int(_res_scale["等于1.0枚"]))
+		"显示scale=1.000 须出现 >=1 枚・实=%d・若到腿只剩另一档＝构造面不足・报主理人裁・⛔ 我改判据（SPR54 Z1甲后敌体节点拆成 self×sprite 两枚・本臂的「显示scale」仍＝残肢节点现读值＝在册 cfg×系数）" % int(_res_scale["等于1.0枚"]))
 	_res_arm("⑭R10② 非 1.0 档出现", 1 if int(_res_scale["非1.0枚"]) < 1 else 0,
-		"显示scale!=1.000 须出现 >=1 枚（与 ⑬ 分别成判・⛔ 合并成『有一档就行』）・实=%d・若本机到腿只剩 1.0 那档＝构造面不足・报主理人裁・⛔ 我改判据" % int(_res_scale["非1.0枚"]))
+		"显示scale!=1.000 须出现 >=1 枚（与 ⑬ 分别成判・⛔ 合并成『有一档就行』）・实=%d・若本机到腿只剩 1.0 那档＝构造面不足・报主理人裁・⛔ 我改判据（口径同 ⑬＝残肢节点现读值・⛔ 敌体 `scale.x`——后者 SPR54 后＝cfg・1.0 档恒真＝空闸）" % int(_res_scale["非1.0枚"]))
 	_res_arm("⑮R11 在册⊆data.gd 值域", 1 if int(_res_scale["值域外"]) > 0 else 0,
 		"在册scale 须⊆ data.gd **现读**值域（%d 个）・越域枚=%d・⛔ 拿乘完系数的积去卡值域＝64 代家必假红" % [dom.size(), int(_res_scale["值域外"])])
 	_res_arm("⑯R11 系数∈{1.0,0.5}", 1 if int(_res_scale["系数越档"]) > 0 else 0,
 		"系数=monster_display_scale(1.0, 格径) 须∈{1.0,0.5}・越档枚=%d・系数档={%s}・格径档={%s}（格径=0＝条带读不出・退化成 1.0・显形于此）" % [
 			int(_res_scale["系数越档"]), ck, gk])
-	_res_arm("⑰R12 同帧==slug.scale.x", 1 if (r12bad > 0 or sc_pair < 1) else 0,
-		"节点级对偶・显示scale 须逐字== 该具死亡当帧 `slug.scale.x`・不符枚=%d・对偶枚=%d（＝0 ⇒ 未登记对偶・本臂未真测）・异尺家=%d（设计常态・⛔ 当异常）・同id内漂移家=%d" % [r12bad, sc_pair, fam_xid, fam_samedrift])
+	_res_arm("⑰R12 同帧==slug 显示尺度", 1 if (r12bad > 0 or sc_pair < 1) else 0,
+		"节点级对偶・显示scale 须逐字== 该具死亡当帧 `slug:display_world_scale()`（＝self 逻辑缩 × sprite 显示补偿・SPR54 Z1甲＝改前 `slug.scale.x` 同值）・不符枚=%d・对偶枚=%d（＝0 ⇒ 未登记对偶・本臂未真测）・异尺家=%d（设计常态・⛔ 当异常）・同id内漂移家=%d" % [r12bad, sc_pair, fam_xid, fam_samedrift])
 	# ── ⑱ T004・档位定义机检腿（🔴 挂点＝在册 R2 聚合与 R4 实测都跑完之后＝本腿自己补的 `resid_*` 键不会被在册 17 臂吃进）・
 	#    关＝一行不打・但额度照裁③ 登记（⛔ 不登记＝`checked` 17 != `declared` 18＝自校验当场红・两条款本相冲・已披露）
 	var t_r18 := _res_tk("⑱")
@@ -3904,9 +3907,9 @@ func _res_kill_one(gm: Node, probe_root: Node, mid: String) -> void:
 	var k_s0 := int(Game.rng.seed)
 	var k_t0 := int(Game.rng.state)
 	var k_f0 := int(Game.fx_rng.state)
-	var slg: Slug = slug as Slug   # R12 对照面＝死亡当帧 slug **自身节点**尺度（受击压扁写在 sprite 级・⛔ 比 `sprite.scale`）・非 Slug 则不登记＝`对偶scale=NA`＝该臂红・⛔ 假绿
+	var slg: Slug = slug as Slug   # R12 对照面＝死亡当帧 slug 的**显示**尺度（SPR54 Z1甲后＝`scale.x`×`_vis_scale`・受击压扁写在 sprite 级・⛔ 现读 `sprite.scale`）・非 Slug 则不登记＝`对偶scale=NA`＝该臂红・⛔ 假绿
 	if slg != null:
-		_res_slug_scale[sp_id] = float(slg.scale.x)
+		_res_slug_scale[sp_id] = slg.display_world_scale()   # SPR54 Z1甲随动＝self 逻辑缩 × sprite 显示补偿（＝改前 `slug.scale.x` 同值）
 	slug.call("_die")   # 留痕唯一创建点就在这一次同步调用里・窗口两端取值＝V4 的真测面（整腿首尾那对只能算参考）
 	var k_s1 := int(Game.rng.seed)
 	var k_t1 := int(Game.rng.state)
@@ -4790,3 +4793,144 @@ func _shot_one(mid: String, slug: Node, tag: String, t: float, out: String) -> v
 		mid, tag, frs, nc, t, Engine.get_frames_drawn(), str(slug.get("global_position")),
 		str(get_viewport().get_canvas_transform() * Vector2(slug.get("global_position"))), str(slug.is_visible_in_tree()),
 		error_string(e), str(slug.get_path()), out])
+
+
+# ══ SPR54 Z5・受击圆三闸（碰撞框与世界尺度对齐）・`[SMOKE-HITCIRCLE]`・新立段 ══════════════════
+# 立件理由＝SPR54 票面 §四 现读＝validate 的 `radius` 只属 `ATTACK_FIELDS`・**受击圆历轮零在册机检**（那趟 grep 零命中）・
+#   而 Z1甲 改的正是「受击框随不随降显」这件事＝改完无闸・主窗裁 Z5＝新臂归编程侧立（实施单 §一.4）
+# 🔴 在册计数另立名＝`_HC_DECLARED`・⛔ 与 `_RES_DECLARED`（18）／`_ACT_DECLARED`（31）／`_CELL_DECLARED`（8）混用・⛔ 并入在册九段
+# 🔴 只读＝探针自有 Node2D（⛔ 挂 entities＝换房清场灭探针・⛔ 顶在玩家位置上）・`process_mode` DISABLED ∧ `visible=false` ∧ 离场坐标・
+#   逐家「建→读→free」全在**同一同步调用栈**内＝零 await＝⛔ 与 die／residue 两链交叉污染・⛔ 吃 rng・⛔ 改全局量
+# 🔴 取数＝局部 r／格径／净缩放一律**现读节点**（⛔ 拿 `slug.gd` 的 helper 反推 helper 自己＝自证空转）・helper 只作「生产判定式读到的值」对账面
+# 🔴 期望值 9.0 与 0.5625 ＝主窗裁语字面（Z1甲／Z2）・本段是**断言期望**，⛔ 生产取数口（生产口径仍走 assets.gd 单一出处）
+const _HC_DECLARED := 6
+const _HC_HIT_R_LOCAL := 9.0        # ＝slug.gd `_ready` 在册形状半径（断言期望・⛔ 生产取数）
+const _HC_HERO_R := 7.0             # ＝player.gd:255 在册 r7.0（Z2 裁＝不动）・⛔ 生产取数
+const _HC_OLD_CONTACT := 14.0       # ＝改前 slug.gd 接触门常量（只用来算「改前隔空家」清单＝披露面・⛔ 判据）
+const _HC_EXPECT_RATIO := 0.5625    # ＝32 代比值（Z2 裁语）・现盘 64 代那档 0.2812 并存即红
+var _hc_checked := 0
+var _hc_failed := 0
+
+
+## 臂登记＝一条判据跑过即一臂・`bad`>0 ⇒ 该臂红（形制照 `_res_arm`・⛔ 恒真）・红走 `Dev.err`（tag＝"hitcircle"・独立可 grep）
+func _hc_arm(label: String, bad: int, detail: String) -> void:
+	_hc_checked += 1
+	if bad > 0:
+		_hc_failed += 1
+		Dev.err("hitcircle", "%s＝红（bad=%d）・%s" % [label, bad, detail])
+
+
+func _hitcircle_leg() -> void:
+	var gm: Node = Game.main
+	if gm == null or not is_instance_valid(gm) or get_tree() == null:
+		Dev.err("hitcircle", "前置不成立＝Game.main／SceneTree 未就绪・整腿未跑・⛔ 记 PASS（checked 停在实数＝⛔ 拿未执行当通过）")
+		print("[SMOKE-HITCIRCLE] UNEXECUTED|runtime|done checked=%d declared=%d failed=0" % [_hc_checked, _HC_DECLARED])
+		return
+	var ids: Array = Data.ENEMIES.keys()
+	ids.sort()
+	var rng0 := int(Game.rng.state)
+	var fx0 := int(Game.fx_rng.state)
+	var grp0 := get_tree().get_nodes_in_group("enemies").size()
+	var root := Node2D.new()
+	root.name = "_HitCircleProbe"
+	root.process_mode = Node.PROCESS_MODE_DISABLED
+	root.visible = false
+	root.position = Vector2(100000, 100000)   # 离场＝探针形状挡不到玩家・也挡不到任何在册判定
+	gm.add_child(root)
+	var n_r := 0        # ①世界受击半径 ≠ 9.0×cfg 家数
+	var n_ratio := 0    # ②直径／视觉高 ≠ 0.5625 家数
+	var n_gap := 0      # ③接触门 ≠ 世界 r＋7.0（＝隔空没归零）家数
+	var n_wire := 0     # ④接线分工不合（self≠cfg ∨ sprite≠系数 ∨ 净≠cfg×系数）家数
+	var n_unmeas := 0   # ⑥真测面不足（格径读不出 ∨ 形状读不出 ∨ sprite 不在）家数
+	var ratios := {}
+	var coefs := {}
+	var oldgap_fams: Array = []
+	var gmin := 1.0e18
+	var gmax := -1.0e18
+	for id in ids:
+		var key := String(id)
+		var cfg: Dictionary = Data.ENEMIES[key]
+		var c := float(cfg.get("scale", 1.0))
+		var s := Slug.new()
+		root.add_child(s)
+		s.setup(key, 0, int(Game.floor_num))
+		var sp: AnimatedSprite2D = s.sprite
+		var shp: CollisionShape2D = null
+		for ch in s.get_children():
+			if ch is CollisionShape2D:
+				shp = ch as CollisionShape2D
+				break
+		var cell := 0
+		if sp != null and sp.sprite_frames != null and sp.sprite_frames.has_animation("walk") and sp.sprite_frames.get_frame_count("walk") > 0:
+			var tx: Texture2D = sp.sprite_frames.get_frame_texture("walk", 0)
+			cell = int(tx.get_height()) if tx != null else 0
+		var is_circle: bool = shp != null and shp.shape is CircleShape2D
+		var local_r := float(shp.shape.radius) if is_circle else 0.0
+		var gs := s.global_transform.get_scale()
+		var rworld := local_r * gs.x
+		var vis := float(sp.get_global_transform().get_scale().y) if sp != null else 0.0
+		var vpx := float(cell) * vis   # 视觉高（世界 px）＝Z1甲 前后同值＝「屏上尺寸逐像素不变」那条的尺
+		var ratio := (2.0 * rworld) / vpx if vpx > 0.0 else -1.0
+		var coef := float(Assets.monster_display_scale(1.0, cell))
+		var gate := s.contact_gate()
+		var helper_r := s.hit_radius_world()
+		var gap := gate - (rworld + _HC_HERO_R)
+		var old_gap := _HC_OLD_CONTACT - (rworld + _HC_HERO_R)
+		var bad_measi := 0 if (is_circle and cell > 0 and sp != null) else 1
+		var bad_r := 0 if (bad_measi == 0 and absf(local_r - _HC_HIT_R_LOCAL) <= 0.0001 and absf(rworld - _HC_HIT_R_LOCAL * c) <= 0.001 and absf(helper_r - rworld) <= 0.0001) else 1
+		var bad_ratio := 0 if (bad_measi == 0 and absf(ratio - _HC_EXPECT_RATIO) <= 0.0001) else 1
+		var bad_gap := 0 if (bad_measi == 0 and absf(gap) <= 0.0001 and absf(gate - (_HC_HIT_R_LOCAL * c + _HC_HERO_R)) <= 0.0001) else 1
+		var bad_wire := 0 if (bad_measi == 0 and absf(gs.x - c) <= 0.001 and absf(float(sp.scale.x) - coef) <= 0.001 and absf(vis - c * coef) <= 0.001) else 1
+		n_unmeas += bad_measi
+		n_r += bad_r
+		n_ratio += bad_ratio
+		n_gap += bad_gap
+		n_wire += bad_wire
+		ratios["%.4f" % ratio] = true
+		coefs["%.3f" % coef] = true
+		if old_gap > 0.0001:
+			oldgap_fams.append("%s(余%.3f)" % [key, old_gap])
+		if bad_measi == 0:
+			gmin = minf(gmin, gate)
+			gmax = maxf(gmax, gate)
+		print("[SMOKE-HITCIRCLE] FAM|id=%s|tex=%s|格径=%d|系数=%.3f|cfg=%.3f|self.scale=%.3f|sprite.scale=%.3f|净缩放=%.3f|局部r=%.1f|世界r=%.3f|期望r=%.3f|视觉高px=%.2f|直径/视觉高=%.4f|接触门=%.2f|隔空=%.4f|改前14.0余=%.3f|判=%s" % [
+			key, String(cfg.get("tex", key)), cell, coef, c, gs.x, float(sp.scale.x) if sp != null else -1.0, vis,
+			local_r, rworld, _HC_HIT_R_LOCAL * c, vpx, ratio, gate, gap, old_gap,
+			"绿" if (bad_measi == 0 and bad_r == 0 and bad_ratio == 0 and bad_gap == 0 and bad_wire == 0) else "红"])
+		s.free()   # 逐枚即释＝探针体活不过本调用栈＝零物理足迹・⛔ queue_free（要等一拍＝会进别的腿的采样窗）
+	var grp1 := get_tree().get_nodes_in_group("enemies").size()
+	root.free()
+	var rng1 := int(Game.rng.state)
+	var fx1 := int(Game.fx_rng.state)
+	var n_meas := ids.size() - n_unmeas
+	var rk := ""
+	for z in ratios.keys():
+		rk += ("," if rk != "" else "") + String(z)
+	var kk := ""
+	for z in coefs.keys():
+		kk += ("," if kk != "" else "") + String(z)
+	var bad5 := (0 if rng1 == rng0 else 1) + (0 if fx1 == fx0 else 1) + (0 if grp1 == grp0 else 1)
+	var og := "无" if oldgap_fams.is_empty() else ", ".join(oldgap_fams)
+	var gshow := "[%.2f,%.2f]" % [(0.0 if gmin > 1.0e17 else gmin), (0.0 if gmax < -1.0e17 else gmax)]
+	print("[SMOKE-HITCIRCLE] SUM|家=%d・比值档={%s}・系数档={%s}・门幅=%s・隔空枚=%d・世界r不符枚=%d・接线不符枚=%d・真测缺枚=%d・改前14.0正余量家=%d(%s)" % [
+		ids.size(), rk, kk, gshow, n_gap, n_r, n_wire, n_unmeas, oldgap_fams.size(), og])
+	print("[SMOKE-HITCIRCLE] FOOTPRINT|rng=%d→%d・fx=%d→%d・group(enemies)=%d→%d・探针=自有Node2D・逐枚free・⛔ 挂 entities／⛔ await／⛔ 吃 rng" % [
+		rng0, rng1, fx0, fx1, grp0, grp1])
+	_hc_arm("①世界受击半径==9.0×cfg（逐家现读形状）", n_r,
+		"不符家=%d／%d・尺＝形状局部 r × self 全局缩放（⛔ 拿 helper 顶现读＝helper 读的就是这枚）・⛔ 局部 r 被改数" % [n_r, ids.size()])
+	_hc_arm("②直径／视觉高全族==%.4f（Z2 维持 32 代比值）" % _HC_EXPECT_RATIO, n_ratio,
+		"不符家=%d・比值档={%s}（改前盘＝0.5625 与 0.2812 并存・64 代减半＝本票头号现读硬伤）・⛔ 新尺度表" % [n_ratio, rk])
+	_hc_arm("③门序隔空==0（接触门==世界 r＋玩家 r7.0）", n_gap,
+		"不符家=%d・门幅=%s（§H667 补条②＝幅度照记不设上限）・改前 14.0 口径下正余量家=%d（%s）＝本轮该归零的那张清单" % [
+			n_gap, gshow, oldgap_fams.size(), og])
+	_hc_arm("④接线分工 self==cfg ∧ sprite==系数 ∧ 净==cfg×系数（Z1甲）", n_wire,
+		"不符家=%d・系数档={%s}（＝`Assets.monster_display_scale(1.0, 格径)` 单一出处）・⛔ 在两处各乘同一个数" % [n_wire, kk])
+	_hc_arm("⑤构造零足迹与离场自证", bad5,
+		"rng=%d→%d・fx=%d→%d・group(enemies)=%d→%d（三对须各自全等）・探针未入 entities・逐枚 free" % [
+			rng0, rng1, fx0, fx1, grp0, grp1])
+	_hc_arm("⑥真测面（覆盖==Data.ENEMIES 全量 ∧ 格径／形状／sprite 可读）", n_unmeas + (1 if ids.is_empty() else 0),
+		"读不出家=%d・有效覆盖=%d／data.gd 现读 %d（⛔ 拿「0 红」当「覆盖=0」）・格径=0＝条带读不出＝显形于 FAM 行" % [
+			n_unmeas, n_meas, ids.size()])
+	var self_ok := Dev.check(_hc_checked == _HC_DECLARED, "hitcircle", "自校验失败: checked(%d) != declared(%d)" % [_hc_checked, _HC_DECLARED])
+	print("[SMOKE-HITCIRCLE] done checked=%d declared=%d failed=%d 自校验=%s・口径＝受击圆三闸（世界 r／比值／门序）＋接线分工＋零足迹＋真测面（SPR54 Z5 新立段）・⛔ 并入在册九段" % [
+		_hc_checked, _HC_DECLARED, _hc_failed, "绿" if self_ok else "红"])
