@@ -602,7 +602,9 @@ func _physics_process(delta: float) -> void:
 	if not _game_over:
 		_tick_room(delta)
 		_tick_floor_theme(delta)
+		_tick_break_hazard(delta)   # SPR51 C1・照票面：紧随 `_tick_floor_theme(delta)` 之后、`_game_over` 闸内（与 `_arena_event_tick` 闸外理由不同＝它带伤、不是收口行）
 	_arena_event_tick()  # SPR50 §H513 三拍推进（放在 _game_over 闸外＝玩家恰在发生／残留之间阵亡也不吞掉收口行・空件即返）
+	_tick_break_use_probe(delta)   # SPR51 C1・新腿探针（`SMOKE_BREAK_USE` 门内自驱・空件即返・⛔ 复用 SMOKE_ARENA）；闸外＝照 :606 `_arena_event_tick()` 三拍的理由不吞收口行
 	if _smoke:
 		# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
 		_smoke_campaign_controller(delta)
@@ -4356,11 +4358,13 @@ func _tick_floor_theme(delta: float) -> void:
 			_theme_t += delta
 			if _theme_t >= 3.0:
 				_theme_t = 0.0
+				_break_theme_frame = Engine.get_physics_frames()   # SPR51 C1 裁 E 戳（两臂都打・⛔ 打进 `_theme_damage_tick()` 体内）
 				_theme_damage_tick()
 		"magma":
 			_theme_t += delta
 			if _theme_t >= 0.5:
 				_theme_t = 0.0
+				_break_theme_frame = Engine.get_physics_frames()   # SPR51 C1 裁 E 戳（两臂都打・⛔ 打进 `_theme_damage_tick()` 体内）
 				_theme_damage_tick()
 
 
@@ -4386,6 +4390,49 @@ func _theme_damage_tick() -> void:
 		print("[SMOKE] %s tick hp=%d" % [_theme_rule, player.hp])
 	else:
 		player.take_damage(1, player.global_position + Vector2(0, -70))
+
+
+## SPR51 C1・裁 A 甲：只有**破坏产物**格带伤（运行期名单 `_break_haz`）・装饰 HAZARD（:5573 `Game.rng` 撒的那批）免疫＝SC6 守。
+## 周期＝裁 B 0.5：与 :4362 magma 臂**同形同钟**（`delta` 仿真秒）⇒ 真机 ts=1.0 下即 0.5s＝30 拍；
+## smoke 下 time_scale=2.0・:578-580 实测 delta=0.0333/拍⇒同周期＝15 拍。⛔ 改用 `Game.FIXED_DT`——:4348-4352 已裁那会「引入新偏差」。
+## 首跳宽限＝裁 C 8 拍（拍＝`Engine.get_physics_frames()`・⛔ 新计时体系・⛔ create_timer），基准＝名单转非空那一拍。
+## ⚠ 如实报：周期本身（smoke 15–16 拍／真机 30 拍）已长于宽限 8 拍⇒此闸两条钟下都**不触发**＝防御性闸；
+## 探针在 SC3 明细里印「名单起拍／窗首拍／首跳距名单起」三枚实测拍数自证它没被当成承重组件（⛔ 拿它凑「宽限生效」）。
+## 裁 D＝不吃灾祸乘数（⛔ 照 :4380 `scarce_ore` 形制去乘）；裁 E（主窗裁②「同周期内」）＝主题 DoT 在 30 拍窗口内结算过⇒本跳跳过。
+func _tick_break_hazard(delta: float) -> void:
+	if _break_haz.is_empty():
+		_break_t = 0.0
+		_break_t0 = -1
+		return
+	if not is_instance_valid(player):
+		return
+	if _break_t0 < 0:
+		_break_t0 = Engine.get_physics_frames()
+	_break_t += delta
+	if _break_t < 0.5:
+		return
+	if Engine.get_physics_frames() - _break_t0 < 8:
+		return
+	if not _player_on_break_hazard():
+		return
+	_break_t = 0.0
+	if Engine.get_physics_frames() - _break_theme_frame < 30:
+		return
+	# smoke 旁路照抄在册形状（`_theme_damage_tick()` 体内那枚・⛔ 按行号硬查＝会漂・见块头披露②）：默认无敌会吞掉 take_damage⇒不绕过＝恒不响
+	if _smoke and OS.get_environment("SMOKE_BREAK_USE") != "":
+		player.hp = maxi(player.hp - 1, 1)
+		player.hp_changed.emit(player.hp, player.max_hp)
+		print("[SMOKE] break-haz tick hp=%d 名单=%d" % [player.hp, _break_haz.size()])
+	else:
+		player.take_damage(1, player.global_position + Vector2(0, -70))
+
+
+## 玩家所在格是否落在破坏产物名单上。映射＝在册形制（:5264 `floori(world / TILE)`・两层皆 origin 无偏移 :5534-5541）
+## ⇒ 与 `_arena_ev` cells 同坐标系。⛔ 逐帧扫全格（本函数只算玩家自己那一格）。
+func _player_on_break_hazard() -> bool:
+	if _break_haz.is_empty() or not is_instance_valid(player):
+		return false
+	return _break_haz.has(Vector2i(floori(player.global_position.x / float(TILE)), floori(player.global_position.y / float(TILE))))
 
 
 ## 残响共鸣：每拾取 1 个升级/遗物 +1 层，满 5 层触发全屏爆发
@@ -5244,6 +5291,17 @@ const ARENA_BREAKS := {
 ## ⛔ 新计时体系（拍＝`Engine.get_physics_frames()`，与 :623 同一条在册物理拍时钟・⛔ create_timer）
 var _arena_ev: Dictionary = {}
 
+## SPR51 C1・裁 A 甲＋裁 G：破坏产物**运行期名单**（⛔ 新存档字段・⛔ 新计时体系・寿命与 `_arena_ev` 同＝`_build_arena` 重建即洗）。
+## 只收 `_arena_fire` 里 `to==HAZARD_COORD` 的产物格 ⇒ 装饰 HAZARD（:5573 `Game.rng` 撒的那批）天然免疫（SC6 守）；
+## VOID 产物⛔ 入册（它带的是「可走面积真变大」＝SC2 的账・不是伤）。⇒ 射程＝产物格・⛔ 凡 HAZARD 格带伤。
+var _break_haz: Array[Vector2i] = []
+## 裁 B 周期的**独立**累加器（⛔ 共用 `_theme_t`＝两族互相吞帧）；`_break_t0`＝名单转非空那一拍（裁 C 宽限基准・-1＝名单空）
+var _break_t := 0.0
+var _break_t0 := -1
+## 裁 E 互斥戳＝主题 DoT 结算那一拍。形制（主窗裁②）＝打在 `_tick_floor_theme` 的 toxic／magma **两臂**内、
+## ⛔ 打在 `_theme_damage_tick()` 体内——:2812／:2821／:2823 三处探针直调点会污染它（直调不是周期结算）。
+var _break_theme_frame := -99999
+
 
 ## 唯一入口＝PrismWarden._enter_phase 头部一处（三 Boss 同源・boss2/3 覆写体只 super 后改色 ⇒ 一处即覆盖九次迁移）
 func arena_event(codex_id: String, phase_k: int, focus_world: Vector2) -> void:
@@ -5301,6 +5359,8 @@ func _arena_fire() -> void:
 	var to: Vector2i = _arena_ev["to"]
 	for c in _arena_ev["cells"]:
 		layer.set_cell(c, 0, to)
+		if to == HAZARD_COORD:
+			_break_haz.append(c)   # SPR51 C1 裁 A 甲：只有破坏产物入册・装饰 HAZARD（:5573）⛔ 入（SC6）
 	_arena_ev["step"] = 1
 	_arena_ev["t1"] = Engine.get_physics_frames()
 	if _arena_probe_on():
@@ -5492,11 +5552,599 @@ func _arena_probe_on() -> bool:
 	return OS.get_environment("SMOKE_ARENA") != ""  # §H525②・⛔ 复用 SMOKE_BOSS（那枚还驱动 :381 火力×5 提速＝与拍数判据一字两用）
 
 
+## ---------------- SPR51 C1・[SMOKE-BREAK-USE] 探针（SC1–SC7・实施单 §一／票面 §五・七裁见实施单 §二） ----------------
+## 开关＝`SMOKE_BREAK_USE`（⛔ 复用 SMOKE_ARENA・禁项照票面 §五:66「那枚只驱动留痕打印・一字两用会污染旧腿判据」：
+##   本探针的闸**只**读 `SMOKE_BREAK_USE`（见 `_break_use_on()`）・故旧腿给 `SMOKE_ARENA=1` 而无 `SMOKE_BREAK_USE` 时本族恒静默＝零污染）。
+## 本腿须另给两枚**在册既有**开关，否则量到的是假数（分账如实・⛔ 一概而论）：
+##   `SMOKE_ARENA=1`——:5551 `_arena_probe_on()` 不成立则 `_arena_ev["before"]` 恒空⇒**SC2** 的「改前真墙复算」恒 0⇒两条 wall 件全报未受核
+##     ⇒`_bu_nmeas==0`⇒SC2 必红；且 [SMOKE-BREAK] 四拍留痕行不印⇒票面 §五「四拍字段一字不增不减」在本腿无可读对象。
+##     ⚠ **SC1 不依赖它**：SC1 比的是 `_bu_dsafe`（地板层独立点数）vs `_bu_grab_n`＝`_arena_ev["cells"].size()`，
+##     而 `cells` 与 `_arena_probe_on()` 无关（:5328-5333 只有 `before` 那一键受闸）⇒SC1 在两条 ENV 下都可测。
+##   `SMOKE_MAGMA_PROBE=1`——:4387 主题旁路不成立则 magma 主题伤被无敌吞掉⇒SC7 量到的会是 0 而不是叠伤。两枚都是在册既有件・⛔ 本票新造。
+## ⚠ 行号纪律（指针会烂・不当事实用）：改前 LF=11261・改后 LF=11909（**+648 行**・含 SC7 非空跑闸 6 行＋SC2 裁F 实测更正 3 行）⇒ 本块内 `:NNNN` 除 :209／:578-580 两处
+##   （在一切改点之前・前后逐字节同・现读坐实）外，**其余皆＝改前面 `8d528c5a` 的现读锚**，且下游漂移**非齐量**
+##   （E6 在 :602-607 加 2 行⇒:3888-3890 那组 restore 形制＝改前 :3886-3888・+2；E1–E5 与探针块再加⇒下界锚漂 +612〜+648）。
+##   ⇒ 主窗复核请**按符号名定位**（每条锚都点名了函数／常量／键名），⛔ 按行号硬查；本块自身引用一律写符号名。
+## 🔴 非正典组面（主窗裁①・如实披露・⛔ 当正典事实报）：
+##   ① SC7 的「magma × 破坏产物」真局**跑不到**：`Data.theme_for_floor`（data.gd:751-756）key＝4+((n-4)%8)，
+##      magma＝key 8⇒n≡4 (mod 8)⇒n∈{8,16,24,32}；而三个 Boss 房谓词都蕴含 (n-4)%8==7⇒Boss 层恒 key 11「藤蔓阻挡」(vines)。
+##      ⇒ 本腿用 `_smoke_controller_jump(8,"boss")`（dungeon.gd:63 无条件把最远房设为 Boss 房）＋直调 `arena_event(...)` 组出来。
+##      ⇒ 「裁 E 的互斥分支在真局跑不到」记为**设计事实**（⛔ 本窗自裁成设计缺陷）。
+##   ② SC1／SC2 在一个 Boss 房里直调六件（含不属于该房 Boss 的件）：`arena_event` 的闸（:5250-5262）只查 kind=="boss"・⛔ 校验 Boss 身份。
+## 🔴 抬血（主窗裁③）：slug.gd:54-55 `hp:=3.0`／`max_hp:=3.0`＋旁路 `maxi(hp-1,1)`⇒可观测掉血封顶 2⇒[4,7] 带量不出来。
+##   故窗内抬 `max_hp`／`hp`＝20，收口按 :3886-3888 形制原样 restore；SC 行印抬后差值・restore 另印一行自证。
+## 🔴 站桩窗口径（如实披露・⛔ 藏在脚注里）：票面「3.0s＝180 拍」是 **ts=1.0 的算术**。smoke 下 time_scale=2.0（:209）、
+##   :578-580 实测每拍 delta=0.033333 仿真秒⇒3.0 仿真秒＝90 拍（180 拍＝6.0 仿真秒）。本腿按**仿真秒**站桩
+##   ＝与周期 0.5 仿真秒同一条钟⇒票面「3.0s → 6 跳」的算术在两条钟下都成立；拍数同时印出（smoke 实测 90・正典口径 180）。
+const _BREAK_USE_DECLARED := 7
+const _BU_STAND_SIM := 3.0
+const _BU_CONT_TICKS := 60
+const _BU_RAISED := 20.0
+const _BU_LO := 4
+const _BU_HI := 7
+const _BU_FLOOR_IDS := ["pyrothalassian|1", "pyrothalassian|2", "third_boss|2", "prism_warden|2"]
+const _BU_WALL_IDS := ["prism_warden|1", "third_boss|1"]
+const _BU_HAZ_ID := "pyrothalassian|1"
+
+var _break_use_checked := 0
+var _break_use_failed := 0
+var _break_use_done := false
+var _break_use_gate := -1   # -1＝未读・0＝关・1＝开（⛔ 每物理拍读一次 env）
+var _break_use_state := 0
+var _bu_sf := 0
+var _bu_qi := 0
+var _bu_inflight := false
+var _bu_id := ""
+var _bu_layer := ""
+var _bu_grab_n := 0
+var _bu_before: Array = []
+var _bu_safe0 := 0
+var _bu_safe1 := 0
+var _bu_wall0 := 0
+var _bu_wall1 := 0
+var _bu_dsafe := 0
+var _bu_dwall := 0
+var _bu_opened := 0
+var _bu_nmeas := 0
+var _bu_nunreach := 0
+var _bu_cell := Vector2i(-9, -9)
+var _bu_off := Vector2i(-9, -9)
+var _bu_decor := Vector2i(-9, -9)
+var _bu_pin := Vector2i(-9, -9)
+var _bu_stand_t := 0.0
+var _bu_stand_frames := 0
+var _bu_hp_start := 0.0
+var _bu_cont_frames := 0
+var _bu_hp_cont0 := 0.0
+var _bu_sc1 := ""
+var _bu_sc2 := ""
+var _bu_sc5a := ""
+var _bu_mapok := true
+var _bu_sv_hp := 0.0
+var _bu_sv_mh := 0.0
+var _bu_sv_sh := 0
+var _bu_sv_auto := true
+var _bu_delta := 0.0
+var _bu_sc5a_ok := false
+var _bu_win_f0 := -1
+
+
+func _break_use_on() -> bool:
+	return OS.get_environment("SMOKE_BREAK_USE") != ""
+
+
+## 断言器＝照 :3603 `_scl_assert` 形制（checked 递增＋Dev.check＋`#%02d … ok=%s` 行）；⛔ 自改判据凑绿
+func _break_use_assert(ok: bool, nn: String, what: String, measured, expect) -> void:
+	_break_use_checked += 1
+	if not ok:
+		_break_use_failed += 1
+	Dev.check(ok, "break_use", "%s %s | measured=%s expect=%s" % [nn, what, str(measured), str(expect)])
+	print("[SMOKE-BREAK-USE] #%02d %s %s measured=%s expect=%s ok=%s" % [
+		_break_use_checked, nn, what, str(measured), str(expect), str(ok)])
+
+
+func _tick_break_use_probe(delta: float) -> void:
+	if _break_use_done or not _smoke:
+		return
+	if _break_use_gate < 0:
+		_break_use_gate = 1 if _break_use_on() else 0
+	if _break_use_gate == 0:
+		return
+	if not is_instance_valid(player) or dungeon == null or _floor_layer == null or _wall_layer == null:
+		return
+	# SPR51 T022 修②（首跑 legA a1 的 `^[ERR]=1` 处・**不拆别人的门・只推迟自己**）：
+	# SC0 会 `_bu_freeze()`（`autopilot=false`＋`player.set_physics_process(false)`）⇒`_tick_footsteps()` 不再跑
+	# ⇒在册 S43-AUDIO 门（:512 要 `walk_ticks>=15`・取样拍 `>=500`）前提不成立⇒印 `[ERR] s43audio`＝预期外红。
+	# 实测基准腿（`SPR51OG__fullr1.log` :608）frame=500 时 `walk_ticks=51 moving_ticks=393`⇒速率约 0.1／拍，
+	# 故「冻结推迟到 SC3」并不够（拍 60 前只有约 6 枚）⇒ 本探针整体推迟到物理拍 >=600 才动手，
+	# 拍 1–600 玩家照常由 autopilot 走动⇒S43-AUDIO 在拍 500 取样时读到的仍是它自己的真读数。
+	# ⛔ 改 S43-AUDIO 的门／⛔ 改 `player.gd`／⛔ 抬 walk_ticks／⛔ 改判据凑绿。600＝500＋100 拍裕度。
+	if Engine.get_physics_frames() < 600:
+		return
+	_bu_delta = delta
+	_bu_sf += 1
+	match _break_use_state:
+		0:
+			_bu_s0()
+		1:
+			_bu_s1()
+		2:
+			_bu_s2()
+		3:
+			_bu_s3()
+		4:
+			_bu_s4()
+		5:
+			_bu_s5()
+		6:
+			_bu_s6()
+		7:
+			_bu_s7()
+		8:
+			_bu_s8()
+		9:
+			_bu_s9()
+		10:
+			_bu_s10()
+		11:
+			_bu_s11()
+		12:
+			_bu_s12()
+		13:
+			_bu_s13()
+		14:
+			_bu_s14()
+		_:
+			_break_use_done = true
+
+
+func _bu_enter(n: int) -> void:
+	_break_use_state = n
+	_bu_sf = 0
+	# SPR51 T022 修①（首跑 legA a1 撞死处）：`_bu_qi` 是**每态私有**的 staging 索引・⛔ 跨态沿用。
+	# 首跑实测：SC1 走完 `_bu_qi=4`⇒进态2 后 `_bu_stage(_BU_WALL_IDS)` 首行 `_bu_qi >= ids.size()`(4>=2) 恒真⇒恒返 0
+	# ⇒态2 永停⇒无 SC2–SC7・无 restore・无 done 行（log `SPR51BU__legA_a1.log` :89 之后全族静默）。
+	# 修法＝换态即归零（⛔ 改 `_bu_stage` 的返回契约・⛔ 改任何断言）。
+	_bu_qi = 0
+
+
+## 站桩窗推进（仿真秒口径）：每拍重钉玩家位置＝⛔ 让物理推挤把「站桩」变成「走位」。满窗即 true
+func _bu_stand() -> bool:
+	_bu_stand_t += _bu_delta
+	_bu_stand_frames += 1
+	if is_instance_valid(player) and _bu_pin != Vector2i(-9, -9):
+		player.global_position = Vector2((float(_bu_pin.x) + 0.5) * float(TILE), (float(_bu_pin.y) + 0.5) * float(TILE))
+	return _bu_stand_t >= _BU_STAND_SIM
+
+
+func _bu_begin_stand(c: Vector2i) -> void:
+	_bu_pin = c
+	player.global_position = Vector2((float(c.x) + 0.5) * float(TILE), (float(c.y) + 0.5) * float(TILE))
+	player.velocity = Vector2.ZERO
+	_bu_stand_t = 0.0
+	_bu_stand_frames = 0
+	_bu_win_f0 = Engine.get_physics_frames()
+	_bu_hp_start = player.hp
+
+
+func _bu_freeze() -> void:
+	if not is_instance_valid(player):
+		return
+	_bu_sv_auto = player.autopilot
+	_bu_sv_hp = player.hp
+	_bu_sv_mh = player.max_hp
+	_bu_sv_sh = player.shield_charges
+	player.autopilot = false
+	player.set_physics_process(false)
+
+
+func _bu_thaw() -> void:
+	if not is_instance_valid(player):
+		return
+	player.autopilot = _bu_sv_auto
+	player.set_physics_process(true)
+
+
+## 安全格数（主窗照准的操作化定义）：地板层有格・atlas∈TILE_FLOORS∪{HAZARD_COORD, CABLE_COORD}・∉`_break_haz`。
+## VOID／WALL／TRIM 无地板或只是预告记号⇒不算；装饰 HAZARD 在名单外⇒算安全（SC6 的那一面）。
+func _bu_safe_count() -> int:
+	var n := 0
+	for y in ARENA_H:
+		for x in ARENA_W:
+			var c := Vector2i(x, y)
+			if _floor_layer.get_cell_source_id(c) < 0:
+				continue
+			var a := _floor_layer.get_cell_atlas_coords(c)
+			if not ((Assets.TILE_FLOORS as Array).has(a) or a == HAZARD_COORD or a == CABLE_COORD):
+				continue
+			if _break_haz.has(c):
+				continue
+			n += 1
+	return n
+
+
+func _bu_wall_count() -> int:
+	var n := 0
+	for y in ARENA_H:
+		for x in ARENA_W:
+			var c := Vector2i(x, y)
+			if _wall_layer.get_cell_source_id(c) < 0:
+				continue
+			if _wall_layer.get_cell_atlas_coords(c) == WALL_COORD:
+				n += 1
+	return n
+
+
+func _bu_find_decor() -> Vector2i:
+	for y in ARENA_H:
+		for x in ARENA_W:
+			var c := Vector2i(x, y)
+			if _floor_layer.get_cell_source_id(c) < 0:
+				continue
+			if _floor_layer.get_cell_atlas_coords(c) == HAZARD_COORD and not _break_haz.has(c):
+				return c
+	return Vector2i(-9, -9)
+
+
+func _bu_find_adjacent(p: Vector2i) -> Vector2i:
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var c: Vector2i = p + d
+		if _floor_layer.get_cell_source_id(c) < 0:
+			continue
+		var a := _floor_layer.get_cell_atlas_coords(c)
+		if not ((Assets.TILE_FLOORS as Array).has(a) or a == CABLE_COORD):
+			continue
+		if not _break_haz.has(c):
+			return c
+	return Vector2i(-9, -9)
+
+
+## 双算法互证（主窗那句「可在探针里同位双算法互证」）：在册 :5264 的 `floori(world/TILE)` vs 层自己的 `local_to_map(to_local(...))`
+func _bu_cell_two_ways() -> Array:
+	var wp := player.global_position
+	var a := Vector2i(floori(wp.x / float(TILE)), floori(wp.y / float(TILE)))
+	var lp := _floor_layer.to_local(wp)
+	var b := _floor_layer.local_to_map(Vector2i(floori(lp.x), floori(lp.y)))
+	return [a, b]
+
+
+## 件队列推进：发一件→等三拍走完→返回 1 让调用方做「残留后回读」。
+## 返回 0＝本拍无事・1＝可回读・2＝闸拒或落空（`_arena_ev` 仍空⇒没件在走）。
+## 焦点＝`_arena_center()`（与真挂点 boss.gd:661 递交的 Boss `global_position` 同族・且确定⇒同 seed 同格集）。
+func _bu_stage(ids: Array) -> int:
+	if _bu_qi >= ids.size():
+		return 0
+	if _bu_inflight:
+		return 0 if not _arena_ev.is_empty() else 1
+	var id := String(ids[_bu_qi])
+	var parts := id.split("|")
+	_bu_safe0 = _bu_safe_count()
+	_bu_wall0 = _bu_wall_count()
+	arena_event(String(parts[0]), int(parts[1]), _arena_center())
+	_bu_id = id
+	if _arena_ev.is_empty():
+		_bu_layer = "-"
+		_bu_grab_n = 0
+		_bu_before = []
+		return 2
+	_bu_layer = String(_arena_ev["layer"])
+	_bu_grab_n = (_arena_ev["cells"] as Array).size()
+	_bu_before = _arena_ev["before"] as Array
+	_bu_inflight = true
+	return 0
+
+
+## 残留后回读：Δ安全格数（SC1・地板层独立点数）／Δ可走格数（SC2・墙层独立点数）＋该件「改前真墙」复算。
+## 「改前真墙」＝:5387-5388 生产侧 `可走变化=` 的同源复算（`before` 快照里 atlas==WALL 的枚数）。
+func _bu_readback() -> void:
+	_bu_safe1 = _bu_safe_count()
+	_bu_wall1 = _bu_wall_count()
+	_bu_dsafe = _bu_safe0 - _bu_safe1
+	_bu_dwall = _bu_wall0 - _bu_wall1
+	_bu_opened = 0
+	for i in _bu_before.size():
+		if _arena_state_at(_bu_before, i) == WALL_COORD:
+			_bu_opened += 1
+
+
+# ---- 态 0：入口（进 Boss 房＋双算法互证＋冻结玩家＋抬血）----
+## ⚠ 进 Boss 房走 `_smoke_room_coord("boss")`＋`_enter_room`（轻路：⛔ 重生成地牢・⛔ 改层号・⛔ 清灾祸）。
+## 1–3 层 `Data.theme_for_floor` 返回空⇒`_theme_rule==""`⇒主题 DoT 不结算⇒SC3–SC6 量到的是**纯破坏伤**、
+## 且 `_break_theme_frame` 恒 -99999⇒裁 E 不会在这些 SC 上误suppress。
+func _bu_s0() -> void:
+	if _bu_sf > 1:
+		return
+	var tw := _bu_cell_two_ways()
+	_bu_mapok = (tw[0] == tw[1])
+	print("[SMOKE-BREAK-USE] 入口 物理拍=%d floor=%d 主题='%s' 名单=%d 双算法互证 floori=%s local_to_map=%s 等=%s・冻结前 walk_ticks=%d moving_ticks=%d（修②自证＝walk_ticks 须 >=15 才不拆 S43-AUDIO 门）" % [
+		Engine.get_physics_frames(), Game.floor_num, _theme_rule, _break_haz.size(), str(tw[0]), str(tw[1]), str(_bu_mapok),
+		player._step_walk_ticks, player._step_moving_ticks])
+	if OS.get_environment("SMOKE_MAGMA_PROBE") == "" or OS.get_environment("SMOKE_ARENA") == "":
+		print("[SMOKE-BREAK-USE] ⚠ 入口即报：SMOKE_ARENA／SMOKE_MAGMA_PROBE 未给⇒SC2 无「改前真墙」基准（before 快照恒空⇒两件全未受核⇒必红）・四拍留痕行不印・SC7 量到 0（如实报・⛔ 自改断言）")
+	var bc := _smoke_room_coord("boss")
+	if bc == Vector2i(999, 999):
+		print("[SMOKE-BREAK-USE] 🔴 本层无 Boss 房⇒六件全不可触（裁 F：报未受核・⛔ 当绿）")
+		_break_use_assert(false, "SC1", "四条 floor 件 降安全格数==发生拍格数", "无 Boss 房⇒件全不可触", "逐件 Δ==格数")
+		_break_use_assert(false, "SC2", "两条 wall 件 Δ可走格数==可走变化", "无 Boss 房⇒件全不可触", "逐件 Δ==可走变化")
+		_bu_enter(14)
+		return
+	_enter_room(bc, Vector2i.ZERO)
+	print("[SMOKE-BREAK-USE] 入口 已进 Boss 房 coord=%s・层=%s・名单=%d" % [str(bc), _bu_layer_of_room(), _break_haz.size()])
+	_bu_freeze()
+	player.max_hp = _BU_RAISED
+	player.hp = _BU_RAISED
+	_bu_enter(1)
+
+
+func _bu_layer_of_room() -> String:
+	var info: Dictionary = dungeon.rooms[dungeon.current]
+	return String(info.get("kind", ""))
+
+
+# ---- 态 1：SC1 四条 floor 件・降安全格数 == 发生拍 格数= ----
+func _bu_s1() -> void:
+	var st := _bu_stage(_BU_FLOOR_IDS)
+	if st == 0:
+		return
+	if st == 2:
+		print("[SMOKE-BREAK-USE] SC1 明细 件=%s 闸拒或落空（⛔ 静默当无事・如实报）" % _bu_id)
+		_bu_sc1 += "%s 闸拒/落空 🔴 " % _bu_id
+		_bu_qi += 1
+	else:
+		_bu_readback()
+		print("[SMOKE-BREAK-USE] SC1 明细 件=%s 层=%s 降安全格数=%d・发生拍格数=%d・等=%s・前态安全=%d・后态安全=%d・名单=%d" % [
+			_bu_id, _bu_layer, _bu_dsafe, _bu_grab_n, str(_bu_dsafe == _bu_grab_n and _bu_grab_n > 0),
+			_bu_safe0, _bu_safe1, _break_haz.size()])
+		if _bu_dsafe == _bu_grab_n and _bu_grab_n > 0:
+			_bu_sc1 += "%s Δ%d==格数%d " % [_bu_id, _bu_dsafe, _bu_grab_n]
+		else:
+			_bu_sc1 += "%s Δ%d!=格数%d 🔴 " % [_bu_id, _bu_dsafe, _bu_grab_n]
+		_bu_qi += 1
+		_bu_inflight = false
+	if _bu_qi >= _BU_FLOOR_IDS.size():
+		_break_use_assert(_bu_sc1.count("🔴") == 0, "SC1", "四条 floor 件 降安全格数==发生拍格数（地板层独立点数）",
+			"%s・件数=%d" % [_bu_sc1.strip_edges(), _BU_FLOOR_IDS.size()], "逐件 Δ==格数・且格数>0")
+		_bu_enter(2)
+
+
+# ---- 态 2：SC2 两条 wall 件・Δ可走格数 == 残留拍 可走变化=・且方向为正 ----
+## 裁 F：`pierce` 的格集可能整落门口豁口（`_arena_center()` 焦点⇒最近边＝南边 x∈[21,23]＝南门豁口区・`dungeon.gd:63` 的 Boss 房
+## 若有南邻则 `_arena_break_cells()` 的豁口分支恰好跳过那三格）⇒ 该件在本房**无墙可开**＝不可触⇒报未受核・⛔ 当红也⛔ 当绿。
+## ⚠ 实测更正（legA a2・`logs/SPR51BU__legA_a2.log`）：本房（coord=(2,1)・层=boss）**两件皆可触**＝`prism_warden|1` Δ3==真墙3・
+## `third_boss|1` Δ3==真墙3・可触件=2・未受核件=0⇒上面那条推演在本房**没发生**（豁口为何没切到那三格・本窗未坐实⇒只报实测面・
+## ⛔ 当已解释报）。未受核分支仍在册（⛔ 删＝拿掉裁 F 的出口）・只是本腿没走到。
+## `corner`（third_boss|1）三格恒在角上・永不落豁口区⇒「至少 1 件可触」有底。
+func _bu_s2() -> void:
+	var st := _bu_stage(_BU_WALL_IDS)
+	if st == 0:
+		return
+	if st == 2:
+		print("[SMOKE-BREAK-USE] SC2 明细 件=%s 闸拒或落空（⛔ 静默当无事・如实报）" % _bu_id)
+		_bu_sc2 += "%s 闸拒/落空 🔴 " % _bu_id
+		_bu_qi += 1
+	else:
+		_bu_readback()
+		if _bu_opened == 0:
+			_bu_nunreach += 1
+			print("[SMOKE-BREAK-USE] SC2 明细 件=%s Δ可走=%d・%d 格里改前真墙 0 枚⇒本房不可触＝未受核（裁 F）" % [
+				_bu_id, _bu_dwall, _bu_grab_n])
+			_bu_sc2 += "%s 未受核(真墙0/格%d) " % [_bu_id, _bu_grab_n]
+		else:
+			_bu_nmeas += 1
+			var ok := (_bu_dwall == _bu_opened) and (_bu_dwall > 0)
+			print("[SMOKE-BREAK-USE] SC2 明细 件=%s Δ可走格数=%d・改前真墙复算=%d・等=%s・前态墙=%d・后态墙=%d" % [
+				_bu_id, _bu_dwall, _bu_opened, str(ok), _bu_wall0, _bu_wall1])
+			if ok:
+				_bu_sc2 += "%s Δ%d==真墙%d " % [_bu_id, _bu_dwall, _bu_opened]
+			else:
+				_bu_sc2 += "%s Δ%d!=真墙%d 🔴 " % [_bu_id, _bu_dwall, _bu_opened]
+		_bu_qi += 1
+		_bu_inflight = false
+	if _bu_qi >= _BU_WALL_IDS.size():
+		_break_use_assert(_bu_sc2.count("🔴") == 0 and _bu_nmeas > 0, "SC2",
+			"两条 wall 件 Δ可走格数==残留拍可走变化・方向为正（不可触件按裁 F 报未受核）",
+			"%s・可触件=%d・未受核件=%d" % [_bu_sc2.strip_edges(), _bu_nmeas, _bu_nunreach],
+			"逐件 Δ==可走变化 且 Δ>0・至少 1 件可触")
+		_bu_enter(3)
+
+
+# ---- 态 3：SC3 起（站产物格＋抬血已就位＋开 3.0 仿真秒窗）----
+func _bu_s3() -> void:
+	if _bu_sf > 1:
+		return
+	if _break_haz.is_empty():
+		print("[SMOKE-BREAK-USE] SC3 🔴 名单空⇒无处可站（前序件未产出 HAZARD）")
+		_break_use_assert(false, "SC3", "站产物格 3.0仿真秒 掉血∈[4,7]", "名单=0", "名单>0・掉血∈[4,7]")
+		_bu_enter(12)
+		return
+	_bu_cell = _break_haz[_break_haz.size() - 1]
+	player.hp = _BU_RAISED
+	_bu_begin_stand(_bu_cell)
+	_bu_enter(4)
+
+
+# ---- 态 4：SC3 窗满 ⇒ 断言（掉血∈[4,7]・主窗裁定带）＋起 SC5a 续站 ----
+func _bu_s4() -> void:
+	if not _bu_stand():
+		return
+	var drop := int(round(_bu_hp_start - player.hp))
+	var ok := drop >= _BU_LO and drop <= _BU_HI
+	print("[SMOKE-BREAK-USE] SC3 明细 站产物格=%s・窗=%.3f仿真秒=%d拍・掉血=%d・带=[%d,%d]・名单=%d・抬血=%.0f・裁C 名单起拍=%d・窗首拍=%d・首跳距名单起=%d拍（宽限 8 拍⇒两条钟下都不触发＝防御性闸）" % [
+		str(_bu_cell), _bu_stand_t, _bu_stand_frames, drop, _BU_LO, _BU_HI, _break_haz.size(), _BU_RAISED,
+		_break_t0, _bu_win_f0, _bu_win_f0 - _break_t0])
+	_break_use_assert(ok, "SC3", "站产物格 3.0仿真秒 掉血∈[4,7]（旁路每跳 1・抬血 20）",
+		"掉血=%d・拍=%d・仿真秒=%.3f・名单=%d・主题='%s'" % [drop, _bu_stand_frames, _bu_stand_t, _break_haz.size(), _theme_rule],
+		"掉血∈[4,7]")
+	_bu_cont_frames = 0
+	_bu_hp_cont0 = player.hp
+	_bu_enter(5)
+
+
+# ---- 态 5：SC5a 续站 60 拍（残留拍之后 `_arena_ev` 已空 :5394・名单仍在⇒须继续掉血）----
+func _bu_s5() -> void:
+	_bu_cont_frames += 1
+	if is_instance_valid(player):
+		player.global_position = Vector2((float(_bu_pin.x) + 0.5) * float(TILE), (float(_bu_pin.y) + 0.5) * float(TILE))
+	if _bu_cont_frames < _BU_CONT_TICKS:
+		return
+	var drop := int(round(_bu_hp_cont0 - player.hp))
+	_bu_sc5a_ok = (_arena_ev.is_empty()) and (drop >= 1)
+	_bu_sc5a = "残留后已空=%s・续站%d拍掉血=%d・名单=%d" % [str(_arena_ev.is_empty()), _BU_CONT_TICKS, drop, _break_haz.size()]
+	print("[SMOKE-BREAK-USE] SC5a 明细 %s・玩家仍在产物格=%s" % [_bu_sc5a, str(_break_haz.has(_bu_cell))])
+	_bu_enter(6)
+
+
+# ---- 态 6：SC4 起（移到同层相邻**非产物**格＝空心闸）----
+func _bu_s6() -> void:
+	if _bu_sf > 1:
+		return
+	_bu_off = _bu_find_adjacent(_bu_cell)
+	if _bu_off == Vector2i(-9, -9):
+		print("[SMOKE-BREAK-USE] SC4 🔴 产物格 %s 无安全相邻格" % str(_bu_cell))
+		_break_use_assert(false, "SC4", "站同层相邻非产物格 3.0仿真秒 掉血须 0", "相邻格=无", "掉血=0")
+		_bu_enter(8)
+		return
+	player.hp = _BU_RAISED
+	_bu_begin_stand(_bu_off)
+	_bu_enter(7)
+
+
+# ---- 态 7：SC4 窗满 ⇒ 断言 ----
+func _bu_s7() -> void:
+	if not _bu_stand():
+		return
+	var drop := int(round(_bu_hp_start - player.hp))
+	print("[SMOKE-BREAK-USE] SC4 明细 站非产物格=%s・掉血=%d・拍=%d・名单=%d・该格在名单=%s" % [
+		str(_bu_off), drop, _bu_stand_frames, _break_haz.size(), str(_break_haz.has(_bu_off))])
+	_break_use_assert(drop == 0, "SC4", "站同层相邻非产物格 3.0仿真秒 掉血须 0（空心闸）",
+		"掉血=%d・拍=%d・名单=%d" % [drop, _bu_stand_frames, _break_haz.size()], "掉血=0")
+	_bu_enter(8)
+
+
+# ---- 态 8：SC6 起（移到装饰 HAZARD 格＝名单外的 HAZARD・甲案的真判别）----
+func _bu_s8() -> void:
+	if _bu_sf > 1:
+		return
+	_bu_decor = _bu_find_decor()
+	if _bu_decor == Vector2i(-9, -9):
+		print("[SMOKE-BREAK-USE] SC6 🔴 房内无「名单外装饰 HAZARD」格")
+		_break_use_assert(false, "SC6", "站装饰 HAZARD 格（名单外）掉血须 0", "装饰格=无", "掉血=0")
+		_bu_enter(10)
+		return
+	player.hp = _BU_RAISED
+	_bu_begin_stand(_bu_decor)
+	_bu_enter(9)
+
+
+# ---- 态 9：SC6 窗满 ⇒ 断言（须名单非空⇒证「免疫来自名单判别」而非「房内根本没产物」）----
+func _bu_s9() -> void:
+	if not _bu_stand():
+		return
+	var drop := int(round(_bu_hp_start - player.hp))
+	print("[SMOKE-BREAK-USE] SC6 明细 装饰格=%s・掉血=%d・拍=%d・名单=%d・该格在名单=%s" % [
+		str(_bu_decor), drop, _bu_stand_frames, _break_haz.size(), str(_break_haz.has(_bu_decor))])
+	_break_use_assert(drop == 0 and _break_haz.size() > 0, "SC6", "站装饰 HAZARD 格（名单外）掉血须 0＝裁 A 甲案",
+		"掉血=%d・拍=%d・名单=%d（须>0⇒非空跑）" % [drop, _bu_stand_frames, _break_haz.size()], "掉血=0 且 名单>0")
+	_bu_enter(10)
+
+
+# ---- 态 10：SC5b 起（重建房⇒:5872 名单清空⇒站原产物格须归零）----
+func _bu_s10() -> void:
+	if _bu_sf > 1:
+		return
+	var before_n := _break_haz.size()
+	_build_arena(dungeon.current)
+	print("[SMOKE-BREAK-USE] SC5b 明细 重建房 coord=%s・名单 %d→%d（清空点 :5872）・玩家回站原产物格=%s（该格现已是重建后的地板）" % [
+		str(dungeon.current), before_n, _break_haz.size(), str(_bu_cell)])
+	player.hp = _BU_RAISED
+	_bu_begin_stand(_bu_cell)
+	_bu_enter(11)
+
+
+# ---- 态 11：SC5b 窗满 ⇒ 断言 SC5（5a 续站继续掉血 ＋ 5b 重建后归零・合一条）----
+func _bu_s11() -> void:
+	if not _bu_stand():
+		return
+	var drop := int(round(_bu_hp_start - player.hp))
+	var ok := _bu_sc5a_ok and drop == 0
+	print("[SMOKE-BREAK-USE] SC5 明细 5a %s・5b 重建后掉血=%d・拍=%d" % [_bu_sc5a, drop, _bu_stand_frames])
+	_break_use_assert(ok, "SC5", "残留后名单仍在⇒续站继续掉血・换房重建后⇒掉血归零",
+		"%s・重建后掉血=%d" % [_bu_sc5a, drop], "5a 掉血≥1 且 `_arena_ev` 已空・5b 掉血=0")
+	_bu_enter(12)
+
+
+# ---- 态 12：SC7（跳 floor 8⇒magma・直调 HAZARD 件・等残留・站产物格开 3.0 仿真秒窗）----
+## 🔴 非正典组面（主窗裁①）：见块头披露①。「裁 E 互斥分支真局跑不到」＝设计事实・⛔ 当正典事实报。
+func _bu_s12() -> void:
+	if _bu_sf == 1:
+		_smoke_controller_jump(8, "boss")
+		print("[SMOKE-BREAK-USE] SC7 入口 已跳 floor=8・主题='%s'・Boss房=%s・名单=%d（重建即洗）・🔴 非正典组面：magma×产物真局跑不到（主题代数见块头）" % [
+			_theme_rule, _bu_layer_of_room(), _break_haz.size()])
+		var hp_parts := _BU_HAZ_ID.split("|")
+		arena_event(String(hp_parts[0]), int(hp_parts[1]), _arena_center())
+		if _arena_ev.is_empty():
+			print("[SMOKE-BREAK-USE] SC7 🔴 件被闸拒或落空⇒未受核")
+			_break_use_assert(false, "SC7", "magma×产物 3.0仿真秒 掉血∈[4,7]（裁 E 互斥带）", "件未起", "掉血∈[4,7]")
+			_bu_enter(14)
+		return
+	if not _arena_ev.is_empty():
+		return
+	if _break_haz.is_empty():
+		print("[SMOKE-BREAK-USE] SC7 🔴 残留已落但名单空⇒未受核")
+		_break_use_assert(false, "SC7", "magma×产物 3.0仿真秒 掉血∈[4,7]（裁 E 互斥带）", "名单=0", "掉血∈[4,7]")
+		_bu_enter(14)
+		return
+	_bu_cell = _break_haz[_break_haz.size() - 1]
+	player.hp = _BU_RAISED
+	_bu_begin_stand(_bu_cell)
+	_bu_enter(13)
+
+
+# ---- 态 13：SC7 窗满 ⇒ 断言（互斥带 [4,7]：主题每 0.5 仿真秒结算⇒破坏跳全被裁 E 吞⇒总量＝主题那一份）----
+func _bu_s13() -> void:
+	if not _bu_stand():
+		return
+	var drop := int(round(_bu_hp_start - player.hp))
+	# 非空跑闸（票面 §七.5「⛔ 把探针写成恒不响的铃」）：magma 窗内一次不结算⇒drop 只能 0⇒红；
+	# 但若 magma 不响而破坏跳响，drop≈6 会**假绿**落进 [4,7]⇒「互斥」结论变空⇒本条补上。
+	# 手法＝用在册现成戳 `_break_theme_frame`（`_tick_floor_theme` 两臂在结算前打它）证「窗内≥1 次主题结算」；
+	# ⛔ 新计时体系／⛔ 新存档字段／⛔ 新数值通道（照主窗裁②）。基准 `_bu_win_f0` 由 `_bu_begin_stand` 每窗刷新。
+	var theme_settled := _break_theme_frame > _bu_win_f0
+	var ok := drop >= _BU_LO and drop <= _BU_HI and theme_settled
+	print("[SMOKE-BREAK-USE] SC7 明细 站产物格=%s・窗=%.3f仿真秒=%d拍・主题='%s'・掉血=%d・带=[%d,%d]（互斥⇒总量只主题那份）・名单=%d・窗内主题结算=%s（戳 %d ＞ 窗首拍 %d）" % [
+		str(_bu_cell), _bu_stand_t, _bu_stand_frames, _theme_rule, drop, _BU_LO, _BU_HI, _break_haz.size(),
+		str(theme_settled), _break_theme_frame, _bu_win_f0])
+	_break_use_assert(ok, "SC7", "magma×产物 站产物格 3.0仿真秒 掉血∈[4,7]（裁 E 互斥带・且窗内主题确有结算＝非空跑）",
+		"掉血=%d・拍=%d・主题='%s'・名单=%d・窗内主题结算=%s・🔴 非正典组面" % [drop, _bu_stand_frames, _theme_rule, _break_haz.size(), str(theme_settled)],
+		"掉血∈[4,7] 且 窗内≥1 次主题结算")
+	_bu_enter(14)
+
+
+# ---- 态 14：收口（还原 hp／max_hp／shield／autopilot＝照 :3886-3888 形制）＋ done 行 ----
+func _bu_s14() -> void:
+	if _bu_sf > 1:
+		return
+	player.hp = _bu_sv_hp
+	player.max_hp = _bu_sv_mh
+	player.shield_charges = _bu_sv_sh
+	_bu_thaw()
+	var ok_r: bool = (player.hp == _bu_sv_hp) and (player.max_hp == _bu_sv_mh) and (player.shield_charges == _bu_sv_sh)
+	print("[SMOKE-BREAK-USE] restore 抬值=%.0f・还原 hp=%.0f/max_hp=%.0f/shield=%d・autopilot=%s・物理拍进程已还=%s・restore已核=%s" % [
+		_BU_RAISED, player.hp, player.max_hp, player.shield_charges, str(player.autopilot),
+		str(is_instance_valid(player) and player.is_physics_processing()), str(ok_r)])
+	print("[SMOKE-BREAK-USE] done checked=%d declared=%d failed=%d" % [
+		_break_use_checked, _BREAK_USE_DECLARED, _break_use_failed])
+	_break_use_done = true
+
+
 # ---------------- 竞技场/装饰 ----------------
 
 func _build_arena(coord: Vector2i) -> void:
 	# 每个房间重建瓦片层（含门口豁口）；旧门/装饰一并清掉
 	_arena_ev = {}   # SPR50 §H513 裁二＝房内残留・重建即洗（⛔ 跨房记账・⛔ 未收的三拍打进新房的层）
+	_break_haz.clear()   # SPR51 C1 裁 G：名单与 `_arena_ev` 同寿命 ⇒ 换房重建即归零（SC5 后半的清空点）
+	_break_t = 0.0
+	_break_t0 = -1
 	for d in _doors:
 		if is_instance_valid(d):
 			d.queue_free()
