@@ -1962,7 +1962,7 @@ func hurt_probe() -> void:
 # 🔴 容器＝探针自有 Node2D（⛔ 挂 entities＝换房清场成片灭采样体・`_die_leg` :2374 在册教训）・臂毕即 queue_free・⛔ 留字段在 Validate 上（历轮窗口态互扰）
 # 🔴 本腿含 await＝与 die／residue 两链同窗并跑属**交叉污染候测面**・主尺回归腿一律 ⛔ 挂 SMOKE_ACT_TRIG（开关独立＝各臂自己跑一把）・两把尺＝同一 env 双跑逐字等值（A3／A8）
 # 🔴 A9 hitstop 子案＝只准记 `判=不适用・_smoke 旁路`（game_main.gd:911 现读）・⛔ 记绿＝票 §五 A9 硬条款
-const _ACT_DECLARED := 28   # A1 槽面 5（＝裁⑤ 射程只五家・第六家进盘即红＝起新票的信号）・A1b 无件＋悬闩聚合门 1・A2 接触 3・A3 奇偶 3・A3b beholder 爆发奇偶 1・A4 复位 3・A5 抢占 4・A6 负例 2・A7 die 优先 2・A8 存档面 2・A9 边界态实测 2（不适用臂与自校验臂 ⛔ 计数＝与 `_CELL_DECLARED` 同例）
+const _ACT_DECLARED := 31   # A1 槽面 5（＝裁⑤ 射程只五家・第六家进盘即红＝起新票的信号）・A1b 无件＋悬闩聚合门 1・A2 接触 3・A3 奇偶 3・A3b beholder 爆发奇偶 1・A4 复位 3・A5 抢占 4・A6 负例 2・A7 die 优先 2・A8 存档面 2・A9 边界态实测 2・A10 minotaur 冲锋跨界 3（SPR53・C3 余量②＝甲 相位机 1／乙 动画闩拍实测 1／丙 `Engine.time_scale` 暂置复跑＋还原自证 1）・（不适用臂与自校验臂 ⛔ 计数＝与 `_CELL_DECLARED` 同例）
 func act_trigger_probe() -> void:
 	var checked := 0
 	var failed := 0
@@ -2618,6 +2618,74 @@ func act_trigger_probe() -> void:
 	print("[SMOKE-ACT-TRIG] A9|子案=playing假|判=不适用・slug.gd:_physics_process 首闸 `not Game.playing` 早退＝三闩一次都不被读写（现读面）・⛔ 探针翻全局 playing（一翻即断整轮 smoke 与历腿）・⛔ 记绿")
 	print("[SMOKE-ACT-TRIG] A9|子案=hitstop|判=不适用・_smoke 旁路（game_main.gd:911 `if _smoke or entities == null: return` 现读＝smoke 局 entities.process_mode 永不 DISABLED・本腿不可测计时器截尾那条成因）・⛔ 记绿＝票 §五 A9 硬条款")
 	na = 2
+	# ── A10・minotaur 冲锋跨界（SPR53・C3 余量②）・甲=相位机／乙=动画闩拍实测／丙=time_scale 暂置复跑 ──
+	# 两把钟（＝本臂要拿实测分清的东西）＝slug.gd:791 `_tick_r106_dash` 的 windup 吃 `_r106_windup_left` **逐拍减 1**（⛔ delta）
+	#   vs 闩复位权全交 `sprite.animation_finished`（AnimatedSprite2D 吃**仿真 delta**＝`FIXED_DT × Engine.time_scale`・game_main.gd:580 在册口径）
+	# 探针只加速既有计时位 `_dash_cd`＝0.2s（照 A3b `_shoot_cd` 在册形制）・⛔ 改 data.gd／assets.gd 数值面・⛔ 动 slug.gd・⛔ 探针自起动画
+	# 钉位＝player+180px＜`ai_range` 默认 220（minotaur 家 `_cfg` 无此键＝data.gd:494 现读）⇒ 进 `in_range`・＞14 接触阈 ⇒ 接触臂不参与
+	# 🔴 丙 含一枚**全局量暂置**（主窗 12-19 裁＝准・窗口 ~45 拍・逐字回原值并自证）・若抖 A8 事件 digest／置闩事件枚数＝只报不判（简报分账）
+	# 🔴 跨界**结论**（尾／早・C3 表那两行成不成立）⛔ 本窗自裁＝两把 ts 的实测数逐字入行・判由主窗（裁语＝两果皆认・设计口径 ts=1.0 为准）
+	var ts_before := float(Engine.time_scale)   # 现读入行・⛔ 断言全局量（smoke 恒 2.0＝game_main.gd:209）
+	var p20: Dictionary = await _act_minotaur_pass(gm, probe_root, player)
+	Engine.time_scale = 1.0
+	var p10: Dictionary = await _act_minotaur_pass(gm, probe_root, player)
+	var ts_mid := float(Engine.time_scale)
+	Engine.time_scale = ts_before
+	var ts_after := float(Engine.time_scale)
+	if not bool(p20["spawn"]) or not bool(p10["spawn"]):
+		Dev.err("act", "A10＝minotaur 未spawn成功（ts=%.1f 遍=%s・ts=1.0 遍=%s）・三臂未跑・⛔ 拿未执行当通过" % [
+				ts_before, str(bool(p20["spawn"])), str(bool(p10["spawn"]))])
+		failed += 3
+		print("[SMOKE-ACT-TRIG] A10|fam=minotaur|UNEXECUTED|原因=spawn_slug 未取到本家・ts=2.0 遍=%s・ts=1.0 遍=%s" % [
+			str(bool(p20["spawn"])), str(bool(p10["spawn"]))])
+	else:
+		var tell := int(Data.ATTACKS["dash"]["tell_frames"])
+		var cells := int(p10["cells"])
+		var fps := float(p10["fps"])
+		var dur2 := int(p20["latch_off"]) - int(p20["latch_on"])
+		var dur1 := int(p10["latch_off"]) - int(p10["latch_on"])
+		var mdl1 := float(cells) / (fps * Game.FIXED_DT * 1.0)
+		var mdl2 := float(cells) / (fps * Game.FIXED_DT * ts_before)
+		# 甲＝相位机（两遍各自：置闩 1=skill・windup 拍==tell_frames・active 起点−闩起==windup 拍＝逐拍计数自洽）
+		var a10a := Dev.check(String(p10["latch"]) == "1=skill" and String(p20["latch"]) == "1=skill"
+				and int(p10["windup"]) == tell and int(p20["windup"]) == tell
+				and int(p10["active_at"]) - int(p10["latch_on"]) == int(p10["windup"])
+				and int(p20["active_at"]) - int(p20["latch_on"]) == int(p20["windup"]), "act",
+				"A10 甲＝minotaur 冲锋相位机不合（置闩须 1=skill・现读 ts=%.1f 遍=%s／ts=1.0 遍=%s・windup 实测拍须==Data.ATTACKS[dash].tell_frames=%d・现读=%d/%d・active 起点−闩起须==windup 拍・现读=%d/%d）" % [
+						ts_before, String(p20["latch"]), String(p10["latch"]), tell, int(p20["windup"]), int(p10["windup"]),
+						int(p20["active_at"]) - int(p20["latch_on"]), int(p10["active_at"]) - int(p10["latch_on"])])
+		checked += 1
+		print("[SMOKE-ACT-TRIG] A10|子案=甲|fam=minotaur|距离=180px（须<ai_range 220・>接触阈 14）|置闩=%s|相位序列=%s|windup实测拍=%d|tell_frames现读=%d|active起点−闩起=%d|受击占线拍=%d|判=%s（甲＝两遍各断：置闩须 1=skill・windup 拍须==tell_frames・active 起点−闩起须==windup 拍＝逐拍计数自洽）・行内数＝ts=%.1f 烟现态遍・⛔ 改 tell_frames／⛔ 探针自起动画" % [
+			String(p20["latch"]), str(p20["phases"]), int(p20["windup"]), tell,
+			int(p20["active_at"]) - int(p20["latch_on"]), int(p20["hurt_n"]), "绿" if a10a else "红", ts_before])
+		if not a10a:
+			failed += 1
+		# 乙＝动画闩拍实测 vs **现读**件面（格数／fps 从 SpriteFrames 现读・⛔ 写死 8／16.0）・尾＝闩拍−tell・只报不判
+		var a10b := Dev.check(abs(float(dur1) - mdl1) <= 1.5 and abs(float(dur2) - mdl2) <= 1.5 and cells > 0 and fps > 0.0, "act",
+				"A10 乙＝skill 动画闩实测拍与现读模型不合（须 |实测−模型|≤1.5＝play 当拍是否已计一拍的口径差）・ts=1.0：实测 %d vs 模型 %.2f・ts=%.1f：实测 %d vs 模型 %.2f・格数现读=%d・fps现读=%.1f・FIXED_DT=%.4f" % [
+						dur1, mdl1, ts_before, dur2, mdl2, cells, fps, Game.FIXED_DT])
+		checked += 1
+		print("[SMOKE-ACT-TRIG] A10|子案=乙|skill格数现读=%d|fps现读=%.1f|loop现读=%s|FIXED_DT=%.4f|模型拍(ts=1.0)=%.2f|闩实测拍(ts=1.0)=%d|跨界=尾%.2f拍|ts=%.1f 对照：模型=%.2f・实测=%d・尾=%.2f拍|受击占线拍=%d/%d|判=%s（乙＝实测闩拍须==现读模型±1.5）・尾拍>0＝跨进 active／<0＝动画早于 active 复位＝**只报不判・⛔ 本窗自裁**（设计口径 ts=1.0 真局为准）・⛔ 写死 8／16.0" % [
+			cells, fps, str(bool(p10["loop"])), Game.FIXED_DT, mdl1, dur1, float(dur1 - tell), ts_before, mdl2, dur2,
+			float(dur2 - tell), int(p20["hurt_n"]), int(p10["hurt_n"]), "绿" if a10b else "红"])
+		if not a10b:
+			failed += 1
+		# 丙＝time_scale 暂置 1.0 复跑：tick 计数侧两遍须逐拍全等（＝相位账不变量）・还原须逐字回原值・动画拍两遍差只报不判
+		var a10c := Dev.check(str(p20["phases_rel"]) == str(p10["phases_rel"]) and int(p20["windup"]) == int(p10["windup"])
+				and ts_mid == 1.0 and ts_after == ts_before, "act",
+				"A10 丙＝time_scale 暂置复跑不合（须 两遍相位账逐拍全等 ∧ 暂置读到 1.0 ∧ 还原逐字回原值）・相位账（相对闩起拍）ts=%.1f=%s／ts=1.0=%s・windup=%d/%d・ts 链=%.1f→1.0→%.1f（须回 %.1f）" % [
+						ts_before, str(p20["phases_rel"]), str(p10["phases_rel"]), int(p20["windup"]), int(p10["windup"]),
+						ts_before, ts_after, ts_before])
+		checked += 1
+		latch_ev.append("minotaur:%s@%.1f" % [String(p20["latch"]), ts_before])
+		latch_ev.append("minotaur:%s@1.0" % String(p10["latch"]))
+		print("[SMOKE-ACT-TRIG] A10|子案=丙|time_scale链=%.1f→1.0→%.1f（须逐字回原值）|窗口拍数=%.1f 遍=%d／1.0 遍=%d|相位账两遍全等=%s|windup拍两遍=%d/%d|active起点两遍（相对闩起）=%d/%d|闩动画拍两遍=%d/%d|尾拍两遍=%.2f/%.2f|不变量＝只报|判=%s（丙＝tick 计数侧两遍须逐拍全等＝windup／active 起点吃 `_r106_windup_left` 逐拍减 1・⛔ 拿动画拍相等当不变量＝那是 delta 钟）・两遍闩拍等/不等＝time_scale 不变量成立与否・⛔ 本窗自裁" % [
+			ts_before, ts_after, ts_before, int(p20["ticks"]), int(p10["ticks"]),
+			"是" if str(p20["phases_rel"]) == str(p10["phases_rel"]) else "否", int(p20["windup"]), int(p10["windup"]),
+			int(p20["active_at"]) - int(p20["latch_on"]), int(p10["active_at"]) - int(p10["latch_on"]), dur2, dur1,
+			float(dur2 - tell), float(dur1 - tell), "绿" if a10c else "红"])
+		if not a10c:
+			failed += 1
 	# ── 快照整份还原（⛔ 留探针 residue 在本局・口径同 game_main.gd:2055–2089 与 :10517–10590 两处在册形制）──
 	player.set("max_hp", int(snap["max_hp"]))
 	player.set("hp", mini(int(snap["hp"]), int(snap["max_hp"])))
@@ -2658,7 +2726,7 @@ func act_trigger_probe() -> void:
 	print("[SMOKE-ACT-TRIG] 事件面|%s" % ("(空)" if latch_ev.is_empty() else ", ".join(latch_ev)))
 	if is_instance_valid(probe_root):
 		probe_root.queue_free()   # 采样体随本件一起收・⛔ 留残根（probe_root 挂 gm 下・局重开时随 gm 一起 free）
-	var self_ok := Dev.check(checked == _ACT_DECLARED, "act", "A1–A9 覆盖自校验失败: checked(%d) != declared(%d)" % [checked, _ACT_DECLARED])
+	var self_ok := Dev.check(checked == _ACT_DECLARED, "act", "A1–A10 覆盖自校验失败: checked(%d) != declared(%d)" % [checked, _ACT_DECLARED])
 	print("[SMOKE-ACT-TRIG] done checked=%d declared=%d failed=%d・不适用行=%d・盘上家枚=%d・置闩事件枚=%d・事件面 md5-8=%s・自校验=%s" % [
 		checked, _ACT_DECLARED, failed, na, fams.size(), latch_ev.size(), digest, "是" if self_ok else "否"])
 
@@ -2704,6 +2772,70 @@ func _act_sample(s, player, gap: Vector2) -> Dictionary:
 		"fr": int(sp.get("frame")) if sp != null and is_instance_valid(sp) else -1,
 		"pl": bool(sp.is_playing()) if sp != null and is_instance_valid(sp) else false,
 	}
+
+
+## SPR53・C3 余量②・A10 的 drive 体＝spawn minotaur→只加速 `_dash_cd`→逐拍现读相位与闩・⛔ 在此下断言（三臂的尺全在调用侧）
+## 🔴 ⛔ 碰 `Engine.time_scale`＝ts 由调用侧设・本件只跑一遍・返回现读账（`phases` 绝对拍＋`phases_rel` 相对闩起拍＝两遍可对照）
+## 🔴 每遍一具**新** spawn（`_act_seq` 从 0 起＝闩必落在奇数槽 skill）・⛔ 复用上一遍实例（上一遍已进 recovery・cd 已重排＝起点不同）
+## 🔴 局内计数一律走**带类型的本地量**・⛔ 拿 `out["k"] = int(out["k"]) + 1` 这种 Variant 动态读写当尺（§H493 在册：`--check-only` 查不到・崩了整字段静默消失）
+func _act_minotaur_pass(gm, probe_root, player) -> Dictionary:
+	var s: Node = await _act_spawn(gm, probe_root, player, "minotaur")
+	if s == null:
+		return {"spawn": false}   # 只这一枚键＝调用侧 UNEXECUTED 分支只读它・⛔ 拿缺键当 0
+	s.set("_dash_cd", 0.2)   # 探针只加速既有计时位・⛔ 改 ai_cd／tell_frames／fps 数值面（data.gd・assets.gd 未动）
+	var phases: Array = []
+	var windup := 0
+	var latch := ""
+	var latch_on := -1
+	var latch_off := -1
+	var active_at := -1
+	var hurt_n := 0
+	var cells := 0
+	var fps := 0.0
+	var loop := false
+	var sp: Node = s.get("sprite")
+	var sf: SpriteFrames = sp.get("sprite_frames") if (sp != null and is_instance_valid(sp)) else null
+	if sf != null and sf.has_animation("skill"):
+		cells = sf.get_frame_count("skill")
+		fps = sf.get_animation_speed("skill")
+		loop = sf.get_animation_loop("skill")   # 须 否＝assets.gd:290 三件皆非循环（在册）・循环则闩永不复位
+	var pon := false
+	var prev := ""
+	var t := 0
+	while t < 140:   # 预期 ~42 拍即退（闩复位 ∧ 见 active）・上限只兜「闩永不复位」这一种真红・⛔ 拿满跑当绿
+		t += 1
+		await get_tree().physics_frame
+		var q := _act_sample(s, player, Vector2(180, 0))
+		if q.is_empty():
+			break   # 本家／玩家失效＝局被重开・⛔ 把半截账当完整账
+		var ph := String(s.get("_r106_attack_phase"))
+		if ph != prev:
+			phases.append("%d=%s" % [t, ph])
+			prev = ph
+		if ph == "windup":
+			windup += 1
+		if ph == "active" and active_at < 0:
+			active_at = t
+		if bool(q["on"]) and latch_on < 0:
+			latch_on = t
+			latch = "%d=%s" % [int(q["seq"]), String(q["nm"])]
+		if bool(q["hurt"]):
+			hurt_n += 1   # 受击占线拍＝hurt 同拍清闩（A5 在册机制）＝本遍闩账可被截・入行只报
+		if pon and not bool(q["on"]) and latch_off < 0:
+			latch_off = t
+		pon = bool(q["on"])
+		if latch_off > 0 and active_at > 0:
+			break
+	var phases_rel: Array = []
+	if latch_on > 0:
+		for x in phases:
+			var parts := String(x).split("=")
+			phases_rel.append("%d=%s" % [int(parts[0]) - latch_on, parts[1]])
+	if is_instance_valid(s):
+		s.queue_free()   # 死了的本家会被 _die 尾自 free・⛔ 对已 free 实例再调（p5 腿实测 SCRIPT ERROR 断协程）
+	return {"spawn": true, "phases": phases, "phases_rel": phases_rel, "windup": windup, "latch": latch,
+			"latch_on": latch_on, "latch_off": latch_off, "active_at": active_at, "cells": cells,
+			"fps": fps, "loop": loop, "hurt_n": hurt_n, "ticks": t}
 
 
 ## T020＝A4 丙的尺口＝只数**本闩自己**那个 callable 的连接数（同 sprite 上 hurt 那条 ⛔ 计入）
