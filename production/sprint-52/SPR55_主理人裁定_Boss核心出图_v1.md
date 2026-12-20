@@ -20,3 +20,8 @@
 
 - 最终名：`boss_pyro_core.png`（熔潮主宰）／`boss_third_core.png`（玄渊之主）；`strip_` 仅工作名。
 - 进仓（复制入 `resources/texture/generated/`＋`--import`＋`assets.gd` GEN_NAMES＋`boss.gd` 按 `codex_id` 选 core）＝两枚定稿后我发编程侧单（排 T036 判收后）。
+
+## 四・返工 1 收讫（12-20）
+
+- `strip_boss_third_core.png` 新面 183B md5-8 **`65ffc8cd`**（痕色＝炭木 #6E594B・5 色・bbox 14×30・半透明 0・越界 0）＝**ACCEPTED・定稿**；log `4b19d85d`；gen `df2ef1d9`；熔潮 `73d65497` 复渲恒等。我现读盘复核 md5/IHDR 符。
+- 两枚定稿 → 进仓票 outbox **T041**（→编程侧・排 T036＋T039 之后）。
