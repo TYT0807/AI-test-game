@@ -31,7 +31,9 @@ const CONSUMER_RETURN_KEYS := ["payout", "crystals"]
 const ATTACK_IDS := ["contact", "direct", "fan", "ring", "dash", "sweep", "parry_strike", "blast", "field", "echo", "overhead", "break_point", "w1_bolt", "w1_measure", "w1_rule_pulse", "w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b", "w3_ring", "w3_verdict", "w3_rule_pulse", "p1_tide_fan", "p1_surge", "p1_tide_ring", "p2_flame_fan", "p2_scald_arc", "p2_surge", "p2_tide_ring_b", "p2_scald_field", "p3_boil_fan", "p3_boil_combo", "p3_boil_ring", "t1_gaze_bolt", "t1_void_ring", "t1_sink_dash", "t2_dual_fan", "t2_abyss_arc", "t2_abyss_ring", "t2_grip_field", "t2_void_ring_b", "t3_abyss_ring", "t3_edge_combo", "t3_void_ring"]
 const ATTACK_FIELDS := ["id", "class", "shape", "guard_policy", "tell_frames", "active_frames", "recovery_frames", "range", "width", "arc", "radius", "damage", "knockback", "once_per_target", "punish_state"]
 ## SPR55 §五.1：`theme_pulse`＝新增可选字段（仅 `class=="field"` 行可用・须 bool）。
-const ATTACK_OPTIONAL_FIELDS := ["segments", "gap_deg", "rotation_speed_frames", "theme_pulse"]
+## SPR60：`name`＝顶层行显示名词（三块补词之一）・顶层 44 行齐备由 `_check_display_names` 判・
+##   内嵌段⛔ 入本表（段不要求 name；段误带 name 由 `allow_optional=false` 的「未知字段」门判红）。
+const ATTACK_OPTIONAL_FIELDS := ["segments", "gap_deg", "rotation_speed_frames", "theme_pulse", "name"]
 ## SPR55：两枚 0 伤领地行入白名单（`p2_scald_field` 依设计实稿 §3.4／`t2_grip_field` 依实施单 §五.1）。
 const ATTACK_ZERO_DAMAGE_IDS := ["w2_rule_pulse_a", "w3_verdict_red_ring", "p2_scald_field", "t2_grip_field"]
 const ATTACK_GUARD_POLICIES := ["auto", "parry", "none"]
@@ -104,6 +106,8 @@ func run() -> Array:
 	_check_shrine()
 	_check_codex()
 	_check_abyss()
+	# SPR60・三块零显示串补词自证门（深渊十档／图鉴四档／招式顶层 44 行）・纯只读零 rng・⛔ 动腿序
+	_check_display_names()
 	_check_weapon_kinds()
 	_check_boss_weapons()
 	_check_ling_cost()
@@ -582,6 +586,39 @@ func _check_abyss() -> void:
 		prev_hp = hp
 		prev_speed = speed
 		prev_dmg = dmg
+
+
+## SPR60・三块零显示串补词自证门（深渊十档／图鉴四档／招式顶层 44 行）。
+## 只判「name 为存在且非空的 String」——⛔ 判词面内容（词表＝设计实稿 §一–§三・内容归作者裁）。
+## 遍历域一律现读在册闭集（`Data.ABYSS_TIERS`／`Data.CODEX_BOONS`／`ATTACK_IDS`）・⛔ 本函数内手写第二个名单。
+## 行数与 id 齐备由既有门管（`_check_abyss` 尺寸／`_attack_table_problems` 缺 id 与未知 id）・本门⛔ 重复立闸。
+## segments 内嵌段⛔ 入本门：段不要求 name，且段走 `_attack_row_problems(..., allow_optional=false)`——
+## 段若误带 name 早被该门「未知字段」判红，本门不重复。
+func _check_display_names() -> void:
+	var miss_abyss := []
+	for t in Data.ABYSS_TIERS:
+		var nm_tier = Data.ABYSS_TIERS[t].get("name", null)
+		if typeof(nm_tier) != TYPE_STRING or String(nm_tier) == "":
+			miss_abyss.append(str(t))
+	if not miss_abyss.is_empty():
+		problems.append("ABYSS_TIERS.name 缺或非非空 String（%d 档・缺=%s）" % [Data.ABYSS_TIERS.size(), ",".join(miss_abyss)])
+	var miss_boon := []
+	for bid in Data.CODEX_BOONS:
+		var nm_boon = Data.CODEX_BOONS[bid].get("name", null)
+		if typeof(nm_boon) != TYPE_STRING or String(nm_boon) == "":
+			miss_boon.append(String(bid))
+	if not miss_boon.is_empty():
+		problems.append("CODEX_BOONS.name 缺或非非空 String（%d 档・缺=%s）" % [Data.CODEX_BOONS.size(), ",".join(miss_boon)])
+	var miss_atk := []
+	for id in ATTACK_IDS:
+		if not Data.ATTACKS.has(id):
+			miss_atk.append(String(id) + "(缺行)")
+			continue
+		var nm_atk = Data.ATTACKS[id].get("name", null)
+		if typeof(nm_atk) != TYPE_STRING or String(nm_atk) == "":
+			miss_atk.append(String(id))
+	if not miss_atk.is_empty():
+		problems.append("ATTACKS 顶层.name 缺或非非空 String（须 %d 行・缺=%s）" % [ATTACK_IDS.size(), ",".join(miss_atk)])
 
 
 ## S38 T-M M3 ＋ T-N 的源码侧闸：形态判别（V-A1/A2/A3）与近战抽取守恒（HP-2/HP-3）的静态门。

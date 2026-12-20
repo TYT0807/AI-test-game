@@ -8,7 +8,7 @@ fa7acbc36e849a88aad52b2b084a6986 *scripts/bomb.gd
 f91cc17f81aaef2cc6e399260bdc8c2f *scripts/boss3.gd
 6e0a019d99394dda6c28007f654ddba5 *scripts/bullet.gd
 38d8376974fe8db3ee2a628e03b81a17 *scripts/crate.gd
-617c071e13e3614ccd81f87450538401 *scripts/data.gd
+d082a8c9c4a1013d5773b82edf006036 *scripts/data.gd
 b8499a95324fa66a90a7d698979a29b5 *scripts/dev_log.gd
 e10b4dcc5f7d1ae547212f101b688fcd *scripts/dev_overlay.gd
 24c4b7e2d40560adf3b967be319dce66 *scripts/door.gd
@@ -17,7 +17,7 @@ e10b4dcc5f7d1ae547212f101b688fcd *scripts/dev_overlay.gd
 f5a3e74f5a173a8e5e8dc4fd2aac839f *scripts/faceless.gd
 4bf7e4cb0bdd404409a63d486edd742e *scripts/game_main.gd
 44b1d3fc774025a96f00d759b2fae6f5 *scripts/game_state.gd
-b8781dfb4153854429fca67c55b19b34 *scripts/hud.gd
+970c28964485bd0b63071671eedb71e6 *scripts/hud.gd
 e2cf2958417c8b4eb64e5463f5939283 *scripts/menu.gd
 92242d0669a7eadbf2aec2376928e6a3 *scripts/merchant.gd
 003da5b41522cf072c56edadb26a783f *scripts/merchant_ledger.gd
@@ -35,5 +35,5 @@ abfb0a9eb4d6cc7cf48617cfa6aaaf2e *scripts/prop.gd
 ed0857bbc0fad891f877b3b84d956669 *scripts/turret.gd
 7768f40e2a606d2debbe1fb32e7660d5 *scripts/upgrade_panel.gd
 6360f9163af1233df963192b79a0e99c *scripts/upgrades.gd
-54b7c5cd7569861a2f25c305dee609b2 *scripts/validate.gd
+64429c3780f6688683d6096344e24694 *scripts/validate.gd
 7e29ae463a8b6cddff5f936c460b6ec1 *scripts/weapons.gd

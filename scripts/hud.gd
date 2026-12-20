@@ -913,7 +913,7 @@ func set_abyss_tier(t: int) -> void:
 	if _abyss_tier_label == null:
 		return
 	if t > 0:
-		_abyss_tier_label.text = "深渊 t%d" % t
+		_abyss_tier_label.text = "深渊 t%d・%s" % [t, String(Data.ABYSS_TIERS[t].get("name", ""))]
 		_abyss_tier_label.visible = true
 	else:
 		_abyss_tier_label.visible = false
