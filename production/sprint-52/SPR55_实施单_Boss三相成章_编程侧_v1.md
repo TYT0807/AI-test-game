@@ -11,7 +11,7 @@
 | `scripts/data.gd` | `ac37e52d` | 新增 28 行招式＋两套 grammar＋`BOSS_PHASE_GRAMMARS`＋warden 增 `phase_name`/`reinforce` |
 | `scripts/boss.gd` | `cac2c26b` | 拆 `codex_id == "prism_warden"` 分岔闸 → class／grammar 驱动；三只统一 SHIFT／钳制／露核／增援；弹幕色取相位 tint；`theme_pulse` 字段；发 `boss_phase_changed` |
 | `scripts/game_state.gd` | 现读 | 新信号 `boss_phase_changed(boss_name: String, phase_k: int, phase_name: String)` |
-| `scripts/hud.gd`＋`scripts/game_main.gd` | `e2cf2958`／`5bb7cc96` | 血条名／相位标签／66・33 刻线／转段播报；Boss 房入场横幅＋击溃横幅按实际 Boss 名 |
+| `scripts/hud.gd`＋`scripts/game_main.gd` | `fbebe1d2`（改前・盘上/十七取；v1 误记 `e2cf2958`・12-20 更正）／`5bb7cc96` | 血条名／相位标签／66・33 刻线／转段播报；Boss 房入场横幅＋击溃横幅按实际 Boss 名 |
 | `scripts/validate.gd` | `b4ab12b3` | `ATTACK_IDS` 扩 22 个顶层 id；`ATTACK_ZERO_DAMAGE_IDS` 加 `t2_grip_field`；`ATTACK_OPTIONAL_FIELDS` 加 `theme_pulse`（并校验仅 field 行可用）；新段 `[SMOKE-BOSSGRAM]`＋`_BG_DECLARED` |
 
 ⛔ 动：`player.gd`（r7.0）／`boss.gd:218` 接触门 `22.0`／`ARENA_BREAKS` 六件（`:5282-5289`）／`FLOOR_THEMES`／`bullet.gd`／`assets.gd`／`resources/`（本单零素材）／冻结表／E1 基线。
@@ -75,3 +75,13 @@
 - 改：新增「core 基值」取数——`prism_warden`＝`Color.WHITE`（**守望者 core 视觉不动**）；`pyrothalassian`／`third_boss`＝`_phase_tints[_warden_phase_index]`；上述四处写回 `Color.WHITE` 的改回基值（闪白／露核临时色可保留原样，结束时必须回基值）。
 - 验收：日志字段 `core_restore=OK`（受击闪结束／露核结束各一次，`core.modulate == 基值`）；纳入 `[SMOKE-BOSSGRAM]` 或 `SMOKE_BOSS` 打印。
 - ⛔ 动 warden core 视觉；⛔ 改 `_phase_tints`。
+
+## 八・补条②（K3《借一刀》冲突・主窗裁(a)；追加返工 1 趟）
+
+`scripts/data.gd` `K3_BORROW_MELEE` 补两行（六字段齐全；reach/arc_deg/dmg 须等于来源行：`p2_scald_arc` 100/140/2、`t2_abyss_arc` 96/120/2）：
+
+- `"p2_scald_arc": {"kind": "melee", "reach": 100, "arc_deg": 140, "dmg": 2.0, "tint": Color(0.5176, 0.1529, 0.1569), "pose": "pyro_sweep"}`（tint＝65 槽 `焰绸 #842728`）
+- `"t2_abyss_arc": {"kind": "melee", "reach": 96, "arc_deg": 120, "dmg": 2.0, "tint": Color(0.2471, 0.3569, 0.5569), "pose": "abyss_sweep"}`（tint＝65 槽 `刀光 #3F5B8E`）
+
+`scripts/validate.gd:74` `K3_BORROW_POSES` 扩为 `["warden_sweep", "mirror_sweep", "pyro_sweep", "abyss_sweep"]`（⛔ 删旧项；`_check_k3_borrows` 不变量本体一字不动）。
+期望：`problems=0`、`^[ERR]`=0、E1 `a67ff557` 不漂、十一段 done 全绿。追问：⛔ 再动其它断言。
