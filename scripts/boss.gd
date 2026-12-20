@@ -14,6 +14,12 @@ const DYING_DUR := 1.2
 const CORE_EXPOSURE_FRAMES := 60
 const BREAK_THRESHOLD := 3
 const ToxicCloudScript := preload("res://scripts/toxic_cloud.gd")
+## SPR55 T041：三只 codex 的 core 贴图单一取数口（与 `Data.BOSS_PHASE_GRAMMARS`／`BOSS_CORE_TINTED` 同形制；键集＝`Data.CODEX_BOSS_NAMES` 三键）
+const CORE_TEXTURES := {
+	"prism_warden": "boss_prism_core",
+	"pyrothalassian": "boss_pyro_core",
+	"third_boss": "boss_third_core",
+}
 ## 脉冲间隔参数化（C/boss2 覆写为更密节奏）；名字供 DUMP/结算区分
 var skill_interval := 3.0
 var boss_name := "棱镜守望者"
@@ -127,7 +133,7 @@ func _ready() -> void:
 	add_child(shape)
 
 	core = Sprite2D.new()
-	core.texture = Assets.g("boss_prism_core")
+	core.texture = Assets.g(CORE_TEXTURES[codex_id])
 	add_child(core)
 	# 三枚绕转碎片：颜色 = 各阶段主题 tint（k=0/1/2，数据驱动禁硬编码）
 	for k in 3:

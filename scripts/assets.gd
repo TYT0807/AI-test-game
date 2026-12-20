@@ -154,6 +154,8 @@ const GEN_NAMES := [
 	"icon_codex",
 	# Sprint 11 B：棱镜守望者（核心墨黑 + 绕转碎片 + 死亡碎裂，碎片色运行期按主题 tint）
 	"boss_prism_core", "boss_prism_shard", "boss_prism_death_shard",
+	# SPR55 T041：熔潮／玄渊 core 两枚（件与登记必须成对——漏登记＝Assets.g 返回 null 静默白框）；取数口＝boss.gd CORE_TEXTURES[codex_id]
+	"boss_pyro_core", "boss_third_core",
 	# S53 T029：XICON 九枚进仓（键源＝upgrades.gd DEFS 的 icon 九字段 :5/:6/:7/:8/:9/:10/:12/:13/:14；件与登记必须成对——同 Sprint 7 那行的坑）
 	"icon_book", "icon_clock", "icon_cards", "icon_boots", "icon_face",
 	"icon_bomb", "icon_diamond", "icon_ears", "icon_dot",
