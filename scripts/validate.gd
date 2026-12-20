@@ -4928,7 +4928,7 @@ func _hitcircle_leg() -> void:
 	var gshow := "[%.2f,%.2f]" % [(0.0 if gmin > 1.0e17 else gmin), (0.0 if gmax < -1.0e17 else gmax)]
 	print("[SMOKE-HITCIRCLE] SUM|家=%d・比值档={%s}・系数档={%s}・门幅=%s・隔空枚=%d・世界r不符枚=%d・接线不符枚=%d・真测缺枚=%d・改前14.0正余量家=%d(%s)" % [
 		ids.size(), rk, kk, gshow, n_gap, n_r, n_wire, n_unmeas, oldgap_fams.size(), og])
-	print("[SMOKE-HITCIRCLE] FOOTPRINT|rng=%d→%d・fx=%d→%d・group(enemies)=%d→%d・探针=自有Node2D・逐枚free・⛔ 挂 entities／⛔ await／⛔ 吃 rng" % [
+	print("[SMOKE-HITCIRCLE] FOOTPRINT|rng=%d→%d・pre_seed=1（播种前快照＝本值取自 SMOKE_SEED 生效之前・故跨趟⛔ 可比・本门只吃差值 rng1==rng0・据 T058 票 c3acc038）・fx=%d→%d・group(enemies)=%d→%d・探针=自有Node2D・逐枚free・⛔ 挂 entities／⛔ await／⛔ 吃 rng" % [
 		rng0, rng1, fx0, fx1, grp0, grp1])
 	_hc_arm("①世界受击半径==9.0×cfg（逐家现读形状）", n_r,
 		"不符家=%d／%d・尺＝形状局部 r × self 全局缩放（⛔ 拿 helper 顶现读＝helper 读的就是这枚）・⛔ 局部 r 被改数" % [n_r, ids.size()])
