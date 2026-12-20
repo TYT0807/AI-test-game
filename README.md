@@ -10,7 +10,7 @@
 - 信息层：层签（主题 + 灾祸 + 本层房型概况 + 主题手记）、地窖低语、上局誓约回顾、圣所熟客手记
 - 长线目标：通关后解锁**深渊难度档**（逐档解锁，t1..t10）
 - 详细玩法见 [玩法说明.md](玩法说明.md)
-- 各批规划、交付与核验文档见 `production/sprint-10` ～ `production/sprint-51`；主理人核验报告在 `production/` 根目录
+- 各批规划、交付与核验文档见 `production/sprint-10` ～ `production/sprint-52`；主理人核验报告在 `production/` 根目录
 
 ## 当前状态
 
