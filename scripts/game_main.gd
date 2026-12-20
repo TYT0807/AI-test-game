@@ -4718,7 +4718,9 @@ func _room_cleared() -> void:
 			if Game.run_mode == "campaign" and Game.floor_num >= CAMPAIGN_FLOORS:
 				hud.banner("它被击溃，但页还没有合上。")
 			else:
-				hud.banner("%s 已被击溃！楼梯出现了" % Data.enemy(Data.boss_for_floor(Game.floor_num)).get("name", "Boss"))
+				# SPR55：取实际 Boss 名（原 `Data.enemy(Data.boss_for_floor(...))` 返回主题 Boss 名，
+				# 与三主题 Boss 无交集 ⇒ 恒「巨岩虫之王」）
+				hud.banner("%s 已被击溃！楼梯出现了" % _actual_boss_name())
 			Game.sfx("secret")
 		"challenge":
 			# 掉血：普通掉落 + 保底 +30 分；无伤：额外遗物 + 大宝箱
@@ -4777,6 +4779,25 @@ func _codex_boss_at_floor(n: int) -> String:
 	if _is_warden_floor(n):
 		return "prism_warden"
 	return ""
+
+
+## SPR55：「实际 Boss 名」单一取数口（Boss 房入场横幅／击溃横幅共用・纯函数零 rng 零树依赖）。
+## 取数链与生成侧逐字同源：`_codex_boss_at_floor`（上注自证「与生成侧 third > sovereign > warden 对齐」）
+## ⇒ `Data.CODEX_BOSS_NAMES` 取名；campaign F7 无面神官不在该链（生成侧同一支 `elif` 判定）；
+## 常规守关层＝「巨岩虫之王」——⛔ 用 `Data.boss_for_floor` 的主题名（那是 skeleton_king/demon/dragon，
+## 与三主题 Boss 无交集，正是原横幅恒「巨岩虫之王」的成因）。
+func _actual_boss_name() -> String:
+	var cid := _codex_boss_at_floor(Game.floor_num)
+	if cid != "":
+		return String(Data.CODEX_BOSS_NAMES.get(cid, "Boss"))
+	if Game.run_mode == "campaign" and Game.floor_num == 7:
+		return "无面神官·半残"
+	return "巨岩虫之王"
+
+
+## SPR55：Boss 房入场横幅文本（抽成函数 ⇒ 探针可同步复算真文本，不必真进房）。
+func _boss_room_banner_text() -> String:
+	return "Boss 房 —— %s！" % _actual_boss_name()
 
 
 func _arena_center() -> Vector2:
@@ -4993,7 +5014,8 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 				# 已打过但没踩楼梯就出门：重进补回楼梯，否则整层卡死
 				if not (Game.run_mode == "campaign" and Game.floor_num >= CAMPAIGN_FLOORS):
 					drop_pickup(_arena_center() + Vector2(0, 30), "stairs")
-			hud.banner("Boss 房 —— 巨岩虫之王！")
+			# SPR55：按实际生成分支取名（原恒「巨岩虫之王」）
+			hud.banner(_boss_room_banner_text())
 		"start":
 			hud.banner("第 %d 层" % Game.floor_num)
 		"elite":

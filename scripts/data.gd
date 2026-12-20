@@ -262,6 +262,159 @@ const ATTACKS := {
 		"gap_deg": 90,
 		"rotation_speed_frames": 120,
 	},
+	## SPR55・熔潮主宰（pyrothalassian）三相剧本招式：初潮／熔蚀／沸海。
+	"p1_tide_fan": {
+		"id": "p1_tide_fan", "class": "fan", "shape": "fan", "guard_policy": "auto",
+		"tell_frames": 20, "active_frames": 1, "recovery_frames": 1, "range": 280,
+		"width": 2, "arc": 70, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"p1_surge": {
+		"id": "p1_surge", "class": "dash", "shape": "line", "guard_policy": "none",
+		"tell_frames": 50, "active_frames": 20, "recovery_frames": 42, "range": 240,
+		"width": 30, "arc": 0, "radius": 0, "damage": 2,
+		"knockback": 10, "once_per_target": true, "punish_state": "recovery",
+	},
+	"p1_tide_ring": {
+		"id": "p1_tide_ring", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 112, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 120,
+	},
+	"p2_flame_fan": {
+		"id": "p2_flame_fan", "class": "fan", "shape": "fan", "guard_policy": "auto",
+		"tell_frames": 20, "active_frames": 1, "recovery_frames": 1, "range": 280,
+		"width": 2, "arc": 90, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"p2_scald_arc": {
+		"id": "p2_scald_arc", "class": "parry_strike", "shape": "fan", "guard_policy": "parry",
+		"tell_frames": 36, "active_frames": 6, "recovery_frames": 48, "range": 100,
+		"width": 2, "arc": 140, "radius": 0, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "stagger",
+	},
+	"p2_surge": {
+		"id": "p2_surge", "class": "dash", "shape": "line", "guard_policy": "none",
+		"tell_frames": 46, "active_frames": 18, "recovery_frames": 42, "range": 280,
+		"width": 34, "arc": 0, "radius": 0, "damage": 2,
+		"knockback": 12, "once_per_target": true, "punish_state": "recovery",
+	},
+	"p2_tide_ring_b": {
+		"id": "p2_tide_ring_b", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 152, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 90,
+	},
+	"p2_scald_field": {
+		"id": "p2_scald_field", "class": "field", "shape": "fan", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 150,
+		"width": 2, "arc": 360, "radius": 0, "damage": 0,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"theme_pulse": true,
+	},
+	"p3_boil_fan": {
+		"id": "p3_boil_fan", "class": "fan", "shape": "fan", "guard_policy": "auto",
+		"tell_frames": 18, "active_frames": 1, "recovery_frames": 1, "range": 300,
+		"width": 2, "arc": 110, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"p3_boil_combo": {
+		"id": "p3_boil_combo", "class": "combo", "shape": "none", "guard_policy": "none",
+		"tell_frames": 48, "active_frames": 18, "recovery_frames": 24, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 5,
+		"knockback": 0, "once_per_target": true, "punish_state": "recovery",
+		"segments": [
+			{"id": "p3_boil_combo_a", "class": "dash", "shape": "line", "guard_policy": "none", "tell_frames": 48, "active_frames": 18, "recovery_frames": 24, "range": 180, "width": 30, "arc": 0, "radius": 0, "damage": 1, "knockback": 0, "once_per_target": true, "punish_state": "recovery"},
+			{"id": "p3_boil_combo_b", "class": "parry_strike", "shape": "fan", "guard_policy": "parry", "tell_frames": 36, "active_frames": 6, "recovery_frames": 24, "range": 96, "width": 2, "arc": 130, "radius": 0, "damage": 2, "knockback": 0, "once_per_target": true, "punish_state": "stagger"},
+			{"id": "p3_boil_combo_c", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none", "tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0, "width": 2, "arc": 0, "radius": 176, "damage": 2, "knockback": 0, "once_per_target": true, "punish_state": ""},
+		],
+	},
+	"p3_boil_ring": {
+		"id": "p3_boil_ring", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 176, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 60,
+		"rotation_speed_frames": 120,
+	},
+	## SPR55・玄渊之主（third_boss）三相剧本招式：渊息／渊合／渊临。
+	"t1_gaze_bolt": {
+		"id": "t1_gaze_bolt", "class": "direct", "shape": "line", "guard_policy": "auto",
+		"tell_frames": 12, "active_frames": 1, "recovery_frames": 1, "range": 360,
+		"width": 2, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"t1_void_ring": {
+		"id": "t1_void_ring", "class": "ring", "shape": "none", "guard_policy": "auto",
+		"tell_frames": 26, "active_frames": 1, "recovery_frames": 1, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"t1_sink_dash": {
+		"id": "t1_sink_dash", "class": "dash", "shape": "line", "guard_policy": "none",
+		"tell_frames": 48, "active_frames": 18, "recovery_frames": 42, "range": 240,
+		"width": 26, "arc": 0, "radius": 0, "damage": 2,
+		"knockback": 10, "once_per_target": true, "punish_state": "recovery",
+	},
+	"t2_dual_fan": {
+		"id": "t2_dual_fan", "class": "fan", "shape": "fan", "guard_policy": "auto",
+		"tell_frames": 18, "active_frames": 1, "recovery_frames": 1, "range": 300,
+		"width": 2, "arc": 80, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"t2_abyss_arc": {
+		"id": "t2_abyss_arc", "class": "parry_strike", "shape": "fan", "guard_policy": "parry",
+		"tell_frames": 36, "active_frames": 6, "recovery_frames": 48, "range": 96,
+		"width": 2, "arc": 120, "radius": 0, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "stagger",
+	},
+	"t2_abyss_ring": {
+		"id": "t2_abyss_ring", "class": "ring", "shape": "none", "guard_policy": "auto",
+		"tell_frames": 24, "active_frames": 1, "recovery_frames": 1, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"t2_grip_field": {
+		"id": "t2_grip_field", "class": "field", "shape": "fan", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 150,
+		"width": 2, "arc": 360, "radius": 0, "damage": 0,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"theme_pulse": true,
+	},
+	"t2_void_ring_b": {
+		"id": "t2_void_ring_b", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 150, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 80,
+	},
+	"t3_abyss_ring": {
+		"id": "t3_abyss_ring", "class": "ring", "shape": "none", "guard_policy": "auto",
+		"tell_frames": 20, "active_frames": 1, "recovery_frames": 1, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 1,
+		"knockback": 0, "once_per_target": false, "punish_state": "",
+	},
+	"t3_edge_combo": {
+		"id": "t3_edge_combo", "class": "combo", "shape": "none", "guard_policy": "none",
+		"tell_frames": 48, "active_frames": 18, "recovery_frames": 24, "range": 0,
+		"width": 0, "arc": 0, "radius": 0, "damage": 5,
+		"knockback": 0, "once_per_target": true, "punish_state": "recovery",
+		"segments": [
+			{"id": "t3_edge_combo_a", "class": "parry_strike", "shape": "fan", "guard_policy": "parry", "tell_frames": 36, "active_frames": 6, "recovery_frames": 24, "range": 96, "width": 2, "arc": 120, "radius": 0, "damage": 2, "knockback": 0, "once_per_target": true, "punish_state": "stagger"},
+			{"id": "t3_edge_combo_b", "class": "dash", "shape": "line", "guard_policy": "none", "tell_frames": 48, "active_frames": 18, "recovery_frames": 24, "range": 176, "width": 28, "arc": 0, "radius": 0, "damage": 1, "knockback": 0, "once_per_target": true, "punish_state": "recovery"},
+			{"id": "t3_edge_combo_c", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none", "tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0, "width": 2, "arc": 0, "radius": 170, "damage": 2, "knockback": 0, "once_per_target": true, "punish_state": ""},
+		],
+	},
+	"t3_void_ring": {
+		"id": "t3_void_ring", "class": "theme_ring", "shape": "broken_ring", "guard_policy": "none",
+		"tell_frames": 60, "active_frames": 12, "recovery_frames": 36, "range": 0,
+		"width": 2, "arc": 0, "radius": 170, "damage": 2,
+		"knockback": 0, "once_per_target": true, "punish_state": "",
+		"gap_deg": 60,
+		"rotation_speed_frames": 120,
+	},
 }
 
 
@@ -274,6 +427,14 @@ const K3_BORROW_MELEE := {
 	"w2_mirror_arc": {
 		"kind": "melee", "reach": 90, "arc_deg": 120, "dmg": 2.0,
 		"tint": Color(0.66, 0.78, 1.0), "pose": "mirror_sweep",
+	},
+	"p2_scald_arc": {
+		"kind": "melee", "reach": 100, "arc_deg": 140, "dmg": 2.0,
+		"tint": Color(0.5176, 0.1529, 0.1569), "pose": "pyro_sweep",
+	},
+	"t2_abyss_arc": {
+		"kind": "melee", "reach": 96, "arc_deg": 120, "dmg": 2.0,
+		"tint": Color(0.2471, 0.3569, 0.5569), "pose": "abyss_sweep",
 	},
 }
 
@@ -290,6 +451,8 @@ const WARDEN_PHASE_GRAMMAR := {
 			"declaration": "w1_measure",
 			"space_signature": "open_rule_lines",
 			"state_signature": "white_parry_exposure",
+			"phase_name": "立规",
+			"reinforce": ["shield_summon"],
 		},
 		"PHASE_2": {
 			"sequence": ["w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b"],
@@ -297,6 +460,8 @@ const WARDEN_PHASE_GRAMMAR := {
 			"declaration": "w2_mirror_arc",
 			"space_signature": "four_rule_lines",
 			"state_signature": "white_parry_exposure",
+			"phase_name": "鉴照",
+			"reinforce": ["sniper_defuser"],
 		},
 		"PHASE_3": {
 			"sequence": ["w3_ring", "w3_verdict", "w3_rule_pulse"],
@@ -304,8 +469,101 @@ const WARDEN_PHASE_GRAMMAR := {
 			"declaration": "w3_verdict",
 			"space_signature": "rotating_broken_ring",
 			"state_signature": "verdict_clear_exposure",
+			"phase_name": "裁断",
+			"reinforce": ["echo_pack"],
 		},
 	},
+}
+
+
+## SPR55C1：熔潮主宰三相固定语法（字段形状照 WARDEN_PHASE_GRAMMAR，零随机消费）。
+const PYROTHALASSIAN_PHASE_GRAMMAR := {
+	"shift_frames": 54,
+	"declaration_preview_frames": 6,
+	"phase_thresholds": {"PHASE_2": 0.66, "PHASE_3": 0.33},
+	"phases": {
+		"ACTIVE": {
+			"sequence": ["p1_tide_fan", "p1_surge", "p1_tide_ring"],
+			"ordinary_interval_frames": 150,
+			"declaration": "p1_surge",
+			"space_signature": "open_tide_line",
+			"state_signature": "break_exposure",
+			"phase_name": "初潮",
+			"reinforce": ["tide"],
+		},
+		"PHASE_2": {
+			"sequence": ["p2_flame_fan", "p2_scald_arc", "p2_surge", "p2_tide_ring_b", "p2_scald_field"],
+			"ordinary_interval_frames": 114,
+			"declaration": "p2_scald_arc",
+			"space_signature": "scald_field_open",
+			"state_signature": "white_parry_exposure",
+			"phase_name": "熔蚀",
+			"reinforce": ["alchemy"],
+		},
+		"PHASE_3": {
+			"sequence": ["p3_boil_fan", "p3_boil_combo", "p3_boil_ring"],
+			"ordinary_interval_frames": 84,
+			"declaration": "p3_boil_combo",
+			"space_signature": "rotating_boil_ring",
+			"state_signature": "verdict_clear_exposure",
+			"phase_name": "沸海",
+			"reinforce": ["hunt"],
+		},
+	},
+}
+
+
+## SPR55C2：玄渊之主三相固定语法（字段形状照 WARDEN_PHASE_GRAMMAR，零随机消费）。
+const THIRD_BOSS_PHASE_GRAMMAR := {
+	"shift_frames": 54,
+	"declaration_preview_frames": 6,
+	"phase_thresholds": {"PHASE_2": 0.66, "PHASE_3": 0.33},
+	"phases": {
+		"ACTIVE": {
+			"sequence": ["t1_gaze_bolt", "t1_void_ring", "t1_sink_dash"],
+			"ordinary_interval_frames": 150,
+			"declaration": "t1_sink_dash",
+			"space_signature": "void_open_gaze",
+			"state_signature": "break_exposure",
+			"phase_name": "渊息",
+			"reinforce": ["hunt"],
+		},
+		"PHASE_2": {
+			"sequence": ["t2_dual_fan", "t2_abyss_arc", "t2_abyss_ring", "t2_grip_field", "t2_void_ring_b"],
+			"ordinary_interval_frames": 114,
+			"declaration": "t2_abyss_arc",
+			"space_signature": "grip_field_open",
+			"state_signature": "white_parry_exposure",
+			"phase_name": "渊合",
+			"reinforce": ["echo_pack"],
+		},
+		"PHASE_3": {
+			"sequence": ["t3_abyss_ring", "t3_edge_combo", "t3_void_ring"],
+			"ordinary_interval_frames": 84,
+			"declaration": "t3_edge_combo",
+			"space_signature": "rotating_abyss_ring",
+			"state_signature": "verdict_clear_exposure",
+			"phase_name": "渊临",
+			"reinforce": ["sniper_defuser"],
+		},
+	},
+}
+
+
+## SPR55C3：三只 Boss 的相位语法单一取数口（codex_id → grammar）。
+const BOSS_PHASE_GRAMMARS := {
+	"prism_warden": WARDEN_PHASE_GRAMMAR,
+	"pyrothalassian": PYROTHALASSIAN_PHASE_GRAMMAR,
+	"third_boss": THIRD_BOSS_PHASE_GRAMMAR,
+}
+
+
+## SPR55 补条①：core 静息色是否随相位 tint（codex_id → 单一取数口；⛔ 在 boss.gd 内写死 id 分岔）。
+## 守望者＝false（core 恒 `Color.WHITE`・视觉零改）；熔潮／玄渊＝true（core 静息色＝`_phase_tints[相]`）。
+const BOSS_CORE_TINTED := {
+	"prism_warden": false,
+	"pyrothalassian": true,
+	"third_boss": true,
 }
 
 

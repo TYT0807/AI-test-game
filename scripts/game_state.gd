@@ -10,6 +10,8 @@ signal xp_changed(xp: int, need: int, level: int)
 signal level_reached(level: int)
 signal wave_changed(n: int, kind: String)
 signal boss_hp_changed(hp: float, max_hp: float)
+## SPR55：Boss 相位播报（每场恰 3 次：k=0 入场／k=1・2 在 `_enter_phase` 当场）。k=0 不迟于 ACTIVE 入场。
+signal boss_phase_changed(boss_name: String, phase_k: int, phase_name: String)
 signal combo_pop(n: int)
 signal diamonds_changed(n: int)
 signal toast(text: String)

@@ -37,6 +37,8 @@ var _floor_num := 1
 var _phase_rules: Array = []     # 三阶段 rule（纯函数推导，零 rng）
 var _phase_tints: Array = []     # 三阶段主题 tint（碎片颜色数据驱动）
 var _reinforced := [false, false, false]
+## SPR55：`_reinforced[k]` 的「真发过几次」计数（V16 `reinforce_once` 的可观测面；零行为改动）
+var _reinforce_fired := [0, 0, 0]
 
 # E6 计时（全部 Game.FIXED_DT 累加，规格 §六）
 var boss_cd_accum := 0.0
@@ -76,6 +78,8 @@ var _warden_segment_id := ""
 var _warden_segment_hit := false
 var _warden_segment_parried := false
 var _warden_in_combo := false
+## SPR55：combo 父行 id（原写死 `w3_verdict`；三只各自的 combo 本体走同一取数口）
+var _warden_combo_parent_id := ""
 
 var core: Sprite2D
 var shards: Array = []
@@ -136,6 +140,8 @@ func _ready() -> void:
 
 	scale = Vector2(2, 2)
 	Game.boss_hp_changed.emit(hp, max_hp)
+	# SPR55：相位播报第一次（k=0）＝入场当场发；k≥1 那两次在 `_enter_phase` 发 ⇒ 每场恰 3 次
+	Game.boss_phase_changed.emit(boss_name, 0, String(_grammar()["phases"]["ACTIVE"]["phase_name"]))
 	Game.sfx("boss_intro", 1.0, -2.0)
 	if OS.get_environment("SMOKE_BOSS") != "":
 		print("[SMOKE-BOSS] warden spawn floor=%d rules=%s tints_ok=%s thresholds=66/33" % [
@@ -157,7 +163,7 @@ func _tick(dt: float) -> void:
 	if _core_exposure_frames_left > 0:
 		_core_exposure_frames_left = maxi(0, _core_exposure_frames_left - 1)
 		if _core_exposure_frames_left == 0 and core != null:
-			core.modulate = Color.WHITE
+			core.modulate = _core_base()
 	phase_t += dt
 	_hit_cd = maxf(0.0, _hit_cd - dt)
 	_slow_t = maxf(0.0, _slow_t - dt)
@@ -166,36 +172,22 @@ func _tick(dt: float) -> void:
 	if _hit_flash > 0.0:
 		_hit_flash = maxf(0.0, _hit_flash - dt)
 		if _hit_flash <= 0.0 and core != null:
-			core.modulate = Color.WHITE
+			core.modulate = _core_base()
 	if _core_exposure_frames_left > 0 and core != null:
 		core.modulate = Color(1.2, 1.8, 2.2)
-	if codex_id == "prism_warden":
-		match st:
-			St.INTRO:
-				velocity = Vector2.ZERO
-				if phase_t >= INTRO_DUR:
-					_enter_phase(0)
-			St.SHIFT_1, St.SHIFT_2:
-				velocity = Vector2.ZERO
-				_tick_shift()
-			St.ACTIVE, St.PHASE_2, St.PHASE_3:
-				_tick_warden(dt)
-			St.DYING:
-				velocity = Vector2.ZERO
-	else:
-		match st:
-			St.INTRO:
-				velocity = Vector2.ZERO
-				if phase_t >= INTRO_DUR:
-					_enter_phase(0)
-			St.ACTIVE, St.PHASE_2, St.PHASE_3:
-				_tick_combat(dt)
-				if st == St.ACTIVE and hp <= 0.66 * max_hp:
-					_enter_phase(1)
-				elif st == St.PHASE_2 and hp <= 0.33 * max_hp:
-					_enter_phase(2)
-			St.DYING:
-				velocity = Vector2.ZERO
+	# SPR55：三只同走 authored 相位机——原 `codex_id == "prism_warden"` 分岔闸与 generic 支（阈值即切）停用
+	match st:
+		St.INTRO:
+			velocity = Vector2.ZERO
+			if phase_t >= INTRO_DUR:
+				_enter_phase(0)
+		St.SHIFT_1, St.SHIFT_2:
+			velocity = Vector2.ZERO
+			_tick_shift()
+		St.ACTIVE, St.PHASE_2, St.PHASE_3:
+			_tick_warden(dt)
+		St.DYING:
+			velocity = Vector2.ZERO
 
 
 func _tick_warden(dt: float) -> void:
@@ -272,43 +264,37 @@ func _warden_on_active_start() -> void:
 	var row := _warden_current_row()
 	if _warden_in_combo:
 		return
-	match current_attack_id:
-		"w1_bolt":
+	# SPR55：按 `class` 派发（⛔ 认 id）——三只的招式行共用同一台派发机
+	match String(row.get("class", "")):
+		"direct":
 			_warden_spawn_bolt(row, 1)
-		"w2_fan":
+		"fan":
 			_warden_spawn_fan(row)
-		"w3_ring":
+		"ring":
 			_warden_spawn_ring(row)
-		"w1_measure":
+		"dash", "parry_strike", "theme_ring":
 			pass
-		"w2_rule_pulse_a":
+		"field":
 			_warden_space_state = "rule_lines_changed"
+			if bool(row.get("theme_pulse", false)):
+				_pulse_theme(String(_phase_rules[_warden_phase_index]), _warden_phase_index)
 
 
 func _warden_on_active_tick() -> void:
 	var row := _warden_current_row()
-	if _warden_in_combo:
-		match String(row.get("class", "")):
-			"dash":
-				_warden_dash_tick(row)
-			"parry_strike":
-				_warden_fan_tick(row)
-			"theme_ring":
-				_warden_ring_tick(row)
-		return
-	match current_attack_id:
-		"w1_measure":
+	match String(row.get("class", "")):
+		"dash":
 			_warden_dash_tick(row)
-		"w2_mirror_arc":
+		"parry_strike":
 			_warden_fan_tick(row)
-		"w1_rule_pulse", "w2_rule_pulse_b", "w3_rule_pulse":
+		"theme_ring":
 			_warden_ring_tick(row)
 
 
 func _warden_spawn_bolt(row: Dictionary, count: int) -> void:
 	for i in count:
 		Game.main.spawn_enemy_bullet_from(global_position, _warden_locked_direction, 220.0, float(row["damage"]),
-			Color(0.8, 0.45, 1.0), String(row["id"]), self)
+			_cur_tint(), String(row["id"]), self)
 
 
 func _warden_spawn_fan(row: Dictionary) -> void:
@@ -317,14 +303,14 @@ func _warden_spawn_fan(row: Dictionary) -> void:
 	for i in 3:
 		var angle := base - spread * 0.5 + spread * float(i) / 2.0
 		Game.main.spawn_enemy_bullet_from(global_position, Vector2.from_angle(angle), 210.0, float(row["damage"]),
-			Color(0.8, 0.45, 1.0), String(row["id"]), self)
+			_cur_tint(), String(row["id"]), self)
 
 
 func _warden_spawn_ring(row: Dictionary) -> void:
 	for i in 8:
 		var angle := float(i) * TAU / 8.0
 		Game.main.spawn_enemy_bullet_from(global_position, Vector2.from_angle(angle), 190.0, float(row["damage"]),
-			Color(0.8, 0.45, 1.0), String(row["id"]), self)
+			_cur_tint(), String(row["id"]), self)
 
 
 func _warden_dash_tick(row: Dictionary) -> void:
@@ -438,7 +424,7 @@ func _start_next_warden_attack(preview_frames: int = 0) -> void:
 		attack_id = String(declaration_queue.pop_front())
 	else:
 		var phase_key := _warden_phase_key()
-		var sequence: Array = Data.WARDEN_PHASE_GRAMMAR["phases"][phase_key]["sequence"]
+		var sequence: Array = _grammar()["phases"][phase_key]["sequence"]
 		attack_id = String(sequence[sequence_index])
 		sequence_index = (sequence_index + 1) % sequence.size()
 	_start_warden_attack(attack_id, preview_frames)
@@ -453,14 +439,16 @@ func _start_warden_attack(attack_id: String, preview_frames: int = 0) -> void:
 	_warden_segment_hit = false
 	_warden_segment_parried = false
 	declaration_preview_frames = preview_frames
-	if attack_id == "w3_verdict":
+	if Data.ATTACKS[attack_id].has("segments"):
 		_warden_in_combo = true
+		_warden_combo_parent_id = attack_id
 		_warden_combo_index = 0
 		_warden_combo_failed = false
 		_warden_combo_results = []
 		_start_combo_segment(0, preview_frames)
 		return
 	_warden_in_combo = false
+	_warden_combo_parent_id = ""
 	var row: Dictionary = Data.ATTACKS[attack_id]
 	_warden_action_total_frames = int(row["tell_frames"])
 	_warden_action_frames_left = _warden_action_total_frames
@@ -468,7 +456,7 @@ func _start_warden_attack(attack_id: String, preview_frames: int = 0) -> void:
 
 
 func _start_combo_segment(index: int, preview_frames: int = 0) -> void:
-	var parent: Dictionary = Data.ATTACKS["w3_verdict"]
+	var parent: Dictionary = Data.ATTACKS[_warden_combo_parent_id]
 	var segment: Dictionary = parent["segments"][index]
 	_warden_segment_id = String(segment["id"])
 	_warden_action_total_frames = int(segment["tell_frames"])
@@ -490,7 +478,7 @@ func _begin_warden_tell(id: String, row: Dictionary, preview_frames: int) -> voi
 
 func _warden_current_row() -> Dictionary:
 	if _warden_in_combo:
-		return Data.ATTACKS["w3_verdict"]["segments"][_warden_combo_index]
+		return Data.ATTACKS[_warden_combo_parent_id]["segments"][_warden_combo_index]
 	return Data.ATTACKS[current_attack_id]
 
 
@@ -510,13 +498,13 @@ func _complete_warden_action() -> void:
 	_warden_combo_failed = false
 	_warden_segment_id = ""
 	var phase_key := _warden_phase_key()
-	_warden_sequence_cooldown = int(Data.WARDEN_PHASE_GRAMMAR["phases"][phase_key]["ordinary_interval_frames"])
+	_warden_sequence_cooldown = int(_grammar()["phases"][phase_key]["ordinary_interval_frames"])
 
 
 func _queue_warden_declaration() -> void:
 	var phase_key := _warden_phase_key()
-	var declaration := String(Data.WARDEN_PHASE_GRAMMAR["phases"][phase_key]["declaration"])
-	var sequence: Array = Data.WARDEN_PHASE_GRAMMAR["phases"][phase_key]["sequence"]
+	var declaration := String(_grammar()["phases"][phase_key]["declaration"])
+	var sequence: Array = _grammar()["phases"][phase_key]["sequence"]
 	declaration_queue = [declaration]
 	sequence_index = (sequence.find(declaration) + 1) % sequence.size()
 
@@ -533,9 +521,9 @@ func _tick_shift() -> void:
 		shift_stage = "48-54"
 	if shift_frames_left <= 6:
 		if _warden_preview_token == "":
-			var declaration_id := String(Data.WARDEN_PHASE_GRAMMAR["phases"][_warden_phase_key()]["declaration"])
+			var declaration_id := String(_grammar()["phases"][_warden_phase_key()]["declaration"])
 			var preview_row: Dictionary = Data.ATTACKS[declaration_id]
-			if declaration_id == "w3_verdict":
+			if preview_row.has("segments"):
 				preview_row = preview_row["segments"][0]
 			var preview_dir := Vector2.RIGHT
 			if is_player_valid():
@@ -597,6 +585,27 @@ func _warden_phase_key() -> String:
 	return "ACTIVE"
 
 
+## SPR55：三只共用的相位语法单一取数口（原写死 `Data.WARDEN_PHASE_GRAMMAR`）
+func _grammar() -> Dictionary:
+	return Data.BOSS_PHASE_GRAMMARS[codex_id]
+
+
+## SPR55：当前相主题 tint（弹幕色单一出处；碎片／core 基值同源）
+func _cur_tint() -> Color:
+	if _phase_tints.is_empty():
+		return Color(0.8, 0.45, 1.0)
+	return _phase_tints[mini(_warden_phase_index, _phase_tints.size() - 1)]
+
+
+## SPR55 补条①：core 基值＝受击闪／露核结束时回到的那个色。
+## 守望者＝`Color.WHITE`（视觉零改）；熔潮／玄渊＝当前相 tint（否则相位色在受击 0.1s 与露核窗闪断掉回中性）。
+## 取数口＝`Data.BOSS_CORE_TINTED`（与 `BOSS_PHASE_GRAMMARS` 同形制・一处取数・本文件 ⛔ 硬编码 id 分岔）。
+func _core_base() -> Color:
+	if bool(Data.BOSS_CORE_TINTED.get(codex_id, false)):
+		return _cur_tint()
+	return Color.WHITE
+
+
 func _clear_warden_authored_payloads() -> void:
 	_warden_preview_token = ""
 	_warden_tell_token = ""
@@ -615,43 +624,9 @@ func _clear_warden_authored_payloads() -> void:
 
 
 func _track_warden_payload(node: Node) -> void:
-	if codex_id == "prism_warden" and is_instance_valid(node):
+	if is_instance_valid(node):
 		_warden_authored_payloads.append(node)
 
-
-
-## 阶段内战斗行为（_tick 派生，dt 已是 FIXED_DT）
-func _tick_combat(dt: float) -> void:
-	var player: Node2D = Game.main.player
-	if player == null or not is_instance_valid(player) or not Game.playing:
-		velocity = Vector2.ZERO
-		return
-	if _core_exposure_frames_left > 0:
-		velocity = Vector2.ZERO
-		return
-	var to_player := player.global_position - global_position
-	var dist := to_player.length()
-	var dir := to_player.normalized()
-
-	# Boss 移动/游走：追击 + 既有 Game.rng 流抽取的游走方向（规格 §六，不新建 rng）
-	_strafe_t -= dt
-	if _strafe_t <= 0.0:
-		_strafe_t = 2.5
-		_strafe_dir = Vector2.from_angle(Game.rng.randf() * TAU)
-	velocity = (dir + _strafe_dir * 0.45).normalized() * speed * _slow_mult
-
-	# 签名脉冲：每 skill_interval 按当前阶段主题从 Boss 位置扩环（复用 F4 机制）
-	boss_cd_accum += dt
-	if boss_cd_accum >= skill_interval:
-		boss_cd_accum = 0.0
-		var idx := 0 if st == St.ACTIVE else (1 if st == St.PHASE_2 else 2)
-		_pulse_theme(String(_phase_rules[idx]), idx)
-
-	# 接触伤害（与 slug 同路径：经 take_damage_from，环盾/词缀豁免在 player 侧判定）
-	# 注意：_hit_cd 递减统一在 _tick（双重递减曾使接触冷却实际减半，已修）
-	if _core_exposure_frames_left <= 0 and _hit_cd <= 0.0 and dist < 22.0 and not player.dead:
-		player.take_damage_from(dmg, self, "contact")
-		_hit_cd = 0.8
 
 
 func _enter_phase(k: int) -> void:
@@ -659,25 +634,9 @@ func _enter_phase(k: int) -> void:
 	# k=0（INTRO→ACTIVE）由 Main 侧首行即退＝票 §一 只在两阈值各一件；本行⛔ rng、⛔ 数值（只递交身份＋相位索引＋焦点世界坐标）
 	if Game.main != null and is_instance_valid(Game.main):
 		Game.main.arena_event(codex_id, k, global_position)
-	if codex_id != "prism_warden":
-		st = [St.ACTIVE, St.PHASE_2, St.PHASE_3][k]
-		_core_exposure_frames_left = 0
-		_effective_break_count = 0
-		phase_t = 0.0
-		boss_cd_accum = 0.0
-		if k < shards.size():
-			shards[k].modulate = _phase_tints[k]
-			shards[(k + 1) % 3].modulate = _phase_tints[k]
-			shards[(k + 2) % 3].modulate = _phase_tints[k]
-		Game.sfx("boss_phase", 1.0, -2.0)
-		_call_reinforcement(k)
-		_pulse_theme(String(_phase_rules[k]), k)
-		if OS.get_environment("SMOKE_BOSS") != "":
-			print("[SMOKE-BOSS] phase enter k=%d st=%s rule=%s tint=%s" % [
-				k, str(st), String(_phase_rules[k]), str(_phase_tints[k])])
-		return
+	# SPR55：原 `codex_id != "prism_warden"` 的 generic 早返块停用——三只共走下面这条 authored 路径
 	_warden_phase_index = k
-	stage_rule_signature = String(Data.WARDEN_PHASE_GRAMMAR["phases"][_warden_phase_key()]["space_signature"]) 			+ "|" + String(Data.WARDEN_PHASE_GRAMMAR["phases"][_warden_phase_key()]["state_signature"])
+	stage_rule_signature = String(_grammar()["phases"][_warden_phase_key()]["space_signature"]) 			+ "|" + String(_grammar()["phases"][_warden_phase_key()]["state_signature"])
 	pending_phase = -1
 	_core_exposure_frames_left = 0
 	_effective_break_count = 0
@@ -708,52 +667,50 @@ func _enter_phase(k: int) -> void:
 		_start_next_warden_attack(0)
 	else:
 		st = St.SHIFT_1 if k == 1 else St.SHIFT_2
-		shift_frames_left = int(Data.WARDEN_PHASE_GRAMMAR["shift_frames"])
+		shift_frames_left = int(_grammar()["shift_frames"])
 		shift_stage = "0-12"
 		velocity = Vector2.ZERO
 		_clear_warden_authored_payloads()
+	# SPR55：k=0 的那一次由 `_ready` 发（⛔ 等 INTRO 走完）⇒ 每场恰 3 次（k=0/1/2）
+	if k >= 1:
+		Game.boss_phase_changed.emit(boss_name, k, String(_grammar()["phases"][_warden_phase_key()]["phase_name"]))
 	if OS.get_environment("SMOKE_BOSS") != "":
 		print("[SMOKE-BOSS] phase enter k=%d st=%s rule=%s tint=%s" % [
 			k, str(st), String(_phase_rules[k]), str(_phase_tints[k])])
 
 
 
-## 阶段增援：既有 Game.rng 流选取一支 Data.SQUADS 模板，经既有 spawn_slug 路径落地
-## （不经 _telegraph_slug/_room_spawned——Boss 增援独立于房间刷怪预算，规格 §六）
+## SPR55：阶段增援＝按 grammar `reinforce[k]` 的固定编队落地（⛔ 权重随机抽・⛔ 新 rng 源）。
+## 每相只真发一次（`_reinforced[k]` 闸・`_reinforce_fired[k]` 为 V16 `reinforce_once` 的可观测面）；
+## 成员落点仍走既有 `Game.rng` 路径（延迟闭包内，本函数体零 rng 消费）。
 func _call_reinforcement(k: int) -> void:
-	var eligible: Array = []
-	var total := 0
-	for sid in Data.SQUADS:
-		var s: Dictionary = Data.SQUADS[sid]
+	if k < 0 or k >= _reinforced.size() or bool(_reinforced[k]):
+		return
+	var phase_key := "ACTIVE" if k == 0 else ("PHASE_2" if k == 1 else "PHASE_3")
+	var squads: Array = _grammar()["phases"][phase_key].get("reinforce", [])
+	_reinforced[k] = true
+	_reinforce_fired[k] += 1
+	for sid in squads:
+		var squad_id := String(sid)
+		if not Data.SQUADS.has(squad_id):
+			continue
+		var s: Dictionary = Data.SQUADS[squad_id]
 		if _floor_num < int(s.get("min_floor", 3)):
 			continue
-		eligible.append([sid, int(s.get("weight", 1))])
-		total += int(s.get("weight", 1))
-	if eligible.is_empty():
-		return
-	var r: int = Game.rng.randi_range(0, maxi(total - 1, 0))
-	var picked: Dictionary = {}
-	for e in eligible:
-		r -= int(e[1])
-		if r < 0:
-			picked = Data.SQUADS[String(e[0])]
-			break
-	if picked.is_empty():
-		return
-	var delay := 0.0
-	for m in picked.get("members", []):
-		var count := int(m.get("count", 1))
-		for i in count:
-			var member: Dictionary = m
-			var d := delay
-			Game.safe_delay(d, self, false, func() -> void:
-				if _game_over_check():
-					return
-				var pos: Vector2 = Game.main.clamp_to_arena(
-					global_position + Vector2.from_angle(Game.rng.randf() * TAU) * 90.0)
-				Game.main.spawn_slug(String(member["id"]), pos, String(member.get("affix", "")),
-					bool(member.get("defuser", false))))
-			delay += 0.25
+		var delay := 0.0
+		for m in s.get("members", []):
+			var count := int(m.get("count", 1))
+			for i in count:
+				var member: Dictionary = m
+				var d := delay
+				Game.safe_delay(d, self, false, func() -> void:
+					if _game_over_check():
+						return
+					var pos: Vector2 = Game.main.clamp_to_arena(
+						global_position + Vector2.from_angle(Game.rng.randf() * TAU) * 90.0)
+					Game.main.spawn_slug(String(member["id"]), pos, String(member.get("affix", "")),
+						bool(member.get("defuser", false))))
+				delay += 0.25
 
 
 func _game_over_check() -> bool:
@@ -845,9 +802,10 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool) -> void:
 	amount = float(gated["amount"])
 	var old_hp := hp
 	hp -= amount
-	if codex_id == "prism_warden" and st == St.ACTIVE and old_hp > 0.66 * max_hp and hp <= 0.33 * max_hp:
+	# SPR55：跨相钳制与破防计数三只同（原 `codex_id == "prism_warden"` 闸拆掉）
+	if st == St.ACTIVE and old_hp > 0.66 * max_hp and hp <= 0.33 * max_hp:
 		hp = 0.33 * max_hp + 1.0
-	if codex_id == "prism_warden" and _core_exposure_frames_left <= 0 \
+	if _core_exposure_frames_left <= 0 \
 			and Game.main != null and is_instance_valid(Game.main) and Game.main.player != null \
 			and is_instance_valid(Game.main.player) and not Game.main.player.dead and Game.main.player.hp > 0 \
 			and Game.main.player.can_break():
@@ -870,8 +828,7 @@ func apply_slow(mult: float, dur: float) -> void:
 
 
 func apply_parry_punish(attack_id: String) -> void:
-	if codex_id != "prism_warden":
-		return
+	# SPR55：盾反罚三只同（原非守望者直接 return）
 	if _warden_in_combo:
 		_warden_segment_parried = true
 		return

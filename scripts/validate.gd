@@ -25,10 +25,15 @@ const RelicsScript := preload("res://scripts/relics.gd")
 const CONSUMER_STATS_KEYS := ["diamonds", "kills", "max_floor", "time", "score"]
 const CONSUMER_RETURN_KEYS := ["payout", "crystals"]
 ## R106 WP1a：攻击 id / class / shape / guard_policy 的独立期望闭集。
-const ATTACK_IDS := ["contact", "direct", "fan", "ring", "dash", "sweep", "parry_strike", "blast", "field", "echo", "overhead", "break_point", "w1_bolt", "w1_measure", "w1_rule_pulse", "w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b", "w3_ring", "w3_verdict", "w3_rule_pulse"]
+## SPR55 §五.1：追加 22 个顶层 id（熔潮 11＋玄渊 11）＝设计实稿 §3.4 表的顶层行；
+## 6 个 combo 段（`p3_boil_combo_a/b/c`・`t3_edge_combo_a/b/c`）⛔ 入本表（段不是顶层行，
+## 由 `_attack_row_problems(..., allow_optional=false)` 在 segments 内逐段校验）。
+const ATTACK_IDS := ["contact", "direct", "fan", "ring", "dash", "sweep", "parry_strike", "blast", "field", "echo", "overhead", "break_point", "w1_bolt", "w1_measure", "w1_rule_pulse", "w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b", "w3_ring", "w3_verdict", "w3_rule_pulse", "p1_tide_fan", "p1_surge", "p1_tide_ring", "p2_flame_fan", "p2_scald_arc", "p2_surge", "p2_tide_ring_b", "p2_scald_field", "p3_boil_fan", "p3_boil_combo", "p3_boil_ring", "t1_gaze_bolt", "t1_void_ring", "t1_sink_dash", "t2_dual_fan", "t2_abyss_arc", "t2_abyss_ring", "t2_grip_field", "t2_void_ring_b", "t3_abyss_ring", "t3_edge_combo", "t3_void_ring"]
 const ATTACK_FIELDS := ["id", "class", "shape", "guard_policy", "tell_frames", "active_frames", "recovery_frames", "range", "width", "arc", "radius", "damage", "knockback", "once_per_target", "punish_state"]
-const ATTACK_OPTIONAL_FIELDS := ["segments", "gap_deg", "rotation_speed_frames"]
-const ATTACK_ZERO_DAMAGE_IDS := ["w2_rule_pulse_a", "w3_verdict_red_ring"]
+## SPR55 §五.1：`theme_pulse`＝新增可选字段（仅 `class=="field"` 行可用・须 bool）。
+const ATTACK_OPTIONAL_FIELDS := ["segments", "gap_deg", "rotation_speed_frames", "theme_pulse"]
+## SPR55：两枚 0 伤领地行入白名单（`p2_scald_field` 依设计实稿 §3.4／`t2_grip_field` 依实施单 §五.1）。
+const ATTACK_ZERO_DAMAGE_IDS := ["w2_rule_pulse_a", "w3_verdict_red_ring", "p2_scald_field", "t2_grip_field"]
 const ATTACK_GUARD_POLICIES := ["auto", "parry", "none"]
 const ATTACK_SHAPES := ["none", "line", "fan", "broken_ring", "impact", "old_path"]
 const ATTACK_CLASS_SHAPES := {
@@ -66,7 +71,7 @@ const ATTACK_CLASS_GUARDS := {
 
 ## R111 K3：借用行只允许六字段；pose 为独立登记闭集。
 const K3_BORROW_FIELDS := ["kind", "reach", "arc_deg", "dmg", "tint", "pose"]
-const K3_BORROW_POSES := ["warden_sweep", "mirror_sweep"]
+const K3_BORROW_POSES := ["warden_sweep", "mirror_sweep", "pyro_sweep", "abyss_sweep"]
 
 
 var problems: Array = []
@@ -122,6 +127,10 @@ func run() -> Array:
 	# SPR54 Z5・受击圆三闸＝新立段 `[SMOKE-HITCIRCLE]`・⛔ 新开关（标准 ENVBASE 即跑）・⛔ 并入在册九段（另起第 10 条 done 行）
 	# 纯同步＝建→读→free 全在本调用栈内（零 await）・故与 `_res_chain()`／`_die_leg()` 的让位窗天然互斥・位置在 ⛔ 动既有腿序
 	_hitcircle_leg()
+	# SPR55・Boss 三相成章＝新立段 `[SMOKE-BOSSGRAM]`・⛔ 新开关（标准 ENVBASE 即跑）・⛔ 并入在册九段（另起第 11 条 done 行）
+	# 纯同步（零 await）・位置⛔ 动既有腿序：排在 `[SMOKE-HITCIRCLE]` 之后＝两条只读腿互不交错；
+	#   本腿会真造 9 只探针 Boss 并拨 `_tick`（消费 rng／造弹幕／走 `on_slug_killed`）⇒ 收腿逐项复位（见段内 FOOTPRINT 行）
+	_bossgram_leg()
 	if problems.is_empty():
 		Dev.info("validate", "自检通过：敌人 %d / 房间 %d / 地图池 %d 层" % [
 			Data.ENEMIES.size(), Data.ROOM_META.size(), Data.FLOOR_POOLS.size()])
@@ -301,6 +310,11 @@ func _attack_row_problems(id: String, d: Dictionary, allow_optional: bool = true
 		var rotation = d.get("rotation_speed_frames")
 		if shape != "broken_ring" or typeof(rotation) != TYPE_INT or int(rotation) <= 0:
 			issues.append("ATTACKS %s rotation_speed_frames 非法" % id)
+	# SPR55 §五.1：`theme_pulse` 须为 bool 且仅 `class=="field"` 行可用
+	# （combo 段行由 `allow_optional=false` 在上一步先拦成「未知字段」）
+	if d.has("theme_pulse"):
+		if typeof(d.get("theme_pulse")) != TYPE_BOOL or attack_class != "field":
+			issues.append("ATTACKS %s theme_pulse 非法（须 bool 且仅 field 行）" % id)
 	if d.has("segments"):
 		if attack_class != "combo":
 			issues.append("ATTACKS %s segments 非 combo" % id)
@@ -4934,3 +4948,1150 @@ func _hitcircle_leg() -> void:
 	var self_ok := Dev.check(_hc_checked == _HC_DECLARED, "hitcircle", "自校验失败: checked(%d) != declared(%d)" % [_hc_checked, _HC_DECLARED])
 	print("[SMOKE-HITCIRCLE] done checked=%d declared=%d failed=%d 自校验=%s・口径＝受击圆三闸（世界 r／比值／门序）＋接线分工＋零足迹＋真测面（SPR54 Z5 新立段）・⛔ 并入在册九段" % [
 		_hc_checked, _HC_DECLARED, _hc_failed, "绿" if self_ok else "红"])
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SPR55・新立段 `[SMOKE-BOSSGRAM]` —— Boss 三相成章（V1–V17・⛔ 并入在册九段）
+# 形制照 `[SMOKE-HITCIRCLE]`：自有离场根／process_mode DISABLED／逐只 free／⛔ 吃 rng・
+# 纯同步零 await（与 `_res_chain()`／`_die_leg()` 的让位窗天然互斥）・另立 `_BG_DECLARED`・
+# 红走 `Dev.err("bossgram", …)`・`done checked= declared= failed= 自校验=`（V18＝本行自校验字段，⛔ 另计臂）
+# ═══════════════════════════════════════════════════════════════════════════
+const _BG_DECLARED := 18                 # V1–V17＝17 臂 ＋ 补条① core_restore＝1 臂
+const _BG_SCRIPTS := {
+	"prism_warden": preload("res://scripts/boss.gd"),
+	"pyrothalassian": preload("res://scripts/boss2.gd"),
+	"third_boss": preload("res://scripts/boss3.gd"),
+}
+## `enum St` 的整数像＝boss.gd:21 现读（INTRO,ACTIVE,PHASE_2,PHASE_3,DYING,SHIFT_1,SHIFT_2）.
+## 探针用整数字面 ⛔ `PrismWarden.St.*`（⛔ 让闸依赖生产枚举名拼写）・错映射由 V11 的 `st` 串抓出.
+const _BG_ST := {"INTRO": 0, "ACTIVE": 1, "PHASE_2": 2, "PHASE_3": 3, "DYING": 4, "SHIFT_1": 5, "SHIFT_2": 6}
+## 口径 §二 给定主场层（warden 19／pyro 16／third 23）・⛔ 用 `Game.floor_num`
+const _BG_HOME_FLOOR := {"prism_warden": 19, "pyrothalassian": 16, "third_boss": 23}
+## 口径 V15＝「Boss 房入场横幅含实际 boss_name」・取数口＝`game_main.gd:_actual_boss_name()`（走 `_codex_boss_at_floor`）.
+## ⚠ 与上面不同轴：19 是 sovereign 层（(19-4)%16==15），warden 自己的在册层＝11・third＝27.
+const _BG_BANNER_FLOOR := {"prism_warden": 11, "pyrothalassian": 19, "third_boss": 27}
+const _BG_INTRO_TICKS := 96              # ＝ceil(INTRO_DUR 1.6／FIXED_DT 1/60)・盘上容差 [96,97]（`phase_t += dt` 累加浮点）
+const _BG_SHIFT_FRAMES := 54
+const _BG_CORE_EXPOSURE := 60            # ＝boss.gd:14 CORE_EXPOSURE_FRAMES（断言期望・⛔ 生产取数）
+const _BG_BREAK_THRESHOLD := 3           # ＝boss.gd:15（断言期望）
+const _BG_PHASE_CAP := 1600
+const _BG_TRANS_CAP := 400
+const _BG_BAR_WIDTH := 340.0             # ＝`_boss_box` offset ∓170 蕴含的满宽・V14 显式给定（披露＝探针不覆盖「容器真会排到 340」）
+const _BG_SEG_CLASSES := ["dash", "parry_strike", "theme_ring"]
+## 🔴 期望值＝口径表逐字誊写（独立来源）・⛔ 从 `Data.*` 反推（反推＝拿实现当基准＝空心绿灯）
+const _BG_EXPECT := {
+	"prism_warden": {
+		"name": "棱镜守望者", "floor": 19, "banner_floor": 11, "parry_id": "w2_mirror_arc",
+		"seq": [["w1_bolt", "w1_measure", "w1_rule_pulse"],
+			["w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b"],
+			["w3_ring", "w3_verdict", "w3_rule_pulse"]],
+		"seqn": [3, 4, 3], "interval": [144, 108, 84],
+		"decl": ["w1_measure", "w2_mirror_arc", "w3_verdict"],
+		"pnames": ["立规", "鉴照", "裁断"],
+		"reinforce": [["shield_summon"], ["sniper_defuser"], ["echo_pack"]],
+		"p1classes": "dash,direct,theme_ring",
+		"newc": "P2:fan,parry_strike,field,P3:ring,combo,rotation",
+	},
+	"pyrothalassian": {
+		"name": "熔潮主宰", "floor": 16, "banner_floor": 19, "parry_id": "p2_scald_arc",
+		"seq": [["p1_tide_fan", "p1_surge", "p1_tide_ring"],
+			["p2_flame_fan", "p2_scald_arc", "p2_surge", "p2_tide_ring_b", "p2_scald_field"],
+			["p3_boil_fan", "p3_boil_combo", "p3_boil_ring"]],
+		"seqn": [3, 5, 3], "interval": [150, 114, 84],
+		"decl": ["p1_surge", "p2_scald_arc", "p3_boil_combo"],
+		"pnames": ["初潮", "熔蚀", "沸海"],
+		"reinforce": [["tide"], ["alchemy"], ["hunt"]],
+		"p1classes": "dash,fan,theme_ring",
+		"newc": "P2:parry_strike,field,P3:combo,rotation",
+	},
+	"third_boss": {
+		"name": "玄渊之主", "floor": 23, "banner_floor": 27, "parry_id": "t2_abyss_arc",
+		"seq": [["t1_gaze_bolt", "t1_void_ring", "t1_sink_dash"],
+			["t2_dual_fan", "t2_abyss_arc", "t2_abyss_ring", "t2_grip_field", "t2_void_ring_b"],
+			["t3_abyss_ring", "t3_edge_combo", "t3_void_ring"]],
+		"seqn": [3, 5, 3], "interval": [150, 114, 84],
+		"decl": ["t1_sink_dash", "t2_abyss_arc", "t3_edge_combo"],
+		"pnames": ["渊息", "渊合", "渊临"],
+		"reinforce": [["hunt"], ["echo_pack"], ["sniper_defuser"]],
+		"p1classes": "dash,direct,ring",
+		"newc": "P2:fan,parry_strike,field,theme_ring,P3:combo,rotation",
+	},
+}
+const _BG_PHASE_KEYS := ["ACTIVE", "PHASE_2", "PHASE_3"]
+## V4 独立基准＝`git show HEAD:scripts/data.gd` 的 `WARDEN_PHASE_GRAMMAR` 逐字（改前面貌・无 `phase_name`/`reinforce`）
+const _BG_WARDEN_BASE := {
+	"shift_frames": 54,
+	"declaration_preview_frames": 6,
+	"phase_thresholds": {"PHASE_2": 0.66, "PHASE_3": 0.33},
+	"phases": {
+		"ACTIVE": {"sequence": ["w1_bolt", "w1_measure", "w1_rule_pulse"], "ordinary_interval_frames": 144,
+			"declaration": "w1_measure", "space_signature": "open_rule_lines", "state_signature": "white_parry_exposure"},
+		"PHASE_2": {"sequence": ["w2_fan", "w2_mirror_arc", "w2_rule_pulse_a", "w2_rule_pulse_b"], "ordinary_interval_frames": 108,
+			"declaration": "w2_mirror_arc", "space_signature": "four_rule_lines", "state_signature": "white_parry_exposure"},
+		"PHASE_3": {"sequence": ["w3_ring", "w3_verdict", "w3_rule_pulse"], "ordinary_interval_frames": 84,
+			"declaration": "w3_verdict", "space_signature": "rotating_broken_ring", "state_signature": "verdict_clear_exposure"},
+	},
+}
+var _bg_checked := 0
+var _bg_failed := 0
+
+
+## 臂登记＝一条判据跑过即一臂・`bad`>0 ⇒ 该臂红（形制照 `_hc_arm`・⛔ 恒真）
+func _bg_arm(label: String, bad: int, detail: String) -> void:
+	_bg_checked += 1
+	if bad > 0:
+		_bg_failed += 1
+		Dev.err("bossgram", "%s＝红（bad=%d）・%s" % [label, bad, detail])
+
+
+func _bg_st_name(v: int) -> String:
+	for k in _BG_ST:
+		if int(_BG_ST[k]) == v:
+			return String(k)
+	return "?%d" % v
+
+
+func _bg_st_csv(seq: Array) -> String:
+	var parts: Array = []
+	for v in seq:
+		parts.append(_bg_st_name(int(v)))
+	return ",".join(PackedStringArray(parts))
+
+
+func _bg_join(arr: Array) -> String:
+	var parts: Array = []
+	for v in arr:
+		parts.append(str(v))
+	return ",".join(PackedStringArray(parts))
+
+
+func _bg_class_of(id: String) -> String:
+	if not Data.ATTACKS.has(id):
+		return "?"
+	return String(Data.ATTACKS[id].get("class", ""))
+
+
+## V5＝ACTIVE 序列 class 的**去重字典序**（三串两两不等才算「起手各异」）・口径字面即字典序
+func _bg_p1_classes(g: Dictionary) -> String:
+	var seen := {}
+	for id in g["phases"]["ACTIVE"]["sequence"]:
+		seen[_bg_class_of(String(id))] = true
+	var keys: Array = seen.keys()
+	keys.sort()
+	return _bg_join(keys)
+
+
+## V3＝逐相「此前各相没出现过的 class」按**首次出现序**・`rotation` 插在该相首条 `rotation_speed_frames>0` 顶层行的位置
+func _bg_new_parts(g: Dictionary) -> Array:
+	var seen := {}
+	for id in g["phases"]["ACTIVE"]["sequence"]:
+		seen[_bg_class_of(String(id))] = true
+	var rot_seen := false
+	var res: Array = []
+	for k in 2:
+		var seq = g["phases"][_BG_PHASE_KEYS[k + 1]]["sequence"]
+		var parts: Array = []
+		var has_rot := false
+		for id in seq:
+			var row: Dictionary = Data.ATTACKS[String(id)]
+			var cl: String = String(row.get("class", ""))
+			if cl != "" and not seen.has(cl) and not parts.has(cl):
+				parts.append(cl)
+			if int(row.get("rotation_speed_frames", 0)) > 0:
+				has_rot = true
+				if not rot_seen and not parts.has("rotation"):
+					parts.append("rotation")
+		for id in seq:
+			seen[_bg_class_of(String(id))] = true
+		if has_rot:
+			rot_seen = true
+		res.append(parts)
+	return res
+
+
+func _bg_new_classes(g: Dictionary) -> String:
+	var res := _bg_new_parts(g)
+	return "P2:%s,P3:%s" % [_bg_join(res[0]), _bg_join(res[1])]
+
+
+func _bg_new_empty_count(g: Dictionary) -> int:
+	var n := 0
+	for parts in _bg_new_parts(g):
+		if (parts as Array).is_empty():
+			n += 1
+	return n
+
+
+## 仅供「何时注血」选拍用（⛔ 当判据）・判据面＝`pending_phase`／`st`／`action_state`
+func _bg_is_special(id: String) -> bool:
+	if id == "" or not Data.ATTACKS.has(id):
+		return false
+	var row: Dictionary = Data.ATTACKS[id]
+	var cl: String = String(row.get("class", ""))
+	return String(row.get("guard_policy", "auto")) != "auto" or cl in [
+		"combo", "theme_ring", "parry_strike", "dash", "sweep", "blast", "field", "echo", "overhead", "break_point"]
+
+
+func _bg_new_obs() -> Dictionary:
+	return {"st_seq": [], "phase_attacks": [[], [], []],
+		"shift1_ticks": 0, "shift2_ticks": 0, "shift1_first": 0, "shift2_first": 0,
+		"dying_ticks": 0}
+
+
+## 本 Boss 仍在场的在册弹幕（⛔ 把 `queue_free` 待删的算成「没清空」＝V7 假绿）
+func _bg_live_bullets(b: Variant) -> int:
+	var n := 0
+	for x in get_tree().get_nodes_in_group("enemy_bullets"):
+		if is_instance_valid(x) and not x.is_queued_for_deletion() and x.get_meta("source_node", null) == b:
+			n += 1
+	return n
+
+
+## SHIFT 清场的面＝在册弹幕 ＋ 本 Boss 自建形状（两者都走 `queue_free`）
+func _bg_live_payloads(b: Variant) -> int:
+	var n := _bg_live_bullets(b)
+	for node in (b._warden_authored_payloads as Array):
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			n += 1
+	return n
+
+
+func _bg_tick1(b: Variant, obs: Dictionary) -> void:
+	var st0: int = int(b.st)
+	if st0 == int(_BG_ST["SHIFT_1"]):
+		obs["shift1_ticks"] = int(obs["shift1_ticks"]) + 1
+		if int(obs["shift1_first"]) == 0:
+			obs["shift1_first"] = int(b.shift_frames_left)
+	elif st0 == int(_BG_ST["SHIFT_2"]):
+		obs["shift2_ticks"] = int(obs["shift2_ticks"]) + 1
+		if int(obs["shift2_first"]) == 0:
+			obs["shift2_first"] = int(b.shift_frames_left)
+	b._tick(Game.FIXED_DT)
+	_bg_sample(b, obs)
+
+
+func _bg_sample(b: Variant, obs: Dictionary) -> void:
+	var stn: int = int(b.st)
+	var st_seq: Array = obs["st_seq"]
+	if st_seq.is_empty() or int(st_seq[st_seq.size() - 1]) != stn:
+		st_seq.append(stn)
+	var pk: int = int(b._warden_phase_index)
+	var aid: String = String(b.current_attack_id)
+	if aid != "" and pk >= 0 and pk <= 2:
+		var arr: Array = obs["phase_attacks"][pk]
+		if not arr.has(aid):
+			arr.append(aid)
+	if stn == int(_BG_ST["DYING"]):
+		obs["dying_ticks"] = int(obs["dying_ticks"]) + 1
+
+
+## 拨到目标态（含目标那拍的采样在退出后＝只数「离开前」的拍）・返回实拨拍数
+func _bg_walk_to(b: Variant, obs: Dictionary, cap: int, st_target: int) -> int:
+	var n := 0
+	while n < cap and int(b.st) != st_target:
+		_bg_tick1(b, obs)
+		n += 1
+	return n
+
+
+func _bg_walk_out_of_shift(b: Variant, obs: Dictionary, cap: int) -> int:
+	var n := 0
+	while n < cap and (int(b.st) == int(_BG_ST["SHIFT_1"]) or int(b.st) == int(_BG_ST["SHIFT_2"])):
+		_bg_tick1(b, obs)
+		n += 1
+	return n
+
+
+## 拨到「本相序列每招都真出过」（V10・按 `current_attack_id` 去重）
+func _bg_walk_phase(b: Variant, obs: Dictionary, k: int, cap: int) -> int:
+	var want: Array = _BG_EXPECT[String(b.codex_id)]["seq"][k]
+	var arr: Array = obs["phase_attacks"][k]
+	var n := 0
+	while n < cap and arr.size() < want.size():
+		_bg_tick1(b, obs)
+		n += 1
+	return n
+
+
+## ⚠ 构造序＝`new()` → `setup(主场层)` → `add_child`：`_ready` 的自设支（`setup(Game.floor_num)`・
+## 探针期 `Game.floor_num`==1 ⇒ FLOOR_THEMES 只有 4..11）不跑，且 `boss_name` 已在 setup 内就位
+## ⇒ `_ready` 那两次 emit 用的是真名（V12/V13 依赖此序）
+func _bg_hunt_payload(b: Variant, obs: Dictionary, cap: int) -> int:
+	var n := 0
+	while n < cap and _bg_live_payloads(b) == 0:
+		_bg_tick1(b, obs)
+		n += 1
+	return n
+
+
+func _bg_make(cid: String, root: Node2D) -> Variant:
+	var b: Variant = (_BG_SCRIPTS[cid] as GDScript).new()
+	b.setup(int(_BG_HOME_FLOOR[cid]))
+	root.add_child(b)
+	return b
+
+
+func _bg_free(b: Variant, root: Node2D) -> void:
+	if b != null and is_instance_valid(b):
+		root.remove_child(b)
+		b.free()
+
+
+func _bg_new_root(gm: Variant, tag: String) -> Node2D:
+	var root := Node2D.new()
+	root.name = "_BossGramProbe_" + tag
+	root.process_mode = Node.PROCESS_MODE_DISABLED
+	root.visible = false
+	root.position = Vector2(100000, 100000)
+	gm.add_child(root)
+	return root
+
+
+# ── 快照／复位（本腿真造 Boss・真发弹幕・真走 `on_slug_killed` ⇒ 收腿逐项复位）──
+func _bg_snapshot(gm: Variant) -> Dictionary:
+	var pl = gm.player
+	var hud = gm.hud
+	return {
+		"gm": gm, "player": pl, "hud": hud,
+		"rng": int(Game.rng.state), "fx_rng": int(Game.fx_rng.state),
+		"kills": int(Game.kills), "score": int(Game.score), "combo": int(Game.combo), "combo_t": float(Game.combo_t),
+		"codex": Game.codex.duplicate(true), "floor_num": int(Game.floor_num), "run_mode": String(Game.run_mode),
+		"trauma": float(gm._trauma), "ling": (gm._ling_pickups as Array).duplicate(),
+		"residue_layer": gm._residue_layer, "echo_hist": (gm.attack_echo_history as Array).duplicate(true),
+		"tells": (gm._attack_tells as Dictionary).duplicate(true),
+		"entities": Array(gm.entities.get_children()), "telegraphs": Array(gm.telegraphs.get_children()),
+		"pl_pos": pl.global_position, "pl_mana": float(pl.mana), "pl_insight": int(pl.insight),
+		"pl_wslot": String(pl.weapon_slots[0]), "pl_break": int(pl._break_control_frames_left),
+		"pl_slowm": float(pl._boss_slow_mult), "pl_slowt": float(pl._boss_slow_t),
+		"pl_knock": pl._knock, "pl_supp": float(pl.relic_suppress_t), "pl_dead": bool(pl.dead),
+		"bar_size": hud._boss_bar.size, "box_vis": bool(hud._boss_box.visible),
+		"name_text": String(hud._boss_name_label.text), "phase_text": String(hud._boss_phase_label.text),
+		"t66": hud._boss_tick66.position, "t33": hud._boss_tick33.position,
+		"banner_text": String(hud._banner.text), "banner_a": float(hud._banner.modulate.a),
+		"bar_vis": bool(hud._boss_bar.visible),
+	}
+
+
+func _bg_restore(s: Dictionary) -> void:
+	var gm: Variant = s["gm"]
+	var pl = s["player"]
+	Game.rng.state = int(s["rng"])
+	Game.fx_rng.state = int(s["fx_rng"])
+	Game.kills = int(s["kills"])
+	Game.score = int(s["score"])
+	Game.combo = int(s["combo"])
+	Game.combo_t = float(s["combo_t"])
+	Game.codex = (s["codex"] as Dictionary).duplicate(true)
+	Game.floor_num = int(s["floor_num"])
+	Game.run_mode = String(s["run_mode"])
+	gm._trauma = float(s["trauma"])
+	gm._residue_layer = s["residue_layer"]
+	var lp: Array = gm._ling_pickups
+	lp.clear()
+	for x in (s["ling"] as Array):
+		lp.append(x)
+	var eh: Array = gm.attack_echo_history
+	eh.clear()
+	for x in (s["echo_hist"] as Array):
+		eh.append(x)
+	var at: Dictionary = gm._attack_tells
+	for k in at.keys().duplicate():
+		if not (s["tells"] as Dictionary).has(k):
+			at.erase(k)
+	for k in (s["tells"] as Dictionary):
+		at[k] = (s["tells"] as Dictionary)[k]
+	for c in gm.entities.get_children():
+		if not (s["entities"] as Array).has(c):
+			c.free()
+	for c in gm.telegraphs.get_children():
+		if not (s["telegraphs"] as Array).has(c):
+			c.free()
+	pl.global_position = s["pl_pos"] as Vector2
+	pl.mana = float(s["pl_mana"])
+	pl.insight = int(s["pl_insight"])
+	pl.weapon_slots[0] = String(s["pl_wslot"])
+	pl._break_control_frames_left = int(s["pl_break"])
+	pl._boss_slow_mult = float(s["pl_slowm"])
+	pl._boss_slow_t = float(s["pl_slowt"])
+	pl._knock = s["pl_knock"]
+	pl.relic_suppress_t = float(s["pl_supp"])
+	pl.dead = bool(s["pl_dead"])
+	var hud = s["hud"]
+	if hud != null and is_instance_valid(hud):
+		hud._boss_box.visible = bool(s["box_vis"])
+		hud._boss_bar.size = s["bar_size"] as Vector2
+		hud._boss_bar.visible = bool(s["bar_vis"])
+		hud._boss_name_label.text = String(s["name_text"])
+		hud._boss_phase_label.text = String(s["phase_text"])
+		hud._boss_tick66.position = s["t66"] as Vector2
+		hud._boss_tick33.position = s["t33"] as Vector2
+		hud._banner.text = String(s["banner_text"])
+		hud._banner.modulate.a = float(s["banner_a"])
+		var tw = hud.get("_banner_tw")
+		if tw != null and tw is Tween:
+			tw.kill()
+		hud.set("_banner_tw", null)
+
+
+## 一条腿＝一个根＋一只 Boss・跑完立即 free（V6–V17 分三路・⛔ 复用实例免得状态串）
+func _bg_drive_w1(cid: String, ctx: Dictionary) -> Dictionary:
+	var gm: Variant = ctx["gm"]
+	var root := _bg_new_root(gm, "W1_" + cid)
+	var obs := _bg_new_obs()
+	var out := {"root": root, "obs": obs, "cid": cid}
+	var emits: Array = ctx["emits"]
+	# ⚠ 基线枚必须在 `_bg_make` **之前**取：`_ready` 当场（`add_child` 那一下）就发 k=0 那次 emit・
+	#   晚取一步就把 k=0 算进基线 ⇒ V6「入场 emit 数」恒 0・V12 切片恒少一条（d1 腿实测踩到）
+	var e0 := emits.size()
+	out["e0"] = e0
+	var b: Variant = _bg_make(cid, root)
+	out["b"] = b
+	var maxhp: float = float(b.max_hp)
+	out["maxhp"] = maxhp
+	# V13／V12・k=0：`_ready` 当场（⛔ 任何 `_tick` 之前）就该有 1 次 emit・名＝真名
+	out["name_at_ready"] = String(ctx["name_label"].text)
+	out["phase_at_ready"] = String(ctx["phase_label"].text)
+	out["emits_at_spawn"] = emits.size() - e0
+	out["intro_ticks"] = _bg_walk_to(b, obs, 200, int(_BG_ST["ACTIVE"]))
+	out["st_at_active"] = int(b.st)
+	out["phase_t_at_active"] = float(b.phase_t)
+	_bg_walk_phase(b, obs, 0, _BG_PHASE_CAP)
+	# 清场前提＝本 Boss 确有在册 payload（⛔ 拿「0→0」当「清空成功」＝空心绿灯）
+	out["hunt1"] = _bg_hunt_payload(b, obs, 600)
+	out["payload_before_shift1"] = _bg_live_payloads(b)
+	# V8：ACTIVE 内一次打到 ≤0.33 ⇒ 钳到 0.33max＋1・且落 SHIFT_1（⛔ 直进 PHASE_3）
+	b.take_damage(maxhp - 0.33 * maxhp + 5.0, Vector2.RIGHT, false)
+	out["hp_after_clamp"] = float(b.hp)
+	out["clamp_expect"] = 0.33 * maxhp + 1.0
+	_bg_tick1(b, obs)   # 换相闸在 `_tick_warden` 尾部・注血当拍 `st` 还是 ACTIVE
+	out["st_at_clamp"] = int(b.st)
+	# ⚠ 拍数读在 `_bg_walk_out_of_shift` **之后**：换相那拍 `st0` 还是 ACTIVE（不进计数）・SHIFT 的 54 拍
+	#   全在拨出循环里数 ⇒ 早读一步恒 0（d1 腿实测踩到）
+	out["n_out_shift1"] = _bg_walk_out_of_shift(b, obs, _BG_TRANS_CAP)
+	out["shift1_ticks"] = int(obs["shift1_ticks"])
+	out["shift1_first"] = int(obs["shift1_first"])
+	out["st_after_shift1"] = int(b.st)
+	out["payload_after_shift1"] = _bg_live_payloads(b)
+	out["reinforce1"] = int((b._reinforce_fired as Array)[1])
+	_bg_walk_phase(b, obs, 1, _BG_PHASE_CAP)
+	out["hunt2"] = _bg_hunt_payload(b, obs, 600)
+	out["payload_before_shift2"] = _bg_live_payloads(b)
+	b.take_damage(float(b.hp) - 0.33 * maxhp + 5.0, Vector2.RIGHT, false)
+	_bg_tick1(b, obs)
+	out["st_at_shift2"] = int(b.st)
+	out["n_out_shift2"] = _bg_walk_out_of_shift(b, obs, _BG_TRANS_CAP)
+	out["shift2_ticks"] = int(obs["shift2_ticks"])
+	out["shift2_first"] = int(obs["shift2_first"])
+	out["st_after_shift2"] = int(b.st)
+	out["payload_after_shift2"] = _bg_live_payloads(b)
+	out["reinforce2"] = int((b._reinforce_fired as Array)[2])
+	_bg_walk_phase(b, obs, 2, _BG_PHASE_CAP)
+	out["reinforce0"] = int((b._reinforce_fired as Array)[0])
+	out["e1"] = emits.size()
+	# V16 重复进相 ⛔ 再发＝直接敲同一道闸（⛔ 走 `_enter_phase(1)`：那会多发一次 `boss_phase_changed`
+	# 污染上面的 emit 切片・并把 Boss 从 PHASE_3 拽回 SHIFT・使下面的 V17③「PHASE_3 击毙」前提失真）
+	out["e1"] = emits.size()
+	b._call_reinforcement(1)
+	out["reinforce_re"] = int((b._reinforce_fired as Array)[1])
+	out["reinforced"] = (b._reinforced as Array).duplicate()
+	# V17③：PHASE_3 击毙 ⇒ DYING＋碎裂 6 枚（`_die` 往 `get_parent()`＝本根挂 6 个 Sprite2D）
+	var kids0 := root.get_child_count()
+	b.take_damage(float(b.hp), Vector2.RIGHT, false)
+	out["die_shards"] = root.get_child_count() - kids0
+	out["st_after_die"] = int(b.st)
+	out["dead_after_die"] = bool(b.dead)
+	out["hp_after_die"] = float(b.hp)
+	var hp_d: float = float(b.hp)
+	b.take_damage(10.0, Vector2.RIGHT, false)
+	out["dying_immunity"] = (float(b.hp) == hp_d)
+	out["dy"] = float(b.DYING_DUR)
+	return out
+
+
+func _bg_intro_immunity(b: Variant, maxhp: float) -> bool:
+	var h0: float = float(b.hp)
+	b.take_damage(maxhp, Vector2.RIGHT, false)
+	return float(b.hp) == h0
+
+
+## V9（特殊招路径）＋V17①②＋补条①（受击闪回基值）
+func _bg_drive_w2(cid: String, ctx: Dictionary) -> Dictionary:
+	var gm: Variant = ctx["gm"]
+	var root := _bg_new_root(gm, "W2_" + cid)
+	var obs := _bg_new_obs()
+	var out := {"root": root, "obs": obs, "cid": cid}
+	var b: Variant = _bg_make(cid, root)
+	out["b"] = b
+	var maxhp: float = float(b.max_hp)
+	out["hp_intro_immunity"] = _bg_intro_immunity(b, maxhp)
+	out["st_is_intro"] = (int(b.st) == int(_BG_ST["INTRO"]))
+	out["intro_ticks"] = _bg_walk_to(b, obs, 200, int(_BG_ST["ACTIVE"]))
+	# 三只声明招皆 `dash`（＝special）⇒ `_enter_phase(0)` 当拍即 WINDUP・此拍注血走 pending 路径
+	b.take_damage(float(b.hp) - 0.66 * maxhp + 1.0, Vector2.RIGHT, false)
+	out["decl_is_special"] = _bg_is_special(String(b.current_attack_id))
+	out["action_at_hit"] = String(b.action_state)
+	_bg_tick1(b, obs)
+	out["pending"] = int(b.pending_phase)
+	out["st_at_pending"] = int(b.st)
+	# 特殊招不被截断 ⇒ 招走完 RECOVERY 才换相
+	var n := 0
+	while n < _BG_TRANS_CAP and int(b.st) == int(_BG_ST["ACTIVE"]):
+		_bg_tick1(b, obs)
+		n += 1
+	out["ticks_to_shift"] = n
+	out["st_after_pending"] = int(b.st)
+	out["action_after_pending"] = String(b.action_state)
+	out["core_flash"] = b.core.modulate
+	b.take_damage(1.0, Vector2.RIGHT, false)
+	out["core_flash_white"] = (b.core.modulate == Color(2.0, 1.6, 1.6))
+	var cbase: Color = b.call("_core_base")
+	out["core_base"] = cbase
+	# 基值的**单一出处**＝当相 tint（⛔ 写死色・⛔ 改 `_phase_tints`）⇒ 连相索引一起量下来供 CORE 臂对账
+	out["phase_index"] = int(b._warden_phase_index)
+	out["phase_tint"] = (b._phase_tints[int(b._warden_phase_index)] as Color)
+	# 闪白 0.1s＝6 拍 ⇒ 走 8 拍必过闪回点・量的是「临时色→基值」真过渡（⛔ 只量基值＝空心绿灯）
+	for i in 8:
+		_bg_tick1(b, obs)
+	out["core_restore_hit"] = (b.core.modulate == cbase)
+	# V17②：SHIFT 中打到 hp≤0 ⇒ 照旧 `_die()`（⛔ 新加 SHIFT 无敌）
+	out["st_in_shift"] = (int(b.st) == int(_BG_ST["SHIFT_1"]) or int(b.st) == int(_BG_ST["SHIFT_2"]))
+	b.take_damage(float(b.hp), Vector2.RIGHT, false)
+	out["st_die_in_shift"] = int(b.st)
+	out["dead_die_in_shift"] = bool(b.dead)
+	return out
+
+
+## V9（非特殊招路径）＋V17④⑤＋补条①（露核结束回基值）
+func _bg_drive_w3(cid: String, ctx: Dictionary) -> Dictionary:
+	var gm: Variant = ctx["gm"]
+	var root := _bg_new_root(gm, "W3_" + cid)
+	var obs := _bg_new_obs()
+	var out := {"root": root, "obs": obs, "cid": cid}
+	var b: Variant = _bg_make(cid, root)
+	out["b"] = b
+	var maxhp: float = float(b.max_hp)
+	out["intro_ticks"] = _bg_walk_to(b, obs, 200, int(_BG_ST["ACTIVE"]))
+	# 等一条**非特殊**顶层招进入 WINDUP／ACTIVE，再跨 66 ⇒ 立刻截到 RECOVERY・同拍换相
+	var n := 0
+	while n < _BG_PHASE_CAP:
+		var ast: String = String(b.action_state)
+		if (ast == "WINDUP" or ast == "ACTIVE") and not _bg_is_special(String(b.current_attack_id)):
+			break
+		_bg_tick1(b, obs)
+		n += 1
+	out["found_non_special"] = (n < _BG_PHASE_CAP)
+	out["non_special_id"] = String(b.current_attack_id)
+	out["non_special_action"] = String(b.action_state)
+	b.take_damage(float(b.hp) - 0.66 * maxhp + 1.0, Vector2.RIGHT, false)
+	_bg_tick1(b, obs)
+	out["pending_ns"] = int(b.pending_phase)
+	out["st_ns"] = int(b.st)
+	out["action_ns"] = String(b.action_state)
+	_bg_walk_out_of_shift(b, obs, _BG_TRANS_CAP)
+	out["shift_ticks"] = int(obs["shift1_ticks"]) + int(obs["shift2_ticks"])
+	# V17④：盾反罚 ⇒ 露核 60 拍（三只同・⛔ 只有守望者吃）
+	var m := 0
+	while m < 400 and (bool(b._warden_in_combo) or String(b.action_state) == "WINDUP"):
+		_bg_tick1(b, obs)
+		m += 1
+	out["combo_free"] = (not bool(b._warden_in_combo))
+	b.apply_parry_punish(String(_BG_EXPECT[cid]["parry_id"]))
+	out["exposure_after_parry"] = int(b._core_exposure_frames_left)
+	out["core_exposure_tint"] = (b.core.modulate == Color(1.2, 1.8, 2.2))
+	var cbase: Color = b.call("_core_base")
+	out["core_base"] = cbase
+	out["phase_index"] = int(b._warden_phase_index)
+	out["phase_tint"] = (b._phase_tints[int(b._warden_phase_index)] as Color)
+	# 补条①：露核窗内＝临时色（`_tick` 每拍重打・boss.gd:176-177）・结束后回基值（⛔ 掉回中性）
+	# ⚠ 分两段量（窗内 10 拍取样＋余拍走到归零）：只量「结束后＝基值」会与「从没打过临时色」同读数＝空心绿灯
+	for i in 10:
+		_bg_tick1(b, obs)
+	out["core_in_exposure"] = (b.core.modulate == Color(1.2, 1.8, 2.2))
+	for i in (_BG_CORE_EXPOSURE + 2 - 10):
+		_bg_tick1(b, obs)
+	out["core_after_exposure"] = b.core.modulate
+	out["core_restore_exposure"] = (b.core.modulate == cbase)
+	# V17⑤：破防计数 BREAK_THRESHOLD=3 ⇒ 露核（`player.can_break()` 需 `_break_control_frames_left`>0）
+	# ⚠ 必须逐拍记（⛔ 只记末值差）：`_enter_core_exposure` 当场把 `_effective_break_count` 归零
+	#   （boss.gd:845・HEAD 既有语义・⛔ 本单未动）⇒ 末值差恒 0・拿它当「计数没涨」＝假红（d1 腿实测踩到）。
+	#   正读＝逐拍计数 [1,2,0] ＋ 逐拍露核 [0,0,60]：证明「满 3 才露核」且前两拍不露
+	var pl = gm.player
+	pl._break_control_frames_left = 30
+	var br_seen: Array = []
+	var ex_seen: Array = []
+	for i in _BG_BREAK_THRESHOLD:
+		b.take_damage(1.0, Vector2.RIGHT, false)
+		br_seen.append(int(b._effective_break_count))
+		ex_seen.append(int(b._core_exposure_frames_left))
+	pl._break_control_frames_left = 0
+	out["break_seen"] = br_seen
+	out["exposure_seen"] = ex_seen
+	out["exposure_after_break"] = int(b._core_exposure_frames_left)
+	return out
+
+
+func _bg_static_arms() -> void:
+	var ids: Array = Data.BOSS_PHASE_GRAMMARS.keys()
+	ids.sort()
+	# ── V1 三套语法在册 ──
+	var bad1 := 0
+	var d1 := ""
+	for cid in ids:
+		if not _BG_EXPECT.has(cid):
+			bad1 += 1
+			d1 += "未在册 id=%s; " % cid
+			continue
+		var e: Dictionary = _BG_EXPECT[cid]
+		var g: Dictionary = Data.BOSS_PHASE_GRAMMARS[cid]
+		if int(g.get("shift_frames", -1)) != _BG_SHIFT_FRAMES:
+			bad1 += 1
+			d1 += "%s shift=%d; " % [cid, int(g.get("shift_frames", -1))]
+		var thr: Dictionary = g.get("phase_thresholds", {})
+		if not is_equal_approx(float(thr.get("PHASE_2", 0.0)), 0.66) or not is_equal_approx(float(thr.get("PHASE_3", 0.0)), 0.33):
+			bad1 += 1
+			d1 += "%s thr; " % cid
+		for k in 3:
+			var pk: String = String(_BG_PHASE_KEYS[k])
+			if not g["phases"].has(pk):
+				bad1 += 1
+				d1 += "%s 缺相 %s; " % [cid, pk]
+				continue
+			var ph: Dictionary = g["phases"][pk]
+			var seq: Array = ph.get("sequence", [])
+			if seq.size() != int((e["seqn"] as Array)[k]) or int(ph.get("ordinary_interval_frames", -1)) != int((e["interval"] as Array)[k]) \
+					or String(ph.get("declaration", "")) != String((e["decl"] as Array)[k]) \
+					or _bg_join(ph.get("reinforce", [])) != _bg_join(e["reinforce"][k]) \
+					or String(ph.get("phase_name", "")) != String((e["pnames"] as Array)[k]):
+				bad1 += 1
+				d1 += "%s/%s 面不符 seq=%d iv=%d decl=%s rf=%s pn=%s; " % [cid, pk, seq.size(),
+					int(ph.get("ordinary_interval_frames", -1)), String(ph.get("declaration", "")),
+					_bg_join(ph.get("reinforce", [])), String(ph.get("phase_name", ""))]
+		print("BOSS|id=%s|seq=%s|interval=%s|decl=%s|shift=%d|thr=0.66/0.33|reinforce=%s|pnames=%s" % [
+			cid, _bg_join([( (Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["ACTIVE"]["sequence"]) as Array).size(),
+				(Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_2"]["sequence"] as Array).size(),
+				(Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_3"]["sequence"] as Array).size()]),
+			_bg_join([(Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["ACTIVE"]).get("ordinary_interval_frames", -1),
+				(Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_2"]).get("ordinary_interval_frames", -1),
+				(Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_3"]).get("ordinary_interval_frames", -1)]),
+			_bg_join([Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["ACTIVE"].get("declaration", ""),
+				Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_2"].get("declaration", ""),
+				Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_3"].get("declaration", "")]),
+			int(Data.BOSS_PHASE_GRAMMARS[cid].get("shift_frames", -1)),
+			_bg_join([Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["ACTIVE"].get("reinforce", []),
+				Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_2"].get("reinforce", []),
+				Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_3"].get("reinforce", [])]),
+			_bg_join([Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["ACTIVE"].get("phase_name", ""),
+				Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_2"].get("phase_name", ""),
+				Data.BOSS_PHASE_GRAMMARS[cid]["phases"]["PHASE_3"].get("phase_name", "")])])
+	_bg_arm("V1 三套语法在册", bad1, d1)
+	# ── V2 招式闭包 ──
+	var bad2 := 0
+	var d2 := ""
+	for cid in ids:
+		var g2: Dictionary = Data.BOSS_PHASE_GRAMMARS[cid]
+		for pk in _BG_PHASE_KEYS:
+			var ph2: Dictionary = g2["phases"][pk]
+			var refs: Array = (ph2["sequence"] as Array).duplicate()
+			refs.append(String(ph2.get("declaration", "")))
+			for id in refs:
+				if not Data.ATTACKS.has(String(id)) or not ATTACK_IDS.has(String(id)):
+					bad2 += 1
+					d2 += "%s/%s 引用越界 %s; " % [cid, pk, String(id)]
+			for id in ph2["sequence"]:
+				var row: Dictionary = Data.ATTACKS.get(String(id), {})
+				if String(row.get("class", "")) != "combo":
+					continue
+				var segs = row.get("segments", null)
+				if segs == null or (segs as Array).size() != 3:
+					bad2 += 1
+					d2 += "%s 段数≠3; " % String(id)
+					continue
+				var sum := 0.0
+				for sd0 in (segs as Array):
+					var sd: Dictionary = sd0
+					var cl: String = String(sd.get("class", ""))
+					if not _BG_SEG_CLASSES.has(cl):
+						bad2 += 1
+						d2 += "%s 段 class=%s; " % [String(id), cl]
+					if sd.has("gap_deg") or sd.has("rotation_speed_frames"):
+						bad2 += 1
+						d2 += "%s 段带禁选字段; " % String(id)
+					sum += float(sd.get("damage", 0.0))
+				if not is_equal_approx(sum, float(row.get("damage", 0.0))):
+					bad2 += 1
+					d2 += "%s 段和%.1f≠本体%.1f; " % [String(id), sum, float(row.get("damage", 0.0))]
+	var n_zero := 0
+	for id in Data.ATTACKS:
+		var r3: Dictionary = Data.ATTACKS[id]
+		if String(r3.get("guard_policy", "auto")) != "auto" and int(r3.get("tell_frames", 0)) < 21:
+			bad2 += 1
+			d2 += "%s guard≠auto 且 tell=%d<21; " % [String(id), int(r3.get("tell_frames", 0))]
+		if r3.has("theme_pulse"):
+			if typeof(r3.get("theme_pulse")) != TYPE_BOOL or String(r3.get("class", "")) != "field":
+				bad2 += 1
+				d2 += "%s theme_pulse 非法; " % String(id)
+		if String(r3.get("class", "")) == "field" and float(r3.get("damage", 1.0)) == 0.0:
+			n_zero += 1
+			if not ATTACK_ZERO_DAMAGE_IDS.has(String(id)):
+				bad2 += 1
+				d2 += "%s 0 伤未入白名单; " % String(id)
+	if not ATTACK_ZERO_DAMAGE_IDS.has("t2_grip_field"):
+		bad2 += 1
+		d2 += "白名单缺 t2_grip_field; "
+	_bg_arm("V2 招式闭包", bad2, "%s・零伤 field 行=%d・顶层行数=%d" % [d2, n_zero, Data.ATTACKS.size()])
+	# ── V3 真质变 ──
+	var bad3 := 0
+	var d3 := ""
+	for cid in ids:
+		var got := _bg_new_classes(Data.BOSS_PHASE_GRAMMARS[cid])
+		var want: String = String(_BG_EXPECT[cid]["newc"])
+		print("BOSS|id=%s|newc=%s" % [cid, got])
+		if int(_bg_new_empty_count(Data.BOSS_PHASE_GRAMMARS[cid])) > 0:
+			bad3 += 1
+			d3 += "%s 某相新集合为空; " % cid
+		if got != want:
+			bad3 += 1
+			d3 += "%s newc=%s ≠ %s; " % [cid, got, want]
+	_bg_arm("V3 真质变（逐只 P2/P3 新 class 非空）", bad3, d3)
+	# ── V4 守望者零回归（只许增 `phase_name`/`reinforce`）──
+	var bad4 := 0
+	var d4 := ""
+	if not _bg_deep_eq(_bg_strip_added(Data.WARDEN_PHASE_GRAMMAR), _BG_WARDEN_BASE):
+		bad4 += 1
+		d4 = "剥掉新增键后与 HEAD 基准逐字不等"
+	for pk in _BG_PHASE_KEYS:
+		if String(Data.WARDEN_PHASE_GRAMMAR["phases"][pk].get("phase_name", "")) != String((_BG_EXPECT["prism_warden"]["pnames"] as Array)[_BG_PHASE_KEYS.find(pk)]):
+			bad4 += 1
+			d4 += "warden %s phase_name 漂移; " % pk
+	_bg_arm("V4 守望者零回归", bad4, d4)
+	# ── V5 一阶起手各异 ──
+	var bad5 := 0
+	var d5 := ""
+	var p1s: Array = []
+	for cid in ids:
+		var got := _bg_p1_classes(Data.BOSS_PHASE_GRAMMARS[cid])
+		p1s.append(got)
+		print("BOSS|id=%s|p1classes=%s" % [cid, got])
+		if got != String(_BG_EXPECT[cid]["p1classes"]):
+			bad5 += 1
+			d5 += "%s p1=%s ≠ %s; " % [cid, got, String(_BG_EXPECT[cid]["p1classes"])]
+	if bad5 == 0 and (String(p1s[0]) == String(p1s[1]) or String(p1s[0]) == String(p1s[2]) or String(p1s[1]) == String(p1s[2])):
+		bad5 += 1
+		d5 += "三集合有两两相等"
+	_bg_arm("V5 一阶起手各异", bad5, d5)
+
+
+func _bg_deep_eq(a, b) -> bool:
+	var ta := typeof(a)
+	var tb := typeof(b)
+	var num_a := (ta == TYPE_INT or ta == TYPE_FLOAT)
+	var num_b := (tb == TYPE_INT or tb == TYPE_FLOAT)
+	if num_a and num_b:
+		return float(a) == float(b)
+	if ta != tb:
+		return false
+	if ta == TYPE_DICTIONARY:
+		if a.size() != b.size():
+			return false
+		for k in a:
+			if not b.has(k) or not _bg_deep_eq(a[k], b[k]):
+				return false
+		return true
+	if ta == TYPE_ARRAY:
+		if a.size() != b.size():
+			return false
+		for i in a.size():
+			if not _bg_deep_eq(a[i], b[i]):
+				return false
+		return true
+	return a == b
+
+
+func _bg_strip_added(g: Dictionary) -> Dictionary:
+	var out := {}
+	for k in g:
+		if k != "phases":
+			out[k] = g[k]
+			continue
+		var ph := {}
+		for pk in g["phases"]:
+			var dd := {}
+			for f in (g["phases"][pk] as Dictionary):
+				if f != "phase_name" and f != "reinforce":
+					dd[f] = (g["phases"][pk] as Dictionary)[f]
+			ph[pk] = dd
+		out[k] = ph
+	return out
+
+
+## 动态面单只评估＝V6–V12／V16／V17／补条① 的红计数与细节（一次算清・CHAIN 行与臂登记共用同一份）・⛔ 两处口径不一
+func _bg_eval_cid(cid: String, r: Dictionary, ctx: Dictionary) -> Dictionary:
+	var e: Dictionary = _BG_EXPECT[cid]
+	var w1: Dictionary = r["w1"]
+	var w2: Dictionary = r["w2"]
+	var w3: Dictionary = r["w3"]
+	var obs: Dictionary = w1["obs"]
+	var st_seq: Array = obs["st_seq"]
+	var emits: Array = ctx["emits"]
+	var bad := {"V6": 0, "V7": 0, "V8": 0, "V9": 0, "V10": 0, "V11": 0, "V12": 0, "V13": 0, "V16": 0, "V17": 0, "CORE": 0}
+	var det := {"V6": "", "V7": "", "V8": "", "V9": "", "V10": "", "V11": "", "V12": "", "V13": "", "V16": "", "V17": "", "CORE": ""}
+	# ── V6 起始相位：INTRO 走满才 ACTIVE・phase_t 起算・k=0 不迟于入场 ──
+	var it: int = int(w1["intro_ticks"])
+	if it < _BG_INTRO_TICKS or it > _BG_INTRO_TICKS + 1:
+		bad["V6"] += 1
+		det["V6"] += "intro=%d∉[%d,%d]; " % [it, _BG_INTRO_TICKS, _BG_INTRO_TICKS + 1]
+	if int(w1["st_at_active"]) != int(_BG_ST["ACTIVE"]):
+		bad["V6"] += 1
+		det["V6"] += "未落 ACTIVE; "
+	if not is_equal_approx(float(w1["phase_t_at_active"]), 0.0):
+		bad["V6"] += 1
+		det["V6"] += "phase_t=%.4f 未起算; " % float(w1["phase_t_at_active"])
+	if int(w1["emits_at_spawn"]) != 1:
+		bad["V6"] += 1
+		det["V6"] += "入场 emit 数=%d≠1; " % int(w1["emits_at_spawn"])
+	# ── V7 SHIFT 走满 54 拍・清场・落 PHASE_2／PHASE_3 ──
+	if int(w1["shift1_ticks"]) != _BG_SHIFT_FRAMES or int(w1["shift2_ticks"]) != _BG_SHIFT_FRAMES:
+		bad["V7"] += 1
+		det["V7"] += "shift=%d/%d≠%d; " % [int(w1["shift1_ticks"]), int(w1["shift2_ticks"]), _BG_SHIFT_FRAMES]
+	if int(w1["shift1_first"]) != _BG_SHIFT_FRAMES or int(w1["shift2_first"]) != _BG_SHIFT_FRAMES:
+		bad["V7"] += 1
+		det["V7"] += "shift 首拍读数=%d/%d≠%d; " % [int(w1["shift1_first"]), int(w1["shift2_first"]), _BG_SHIFT_FRAMES]
+	if int(w1["payload_after_shift1"]) != 0 or int(w1["payload_after_shift2"]) != 0:
+		bad["V7"] += 1
+		det["V7"] += "清场后=%d/%d≠0; " % [int(w1["payload_after_shift1"]), int(w1["payload_after_shift2"])]
+	if int(w1["payload_before_shift1"]) == 0 or int(w1["payload_before_shift2"]) == 0:
+		bad["V7"] += 1
+		det["V7"] += "清场前 payload=%d/%d＝空测量; " % [int(w1["payload_before_shift1"]), int(w1["payload_before_shift2"])]
+	if int(w1["st_after_shift1"]) != int(_BG_ST["PHASE_2"]) or int(w1["st_after_shift2"]) != int(_BG_ST["PHASE_3"]):
+		bad["V7"] += 1
+		det["V7"] += "落相=%s/%s; " % [_bg_st_name(int(w1["st_after_shift1"])), _bg_st_name(int(w1["st_after_shift2"]))]
+	# ── V8 跨相钳制＝0.33max＋1・且落 SHIFT_1（⛔ 直进 PHASE_3）──
+	if not is_equal_approx(float(w1["hp_after_clamp"]), float(w1["clamp_expect"])):
+		bad["V8"] += 1
+		det["V8"] += "hp=%.4f≠%.4f; " % [float(w1["hp_after_clamp"]), float(w1["clamp_expect"])]
+	if int(w1["st_at_clamp"]) != int(_BG_ST["SHIFT_1"]):
+		bad["V8"] += 1
+		det["V8"] += "钳制后落 %s（⛔ SHIFT_1）; " % _bg_st_name(int(w1["st_at_clamp"]))
+	# ── V9 阈值等收尾：特殊招走完 RECOVERY 才换相・非特殊招同拍截断换相 ──
+	if not bool(w2["decl_is_special"]) or not bool(w2["action_at_hit"] in ["WINDUP", "ACTIVE"]):
+		bad["V9"] += 1
+		det["V9"] += "W2 注血拍不是特殊招 WINDUP/ACTIVE（action=%s）; " % String(w2["action_at_hit"])
+	if int(w2["pending"]) != 1 or int(w2["st_at_pending"]) != int(_BG_ST["ACTIVE"]):
+		bad["V9"] += 1
+		det["V9"] += "特殊招 pending=%d st=%s; " % [int(w2["pending"]), _bg_st_name(int(w2["st_at_pending"]))]
+	if int(w2["st_after_pending"]) != int(_BG_ST["SHIFT_1"]) or String(w2["action_after_pending"]) != "IDLE":
+		bad["V9"] += 1
+		det["V9"] += "特殊招收尾后 st=%s action=%s; " % [_bg_st_name(int(w2["st_after_pending"])), String(w2["action_after_pending"])]
+	if not bool(w3["found_non_special"]):
+		bad["V9"] += 1
+		det["V9"] += "W3 未等到非特殊招（cap 内）; "
+	elif int(w3["pending_ns"]) != -1 or int(w3["st_ns"]) != int(_BG_ST["SHIFT_1"]):
+		bad["V9"] += 1
+		det["V9"] += "非特殊招 %s 未同拍换相（pending=%d st=%s）; " % [
+			String(w3["non_special_id"]), int(w3["pending_ns"]), _bg_st_name(int(w3["st_ns"]))]
+	# ── V10 逐相招式真出（三只・按 `current_attack_id` 去重）──
+	for k in 3:
+		var want: Array = e["seq"][k]
+		var got: Array = (obs["phase_attacks"] as Array)[k]
+		for id in want:
+			if not got.has(String(id)):
+				bad["V10"] += 1
+				det["V10"] += "%s 相%d 缺 %s; " % [cid, k, String(id)]
+	var a0: Array = (obs["phase_attacks"] as Array)[0]
+	if a0.is_empty():
+		bad["V10"] += 1
+		det["V10"] += "一相无招; "
+	elif String(a0[0]) != String((e["decl"] as Array)[0]):
+		bad["V10"] += 1
+		det["V10"] += "起手=%s 非声明招 %s; " % [String(a0[0]), String((e["decl"] as Array)[0])]
+	# ── V11 三只同一台机（`st` 串按序含五态）・源码分岔计数在 `_bg_readout_arms` 全局并入 ──
+	var order := ["ACTIVE", "SHIFT_1", "PHASE_2", "SHIFT_2", "PHASE_3"]
+	var at := 0
+	for lab in order:
+		var hit := -1
+		for i in range(at, st_seq.size()):
+			if _bg_st_name(int(st_seq[i])) == lab:
+				hit = i
+				break
+		if hit < 0:
+			bad["V11"] += 1
+			det["V11"] += "缺 %s; " % lab
+		else:
+			at = hit + 1
+	# ── V12 相位信号＝每场恰 3 次・k=0/1/2・名与相名逐字 ──
+	var slice: Array = emits.slice(int(w1["e0"]), int(w1["e1"]))
+	if slice.size() != 3:
+		bad["V12"] += 1
+		det["V12"] += "emit=%d≠3; " % slice.size()
+	for i in mini(3, slice.size()):
+		var rec: Array = slice[i]
+		if String(rec[0]) != String(e["name"]) or int(rec[1]) != i or String(rec[2]) != String((e["pnames"] as Array)[i]):
+			bad["V12"] += 1
+			det["V12"] += "第%d 条=%s/%d/%s; " % [i, String(rec[0]), int(rec[1]), String(rec[2])]
+	# ── V13 血条名（入场当场＝真名・相位标签同步・⛔ 上一场残留）──
+	if String(w1["name_at_ready"]) != String(e["name"]):
+		bad["V13"] += 1
+		det["V13"] += "名标签=%s≠%s; " % [String(w1["name_at_ready"]), String(e["name"])]
+	if String(w1["phase_at_ready"]) != "第一相・%s" % String((e["pnames"] as Array)[0]):
+		bad["V13"] += 1
+		det["V13"] += "相标签=%s; " % String(w1["phase_at_ready"])
+	# ── V16 增援吃阶段・每相恰一次・同相再敲 ⛔ 再发 ──
+	var rf: Array = [w1["reinforce0"], w1["reinforce1"], w1["reinforce2"]]
+	for k in 3:
+		if int(rf[k]) != 1:
+			bad["V16"] += 1
+			det["V16"] += "fired[%d]=%d≠1; " % [k, int(rf[k])]
+		if not bool((w1["reinforced"] as Array)[k]):
+			bad["V16"] += 1
+			det["V16"] += "_reinforced[%d] 未翻; " % k
+		for sid in (e["reinforce"] as Array)[k]:
+			if not Data.SQUADS.has(String(sid)):
+				bad["V16"] += 1
+				det["V16"] += "编队 %s 不在册; " % String(sid)
+			elif int(Data.SQUADS[String(sid)].get("min_floor", 3)) > int(e["floor"]):
+				bad["V16"] += 1
+				det["V16"] += "编队 %s min_floor>%d; " % [String(sid), int(e["floor"])]
+	if int(w1["reinforce_re"]) != 1:
+		bad["V16"] += 1
+		det["V16"] += "同相重敲后 fired=%d（⛔ 再发）; " % int(w1["reinforce_re"])
+	# ── V17 边界态五件 ──
+	if not bool(w2["hp_intro_immunity"]) or not bool(w2["st_is_intro"]):
+		bad["V17"] += 1
+		det["V17"] += "①INTRO 免伤; "
+	if not bool(w2["st_in_shift"]) or int(w2["st_die_in_shift"]) != int(_BG_ST["DYING"]) or not bool(w2["dead_die_in_shift"]):
+		bad["V17"] += 1
+		det["V17"] += "②SHIFT 中可击毙; "
+	if int(w1["st_after_die"]) != int(_BG_ST["DYING"]) or int(w1["die_shards"]) != 6 \
+			or not is_equal_approx(float(w1["hp_after_die"]), 0.0) or not is_equal_approx(float(w1["dy"]), 1.2) \
+			or not bool(w1["dying_immunity"]):
+		bad["V17"] += 1
+		det["V17"] += "③PHASE_3 击毙（碎裂=%d・DYING 免伤=%s）; " % [int(w1["die_shards"]), ("是" if bool(w1["dying_immunity"]) else "否")]
+	if not bool(w3["combo_free"]) or int(w3["exposure_after_parry"]) != _BG_CORE_EXPOSURE:
+		bad["V17"] += 1
+		det["V17"] += "④盾反罚露核=%d; " % int(w3["exposure_after_parry"])
+	var br_seen: Array = w3["break_seen"]
+	var ex_seen: Array = w3["exposure_seen"]
+	var ok5: bool = br_seen.size() == _BG_BREAK_THRESHOLD and ex_seen.size() == _BG_BREAK_THRESHOLD
+	for i in (_BG_BREAK_THRESHOLD - 1):
+		if ok5 and (int(br_seen[i]) != i + 1 or int(ex_seen[i]) != 0):
+			ok5 = false
+	if ok5 and (int(br_seen[_BG_BREAK_THRESHOLD - 1]) != 0
+			or int(ex_seen[_BG_BREAK_THRESHOLD - 1]) != _BG_CORE_EXPOSURE):
+		ok5 = false
+	if not ok5 or int(w3["exposure_after_break"]) != _BG_CORE_EXPOSURE:
+		bad["V17"] += 1
+		det["V17"] += "⑤破防计数逐拍=%s 露核逐拍=%s; " % [str(br_seen), str(ex_seen)]
+	# ── 补条① core 基值（受击闪结束／露核结束各一次）・守望者基值＝Color.WHITE ⇒ core 视觉零改 ──
+	if not bool(w2["core_flash_white"]) or not bool(w2["core_restore_hit"]) or not bool(w3["core_restore_exposure"]):
+		bad["CORE"] += 1
+		det["CORE"] += "回基值失败（闪=%s／露核=%s）; " % [("是" if bool(w2["core_restore_hit"]) else "否"), ("是" if bool(w3["core_restore_exposure"]) else "否")]
+	if not bool(w3["core_exposure_tint"]) or not bool(w3["core_in_exposure"]):
+		bad["CORE"] += 1
+		det["CORE"] += "露核临时色没打上（当场=%s／窗内=%s）; " % [
+			("是" if bool(w3["core_exposure_tint"]) else "否"), ("是" if bool(w3["core_in_exposure"]) else "否")]
+	var base: Color = w2["core_base"]
+	var tinted: bool = bool(Data.BOSS_CORE_TINTED.get(cid, false))
+	if not tinted and base != Color.WHITE:
+		bad["CORE"] += 1
+		det["CORE"] += "守望者基值≠WHITE; "
+	# 基值出处＝当相 tint（⛔ 写死色）⇒ 两路（受击闪／露核）都对上当相读数・⛔ 拿两路互比（相位不同即假红）
+	if tinted and (base != (w2["phase_tint"] as Color) or base != (w3["phase_tint"] as Color)):
+		bad["CORE"] += 1
+		det["CORE"] += "基值≠当相 tint（相索引=%d/%d）; " % [int(w2["phase_index"]), int(w3["phase_index"])]
+	return {"bad": bad, "det": det}
+
+
+func _bg_all_attacks(obs: Dictionary) -> Array:
+	var all: Array = []
+	for k in 3:
+		for id in (obs["phase_attacks"] as Array)[k]:
+			if not all.has(String(id)):
+				all.append(String(id))
+	return all
+
+
+func _bg_emit_ks(w1: Dictionary, ctx: Dictionary) -> Array:
+	var ks: Array = []
+	var emits: Array = ctx["emits"]
+	for i in range(int(w1["e0"]), mini(int(w1["e1"]), emits.size())):
+		ks.append(str((emits[i] as Array)[1]))
+	return ks
+
+
+func _bg_readout_arms(res: Dictionary, ctx: Dictionary) -> void:
+	var labels := ["V6 起始相位（INTRO→ACTIVE・k=0 不迟于入场）", "V7 SHIFT 走满 54 拍＋清场＋落相",
+		"V8 跨相钳制＝0.33max＋1・落 SHIFT_1", "V9 阈值等收尾（特殊／非特殊两路）", "V10 逐相招式真出",
+		"V11 三只同一台机（st 串＋⛔ id 分岔）", "V12 相位信号每场恰 3 次", "V13 血条名（真名・⛔ 残留）",
+		"V16 增援吃阶段・同相 ⛔ 再发", "V17 边界态五件", "补条① core 基值（⛔ 闪断回中性）"]
+	var keys := ["V6", "V7", "V8", "V9", "V10", "V11", "V12", "V13", "V16", "V17", "CORE"]
+	var evals := {}
+	for cid in res:
+		evals[cid] = _bg_eval_cid(String(cid), res[cid], ctx)
+	for i in keys.size():
+		var k: String = String(keys[i])
+		var n := 0
+		var d := ""
+		for cid in evals:
+			n += int((evals[cid]["bad"] as Dictionary)[k])
+			d += "%s%s " % [String(cid), String((evals[cid]["det"] as Dictionary)[k])]
+		if k == "V11":
+			var src := _strip_comments(FileAccess.get_file_as_string("res://scripts/boss.gd"))
+			var nb := src.count('codex_id == "prism_warden"')
+			if nb > 0:
+				n += nb
+				d += "boss.gd 残留 id 分岔=%d; " % nb
+		if k == "V13":
+			var hud = ctx["hud"]
+			var box = hud.get("_boss_box")
+			var nl = ctx["name_label"]
+			var phl = ctx["phase_label"]
+			if box == null or nl == null or phl == null:
+				n += 1
+				d += "HUD 节点缺失; "
+			else:
+				box.visible = false
+				nl.text = "棱镜守望者"
+				phl.text = "第三相・裁断"
+				Game.boss_hp_changed.emit(120.0, 360.0)
+				if String(nl.text) != "巨岩虫之王" or String(phl.text) != "":
+					n += 1
+					d += "隐→显未复位（名=%s 相=%s）; " % [String(nl.text), String(phl.text)]
+				box.visible = false
+		_bg_arm(k + " " + String(labels[i]), n, d)
+
+
+func _bossgram_leg() -> void:
+	var gm: Variant = Game.main
+	if gm == null or not is_instance_valid(gm) or get_tree() == null:
+		Dev.err("bossgram", "前置不成立＝Game.main／SceneTree 未就绪・整腿未跑・⛔ 记 PASS（checked 停在实数）")
+		print("[SMOKE-BOSSGRAM] UNEXECUTED|runtime|done checked=%d declared=%d failed=0" % [_bg_checked, _BG_DECLARED])
+		return
+	var pl = gm.player
+	var hud = gm.hud
+	if pl == null or not is_instance_valid(pl) or hud == null or not is_instance_valid(hud) \
+			or gm.entities == null or gm.telegraphs == null or pl.weapon_slots.is_empty():
+		Dev.err("bossgram", "前置不成立＝player／hud／entities／telegraphs 未就绪・整腿未跑・⛔ 记 PASS")
+		print("[SMOKE-BOSSGRAM] UNEXECUTED|runtime|done checked=%d declared=%d failed=0" % [_bg_checked, _BG_DECLARED])
+		return
+	var s := _bg_snapshot(gm)
+	var grp0 := get_tree().get_nodes_in_group("enemies").size()
+	# ── 收口四件（逐项复位见 `_bg_restore`）・零 await ⇒ 无帧观察到这些改写・⛔ 落到生产语义 ──
+	# (a) 痕阶武器族闸＝唯一注入障碍：`player.weapon_slots[0]`＝朱砂→「俗」族・而三只图鉴 Boss 皆「乙」阶
+	#     （`trace_rank.gd:10 RANKS_CODEX`）⇒ `gate()` 走 `_void("dissipate")`＝ok=false ⇒ `take_damage` 在 boss.gd:801 整条吞掉
+	#     ⇒ 三只 hp 永不动・SHIFT／钳制／露核／击毙全测不到＝空心绿灯。处置＝把槽 0 置**空串**取 `DEFAULT_FAMILY`「器」
+	#     （⛔ 清空数组＝`cur_weapon()` 越界崩）・收口即复原。
+	#     ⚠ 顺带钉出一条在册生产事实：手持朱砂（俗）对乙阶图鉴 Boss 恒 0 命中・本腿 ⛔ 动该口径・已上报主窗。
+	pl.weapon_slots[0] = ""
+	# (b) 玩家离场＝Boss 四条命中路径（接触门 22／dash 段距／fan range／ring 内径）全落空・⛔ 玩家掉血
+	#     ⚠ dash 落点走 `clamp_pos`（世界钳制值当局部位置赋值）⇒ Boss 会飞到 ~(100352,100224)・与玩家相距 ~20 万・仍 contained
+	pl.global_position = Vector2(-100000, -100000)
+	# (c) `_residue_layer`＝null ⇒ `on_slug_killed` 的 `_residue_note_death` 整支早返（含 `Assets.monster_grey_residue` 取图＝⛔ 报 [ERR]）
+	gm._residue_layer = null
+	# (d) 预置图鉴 Boss 位 ⇒ `mark_codex` 幂等早返（game_state.gd:603・⛔ 落盘／⛔ 改局外进度／⛔ 弹 toast）
+	if Game.codex.has("bosses"):
+		for cid0 in _BG_EXPECT:
+			if not (Game.codex["bosses"] as Array).has(String(cid0)):
+				(Game.codex["bosses"] as Array).append(String(cid0))
+	var name_label = hud.find_child("BossNameLabel", true, false)
+	var phase_label = hud.find_child("BossPhaseLabel", true, false)
+	var tick66 = hud.find_child("BossTick66", true, false)
+	var tick33 = hud.find_child("BossTick33", true, false)
+	var bar = hud.get("_boss_bar")
+	var banner_label = hud.get("_banner")
+	var emits: Array = []
+	var ctx := {"gm": gm, "emits": emits, "name_label": name_label, "phase_label": phase_label,
+		"hud": hud, "bar": bar, "tick66": tick66, "tick33": tick33}
+	# 本回调挂在 HUD 自有回调之后（`hud` 于 game_main.gd:245 构造・早于 :257 的 `Validate.run()`）
+	# ⇒ 读到的就是 HUD 写完的血条名／相位标签／横幅文本＝可读面闸量的是真渲染入口，⛔ 旁路自算一份
+	var cb := func(boss_name: String, phase_k: int, phase_name: String) -> void:
+		var bt := ""
+		if banner_label != null and is_instance_valid(banner_label):
+			bt = String(banner_label.text)
+		emits.append([boss_name, phase_k, phase_name, bt])
+	Game.boss_phase_changed.connect(cb)
+	_bg_static_arms()
+	var res := {}
+	for cid in _BG_EXPECT:
+		var key: String = String(cid)
+		res[key] = {"w1": _bg_drive_w1(key, ctx), "w2": _bg_drive_w2(key, ctx), "w3": _bg_drive_w3(key, ctx)}
+	var evals := {}
+	for cid in res:
+		var key: String = String(cid)
+		evals[key] = _bg_eval_cid(key, res[key], ctx)
+		var eb: Dictionary = evals[key]["bad"]
+		var nb := 0
+		for k in eb:
+			nb += int(eb[k])
+		var w1: Dictionary = res[key]["w1"]
+		print("CHAIN|id=%s|st=%s|shift_frames=%d/%d|clamp=%d|giant_hp=%.4f|attacks=%s|emit=%s|core_restore=%s|reinforce_once=%d|判=%s" % [
+			key, _bg_st_csv(w1["obs"]["st_seq"]), int(w1["shift1_ticks"]), int(w1["shift2_ticks"]),
+			1 if int(eb["V8"]) == 0 else 0,
+			float(w1["hp_after_clamp"]) / float(w1["maxhp"]),
+			";".join(PackedStringArray(_bg_all_attacks(w1["obs"]))),
+			":".join(PackedStringArray(_bg_emit_ks(w1, ctx))),
+			"OK" if int(eb["CORE"]) == 0 else "FAIL",
+			1 if int(w1["reinforce_re"]) == 1 else 0,
+			"OK" if nb == 0 else "FAIL"])
+	_bg_readout_arms(res, ctx)
+	# ── V14 血条分段（离 Boss 实例）・V15 播报（入场／击溃／转段）──
+	var bad14 := 0
+	var d14 := ""
+	if tick66 == null or tick33 == null or bar == null:
+		bad14 += 1
+		d14 += "刻线／血条节点缺失; "
+	else:
+		bar.visible = true
+		# ⚠ 探针显式给定满宽＝`_boss_box` offset ∓170 蕴含的 340px・刻线位由真 `resized`→`_layout_boss_ticks` 连接算
+		#   披露＝本腿覆盖「给定宽度下刻线位＝66%/33%」・⛔ 覆盖「容器真会排到 340」（那需真帧布局）
+		bar.size = Vector2(_BG_BAR_WIDTH, 10.0)
+		bar.value = bar.max_value * 0.5
+		var e66 := absf(float(tick66.position.x) - _BG_BAR_WIDTH * 0.66)
+		var e33 := absf(float(tick33.position.x) - _BG_BAR_WIDTH * 0.33)
+		d14 += "66=%.2fpx 33=%.2fpx " % [e66, e33]
+		if e66 > 1.0 or e33 > 1.0 or not bool(tick66.visible) or not bool(tick33.visible):
+			bad14 += 1
+			d14 += "偏差>1px 或不可见; "
+	_bg_arm("V14 血条分段刻线（66%／33%・≤1px・可见）", bad14, d14)
+	var bad15 := 0
+	var d15 := ""
+	for cid in _BG_EXPECT:
+		var nm: String = String(_BG_EXPECT[cid]["name"])
+		Game.run_mode = "abyss"
+		Game.floor_num = int(_BG_EXPECT[cid]["banner_floor"])
+		var ent: String = String(gm._boss_room_banner_text())
+		var dnm: String = String(gm._actual_boss_name())
+		print("BOSS|id=%s|floor=%d|entrance_banner=%s|defeat_name=%s" % [cid, int(Game.floor_num), ent, dnm])
+		if ent != "Boss 房 —— %s！" % nm or dnm != nm:
+			bad15 += 1
+			d15 += "%s 入场=%s／击溃=%s; " % [cid, ent, dnm]
+	Game.run_mode = "campaign"
+	Game.floor_num = 7
+	if String(gm._actual_boss_name()) != "无面神官·半残":
+		bad15 += 1
+		d15 += "campaign F7=%s; " % String(gm._actual_boss_name())
+	for rec in emits:
+		var arr: Array = rec
+		if int(arr[1]) >= 1 and (not String(arr[3]).contains(String(arr[0])) or not String(arr[3]).contains(String(arr[2]))):
+			bad15 += 1
+			d15 += "转段播报=%s 缺名／相名; " % String(arr[3])
+	_bg_arm("V15 播报（入场／击溃／转段・⛔ 恒「巨岩虫之王」）", bad15, d15)
+	Game.boss_phase_changed.disconnect(cb)
+	for cid in res:
+		for wk in ["w1", "w2", "w3"]:
+			var r: Dictionary = res[cid][wk]
+			_bg_free(r["b"], r["root"])
+			(r["root"] as Node).free()
+	_bg_restore(s)
+	print("[SMOKE-BOSSGRAM] FOOTPRINT|rng=%d|fx=%d|kills=%d|score=%d|combo=%d|enemies=%d|entities=%d|telegraphs=%d|codex_same=%d|insight=%d|trauma=%+.2f|floor=%d|run_mode_same=%d" % [
+		int(Game.rng.state) - int(s["rng"]), int(Game.fx_rng.state) - int(s["fx_rng"]),
+		int(Game.kills) - int(s["kills"]), int(Game.score) - int(s["score"]), int(Game.combo) - int(s["combo"]),
+		get_tree().get_nodes_in_group("enemies").size() - grp0,
+		gm.entities.get_child_count() - (s["entities"] as Array).size(),
+		gm.telegraphs.get_child_count() - (s["telegraphs"] as Array).size(),
+		0 if str(Game.codex) == str(s["codex"]) else 1,
+		int(pl.insight) - int(s["pl_insight"]),
+		float(gm._trauma) - float(s["trauma"]),
+		int(Game.floor_num), 0 if String(Game.run_mode) == String(s["run_mode"]) else 1])
+	var self_ok := Dev.check(_bg_checked == _BG_DECLARED, "bossgram", "自校验失败: checked(%d) != declared(%d)" % [_bg_checked, _BG_DECLARED])
+	print("[SMOKE-BOSSGRAM] done checked=%d declared=%d failed=%d 自校验=%s・口径＝Boss 三相成章 V1–V18（静态闭包／动态相位机／可读面／增援边界＋补条① core 基值）・⛔ 并入在册九段" % [
+		_bg_checked, _BG_DECLARED, _bg_failed, "绿" if self_ok else "红"])

@@ -32,6 +32,11 @@ var _banner_tw: Tween
 var _combo: Label
 var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
+## SPR55：Boss 血条可读面（名／相位／66・33 刻线）。节点名供探针按名取（V13／V14）。
+var _boss_name_label: Label
+var _boss_phase_label: Label
+var _boss_tick66: ColorRect
+var _boss_tick33: ColorRect
 var _gameover_box: VBoxContainer
 var _gameover_holder: Control
 var _pause_holder: Control
@@ -178,16 +183,35 @@ func _ready() -> void:
 	_boss_box.offset_right = 170.0
 	_boss_box.visible = false
 	root.add_child(_boss_box)
-	var boss_name := Label.new()
-	boss_name.text = "巨岩虫之王"
-	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boss_name.add_theme_font_size_override("font_size", _fs(13))
-	_boss_box.add_child(boss_name)
+	_boss_name_label = Label.new()
+	_boss_name_label.name = "BossNameLabel"
+	_boss_name_label.text = "巨岩虫之王"
+	_boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_name_label.add_theme_font_size_override("font_size", _fs(13))
+	_boss_box.add_child(_boss_name_label)
 	_boss_bar = ProgressBar.new()
 	_boss_bar.custom_minimum_size = Vector2(0, 10)
 	_boss_bar.show_percentage = false
 	_style_bar(_boss_bar, Color("d64541"))
 	_boss_box.add_child(_boss_bar)
+	# SPR55・V14：两道刻线挂在**血条内部**（ProgressBar 非容器 ⇒ 子节点位置不被容器重排），
+	# 像素位由 `_layout_boss_ticks()` 按 `_boss_bar.size.x` 算 ⇒ 随宽度变化同步。
+	_boss_tick66 = _make_boss_tick("BossTick66", Color(1.0, 0.93, 0.6))
+	_boss_tick33 = _make_boss_tick("BossTick33", Color(1.0, 0.7, 0.42))
+	_boss_bar.add_child(_boss_tick66)
+	_boss_bar.add_child(_boss_tick33)
+	_boss_bar.resized.connect(_layout_boss_ticks)
+	_layout_boss_ticks()
+	# SPR55・V12：相位标签（血条下），文本由 `boss_phase_changed` 维护
+	_boss_phase_label = Label.new()
+	_boss_phase_label.name = "BossPhaseLabel"
+	_boss_phase_label.text = ""
+	_boss_phase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_phase_label.add_theme_font_size_override("font_size", _fs(11))
+	_boss_phase_label.add_theme_color_override("font_color", Color(0.86, 0.82, 0.92))
+	_boss_phase_label.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.08))
+	_boss_phase_label.add_theme_constant_override("outline_size", 4)
+	_boss_box.add_child(_boss_phase_label)
 
 	# ---- 连杀 ----
 	_combo = Label.new()
@@ -300,9 +324,19 @@ func _ready() -> void:
 		# 层数标签由 set_room_info 维护，这里只刷新计数，避免清房后被"第 N 波"覆盖
 		_refresh_counters())
 	Game.boss_hp_changed.connect(func(hp: float, max_hp: float) -> void:
+		# SPR55・V13：血条盒由隐→显＝新 Boss 入场 ⇒ 名复位「巨岩虫之王」，防上一场 Boss 名残留
+		if not _boss_box.visible and hp > 0.0:
+			_boss_name_label.text = "巨岩虫之王"
+			_boss_phase_label.text = ""
 		_boss_box.visible = hp > 0.0
 		_boss_bar.max_value = max_hp
 		_boss_bar.value = hp)
+	# SPR55・V12/V15：相位播报（每场恰 3 次：k=0 入场当场／k=1・2 在 `_enter_phase` 当场）
+	Game.boss_phase_changed.connect(func(boss_name: String, phase_k: int, phase_name: String) -> void:
+		_boss_name_label.text = boss_name
+		_boss_phase_label.text = "第%s相・%s" % [_boss_phase_cn(phase_k), phase_name]
+		if phase_k >= 1:
+			banner("%s ・ %s相「%s」" % [boss_name, _boss_phase_cn(phase_k), phase_name]))
 	_hp_label.text = "生命 3/3"
 	_hp_bar.max_value = 3
 	_hp_bar.value = 3
@@ -1057,6 +1091,28 @@ func _overlay(root: Control, title: String, color: Color) -> Dictionary:
 	t.add_theme_constant_override("outline_size", 10)
 	vb.add_child(t)
 	return {"holder": holder, "box": vb}
+
+
+## SPR55：相位序中文（k=0 一相／1 二相／2 三相）。
+func _boss_phase_cn(k: int) -> String:
+	return "一二三"[clampi(k, 0, 2)]
+
+
+## SPR55：血条刻线（2px 竖线・不吃鼠标）。像素位由 `_layout_boss_ticks()` 按血条实宽算。
+func _make_boss_tick(node_name: String, color: Color) -> ColorRect:
+	var t := ColorRect.new()
+	t.name = node_name
+	t.color = color
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.size = Vector2(2.0, 10.0)
+	return t
+
+
+## SPR55・V14：刻线左缘＝满宽 66%／33%（误差 0px）。由 `_boss_bar.resized` 驱动 ⇒ 随宽度同步。
+func _layout_boss_ticks() -> void:
+	var w := _boss_bar.size.x
+	_boss_tick66.position = Vector2(w * 0.66, 0.0)
+	_boss_tick33.position = Vector2(w * 0.33, 0.0)
 
 
 func banner(text: String) -> void:
