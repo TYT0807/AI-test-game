@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(shape)
 
 	sprite = Sprite2D.new()
-	sprite.texture = Assets.g("boss_prism_shard")
+	sprite.texture = Assets.g("ally_shard")   # SPR56 T045：与守望者 shard 解绑（件＝boss_prism_shard 字节拷贝・外观零漂移）
 	sprite.modulate = Color(0.6, 1.0, 0.9, 0.95)   # 青绿协战水晶
 	add_child(sprite)
 

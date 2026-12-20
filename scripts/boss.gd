@@ -20,6 +20,12 @@ const CORE_TEXTURES := {
 	"pyrothalassian": "boss_pyro_core",
 	"third_boss": "boss_third_core",
 }
+## SPR56 T045：三只 codex 的 shard 贴图单一取数口（与 `CORE_TEXTURES` 同形制・键集同＝`Data.CODEX_BOSS_NAMES` 三键）；death_shard 不入本表（全 codex 共用的另件）
+const SHARD_TEXTURES := {
+	"prism_warden": "boss_prism_shard",
+	"pyrothalassian": "boss_pyro_shard",
+	"third_boss": "boss_third_shard",
+}
 ## 脉冲间隔参数化（C/boss2 覆写为更密节奏）；名字供 DUMP/结算区分
 var skill_interval := 3.0
 var boss_name := "棱镜守望者"
@@ -138,7 +144,7 @@ func _ready() -> void:
 	# 三枚绕转碎片：颜色 = 各阶段主题 tint（k=0/1/2，数据驱动禁硬编码）
 	for k in 3:
 		var s := Sprite2D.new()
-		s.texture = Assets.g("boss_prism_shard")
+		s.texture = Assets.g(SHARD_TEXTURES[codex_id])
 		s.modulate = _phase_tints[k]
 		s.position = Vector2.from_angle(TAU * float(k) / 3.0) * 34.0
 		add_child(s)
