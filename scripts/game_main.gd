@@ -122,6 +122,12 @@ var _smoke := false
 var _smoke_frame := 0
 var _s43_audio_done := false	# SPR43 音频接线探针只跑一次（单 §三 P0 判据），⛔ 每报一次染一行日志形状
 var _smoke_door_repeat: Dictionary = {}   # BUG-001：按层记录同一过门重复次数
+# ── SPR58 T051・headless 物理拍预算（甲）＋收口收据（乙）・依据＝票面 `7ca057ee` §三＋实施单 `93ecbdc7` §二 ──
+# 🔴 四量皆情报面：⛔ 进任何在册硬门（实施单 §二.2／§三）・⛔ 当判据凑绿・⛔ 把 R 写成阈值门（裁①「丙 ⛔ 入主尺」）
+var _smoke_tick_budget := 0     # 甲闸＝`SMOKE_TICK_BUDGET`・未设／空／非整数／≤0 ⇒ 不挂＝行为逐字照旧（既有腿零影响）
+var _smoke_idle_cap := 0        # 外层保险申报值（照 `validate.gd:3761-3767` 同序现读）・⛔ 代引擎退出
+var _smoke_pf_false := 0        # `Game.playing==false` 的物理拍＝`game_state.gd:191-192` 上 `Game.time` 不累加的那些拍
+var _smoke_budget_done := false # 收据一车只印一行（⛔ 每拍重复印染日志形状・与 :123 `_s43_audio_done` 同理）
 var _smoke_stall_pos: Vector2 = Vector2.ZERO
 var _smoke_stall_t: float = 0.0
 var _shop_bought := false
@@ -207,6 +213,24 @@ func _ready() -> void:
 	_smoke = OS.get_environment("SMOKE") != "" or OS.get_environment("SMOKE_CAMPAIGN") != "" \
 		or OS.get_environment("SMOKE_SIGNATURE") != "" or OS.get_environment("SMOKE_ENDING") != ""
 	Engine.time_scale = 2.0 if _smoke else 1.0
+	# SPR58 T051・甲开关与外层保险申报值现读（⛔ 手抄＝G8・⛔ 写死 9000）。
+	# 甲闸只在 `_smoke` 且预算 >0 时挂；其余一切取值（未设／空／非整数／≤0）⇒ 四量留零值＝既有腿零影响。
+	# 🔴 外层保险申报照 `validate.gd:3761-3767` **同序**现读（cmdline `--quit-after` 优先・`SMOKE_RESIDUE_RULER` 兜底）
+	#   ⇒ 收据里的 `idle_cap` 与留痕探针自报的「尺」永远同值同源，⛔ 两处各读一套。
+	#   ⚠ 在册实证：三车 log 一致报 `尺源=env`（T46 `65d1f926`:663／w1 `3ef2ffb6`:602／w15 `a4a40977`:621）
+	#   ⇒ cmdline 那路在本工程实际取不到 `--quit-after`，本量现实由 env 供值；两条路都留着＝与探针同因同治。
+	if _smoke:
+		var t51_tb := OS.get_environment("SMOKE_TICK_BUDGET")
+		if t51_tb != "" and t51_tb.is_valid_int() and int(t51_tb) > 0:
+			_smoke_tick_budget = int(t51_tb)
+		var t51_cap := 0
+		var t51_argv: PackedStringArray = OS.get_cmdline_args()
+		for i in t51_argv.size() - 1:
+			if String(t51_argv[i]) == "--quit-after":
+				t51_cap = int(t51_argv[i + 1])
+		if t51_cap == 0 and OS.get_environment("SMOKE_RESIDUE_RULER") != "":
+			t51_cap = int(OS.get_environment("SMOKE_RESIDUE_RULER"))
+		_smoke_idle_cap = t51_cap
 
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
@@ -575,6 +599,29 @@ func _smoke_s43_audio_probe() -> void:
 			Engine.time_scale, _smoke_frame, str(ad_checked == ad_declared)])
 
 
+## SPR58 T051・乙＝收口收据（票面 `7ca057ee` §三 裁①「乙 先立」＋裁② 准印 `physics_frames`／`playing` 假值拍数・实施单 §二.2）。
+## 🔴 一律情报・⛔ 判据：本行 ⛔ 进任何在册硬门（实施单 §二.2／§三）・⛔ 当阈值门（裁①「丙 ⛔ 入主尺」）。
+## 五数口径（全部现读・⛔ 手抄＝G8）：
+##   `idle_frame`         ＝ `_smoke_frame`（`_process` 每调用一次 +1）＝**idle 帧**口径
+##   `physics_frame`      ＝ `Engine.get_physics_frames()`（引擎自起的物理拍计数・与 S43-AUDIO 门同源同尺）
+##   `ratio`              ＝ idle:phys（在册漂移带 2.136～2.414・`game_state.gd:166`／本件裁-236 注释块）
+##   `game_time`          ＝ `Game.time`（仿真秒・`game_state.gd:193` 吃物理 delta ⇒ ＝真实秒×`time_scale`）
+##   `playing_false_ticks` ＝ `Game.playing==false` 的物理拍（`game_state.gd:191-192` 在这些拍上 `return`
+##                           ⇒ `Game.time` 不累加 ⇒ **拍数 ≠ game_time/delta**；本量正是把那条反推作废的实测项）
+## 另附两枚**来历位**（⛔ 判据・只供本行自证是哪条路收的车）：`tick_budget`（0＝甲闸未挂＝引擎按 `--quit-after` 自退那一路）
+##   与 `idle_cap`（外层保险申报值・与留痕探针自报的「尺」同源同序・见 `_ready`）。
+func _smoke_budget_receipt() -> void:
+	if _smoke_budget_done:
+		return
+	_smoke_budget_done = true
+	var pf := Engine.get_physics_frames()
+	var ratio := -1.0
+	if pf > 0 and _smoke_frame > 0:
+		ratio = float(_smoke_frame) / float(pf)
+	print("[SMOKE-BUDGET] idle_frame=%d physics_frame=%d ratio=%.3f game_time=%.3f playing_false_ticks=%d tick_budget=%d idle_cap=%d" % [
+		_smoke_frame, pf, ratio, Game.time, _smoke_pf_false, _smoke_tick_budget, _smoke_idle_cap])
+
+
 ## SPR44 裁-221 乙-3 ＋ 裁-236 #7/#8 ＋ 裁-248：玩法计时、创伤相机、自动驾驶节拍搬上**物理墙**。
 ## 为什么是物理墙（实测存档见 production/sprint-44 切片方案 §十一）：物理 **60.1 拍/真实秒**恒定
 ## （既不随 `Engine.time_scale`、也不随刷新率变），每拍 `delta = (1/60) × time_scale = 0.033333`
@@ -594,6 +641,21 @@ func _smoke_s43_audio_probe() -> void:
 ## 物理墙后，采样若仍留在 `_process`，帧率依赖只是从「时长」挪到「相位」而没消除（它决定冻结的起止拍）。
 ## 原纪律逐条保留：⛔ 包住本体・⛔ 新字段当冻结状态位・⛔ rng・⛔ create_timer 承载玩法窗・🔴 `_smoke` 全程旁路。
 func _physics_process(delta: float) -> void:
+	# SPR58 T051・乙 计数＋甲 闸（🔴 一律情报・⛔ 判据）。放在本函数**首行**＝预算那一拍不再往下推本体，
+	#   收据报的正是「跑满 N 拍」那一刻的状态；`Game`（autoload）的 `_physics_process` 在本函数之前跑
+	#   ⇒ 此处读到的 `Game.playing`／`Game.time` 已含本拍（裁-240 后果 3「父节点先于子节点」的同源序）。
+	# 计数在闸**外**＝甲闸未挂的跑也照数 ⇒ 收据五数每跑都有（实施单 §二.2「每跑收口印一行」）。
+	# 甲＝分母改**物理拍**：`--quit-after` 数的是 idle 帧（本件 `_process` 每调用一次 +1），而 idle:phys 交换比
+	#   随负载漂（同机同码同 seed 两车实测 2.370 vs 1.934・相差 22%・票面 §一.4）⇒ 固定帧预算交付的拍数与
+	#   仿真秒不可复现。改以拍计 ⇒ `Engine.get_physics_frames()` 单调 +1 ⇒ 首达 N 即恰为 N ⇒ 两车同值。
+	# ⛔ 不设／空／非整数／≤0 ⇒ 本闸不挂＝行为逐字照旧（既有腿零影响・实施单 §二.1）。
+	if _smoke:
+		if not Game.playing:
+			_smoke_pf_false += 1
+		if _smoke_tick_budget > 0 and Engine.get_physics_frames() >= _smoke_tick_budget:
+			_smoke_budget_receipt()
+			get_tree().quit()
+			return
 	_tick_hitstop()  # SPR44 单β 6-B（裁-236 #6／裁-312）：本行从 `_process` **搬来**（⛔ 两处都调＝同一拍翻两次 mode）——采样落拍由随帧率漂的 idle 帧换成恒定物理拍，顿帧起止不再「时长搬墙了、相位还在 idle」。尾部原纪律⛔ 变：⛔ 包住本体（本行之后的相机抖／`_tick_room`／探针照跑）・⛔ 新字段当冻结状态位・⛔ rng・⛔ create_timer 承载玩法窗・🔴 `_smoke` 全程旁路（见 `_tick_hitstop` 函数头）⇒ 本行在烟测里只读不翻。
 	_trauma = maxf(0.0, _trauma - 2.4 * delta)
 	if camera:
