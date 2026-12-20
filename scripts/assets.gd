@@ -158,6 +158,8 @@ const GEN_NAMES := [
 	"boss_pyro_core", "boss_third_core",
 	# SPR56 T045：熔潮／玄渊 shard 两枚＋ally shard 一枚（取数口＝boss.gd SHARD_TEXTURES[codex_id]／ally.gd sprite）；ally_shard＝boss_prism_shard 字节拷贝（存量豁免・非新美术资产・零视觉漂移）
 	"boss_pyro_shard", "boss_third_shard", "ally_shard",
+	# SPR58 T056：熔潮／玄渊 death_shard 两枚进仓（取数口＝boss.gd `DEATH_TEXTURES[codex_id]`・件与登记必须成对——漏登记＝Assets.g 返回 null 静默白框）；prism 那枚早在册・⛔ 动
+	"boss_pyro_death_shard", "boss_third_death_shard",
 	# S53 T029：XICON 九枚进仓（键源＝upgrades.gd DEFS 的 icon 九字段 :5/:6/:7/:8/:9/:10/:12/:13/:14；件与登记必须成对——同 Sprint 7 那行的坑）
 	"icon_book", "icon_clock", "icon_cards", "icon_boots", "icon_face",
 	"icon_bomb", "icon_diamond", "icon_ears", "icon_dot",

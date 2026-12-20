@@ -20,11 +20,17 @@ const CORE_TEXTURES := {
 	"pyrothalassian": "boss_pyro_core",
 	"third_boss": "boss_third_core",
 }
-## SPR56 T045：三只 codex 的 shard 贴图单一取数口（与 `CORE_TEXTURES` 同形制・键集同＝`Data.CODEX_BOSS_NAMES` 三键）；death_shard 不入本表（全 codex 共用的另件）
+## SPR56 T045：三只 codex 的 shard 贴图单一取数口（与 `CORE_TEXTURES` 同形制・键集同＝`Data.CODEX_BOSS_NAMES` 三键）；death_shard 不入本表（另件＝下面 `DEATH_TEXTURES`・SPR58 T056 起按 codex 分套・⛔ 再当「全 codex 共用件」读）
 const SHARD_TEXTURES := {
 	"prism_warden": "boss_prism_shard",
 	"pyrothalassian": "boss_pyro_shard",
 	"third_boss": "boss_third_shard",
+}
+## SPR58 T056：三只 codex 的 death_shard 贴图单一取数口（与 `CORE_TEXTURES`／`SHARD_TEXTURES` 同形制・键集同＝`Data.CODEX_BOSS_NAMES` 三键）；此前 `_die()` 写死 prism 一枚 ⇒ 三只同贴一张，现按 codex 分套
+const DEATH_TEXTURES := {
+	"prism_warden": "boss_prism_death_shard",
+	"pyrothalassian": "boss_pyro_death_shard",
+	"third_boss": "boss_third_death_shard",
 }
 ## 脉冲间隔参数化（C/boss2 覆写为更密节奏）；名字供 DUMP/结算区分
 var skill_interval := 3.0
@@ -890,10 +896,10 @@ func _die() -> void:
 	collision_mask = 0
 	velocity = Vector2.ZERO
 	Game.sfx("boss_phase", 0.8)
-	# 死亡碎裂 VFX：death_shard 四散 + 主题 tint（复用贴图，禁新粒子图）
+	# 死亡碎裂 VFX：death_shard 四散 + 主题 tint（按 codex 取数＝`DEATH_TEXTURES`・⛔ 写死单枚・仍禁新粒子图）
 	for i in 6:
 		var s := Sprite2D.new()
-		s.texture = Assets.g("boss_prism_death_shard")
+		s.texture = Assets.g(DEATH_TEXTURES[codex_id])
 		s.modulate = _phase_tints[mini(int(i / 2), 2)]
 		s.position = global_position
 		s.z_index = 50
