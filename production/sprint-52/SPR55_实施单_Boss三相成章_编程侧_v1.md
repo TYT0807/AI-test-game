@@ -67,3 +67,11 @@
 - 标准 ENVBASE 1 腿：E1 `a67ff557` 不漂・`problems=0`・九段 checked==declared・ATTACH png=99・DIE 19/19・`[SMOKE-HITCIRCLE]` 6/6。
 - 若 E1 漂／既有探针因 Boss 改动对不上 ⇒ **停报我**（除本单授权的 `ATTACK_IDS` 等三闭集扩项与新段外 ⛔ 自改断言）。
 - 交件带实测数（新段 done 行原文、ENVBASE 各项、`git diff --stat`）→ 我独验 → 判收 → 我刷冻结表＋commit＋push。⛔ 本窗 commit／push／刷冻结表。
+
+## 七・补条①（应美术窗 12-20 上报・T039）
+
+`boss.gd` 的 `core.modulate` 在四处被写回 `Color.WHITE`：受击 `:860` `Color(2.0,1.6,1.6)` 后 `_tick` 闪回 `:168-169`、露核 `:890` `Color(1.2,1.8,2.2)` 后露核结束 `:159-160` ⇒ 熔潮／玄渊 core 的相位色在受击 0.1s 与露核窗**闪断掉回中性**（只等下次 `_enter_phase` 重打）。
+
+- 改：新增「core 基值」取数——`prism_warden`＝`Color.WHITE`（**守望者 core 视觉不动**）；`pyrothalassian`／`third_boss`＝`_phase_tints[_warden_phase_index]`；上述四处写回 `Color.WHITE` 的改回基值（闪白／露核临时色可保留原样，结束时必须回基值）。
+- 验收：日志字段 `core_restore=OK`（受击闪结束／露核结束各一次，`core.modulate == 基值`）；纳入 `[SMOKE-BOSSGRAM]` 或 `SMOKE_BOSS` 打印。
+- ⛔ 动 warden core 视觉；⛔ 改 `_phase_tints`。
