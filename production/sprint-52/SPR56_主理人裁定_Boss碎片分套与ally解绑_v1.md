@@ -16,3 +16,9 @@
 - 三枚 PNG 落 `_tools/spr56_scene/out_shards/`（⛔ 写 `resources/`）：`strip_boss_pyro_shard.png`／`strip_boss_third_shard.png`／`strip_ally_shard.png`；报 md5-8＋色数＋bbox＋探针 log 面号；R2 双渲恒等。
 - 进仓（`resources/texture/generated/`＋`--import`＋`assets.gd` GEN_NAMES +3＋`boss.gd` shard 按 `codex_id` 取 `SHARD_TEXTURES`＋`ally.gd:28` 改取 `ally_shard`）归编程侧另票（排出图定稿后）。
 - ⛔ 动 `boss_prism_shard.png`／`boss_prism_core.png`／`boss_prism_death_shard.png`／`boss_pyro_core.png`／`boss_third_core.png`／冻结表。
+
+## 三・出图收讫＋ally 色映射裁（12-20 17:3x）
+
+- 美术窗三枚落 `_tools/spr56_scene/out_shards/`（我现读盘）：`strip_boss_pyro_shard.png` 117B md5 **`88cf2ff9`**（横菱 10×8・4 色）／`strip_boss_third_shard.png` 108B md5 **`6139712a`**（窄条 5×12＋孔・3 色）／`strip_ally_shard.png` 139B md5 `4f5b147f`（4 色＝重墨/老木/沉木/矿壁）／log `9d44501f`。**熔潮／玄渊两枚 ACCEPTED・定稿**。
+- **ally 色映射＝不采用**（`4f5b147f` 留档）：现件 4 色在 65 槽 0 命中（DE-LEGACY 存量色）；美术窗所报「hue 漂移已披露」成立。裁：**`ally_shard.png` ＝ `boss_prism_shard.png` 字节拷贝（`b7d94b5e`）＋存量豁免（DE-LEGACY 同族・非新美术资产・零视觉漂移）**——ally 外观零漂移、且与守望者彻底解绑。
+- 进仓票 outbox **T045**（→编程侧）：三枚 png（`boss_pyro_shard`／`boss_third_shard`／`ally_shard`＝prism 字节拷贝）＋`--import`＋`assets.gd` GEN_NAMES +3＋`boss.gd` `SHARD_TEXTURES[codex_id]`＋`ally.gd:28` 改取 `ally_shard`；death_shard 不动。
