@@ -7,7 +7,7 @@
 
 | # | 裁 |
 |---|---|
-| S1 | **乙**：三枚新 shard（熔潮／玄渊／ally）＋ `prism shard` 留作守望者专用（字节不动 b7d94b5e）＋ ally 取新件。理由：甲的守望者 shard 新规格是方向级缺口（出图票闭不了环）；乙的三张表本票全闭・ally 与守望者**外观零漂移** |
+| S1 | **乙**：三枚新 shard（熔潮／玄渊／ally）＋ `prism shard` 留作守望者专用（字节不动 b7d94b5e）＋ ally 取新件。理由：甲的守望者 shard 新规格是方向级缺口（出图票闭不了环）；乙的三张表本票全闭・ally 与守望者**外观零漂移**（以 §三 最终采纳的字节拷贝 b7d94b5e 为准；4f5b147f 未用） |
 | S2 | **命名**：`boss_pyro_shard.png`／`boss_third_shard.png` 照 A3 词头律；ally 那枚 **`ally_shard.png`**（非 boss 族・归 ally；不沿用 `boss_` 前缀，免破 A3 词头律）。`boss_prism_shard.png` 不动 |
 | S3 | 出图规格照提案 §一（熔潮横置圆角菱 10×8 ≤4 色；玄渊竖置窄条 5×12＋erase(6,6) ≤3 色；ally＝现件转写 10×12 4 色）；12×12・⊆65 槽・半透明 0・verify() 范式 |
 
