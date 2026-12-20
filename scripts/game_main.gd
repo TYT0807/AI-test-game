@@ -6777,10 +6777,11 @@ func spawn_slug(variant: String, pos: Vector2, affix := "", defuser := false) ->
 	slug.setup(variant, 0, Game.floor_num, affix)
 	slug.defuser = defuser
 	Game.mark_codex("enemies", variant)   # Sprint 13 C：已遇敌人登记（图鉴）
-	if _smoke and (String(Data.enemy(variant).get("ai", "")) == "boss" or affix != "" or slug.scale.x > 1.4):
+	## SPR57 T046・日志门改读**净显示缩放**（＝改前 `slug.scale.x` 的取值・Z1甲 把显示补偿挪到 sprite 级后 `slug.scale.x` 只剩 cfg ⇒ 门变宽、spawned 4→20）
+	if _smoke and (String(Data.enemy(variant).get("ai", "")) == "boss" or affix != "" or slug.display_world_scale() > 1.4):
 		print("[SMOKE] spawned %s%s%s scale=%.2f" % [variant,
 			(" [" + affix + "]") if affix != "" else "",
-			" [拆弹]" if defuser else "", slug.scale.x])
+			" [拆弹]" if defuser else "", slug.display_world_scale()])
 
 
 func drop_pickup(pos: Vector2, kind: String, value := 1, payload := "") -> void:

@@ -54,7 +54,11 @@ func _physics_process(_delta: float) -> void:
 	velocity = dir * speed
 	move_and_slide()
 	# 接触伤害（敌人走 take_damage 既有路径）
-	if _hit_cd <= 0.0 and global_position.distance_to(target.global_position) < 14.0:
+	## SPR57 T046・门＝半径和（与 `slug.gd contact_gate()` 同哲学・7.0＝玩家 r・⛔ 另立第二份 9.0）；slug 族有 `hit_radius_world()` 用之，非 slug（boss 现读 0 命中）回退 14.0＝维持今日行为
+	var gate := 14.0
+	if target.has_method("hit_radius_world"):
+		gate = 7.0 + float(target.call("hit_radius_world"))
+	if _hit_cd <= 0.0 and global_position.distance_to(target.global_position) < gate:
 		target.take_damage(CONTACT_DMG, dir, false)
 		_hit_cd = 0.6
 
