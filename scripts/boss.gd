@@ -637,7 +637,7 @@ func _clear_warden_authored_payloads() -> void:
 			if String(token).ends_with(suffix):
 				Game.main._end_attack_tell(token)
 	for bullet in get_tree().get_nodes_in_group("enemy_bullets"):
-		if is_instance_valid(bullet) and (bullet.get("source") == self or bullet.get("owner") == self or bullet.get("attacker") == self or bullet.get_meta("source_node", null) == self):
+		if is_instance_valid(bullet) and (bullet.get("source") == self or bullet.get("owner") == self or bullet.get("attacker") == self or (bullet.has_meta("source_node") and bullet.get_meta("source_node") == self)):
 			bullet.queue_free()
 
 
