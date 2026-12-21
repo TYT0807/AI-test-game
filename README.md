@@ -31,6 +31,7 @@
 **S60 批已收官（12-20・三块零显示串补词（作者判断栏：全补词）：data.gd d082a8c9 `name` +58（ABYSS_TIERS 十档 探渊…渊底／CODEX_BOONS 四档 识敌・拾遗・历境・破关／ATTACKS 顶层 44 招名）＋validate.gd 64429c37 新门 `_check_display_names`（三块 name 非空）＋ATTACK_OPTIONAL_FIELDS 尾加 name＋hud.gd 970c2896 深渊档标签 `深渊 tN・名`；ENVBASE E1 a67ff557 不漂・problems=0・^[ERR]=0・done 11 段全绿・冻结表二十六取 `55089fae` 39/39）。**
 **S61 批已收官（12-21・Boss 三相实机腿（三趟未达→Ⅲ 档收口：SMOKE 火力 50 帧打死 Boss ⇒ 相门不触发；余额＝痕阶正典 zhushan 俗×乙⇒0 伤害 实测证实）＋T065 冻结面缺陷修 `boss.gd 02348e26`（`:640` `has_meta` 守卫・引擎 ERROR 8→0）＋D5 补量／R4 同口径（64 代射程外・只报）；冻结表二十七取 `d68418b5` 39/39）。**
 **S62 批已收官（12-21・桩/质量收尾：① 票1 引擎族闸 v2 `leg_common_v2.sh`（`a551cc9d`・ST-O・lg_lf/lg_lines・引擎族白名单）＋「新腿用 v2＋`lg_engine_chk` 硬门」＋`^SCRIPT ERROR` 病例入正典账 ② 票2 Q4 纹样定义提案（`211174f0`）＝三候选未过构念效度→维持暂缓；票3 S60 补词接 UI 挪 S63；冻结表仍二十七取 `d68418b5`）。**
+**S63 批已收官（12-21・S60 补词接 UI：menu.gd 897caa0b（+34）——① 图鉴增益行「已得增益 · 识敌／拾遗／历境／破关」② 器选页 info 串尾接 32/44 招名（走 BOSS_WEAPON×BOSS_PHASE_GRAMMARS）；12 枚通用招名留白；模板 README 039ba9ee 第一步示例换 v2；ENVBASE E1 a67ff557 不漂・problems=0・done 11 段全绿・冻结表二十八取 `81c7115f` 39/39）。**
 
 
 Sprint 27–31 的主题是**「不加机制、只改关系」**：项目当前的主矛盾是 Mechanics 过饱和、Dynamics 贫乏，所以这五批一条新实体、一张新表、一次新 `Game.rng` 消费都没有，只让已有系统互相改写——主题改灾祸（S27 批一）、跨局改开局资本（S27 批二）、倍率分离修「只升不降」（S27 批三）、净化代价咬到底（S28 批一）、第 12 层以上回卷并把文案改报实值（S28 批二）、发现度改写深渊起点（S29）、资产文件名原创化（S30）、灾祸文案改读施加时快照（S31）。

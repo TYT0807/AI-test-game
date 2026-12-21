@@ -490,6 +490,24 @@ func _build_codex() -> void:
 		bl.add_theme_font_size_override("font_size", 14)
 		bl.add_theme_color_override("font_color", Color(0.78, 0.82, 0.9))
 		_rows.add_child(bl)
+	# Sprint 63 票2①：已得增益名行（S60 补词接 UI・只读显示）——新前缀词族「已得增益 · 」，
+	# ⛔ 撞「发现度 · 」（上方 3267/3268 逐字锁走 _scan_codex_label 首匹配）・⛔ 复用「连绩 · ／本局誓约／上局复盘」；
+	# 名一律现读 codex_boons() 的 value 的 name 字段（分母单源 CODEX_BOONS・⛔ 手抄四枚名）；
+	# 达成 0 档 ⇒ 整行不创建（沿用 S24 空判范式）・⛔ 新 kind／⛔ 写盘／⛔ 调 mark_codex／⛔ 评价词。
+	if boons.size() > 0:
+		var bnames := []
+		for bid in boons:
+			var bv: Dictionary = boons[bid]
+			var nm := String(bv.get("name", ""))
+			if nm != "":
+				bnames.append(nm)
+		if not bnames.is_empty():
+			var bnl := Label.new()
+			bnl.text = "已得增益 · " + "／".join(bnames)
+			bnl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			bnl.add_theme_font_size_override("font_size", 14)
+			bnl.add_theme_color_override("font_color", Color(0.78, 0.82, 0.9))
+			_rows.add_child(bnl)
 	var echo: Dictionary = lr.get("echo", {})
 	if int(echo.get("count", 0)) > 0:
 		var names := []
@@ -1192,6 +1210,22 @@ func _add_weapon_pick_row(parent: Node, id: String, usable: bool, is_cur: bool) 
 		float(d.get("dmg", 0.0)), float(d.get("interval", 0.0)), WeaponsRef.ling_cost(id)]
 	if boss != "":
 		info += " · %s 专属" % String(Data.CODEX_BOSS_NAMES.get(boss, boss))
+		# Sprint 63 票2②：本组招名尾接（只读＝BOSS_WEAPON 归属表 × BOSS_PHASE_GRAMMARS 三相
+		# sequence∪declaration 去重取 ATTACKS 的 name・零新数据）・⛔ 改挂图鉴（裁⑷）、
+		# ⛔ 硬挂无归属的通用招名（裁⑴ 留白 12 枚）・⛔ 新起 SMOKE 段（裁⑶）——行数 rows 不动，只尾接文本。
+		var gph: Dictionary = Data.BOSS_PHASE_GRAMMARS.get(boss, {}).get("phases", {})
+		var gnames := []
+		for pk in gph:
+			var ph: Dictionary = gph[pk]
+			for aid in (ph.get("sequence", []) as Array):
+				var an := String(Data.ATTACKS.get(String(aid), {}).get("name", ""))
+				if an != "" and not gnames.has(an):
+					gnames.append(an)
+			var dn := String(Data.ATTACKS.get(String(ph.get("declaration", "")), {}).get("name", ""))
+			if dn != "" and not gnames.has(dn):
+				gnames.append(dn)
+		if not gnames.is_empty():
+			info += " · 本组招 " + "／".join(gnames)
 	var note := WeaponsRef.surpass_note(id)
 	if note != "":
 		info += "（" + note + "）"
