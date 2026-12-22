@@ -4770,7 +4770,7 @@ func _res_room(gm: Node, layer: Node, recs: Array) -> void:
 		_res_rt_rec[0] = recs.size()
 		_res_rt_rec[2] = int(gm.get("_residue_stat")["floor_clear"])
 	for r in recs:
-		if Vector2i(r["coord"]) == a and String(r["enter"]) != "":
+		if Vector2i(r["coord"]) == a:   # ①＝⛔ `enter` 非空过滤・与回房后／`_residue_rebuild` 同口径（coord==a 记录全数）
 			before.append(Vector2(r["pos"]))
 	var other := Vector2i(9999, 9999)
 	for k in rooms:
@@ -4794,7 +4794,7 @@ func _res_room(gm: Node, layer: Node, recs: Array) -> void:
 		_res_rt_rec[3] = int(gm.get("_residue_stat")["floor_clear"])
 	var after: Array = []
 	for c in layer.get_children():
-		after.append(Vector2(c.get("position")))
+		if before.any(func(p): return p.distance_to(Vector2(c.get("position"))) < 0.001): after.append(Vector2(c.get("position")))   # ③＝只数「本房记录」的节点（节点无 coord 标记・⇒按本房记录位对）・⛔ 全收
 	var drift := 0
 	for p in before:
 		var hit := false
@@ -4804,11 +4804,11 @@ func _res_room(gm: Node, layer: Node, recs: Array) -> void:
 				break
 		if not hit:
 			drift += 1
-	var ok: bool = before.size() == after.size() and drift == 0
+	var ok: bool = before.size() == after.size() and drift == 0 and Vector2i(dg.get("current")) == a   # ③ 复读 `dungeon.current` 自证＝回房窗末仍站本房・走了＝不可判（⛔ 记 PASS）
 	print("[SMOKE-RESIDUE-RT] 房=%d,%d|去房前=%d|回房后=%d|逐字复原=%s|pos漂移=%d" % [
 		int(a.x), int(a.y), before.size(), after.size(), str(ok), drift])
 	if not ok:
-		_res_red("R5 回房复原不合＝去房前=%d 回房后=%d 漂移=%d（V8・少一具／多一具／坐标动了都是红）" % [before.size(), after.size(), drift])
+		_res_red("R5 回房复原不合＝去房前=%d 回房后=%d 漂移=%d 房现=%d,%d（V8・少一具／多一具／坐标动了／回房后房号已走都是红）" % [before.size(), after.size(), drift, int(Vector2i(dg.get("current")).x), int(Vector2i(dg.get("current")).y)])
 
 
 ## R6 换层清空＝记录＋节点归零・且下一层首个 R1 行的 `房` 属新层
