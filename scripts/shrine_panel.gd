@@ -6,11 +6,26 @@ extends CanvasLayer
 
 signal chosen(index: int)
 
+## S69 票3・圣所卡面底图三族（实施单 §二 映射逐行照抄・⛔ 自创 id／自创族）。
+## 十键＝Data.SHRINE_OFFERS 的全部 id（obj 5／pow 2／life 3）・对账在 _tools/spr69/p3_static.py。
+## 表外 id ⇒ 无图（⛔ 猜成 obj：把没登记的 id 画成有归属的族＝伪造正典；候处已报主窗）。
+const CARD_ART_BY_ID := {
+	"blood_relic": "obj", "ore_upgrade": "obj", "relic_suffix": "obj",
+	"greed_pact": "obj", "shard_pact": "obj",
+	"power_surge": "pow", "wind_dance": "pow",
+	"heal": "life", "ward_boon": "life", "purify": "life",
+}
+const CARD_ART_PATH_FMT := "res://resources/texture/bg/shrine_card_%s.png"
+## 底图压在文本之下、牌面之上；alpha 上限 0.35＝令面 §二・可读性由离屏复拍交主窗目视判收。
+const CARD_ART_ALPHA := 0.35
+
 var autopilot := false
 
 var _offers: Array = []
 var _ok: Array[bool] = []
 var _cards: Array[PanelContainer] = []
+var _arts: Array[TextureRect] = []
+var _art_tex := {}
 var _names: Array[Label] = []
 var _descs: Array[Label] = []
 var _costs: Array[Label] = []
@@ -52,6 +67,7 @@ func _ready() -> void:
 		var parts := _make_card(i)
 		hb.add_child(parts["card"])
 		_cards.append(parts["card"])
+		_arts.append(parts["art"])
 		_names.append(parts["name"])
 		_descs.append(parts["desc"])
 		_costs.append(parts["cost"])
@@ -71,6 +87,19 @@ func _make_card(index: int) -> Dictionary:
 	sb.set_corner_radius_all(6)
 	sb.set_content_margin_all(14)
 	card.add_theme_stylebox_override("panel", sb)
+
+	# S69 票3・底图＝card 的子件 0（子件序＝绘制序 ⇒ 压在后面的 vb 之下・StyleBox 之上）。
+	# 探针 _tools/spr69/p3_pc_probe.gd 现读坐实：PanelContainer 把**每枚可见子件**都 fit 到内容区
+	# （两枚皆 pos=(14,14) size=(192,192)），且 min 仍由 vb 传上来（card min 保持 220×220）
+	# ⇒ 插这枚不会把 VBox 顶坏。纹理缺位时置 null＝该枚不绘制（⛔ 靠 visible 翻转・避开重排时序）。
+	var art := TextureRect.new()
+	art.name = "CardArt"
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.modulate = Color(1, 1, 1, CARD_ART_ALPHA)
+	card.add_child(art)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
@@ -119,7 +148,7 @@ func _make_card(index: int) -> Dictionary:
 	card.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_pick(index))
-	return {"card": card, "name": name_l, "desc": desc, "cost": cost, "hint": hint, "flavor": flavor}
+	return {"card": card, "art": art, "name": name_l, "desc": desc, "cost": cost, "hint": hint, "flavor": flavor}
 
 
 func open(offers: Array) -> void:
@@ -136,6 +165,7 @@ func open(offers: Array) -> void:
 		if i < offers.size():
 			var o: Dictionary = offers[i]
 			_cards[i].visible = true
+			_set_card_art(i, String(o.get("id", "")))
 			_names[i].text = String(o["name"])
 			_descs[i].text = String(o["desc"])
 			_costs[i].text = _cost_text(o)
@@ -146,6 +176,7 @@ func open(offers: Array) -> void:
 			_set_state(i, i < can_afford.size() and bool(can_afford[i]))
 		else:
 			_cards[i].visible = false
+			_arts[i].texture = null
 			_flavors[i].visible = false
 	_root.visible = true
 	get_tree().paused = true
@@ -157,6 +188,26 @@ func open(offers: Array) -> void:
 					if i < _offers.size() and _ok[i]:
 						_pick(i)
 						return)
+
+
+## S69 票3・三族底图取数（⛔ 崩・⛔ 报 ERROR）：表外 id 或 load() 拿不到图 ⇒ texture 置 null＝该枚不绘制，
+## 牌面、文案、代价、可选性一律照旧（缺件守卫＝减法，⛔ 拿别的族的图顶上）。
+func _set_card_art(i: int, offer_id: String) -> void:
+	var fam := String(CARD_ART_BY_ID.get(offer_id, ""))
+	if fam == "":
+		_arts[i].texture = null
+		if OS.get_environment("SMOKE") != "":
+			print("[S69P3-CARDART] 表外 offer id=「%s」⇒ 无图回退・在册键枚=%d" % [offer_id, CARD_ART_BY_ID.size()])
+		return
+	var path := CARD_ART_PATH_FMT % fam
+	var tex = _art_tex.get(fam)
+	if tex == null:
+		tex = load(path)
+		if tex == null:
+			push_warning("shrine_panel: 圣所卡面底图读不到＝该卡不上底图・牌面照旧可玩（%s）" % path)
+			return
+		_art_tex[fam] = tex
+	_arts[i].texture = tex
 
 
 func _cost_text(o: Dictionary) -> String:

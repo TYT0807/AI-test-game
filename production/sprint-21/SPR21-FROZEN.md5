@@ -17,7 +17,7 @@ e10b4dcc5f7d1ae547212f101b688fcd *scripts/dev_overlay.gd
 f5a3e74f5a173a8e5e8dc4fd2aac839f *scripts/faceless.gd
 4bf7e4cb0bdd404409a63d486edd742e *scripts/game_main.gd
 44b1d3fc774025a96f00d759b2fae6f5 *scripts/game_state.gd
-970c28964485bd0b63071671eedb71e6 *scripts/hud.gd
+c2caf65b7b3e1a44de27473c541a4dc7 *scripts/hud.gd
 4bb91ac49d1d3e8ea2930b02f8280a93 *scripts/menu.gd
 92242d0669a7eadbf2aec2376928e6a3 *scripts/merchant.gd
 003da5b41522cf072c56edadb26a783f *scripts/merchant_ledger.gd
@@ -28,7 +28,7 @@ abfb0a9eb4d6cc7cf48617cfa6aaaf2e *scripts/prop.gd
 213bc5f4da86a28a6e89d0acdd559924 *scripts/relics.gd
 38e2ff0b4b2561cd246afd0753a66014 *scripts/secret_wall.gd
 371f9d33d5b768d9a9be2ddcca367845 *scripts/shop_stand.gd
-49ab2fc7e8e28a52d27a7e8ab04d0bbe *scripts/shrine_panel.gd
+9c978eef2819e24f5db3e81ab1819721 *scripts/shrine_panel.gd
 5e7e1c696993d5ad43871bac6ccafa90 *scripts/slug.gd
 79166587d33683d81ff251339e93aecb *scripts/toxic_cloud.gd
 0401104410e1831110f2a6594d665809 *scripts/trace_rank.gd

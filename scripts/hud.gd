@@ -15,6 +15,18 @@ const STATUS_DEFS := [
 	{"key": "venom", "name": "淬毒"},
 ]
 
+## S69 票3・Boss 立绘三键（实施单 §三）：键＝Data.CODEX_BOSS_NAMES 的全部键（=BOSS_PHASE_GRAMMARS 同三键），
+## 取数口＝game_main._codex_boss_at_floor（只返回这三键或空串）⇒「三枚各 1 命中、无第四支」在 p3_static.py 静态可证。
+## ⛔ 手抄假键、⛔ 用 display 名当键（那是 Data.CODEX_BOSS_NAMES 的**值**侧）。
+const BOSS_PORTRAIT_BY_ID := {
+	"prism_warden": "res://resources/texture/bg/boss_portrait_prism.png",
+	"pyrothalassian": "res://resources/texture/bg/boss_portrait_pyro.png",
+	"third_boss": "res://resources/texture/bg/boss_portrait_third.png",
+}
+## alpha 上限 0.5＝令面 §三（照 title_main 先例）・矩形恰 2:3 ⇒ COVERED 零裁切。
+const BOSS_PORTRAIT_ALPHA := 0.5
+const BOSS_PORTRAIT_RECT := Rect2(-174.0, 215.0, 160.0, 240.0)
+
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _xp_bar: ProgressBar
@@ -37,6 +49,9 @@ var _boss_name_label: Label
 var _boss_phase_label: Label
 var _boss_tick66: ColorRect
 var _boss_tick33: ColorRect
+## S69 票3・Boss 立绘＝纯显影层（⛔ 参与血条／相位语义・⛔ 吃输入）
+var _boss_portrait: TextureRect
+var _boss_portrait_tex := {}
 var _gameover_box: VBoxContainer
 var _gameover_holder: Control
 var _pause_holder: Control
@@ -213,6 +228,28 @@ func _ready() -> void:
 	_boss_phase_label.add_theme_constant_override("outline_size", 4)
 	_boss_box.add_child(_boss_phase_label)
 
+	# ---- S69 票3・Boss 立绘（右侧・血条之下）----
+	# 落点账（逻辑画布 960×540・⛔ 靠记忆记账：k4 趟 p3_shot.gd 的 INV/OCC 全表现读所得）：
+	#   立绘 x 786..946 / y 215..455；⊥ `_boss_box`（CENTER_TOP・x 310..650・y 14 起）⇒ ⛔ 遮 Boss 血条；
+	#   ⊥ map_panel 块（@PanelContainer@43・x 800..946・y 92..204）⇒ ⛔ 压小地图（留 11px）；
+	#   ⊥ `_combo`（@Label@41・x 843..924・y 470..500）⇒ ⛔ 压连杀（留 15px）。
+	#   ⚠ 本行原写「_combo y 200..≈232」＝凭空记账（k2 实测 y470..500 ⇒ 立绘压了连杀 20px）⇒ 照实改并挪落点。
+	#   玩家恒在画面中央（x≈480）⇒ ⛔ 遮玩家。再 move_child 到 0 ＝压在全部 HUD 件之下。
+	_boss_portrait = TextureRect.new()
+	_boss_portrait.name = "BossPortrait"
+	_boss_portrait.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_boss_portrait.offset_left = BOSS_PORTRAIT_RECT.position.x
+	_boss_portrait.offset_top = BOSS_PORTRAIT_RECT.position.y
+	_boss_portrait.offset_right = BOSS_PORTRAIT_RECT.end.x
+	_boss_portrait.offset_bottom = BOSS_PORTRAIT_RECT.end.y
+	_boss_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_boss_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_boss_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_portrait.modulate = Color(1, 1, 1, BOSS_PORTRAIT_ALPHA)
+	_boss_portrait.visible = false
+	root.add_child(_boss_portrait)
+	root.move_child(_boss_portrait, 0)
+
 	# ---- 连杀 ----
 	_combo = Label.new()
 	_combo.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
@@ -337,6 +374,15 @@ func _ready() -> void:
 		_boss_phase_label.text = "第%s相・%s" % [_boss_phase_cn(phase_k), phase_name]
 		if phase_k >= 1:
 			banner("%s ・ %s相「%s」" % [boss_name, _boss_phase_cn(phase_k), phase_name]))
+	# S69 票3・显影走**另挂加法支**（⛔ 动上面两枚在册 handler 的一个字・SPR55 V12/V13/V15 语义原样）：
+	# `boss_phase_changed` 全仓只由 boss.gd:162（入场 k=0）／:694（进相）发 ⇒ k==0 恰＝三只主题 Boss 开战当场；
+	# ⛔ 拿 `boss_hp_changed` 当触发——无面神官（faceless.gd:32/122/144）与蛞蝓（slug.gd:398/1253）也在发它。
+	Game.boss_phase_changed.connect(func(_bn: String, phase_k: int, _pn: String) -> void:
+		if phase_k == 0:
+			_show_boss_portrait())
+	Game.boss_hp_changed.connect(func(hp: float, _mhp: float) -> void:
+		if hp <= 0.0:
+			_boss_portrait.visible = false)
 	_hp_label.text = "生命 3/3"
 	_hp_bar.max_value = 3
 	_hp_bar.value = 3
@@ -1098,6 +1144,27 @@ func _boss_phase_cn(k: int) -> String:
 	return "一二三"[clampi(k, 0, 2)]
 
 
+## S69 票3・立绘取数＝单源现读（⛔ 手抄 id・⛔ 从 boss_name 反查中文显示名）：
+## `Game.main._codex_boss_at_floor(Game.floor_num)` 与掉落／横幅同一支取数口（game_main.gd:4836／:4852）。
+## 缺件守卫：非三键 或 load() 拿不到图 ⇒ 不显影・⛔ 报 ERROR・血条与弹幕一律照旧。
+func _show_boss_portrait() -> void:
+	if Game.main == null or not is_instance_valid(Game.main):
+		return
+	var bid := String(Game.main._codex_boss_at_floor(Game.floor_num))
+	var path := String(BOSS_PORTRAIT_BY_ID.get(bid, ""))
+	if path == "":
+		return
+	var tex = _boss_portrait_tex.get(bid)
+	if tex == null:
+		tex = load(path)
+		if tex == null:
+			push_warning("hud: Boss 立绘读不到＝不显影・血条照旧（%s）" % path)
+			return
+		_boss_portrait_tex[bid] = tex
+	_boss_portrait.texture = tex
+	_boss_portrait.visible = true
+
+
 ## SPR55：血条刻线（2px 竖线・不吃鼠标）。像素位由 `_layout_boss_ticks()` 按血条实宽算。
 func _make_boss_tick(node_name: String, color: Color) -> ColorRect:
 	var t := ColorRect.new()
@@ -1147,6 +1214,7 @@ func _refresh_counters() -> void:
 func game_over(extra: String = "", ending: String = "") -> void:
 	_game_over = true
 	_boss_box.visible = false
+	_boss_portrait.visible = false   # S69 票3・结算屏 ⛔ 留立绘
 	_stats_label.text = "存活 %s   ·   击杀 %d   ·   第 %d 层\n最终得分 %d\n本局复盘 · 最深 %d 层 · 残响 %d" % [
 		Game.fmt_time(), Game.kills, Game.floor_num, Game.score, Game.max_floor, int(Game.run_diamonds_earned)]
 	if ending != "":
