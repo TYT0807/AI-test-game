@@ -5179,7 +5179,7 @@ func _bg_new_obs() -> Dictionary:
 func _bg_live_bullets(b: Variant) -> int:
 	var n := 0
 	for x in get_tree().get_nodes_in_group("enemy_bullets"):
-		if is_instance_valid(x) and not x.is_queued_for_deletion() and x.get_meta("source_node", null) == b:
+		if is_instance_valid(x) and not x.is_queued_for_deletion() and (x.has_meta("source_node") and x.get_meta("source_node") == b):
 			n += 1
 	return n
 
