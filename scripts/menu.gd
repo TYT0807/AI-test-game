@@ -97,6 +97,25 @@ func _build_main_page() -> void:
 	_root.move_child(_decor, 1)   # 遮罩之上、按钮之下
 	_build_main_decor(_decor)
 
+	# S68 T082：主菜单标题图背景层（进仓件＝resources/texture/bg/title_main.png・美术正典在 _tools 忽略区）
+	# 落点＝遮罩与地窖板之上、内容层（_center）之下：铺满＋等比 COVERED（与 :41-48 地窖板同形制・⛔ 拉伸变形）
+	# alpha 0.5＝与地窖板同口径（本菜单现有视觉语言＝近黑遮罩上叠半透画・⛔ 另立新阈值）
+	# 守卫＝图读不出（缺件／未 import）则整块不建＋报一条 WARNING：主菜单照旧可玩・⛔ 因美术缺件而崩
+	var art_tex = load("res://resources/texture/bg/title_main.png")
+	if art_tex != null:
+		var art := TextureRect.new()
+		art.name = "TitleArt"
+		art.texture = art_tex
+		art.set_anchors_preset(Control.PRESET_FULL_RECT)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.modulate = Color(1, 1, 1, 0.5)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_root.add_child(art)
+		_root.move_child(art, _center.get_index())   # 地窖板之上、按钮之下（与 :97 _decor 的 move_child 同族手法）
+	else:
+		push_warning("menu: 主菜单标题图读不到＝背景层跳过・主菜单照旧（res://resources/texture/bg/title_main.png）")
+
 	var hbox := HBoxContainer.new()
 	hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hbox.add_theme_constant_override("separation", 110)
@@ -331,6 +350,11 @@ func show_page(page: String, back := "") -> void:
 	if _decor != null and is_instance_valid(_decor):
 		_decor.queue_free()
 	_decor = null
+	# S68 T082：标题图层随页释放（⛔ 加成员变量＝会动 :68 等在册指针・故按名取・与上面 _decor 同族手法）
+	var old_art := _root.get_node_or_null("TitleArt")
+	if old_art != null and is_instance_valid(old_art):
+		old_art.visible = false
+		old_art.queue_free()
 	# 每次切页复位通用骨架：只有 main 临时改成左右分栏
 	_shade.color = Color(0.05, 0.04, 0.07, 0.93)
 	_title.visible = true
