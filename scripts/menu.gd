@@ -15,6 +15,7 @@ var _center: VBoxContainer
 var _decor: Control = null   # 仅主菜单的装饰层，切页即释放
 var _title: Label
 var _rows: VBoxContainer
+var _rscroll: ScrollContainer   # S69 票2 E2（裁④）：`_rows` 的整体外壳＝随页限高的滚动器（`_center` 直系＝标题＋滚动器）
 var _page := ""
 var _back_page := "main"
 var _unlock_icons_ok := 0   # §5.4：解锁页图标解析成功数（断言白框）
@@ -61,7 +62,13 @@ func _ready() -> void:
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 12)
 	_rows.alignment = BoxContainer.ALIGNMENT_CENTER
-	_center.add_child(_rows)
+	# S69 票2 E2（裁④・采 (c) 页级滚动）：`_rows` 整体包进一个随页限高的 ScrollContainer。
+	#   ⛔ reparent 行（行仍直属 `_rows`・player.gd 七处 `_rows.get_children()` 扫描一律不动）。
+	#   横向关滚动＝菜单页宽由 `_center` 定（⛔ 出横滚条）；纵向 AUTO＝内容高于壳高才出竖滚条⇒短页不出＝居中观感不变。
+	_rscroll = ScrollContainer.new()
+	_rscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_rscroll.add_child(_rows)
+	_center.add_child(_rscroll)
 	# SMOKE 自动化下不弹主菜单（会把整局卡在暂停里）；SMOKE_MENU 仅用于截图菜单
 	if OS.get_environment("SMOKE") == "":
 		show_page("main")
@@ -372,8 +379,16 @@ func show_page(page: String, back := "") -> void:
 	_center.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_rows.add_theme_constant_override("separation", 12)
 	_root.visible = page != ""
+	# S69 票2 续做②（主窗核验件 §二 路 (ii)・候处5 裁「main 须修」）：main 页**豁免滚动壳**。
+	# 量具现读（d1・MAINCHK 段）：main 的 `_center` 是 FULL_RECT（960 宽）⇒ 壳被拉成 960，
+	# 而 ScrollContainer 在 SCROLL_MODE_DISABLED 下**不把子件拉满壳宽**⇒ `_rows` 只拿到自己的最小宽 698 且落在 x=0
+	# ⇒ main 的 hbox（EXPAND_FILL＋ALIGNMENT_CENTER）零余量⇒整页左移左裁（主窗 r2_main 目视：「见痕」被左缘裁半）。
+	# 故 main 把 `_rows` 直挂回 `_center`（＝E2 前原样・核验件明许「接受上行 27.5 裁」），壳让位藏起；其余页照旧回壳内。
+	# ⛔ 动 `_rows` 的子件（裁④ 明禁 reparent 行・F2 在册）⇒ 只搬 `_rows` 自己；⛔ 删 `_ready` 那两枚 add_child（S3 在册）。
+	_set_scroll_shell(page == "main")
 	if page == "main":
 		_build_main_page()
+		_fit_rows_scroll()
 		return
 	match page:
 		"settings":
@@ -422,6 +437,42 @@ func show_page(page: String, back := "") -> void:
 			_add_button("返回", func() -> void: show_page(_back_page))
 		_:
 			_title.text = ""
+	# 每页建完即按内容高拟合壳高（⛔ 等帧：show_page 是同步口径・调用方当趟就读得到）
+	_fit_rows_scroll()
+
+
+## S69 票2 E2（裁④・采 (c) 页级滚动）：按本页内容高给 `_rscroll` 设壳高——
+## 短页＝内容高（壳不冒滚条⇒居中观感不变）；长页＝封顶到可见矩形余量（封顶可滚）。
+## 余量＝`_center` 的 min 高减滚动器自己的 min 高＝标题＋分隔（＋暂停页借用的 hud 块）——一律现读，⛔ 手抄常数。
+## 旧行是 `visible=false`＋`queue_free()`（帧末才真删），但 Godot 的 BoxContainer min 高**不含**不可见子件
+## （本窗量具已同引擎标定：隐藏＋待释放后同步读＝只剩可见子件）⇒ 这里同步读到的就是本页内容高。
+## 预算 ≤0（标题＋hud 已吃满可见高）时退回内容高＝改前形制，⛔ 把壳压成 0 高让整页变空。
+func _fit_rows_scroll() -> void:
+	if _rscroll == null or _rows == null or _center == null:
+		return
+	if _rows.get_parent() != _rscroll:
+		return  # main 页豁免滚动壳（续做② 路 (ii)）⇒ 壳不参与拟合・`_rows` 也不在壳里
+	var vh: float = get_viewport().get_visible_rect().size.y
+	var over: float = _center.get_combined_minimum_size().y - _rscroll.get_combined_minimum_size().y
+	var cap: float = vh - over
+	var content: float = _rows.get_combined_minimum_size().y
+	if cap <= 0.0:
+		cap = content
+	_rscroll.custom_minimum_size = Vector2(0.0, minf(content, cap))
+
+
+## S69 票2 续做②（主窗核验件 §二 路 (ii)）：滚动壳的**页级归属**——main 豁免（`_rows` 直挂 `_center`）、其余页进壳。
+## 为什么另起函数而不是在 `_ready` 分岔：壳是 `_ready` 一次建成的通用骨架，分岔会让 `_rows` 有两个建点（F3 在册＝只建一次）。
+## 形制约束：只搬 `_rows` 自己（`Node.reparent`）⇒ ⛔ 碰它的子件（裁④ 明禁 reparent 行）；
+## ⛔ 落 S3／F2 在册的那两枚 add_child 字面（`_center` 收 `_rows` 那枚、`_rows` 收子件那枚）⇒ 会把静态尺判红；页名只在此一处判。
+func _set_scroll_shell(exempt: bool) -> void:
+	if _rscroll == null or _rows == null or _center == null:
+		return
+	var host: Control = _center if exempt else _rscroll
+	if _rows.get_parent() == host:
+		return
+	_rows.reparent(host)
+	_rscroll.visible = not exempt
 
 
 ## HUD B（作者 12-11 点单）：把 hud 的「构筑详情」块借到暂停页，成对搬回不复制。
@@ -1041,7 +1092,7 @@ func _do_unlock(id: String) -> void:
 	show_page("unlocks")
 
 
-## Sprint 21 C：深渊档选择页（逐档解锁；staircase：最高可选 best_tier+1）
+## Sprint 21 C：深渊档选择页（逐档解锁；staircase：最高可选 best_tier+1）。返回键一律由 show_page 通用那条管（S69 票2 E1：本页两支各一枚重复 ⇒ 删）
 func _build_abyss() -> void:
 	var unlocked: bool = bool(Game.meta.get("abyss_unlocked", false))
 	if not unlocked:
@@ -1051,7 +1102,6 @@ func _build_abyss() -> void:
 		lock.add_theme_font_size_override("font_size", 18)
 		lock.add_theme_color_override("font_color", Color(0.72, 0.72, 0.76))
 		_rows.add_child(lock)
-		_add_button("返回", func() -> void: show_page(_back_page))
 		return
 	var sub := Label.new()
 	sub.text = "深渊档 · 逐档解锁（最高达 t%d）" % int(Game.meta.get("abyss_best_tier", 0))
@@ -1069,7 +1119,6 @@ func _build_abyss() -> void:
 			Game.run_mode = "abyss" if tier > 0 else "campaign"
 			show_page("main")
 		_add_button(label, cb.bind(t))
-	_add_button("返回", func() -> void: show_page(_back_page))
 
 
 func _add_button(text: String, cb: Callable) -> void:
@@ -1230,15 +1279,14 @@ func _add_weapon_pick_row(parent: Node, id: String, usable: bool, is_cur: bool) 
 	row.add_child(name_l)
 
 	var boss := String(WeaponsRef.BOSS_WEAPON.get(id, ""))
+	var gnames := []   # S69 票2 C：提到函数域——tooltip 赋值点在下方 desc_l 处・if 块域取不到
 	var info := "伤害 %.1f · 间隔 %.2fs · 耗灵 %d" % [
 		float(d.get("dmg", 0.0)), float(d.get("interval", 0.0)), WeaponsRef.ling_cost(id)]
 	if boss != "":
 		info += " · %s 专属" % String(Data.CODEX_BOSS_NAMES.get(boss, boss))
-		# Sprint 63 票2②：本组招名尾接（只读＝BOSS_WEAPON 归属表 × BOSS_PHASE_GRAMMARS 三相
-		# sequence∪declaration 去重取 ATTACKS 的 name・零新数据）・⛔ 改挂图鉴（裁⑷）、
-		# ⛔ 硬挂无归属的通用招名（裁⑴ 留白 12 枚）・⛔ 新起 SMOKE 段（裁⑶）——行数 rows 不动，只尾接文本。
+		# Sprint 63 票2②／S69 票2 C：本组招名只读＝BOSS_WEAPON 归属表 × BOSS_PHASE_GRAMMARS 三相 sequence∪declaration
+		# 去重取 ATTACKS 的 name・零新数据；C 起 info 尾只留枚数、名全挪 tooltip（⛔ 改挂图鉴裁⑷・⛔ 通用招裁⑴・⛔ 新 SMOKE 段裁⑶）。
 		var gph: Dictionary = Data.BOSS_PHASE_GRAMMARS.get(boss, {}).get("phases", {})
-		var gnames := []
 		for pk in gph:
 			var ph: Dictionary = gph[pk]
 			for aid in (ph.get("sequence", []) as Array):
@@ -1249,14 +1297,15 @@ func _add_weapon_pick_row(parent: Node, id: String, usable: bool, is_cur: bool) 
 			if dn != "" and not gnames.has(dn):
 				gnames.append(dn)
 		if not gnames.is_empty():
-			info += " · 本组招 " + "／".join(gnames)
+			info += " · 本组招 %d 枚" % gnames.size()
 	var note := WeaponsRef.surpass_note(id)
 	if note != "":
 		info += "（" + note + "）"
 	var desc_l := Label.new()
 	desc_l.text = "%s · %s" % [WeaponsRef.kind(id), info]
 	desc_l.custom_minimum_size = Vector2(280, 0)
-	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # S69 票2 C 续做（裁⑤-1）：受控折行——撤单行裁剪・overrun 回默认 NO_TRIMMING（⛔ 截断掉「本组招 N 枚」）；招名只进 tooltip（:1308）
+	desc_l.tooltip_text = ("本组招：" + "／".join(gnames)) if not gnames.is_empty() else ""
 	desc_l.add_theme_font_size_override("font_size", 12)
 	desc_l.add_theme_color_override("font_color", Color(0.78, 0.78, 0.84))
 	row.add_child(desc_l)

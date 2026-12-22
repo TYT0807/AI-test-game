@@ -637,7 +637,7 @@ func _clear_warden_authored_payloads() -> void:
 			if String(token).ends_with(suffix):
 				Game.main._end_attack_tell(token)
 	for bullet in get_tree().get_nodes_in_group("enemy_bullets"):
-		if is_instance_valid(bullet) and (bullet.get("source") == self or bullet.get("owner") == self or bullet.get("attacker") == self or (bullet.has_meta("source_node") and bullet.get_meta("source_node") == self)):
+		if is_instance_valid(bullet) and bullet.has_meta("source_node") and bullet.get_meta("source_node") == self:  # S69 票2 A①：source／attacker 两属性 Bullet 从未声明・owner 是 Node 内置但全仓零赋值点（子弹一律 `BulletScript.new()`＋`add_child` ⇒ 恒 null）⇒ 三枚恒假＝死条件・删；唯一真挂点＝`source_node` meta（写 game_main.gd:7350-7351・读 validate.gd:5182）
 			bullet.queue_free()
 
 

@@ -3,7 +3,7 @@ f63cd9892e9c40d44b4627b7d20816f9 *scripts/answer_director.gd
 7b4a2c42edb5a75dfb80d2a772aaac26 *scripts/assets.gd
 019ab7c90bf09de153c52e2c6ac84656 *scripts/attack_tell.gd
 fa7acbc36e849a88aad52b2b084a6986 *scripts/bomb.gd
-02348e2639dc52da58c5a6dafd4411e7 *scripts/boss.gd
+d3051e83c3967d5e026de6efa41885c7 *scripts/boss.gd
 8ad6222d81e9e86153fd0890627f56ed *scripts/boss2.gd
 f91cc17f81aaef2cc6e399260bdc8c2f *scripts/boss3.gd
 6e0a019d99394dda6c28007f654ddba5 *scripts/bullet.gd
@@ -18,7 +18,7 @@ f5a3e74f5a173a8e5e8dc4fd2aac839f *scripts/faceless.gd
 4bf7e4cb0bdd404409a63d486edd742e *scripts/game_main.gd
 44b1d3fc774025a96f00d759b2fae6f5 *scripts/game_state.gd
 970c28964485bd0b63071671eedb71e6 *scripts/hud.gd
-f77cf4c473a15dae5eed892030385a7a *scripts/menu.gd
+4bb91ac49d1d3e8ea2930b02f8280a93 *scripts/menu.gd
 92242d0669a7eadbf2aec2376928e6a3 *scripts/merchant.gd
 003da5b41522cf072c56edadb26a783f *scripts/merchant_ledger.gd
 d065748b51f415e08edc1e561acc2cae *scripts/meta.gd
