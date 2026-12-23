@@ -8,7 +8,7 @@ signal hp_changed(hp: int, max_hp: int)
 signal bombs_changed(n: int, cap: int)
 signal mag_changed(n: int, cap: int)
 signal weapon_changed(slots: Array, slot: int)
-## SPR44 裁-106／裁-128：全局蓝条。float——灾祸 `scarce_ling` 下灵光回复是 5.6（8×0.7）。
+## SPR44 裁-106／裁-128：全局蓝条。float——灾祸 `scarce_ling` 下灵光回复是 8.4（SPR80 +12 × SPR44 0.7）。
 signal mana_changed(n: float, cap: float)
 
 const BulletScript := preload("res://scripts/bullet.gd")

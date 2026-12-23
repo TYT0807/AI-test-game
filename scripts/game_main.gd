@@ -4699,11 +4699,11 @@ func _roll_squad() -> void:
 			dungeon.current, _squad_id, String(picked.get("name", "")), _squad_queue.size()])
 
 
-## 返回 [敌人 id, 词缀 id]
+## 返回 [敌人 id, 词缀 id]（SPR81 甲-3・裁定件 05e7744a：f==1 精英房头 **一枚** ogre・原为头两枚・其它层照旧）
 func _roll_variant(kind: String) -> Array:
 	if kind == "boss" and _room_spawned == 0:
 		return [Data.boss_for_floor(Game.floor_num), ""]
-	if kind == "elite" and _room_spawned <= 1:
+	if kind == "elite" and _room_spawned <= (0 if Game.floor_num == 1 else 1):
 		return [Data.elite_for_floor(Game.floor_num), ""]
 	return Data.roll_enemy(Game.floor_num)
 
