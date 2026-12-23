@@ -20,7 +20,7 @@ const TEX_KEY := {
 ## 直接绕过裁-128 的数值标定。所以灵光走自己的常量，⛔ 不读 `_player.magnet_radius`。
 const LING_MAGNET_RADIUS := 48.0
 ## SPR44 V-06 立档／SPR80 数值再档（7d9080e9）：每颗灵光回蓝 **12**（原 8）・灾祸 `scarce_ling` ×0.7 = 8.4（见 game_main.ling_mult・V-14／A-07 平值判据不变）
-const LING_GAIN := 12.0
+const LING_GAIN := 16.0
 
 var kind := "diamond"
 var value := 1
