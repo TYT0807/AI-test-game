@@ -362,6 +362,32 @@ func show_page(page: String, back := "") -> void:
 	if old_art != null and is_instance_valid(old_art):
 		old_art.visible = false
 		old_art.queue_free()
+	# S70 票1A：页级背景层（codex／weapon_pick・进仓件 codex_bg.png／loadout_bg.png）。
+	# 同 S68 TitleArt 形制：按名取＋queue_free（⛔ 加成员变量＝动在册指针）、落点 _center 之前地窖板之上；
+	#   缺件守卫＝load 不到整块不建＋一条 WARNING・页照旧可玩・⛔ ERROR。
+	# ⚠ 与 TitleArt 先例的一处差（k2 实测病例）：queue_free 帧末才放名牌・同帧 add_child 新件会撞名被自动改名
+	#   ⇒ 第二次进 codex/weapon_pick 就取不到 PageArt。故先 remove_child 腾名牌再 queue_free。
+	var old_page := _root.get_node_or_null("PageArt")
+	if old_page != null and is_instance_valid(old_page):
+		old_page.visible = false
+		_root.remove_child(old_page)
+		old_page.queue_free()
+	if page == "codex" or page == "weapon_pick":
+		var pg_name := "codex_bg" if page == "codex" else "loadout_bg"
+		var pg_tex = load("res://resources/texture/bg/%s.png" % pg_name)
+		if pg_tex != null:
+			var pg := TextureRect.new()
+			pg.name = "PageArt"
+			pg.texture = pg_tex
+			pg.set_anchors_preset(Control.PRESET_FULL_RECT)
+			pg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			pg.modulate = Color(1, 1, 1, 0.5)
+			pg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_root.add_child(pg)
+			_root.move_child(pg, _center.get_index())   # 地窖板之上、内容之下（与 :122 TitleArt 同族手法）
+		else:
+			push_warning("menu: 页背景图读不到＝背景层跳过（res://resources/texture/bg/%s.png）" % pg_name)
 	# 每次切页复位通用骨架：只有 main 临时改成左右分栏
 	_shade.color = Color(0.05, 0.04, 0.07, 0.93)
 	_title.visible = true
