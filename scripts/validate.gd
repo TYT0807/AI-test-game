@@ -2230,7 +2230,7 @@ func act_trigger_probe() -> void:
 	# ── 玩家受创面快照＝照 game_main.gd:2055–2089 与 :10517–10586 两处在册形制（抬 hp＋撤无敌＋清会吸收伤害的守卫・臂毕整份还原）
 	# 🔴 冒烟默认 `player._immortal = SMOKE_DEATH == ""`＝true（game_main.gd:358）・player.gd:2916 直接 return
 	#    ⇒ 不撤无敌则「玩家掉血」这一可观测量恒 0＝A2 丙（票面字面判据）永不成立＝不是红，是量不到・如实报
-	# 🔴 BASE_MAX_HP＝3（player.gd:24）而 ogre dmg＝4（data.gd:69）⇒ 不抬 hp 则本臂第 1 拍接触即打死玩家・整轮 smoke 断・⛔ 让探针打死玩家
+	# 🔴 BASE_MAX_HP＝3（player.gd:24）而 ogre dmg＝2（data.gd:69）⇒ 不抬 hp 则本臂连拍接触仍能打死玩家（3 上限吃 2 伤×2）・整轮 smoke 断・⛔ 让探针打死玩家
 	var snap := {
 		"hp": int(player.get("hp")), "max_hp": int(player.get("max_hp")), "immortal": bool(player.get("_immortal")),
 		"invuln": float(player.get("_invuln_t")), "shield": int(player.get("shield_charges")),
@@ -2252,7 +2252,7 @@ func act_trigger_probe() -> void:
 	# 🔴 静置＝在册形制（game_main.gd:10517 段「⛔ 让自机在断言窗口里走动开火」）・p1 腿实测：自机点射把我采样体打进
 	#    hurt 段＝hurt 抢在动作前占线（slug.gd:1229 四条件）・A2 乙／A5 因此读到 idle＝量不到"上屏"・⛔ 判据松动
 	player.set("autopilot", false)
-	print("[SMOKE-ACT-TRIG] 前置|玩家受创面=抬hp+抬max_hp+撤无敌+清吸收守卫+静置自机・快照=%s・依据＝game_main.gd:358 冒烟默认无敌＋player.gd:24 上限3 vs data.gd:69 ogre 接触4・臂毕整份还原（在册两处形制）・⛔ 让探针打死玩家" % [str(snap)])
+	print("[SMOKE-ACT-TRIG] 前置|玩家受创面=抬hp+抬max_hp+撤无敌+清吸收守卫+静置自机・快照=%s・依据＝game_main.gd:358 冒烟默认无敌＋player.gd:24 上限3 vs data.gd:69 ogre 接触2・臂毕整份还原（在册两处形制）・⛔ 让探针打死玩家" % [str(snap)])
 	# ── A2・ogre 接触腿＝置闩枚⇄攻击成立枚⇄玩家掉血枚 三口（甲＝自然 42 拍密节奏・丙＝分次 ≥80 拍）──
 	var s2: Node = await _act_spawn(gm, probe_root, player, "ogre")
 	if s2 == null:

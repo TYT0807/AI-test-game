@@ -18,7 +18,7 @@ const ToxicCloudScript := preload("res://scripts/toxic_cloud.gd")
 
 const BASE_SPEED := 95.0
 const ACCEL := 14.0
-const SKILL_CD := 22.0
+const SKILL_CD := 14.0
 const SKILL_DUR := 6.0
 
 const BASE_MAX_HP := 3
