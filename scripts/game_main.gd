@@ -204,7 +204,7 @@ var _calamity_speed_mult_applied := 1.0   # S31：frenzy 施加时实际倍率�
 ## 裁-112 把灾祸改绑到灵光回复量，弹匣/配额不再受灾祸影响。
 var _calamity_ling_mult_applied := 1.0
 ## SPR44：灵光回复系数（灾祸 `scarce_ling` 生效时 = 0.7）。pickup.gd 拾取灵光时读它。
-## 🔴 V-14／A-07 钉死「生效时回蓝 = LING_GAIN × 0.7」（SPR80 再档后 8.4・原 5.6＝8×0.7）⇒ 系数取**平 0.7**，
+## 🔴 V-14／A-07 钉死「生效时回蓝 = LING_GAIN × 0.7」（SPR86 再档后 11.2＝16×0.7・原 8.4＝12×0.7・更早 5.6＝8×0.7）⇒ 系数取**平 0.7**，
 ##    原弹匣时代的岩浆 0.7 / 藤 0.65 / 默认 0.5 三档主题变体**不再保留**（见交付报告）。
 var ling_mult := 1.0
 var _calamity_forced := false  # SMOKE_CALAMITY：跳过 15% 概率强制触发
@@ -2321,9 +2321,9 @@ func _apply_calamity() -> void:
 			# S31：存写进效果通道的那个数（施加时快照）——文案只读它，抗后续 live 漂移
 			_calamity_speed_mult_applied = Game.calamity_speed_mult
 		"scarce_ling":
-			# SPR44 裁-112／V-14／A-07・SPR80 再档：系数平 0.7（回蓝 12 × 0.7 = 8.4・原 8 × 0.7 = 5.6）。
+			# SPR44 裁-112／V-14／A-07・SPR86 再档：系数平 0.7（回蓝 16 × 0.7 = 11.2・原 12 × 0.7 = 8.4・更早 8 × 0.7 = 5.6）。
 			# 🔴 原弹匣时代的岩浆 0.7 / 藤 0.65 / 默认 0.5 三档主题变体**不再保留**——
-			#    V-14「生效时回蓝 8.4」与 A-07 是平值判据，留变体会让非岩浆层回 6.0 而非 8.4。
+			#    V-14「生效时回蓝 11.2」与 A-07 是平值判据，留变体会让非岩浆层回 6.0 而非 11.2。
 			ling_mult = 0.7
 			# S31：施加时快照实际系数（文案只读它）
 			_calamity_ling_mult_applied = ling_mult
@@ -2456,7 +2456,7 @@ func _ct_cleared_value(id: String) -> float:
 func _ct_baseline_pair(id: String) -> Array:
 	# 无主题层基线 [施加期望, 还原期望]（max_hp=10 构造下 frail cut=2 / 还原 10）
 	# 🔴 SPR44 裁-112／裁-170：`scarce_ling` 系数由旧弹匣时代的**默认档 0.5** 改为**平值 0.7**
-	#    （回蓝 12 × 0.7 = 8.4，V-14／A-07 逐字钉・SPR80 再档前为 8×0.7=5.6）。此处**改值不删格**——「灾祸施加一个确定系数」
+	#    （回蓝 16 × 0.7 = 11.2，V-14／A-07 逐字钉・SPR86 再档前为 12×0.7=8.4、更早 8×0.7=5.6）。此处**改值不删格**——「灾祸施加一个确定系数」
 	#    这条规则还在，只是数值变了；删格会让 ①②④c⑤1 五条同时失去覆盖（它们都读这张表）。
 	match id:
 		"frail": return [2.0, 10.0]
@@ -11442,7 +11442,7 @@ func _smoke_ling_probe() -> void:
 		await get_tree().physics_frame
 		# 🔴 隔离面（首轮实测 mana 40→72＝+32＝4 颗灵光被吃）：探针把 autopilot 关掉只保证
 		#    "本探针不开枪"，⛔ 保证不了"窗口里没人死"——起跑前自机已经打出去的弹幕还在飞，
-		#    命中 → `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(LING_GAIN)`（`pickup.gd:155`・SPR80=12）。
+		#    命中 → `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(LING_GAIN)`（`pickup.gd:155`・SPR86 起 =16・SPR80 档 =12）。
 		#    那是**掉落回蓝**，不是 V-02 要证的**时间自然回复**，两回事。所以窗口内每帧把场上
 		#    灵光清干净，让本条只可能因"随时间涨蓝"而红。
 		# 🔴 收尾轮改口径：查场用 `_ling_all_count()`（扫 `entities` 全部子节点）——旧 `ling_field_count()`

@@ -48,7 +48,7 @@ const DEFS := {
 		"kind": "projectile",
 		"ling_cost": 1,  # SPR77 甲-1（裁定件 828b44b）：2→1＝起手 100 灵光可开火 100 发・⛔ 其它武器
 		"name": "朱砂笔", "desc": "一笔一划，点到为止",
-		"dmg": 1.0, "interval": 0.30, "count": 1, "spread": 4.0,
+		"dmg": 1.5, "interval": 0.30, "count": 1, "spread": 4.0,  # SPR87 票1（裁定件 ae513e5）：dmg 1.0→1.5＝起手朱砂笔 boss 房 DPM・⛔ 动 interval／count／spread・⛔ 他把
 		"speed": 250.0, "pierce": 0,
 		"life": 0.0, "explosive": 0.0,
 		"tint": Color(1.0, 0.62, 0.25), "icon": "wpn_zhushan",

@@ -36,6 +36,7 @@
 **S65 批已收官（12-22・小修三票：① T077 validate.gd `1dd9a558` `:5182` 同形 `get_meta("source_node",null)` 第二处（`has_meta` 守卫・+1/−1）② T078 R5 房型漂根因现读 ③ T079 validate.gd `2fe45872` R5 口径 ①＋③ 修（去 `enter` 过滤／回房后按本房记录位对／复读 `dungeon.current` 自证・+4/−4）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十取 `0fa43299` 39/39）。**
 **S66 批已收官（12-22・通用招名 linkage 只读提案（`7842a33c`）：12 枚在 class 轴有归属／ENEMIES signature 7 行有 attack 字段 ⇒ 裁「皆不做」12 枚照旧留白；冻结表仍三十取 `0fa43299`）。**
 **S68 批已收官（12-22・标题图进仓接主菜单：`resources/texture/bg/title_main.png` 50c5a620（bg png 8→9）＋menu.gd f77cf4c4（+24 主菜单背景层・字面 load・COVERED・art 在 `_center` 之下・缺件守卫）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十一取 `c81bef4d` 39/39）。**
+**S87 批（12-23・票1 zhushan dmg 1.0→1.5（weapons 27a57588）＋散文刷 → 复测 r5 死 boss 房 kills=21／r6 死精英 kills=14 仍停 f1；定位：20 趟 boss 本体血量未动＝墙在进 boss 房的交换；冻结表四十八取 `7c6572a2` 39/39）。**
 **S86 批（12-23・票1 LING_GAIN 12→16（pickup 6f3dc7e3）→ 硬牙 ≥13 上升沿 5/8 vs 改前 0；两趟仍停 f1（kills 28 最高・死于 boss）；零蓝 45.7%→34.6%% → 裁 zhushan dmg 1.0→1.5；冻结表四十七取 `e4451a8b` 39/39）。**
 **S85 批（12-23・票1 SKILL_CD 22→14（player d81a8356）＋validate 274b72a1 散文改正 → 两趟皆死于 f1 boss 房（r2 kills=25 最高）・零蓝拍 45.7% → 裁 LING_GAIN 12→16；冻结表四十六取 `50b7a2c4` 39/39）。**
 **S84 批（12-23・票1 ogre dmg 4→2（data.gd 318a62e1）→ 复测四趟 r1/r5 打进 f1 boss 房（kills 23/18）仍停第 1 层 → 裁 SKILL_CD 22→14；冻结表四十五取 `60b9cc96` 39/39）。**
