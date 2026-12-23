@@ -93,6 +93,9 @@ var _trail_t := 0.0
 var relic_shield_t := 0.0
 var _dash_t := 0.0
 var _dash_dir := Vector2.ZERO
+# SPR76 票1・乙 组账具（⛔ 判据・只活在 autopilot 分支・切换沿才印）
+var _ap_eco := ""       # 灵光经济态名（""/idle/grab/away/fight）
+var _ap_dash_n := 0     # 贴边切突进触发次数（本局）
 var _relic_shield_orbit: Node2D = null
 # F2/A 反应式词缀（Sprint 11 §三）：relic id → 附着词缀 id（每遗物 1 条）；效果由数据表驱动
 var relic_suffixes := {}
@@ -2874,18 +2877,90 @@ func _autopilot_move(delta: float) -> Vector2:
 			return _nav_steer((door_pos - global_position).normalized(), delta)
 	var target := _nearest_enemy()
 	if target == null:
+		_ap_eco_note("idle", Vector2.ZERO, 0)
 		_wander_t -= delta
 		if _wander_t <= 0.0:
 			_wander_t = 1.2
 			_wander = Vector2.from_angle(Game.rng.randf() * TAU)
 		return _wander * 0.5
-	var away := (global_position - target.global_position).normalized()
+	# ── 乙3・退向＝150px 内全体敌人近加权 away（旧法只读 nearest：退向撞进另一簇＝r2 围杀）──
+	var threat := Vector2.ZERO
+	var n_threat := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var off: Vector2 = global_position - e.global_position
+		var ed := off.length()
+		if ed < 150.0:
+			threat += (off / ed if ed > 0.0 else Vector2.RIGHT) * (150.0 - ed)
+			n_threat += 1
+	var away := threat.normalized() if threat != Vector2.ZERO \
+		else (global_position - target.global_position).normalized()
 	if away == Vector2.ZERO:
 		away = Vector2.from_angle(Game.rng.randf() * TAU)  # 与目标重叠时随机脱身
 	var d := global_position.distance_to(target.global_position)
+	# ── 乙1・灵光闸：打干且无免费窗 ⇒ 就近踩光；无光可吃则脱离拉远等技能窗（旧法见底后照绕圈＝r1 空转）──
+	var cost := float(WeaponsClass.ling_cost(cur_weapon()))
+	if not skill_active() and mana < 2.0 * cost:
+		var ling := _nearest_ling()
+		if ling != null:
+			_ap_eco_note("grab", away, n_threat)
+			return _nav_steer((ling.global_position - global_position).normalized(), delta)
+		if skill_cd > 6.0:
+			_ap_eco_note("away", away, n_threat)
+			var esc := away if away != Vector2.ZERO else Vector2.UP
+			_ap_edge_dash(esc, n_threat)
+			return (esc + esc.orthogonal() * 0.35 * sin(Game.time * 1.7)).limit_length(1.0)
+	_ap_eco_note("fight", away, n_threat)
 	var move := away * (1.0 if d < 100.0 else (0.0 if d < 150.0 else -0.5))
 	move += away.orthogonal() * 0.5 * sin(Game.time * 2.2)
+	if n_threat >= 2:
+		_ap_edge_dash(away, n_threat)
 	return move.limit_length(1.0)
+
+
+func _ap_eco_note(s: String, away: Vector2, n_threat: int) -> void:
+	# SPR76 乙1・经济态切换沿打印（低频＝只有变态才一行・⛔ 每拍刷屏・⛔ 判据）
+	if _ap_eco == s:
+		return
+	_ap_eco = s
+	print("[SMOKE-AP] eco=%s mana=%.0f skill_cd=%.1f threats=%d away=%s t=%.1f" % [
+		s, mana, skill_cd, n_threat, str(away.round()), Game.time])
+
+
+func _ap_edge_dash(esc: Vector2, n_threat: int) -> void:
+	# SPR76 乙3・被压场边（60px 内）且≥2 威胁时切突进穿缝：现成 dash_dodge（CD 内置・⛔ 输入链・
+	#   ⛔ 所有权闸是现码形状——手打 _update_relic_input 同样不查拥有＝非特权）；⛔ 零 rng。
+	if n_threat < 2 or _dash_t > 0.0 or Game.main == null:
+		return
+	if control_locked or relic_suppress_t > 0.0:
+		return
+	var lim := Vector2(Game.main.ARENA_W, Game.main.ARENA_H) * 16.0
+	if global_position.x > 60.0 and global_position.y > 60.0 \
+			and global_position.x < lim.x - 60.0 and global_position.y < lim.y - 60.0:
+		return
+	var ev: Dictionary = _activate_relic("dash_dodge")
+	if bool(ev.get("dash", false)):
+		if esc != Vector2.ZERO:
+			_dash_dir = esc.normalized()
+		_ap_dash_n += 1
+		print("[SMOKE-AP] edge_dash n=%d pos=%s threats=%d t=%.1f" % [
+			_ap_dash_n, str(global_position.round()), n_threat, Game.time])
+
+
+func _nearest_ling() -> Node2D:
+	# SPR76 乙1・场上最近 ling 拾取（沿用 game_main._ling_all_count 的 entities 扫描形制・⛔ 新组）
+	if Game.main == null or not is_instance_valid(Game.main.entities):
+		return null
+	var best: Node2D = null
+	var bd := INF
+	for c in Game.main.entities.get_children():
+		if c is Pickup and not c.is_queued_for_deletion() and String((c as Pickup).kind) == "ling":
+			var dd: float = global_position.distance_squared_to((c as Pickup).global_position)
+			if dd < bd:
+				bd = dd
+				best = c
+	return best
 
 
 # ---------------- 受击/增益 ----------------
