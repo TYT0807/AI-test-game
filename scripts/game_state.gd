@@ -44,6 +44,15 @@ const META_SMOKE_PATH := "user://_smoke_meta.cfg"
 const CODEX_PATH := "user://codex.cfg"
 const CODEX_SMOKE_PATH := "user://_smoke_codex.cfg"
 
+## SPR74 票3・征录落卷路径（独立文件・⛔ 入 meta/codex 存档字段）：SMOKE 下走隔离目录（照 _smoke_meta.cfg 先例）
+const ZHENG_LU_DIR := "user://zheng_lu"
+const ZHENG_LU_SMOKE_DIR := "user://_smoke_zheng_lu"
+
+
+func zheng_lu_path(run_seed: int) -> String:
+	var dir := ZHENG_LU_SMOKE_DIR if OS.get_environment("SMOKE") != "" else ZHENG_LU_DIR
+	return dir + "/" + str(run_seed) + ".txt"
+
 var main: Node2D = null
 var rng := RandomNumberGenerator.new()
 ## 表现层独立随机流：相机抖动 / 音效音高 / 视觉相位专用，不参与玩法随机

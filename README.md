@@ -36,6 +36,7 @@
 **S65 批已收官（12-22・小修三票：① T077 validate.gd `1dd9a558` `:5182` 同形 `get_meta("source_node",null)` 第二处（`has_meta` 守卫・+1/−1）② T078 R5 房型漂根因现读 ③ T079 validate.gd `2fe45872` R5 口径 ①＋③ 修（去 `enter` 过滤／回房后按本房记录位对／复读 `dungeon.current` 自证・+4/−4）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十取 `0fa43299` 39/39）。**
 **S66 批已收官（12-22・通用招名 linkage 只读提案（`7842a33c`）：12 枚在 class 轴有归属／ENEMIES signature 7 行有 attack 字段 ⇒ 裁「皆不做」12 枚照旧留白；冻结表仍三十取 `0fa43299`）。**
 **S68 批已收官（12-22・标题图进仓接主菜单：`resources/texture/bg/title_main.png` 50c5a620（bg png 8→9）＋menu.gd f77cf4c4（+24 主菜单背景层・字面 load・COVERED・art 在 `_center` 之下・缺件守卫）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十一取 `c81bef4d` 39/39）。**
+**S74 批（12-23・票1 实战通关验证（新 env `SMOKE_CAMPAIGN_REAL=1`・autopilot 真打无 force-clear）→ **不作弊打不通**：两趟死第 1 层精英房 (0,2)；票2 左上角 HUD 体检＝现状 OK；票3 征录 `_write_zheng_lu` 落 user://zheng_lu；game_main c746105f・game_state 43c7b65a；冻结表三十七取 `b2605203` 39/39）。**
 **S73 批（12-23・票1 端到端通关实证：`SMOKE_CAMPAIGN` 跑通 campaign 1→12 → `[SMOKE-CAMPAIGN] DONE floors=12`・gate/faceless 1..3・`[SMOKE-BG]` 8/8 主题 rule・`_smoke_meta.cfg` abyss_unlocked=true（smoke 口径・⛔ 当平衡通关）＋B 清账（game_main 5dee79d9・validate e04a5ee1：start_buffer/R7 在 SMOKE_CAMPAIGN 下不适用）＋HUD 复拍照收）。**
 **S72 批（12-23・票1 bg 素材登记闸（validate.gd 9d84dfb5・19 枚表＋来源列）＋主菜单 27.5 上裁（menu.gd 017ce106・:171 一行）→ 冻结表三十六取 `6b836493` 39/39）。**
 **S71 批（12-23・票1 TitleArt 撞名修＋新图接线：menu.gd 09a1b20e（TitleArt 二投撞名修）／shrine_panel.gd 2d8a0218 圣所背景（shrine_bg.png ec92ea9c）／hud.gd c6bfc5fb 结算屏背景（result_bg.png 30de81c9）；ENVBASE E1 a67ff557 不漂・冻结表三十五取 `b5c8dc73` 39/39；多分辨率补拍＝主窗自做）。**

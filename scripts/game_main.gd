@@ -158,6 +158,9 @@ var _smoke_controller_wait := 0
 var _smoke_controller_last_floor := -1
 var _smoke_controller_last_room := Vector2i(999, 999)
 var _smoke_controller_done := false
+var _scr_prev_floor := 0                    # SPR74 票1・实战逐层账（campaign_real）
+var _scr_prev_room := Vector2i(999, 999)    # SPR74 票1・实战换房卡点账（campaign_real）
+const _SCR_STALL_FRAMES := 3600             # SPR74 票1・房间驻留 dump 位（≈27s 物理帧・只报不清）
 var attack_echo_history: Array[Dictionary] = []
 var diamond_mult := 1.0
 var resonance := 0
@@ -211,7 +214,8 @@ func _ready() -> void:
 	Game.reset()
 	Upgrades.reset()
 	_smoke = OS.get_environment("SMOKE") != "" or OS.get_environment("SMOKE_CAMPAIGN") != "" \
-		or OS.get_environment("SMOKE_SIGNATURE") != "" or OS.get_environment("SMOKE_ENDING") != ""
+		or OS.get_environment("SMOKE_SIGNATURE") != "" or OS.get_environment("SMOKE_ENDING") != "" \
+		or OS.get_environment("SMOKE_CAMPAIGN_REAL") != ""   # SPR74 票1・实战路（实施单 c814e346・⛔ 改 SMOKE_CAMPAIGN 原语义）
 	Engine.time_scale = 2.0 if _smoke else 1.0
 	# SPR58 T051・甲开关与外层保险申报值现读（⛔ 手抄＝G8・⛔ 写死 9000）。
 	# 甲闸只在 `_smoke` 且预算 >0 时挂；其余一切取值（未设／空／非整数／≤0）⇒ 四量留零值＝既有腿零影响。
@@ -375,6 +379,8 @@ func _ready() -> void:
 		_smoke_controller_mode = "ending"
 	elif OS.get_environment("SMOKE_CAMPAIGN") != "":
 		_smoke_controller_mode = "campaign"
+	elif OS.get_environment("SMOKE_CAMPAIGN_REAL") != "":
+		_smoke_controller_mode = "campaign_real"   # SPR74 票1・autopilot 真打：⛔ force-clear ⛔ 改伤害血量弹药 ⛔ 格挡/门闸自动化
 	if _smoke_controller_mode != "":
 		Game.run_mode = "campaign"
 	start_run()
@@ -383,12 +389,15 @@ func _ready() -> void:
 		player.autopilot = _smoke_controller_mode != "signature" and _smoke_controller_mode != "ending"
 		player.control_locked = _smoke_controller_mode in ["signature", "ending"]
 		player._immortal = OS.get_environment("SMOKE_DEATH") == ""
+		if _smoke_controller_mode == "campaign_real":
+			player._immortal = false   # SPR74 票1・实战局可死；⛔ 随之砍血（扣血块认 SMOKE_DEATH 本源＝原语义等价条件）
 		if OS.get_environment("SMOKE_SAVE") != "":
 			_test_save_roundtrip()
 		if OS.get_environment("SMOKE_SHOTS") != "":
 			for s in OS.get_environment("SMOKE_SHOTS").split(","):
 				_shot_frames.append(int(s))
-		if not player._immortal:
+		if OS.get_environment("SMOKE_DEATH") != "" and not player._immortal:
+			# SPR74 票1：条件加 SMOKE_DEATH 本源＝既有等价（_immortal⇔SMOKE_DEATH 空），⛔ 误伤 campaign_real 路（该路 _immortal=false 但不该砍血）
 			player.max_hp = 1
 			player.hp = 1
 			# 每秒强制受击，直到死亡：验证死亡→结算→重开链路（单次探针会被过场锁操作吞掉）
@@ -761,7 +770,12 @@ func _smoke_controller_start() -> void:
 		print("[SMOKE-ENDING] start floor=12")
 	else:
 		_smoke_controller_phase = "run"
-		print("[SMOKE-CAMPAIGN] start mode=campaign floors=12")
+		if _smoke_controller_mode == "campaign_real":
+			_scr_prev_floor = Game.floor_num
+			_scr_prev_room = dungeon.current if dungeon != null else Vector2i(999, 999)
+			print("[SMOKE-CAMPAIGN-REAL] start mode=campaign_real floors=12")
+		else:
+			print("[SMOKE-CAMPAIGN] start mode=campaign floors=12")
 
 
 func _smoke_campaign_controller(_delta: float) -> void:
@@ -786,6 +800,8 @@ func _smoke_campaign_controller(_delta: float) -> void:
 			_smoke_controller_ending()
 		"campaign":
 			_smoke_controller_campaign()
+		"campaign_real":
+			_smoke_controller_campaign_real()
 
 
 func _smoke_signature_controller() -> void:
@@ -840,6 +856,52 @@ func _smoke_controller_campaign() -> void:
 			player.global_position = door_pos
 			if auto_door_dir != Vector2i.ZERO:
 				use_door(auto_door_dir)
+
+
+## SPR74 票1・实战 campaign 控制器（SMOKE_CAMPAIGN_REAL=1・实施单 c814e346）：
+##   autopilot 真打・⛔ force_clear・⛔ 改伤害/血量/弹药・⛔ faceless 格挡与 answer 门闸自动化（那些＝smoke 口径）；
+##   只保留导航辅助（楼梯/门传送＝与 campaign 同款・模拟玩家走路）。逐层上账・房间驻留只 dump 不清场。
+##   终止：campaign_complete ⇒ DONE floors／死亡 ⇒ _on_player_died DONE died／帧上限 ⇒ 腿侧 RULER 兜底。
+func _smoke_controller_campaign_real() -> void:
+	if campaign_complete:
+		_smoke_controller_finish("CAMPAIGN-REAL", "floors=%d t=%.1f kills=%d" % [
+			Game.max_floor, Game.time, Game.kills])
+		return
+	if player.dead:
+		return
+	if Game.floor_num != _scr_prev_floor:
+		print("[SMOKE-CAMPAIGN-REAL] floor=%d passed t=%.1f kills=%d" % [
+			_scr_prev_floor, Game.time, Game.kills])
+		_scr_prev_floor = Game.floor_num
+	if dungeon.current != _scr_prev_room:
+		_scr_prev_room = dungeon.current
+	if room_state != "cleared":
+		# 卡点定位：整 1×/3× 驻留预算各 dump 一枚（帧计数随换房重置＝每房至多两枚）・⛔ 在此清场或传送
+		if _smoke_controller_frames == _SCR_STALL_FRAMES \
+				or _smoke_controller_frames == _SCR_STALL_FRAMES * 3:
+			var kind := String(dungeon.room(dungeon.current).get("kind", ""))
+			print("[SMOKE-CAMPAIGN-REAL] stall floor=%d room=%s kind=%s state=%s alive=%d hp=%d/%d t=%.1f stage=%d" % [
+				Game.floor_num, str(dungeon.current), kind, room_state,
+				_smoke_alive_enemies(), player.hp, player.max_hp, Game.time,
+				1 if _smoke_controller_frames == _SCR_STALL_FRAMES else 2])
+		return
+	var stairs := get_tree().get_first_node_in_group("stairs_target")
+	if stairs != null:
+		player.global_position = stairs.global_position
+		return
+	var door_pos := autopilot_door_target()
+	if door_pos != Vector2.ZERO:
+		player.global_position = door_pos
+		if auto_door_dir != Vector2i.ZERO:
+			use_door(auto_door_dir)
+
+
+func _smoke_alive_enemies() -> int:
+	var alive := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(e) and not e.is_queued_for_deletion():
+			alive += 1
+	return alive
 
 
 func _smoke_controller_faceless() -> void:
@@ -5232,7 +5294,7 @@ func _on_answer_choice(choice_name: String) -> bool:
 	if bool(dungeon.rooms[dungeon.current].get("answer_resolved", false)):
 		return true
 	var ending_text := AnswerDirectorScript.ending_text(choice_name)
-	if ending_text == "" or not complete_campaign(ending_text):
+	if ending_text == "" or not complete_campaign(ending_text, choice_name):   # SPR74 票3・档位名随局送征录（room 字典键在其后才写）
 		return false
 	dungeon.rooms[dungeon.current]["answer_resolved"] = true
 	dungeon.rooms[dungeon.current]["answer_choice"] = choice_name
@@ -5245,7 +5307,7 @@ func _on_answer_choice(choice_name: String) -> bool:
 	return true
 
 
-func complete_campaign(ending_text := "") -> bool:
+func complete_campaign(ending_text := "", choice_name := "") -> bool:
 	if Game.run_mode != "campaign" or campaign_complete:
 		return Game.run_mode == "campaign"
 	var had_unlock := bool(Game.meta.get("abyss_unlocked", false))
@@ -5254,6 +5316,7 @@ func complete_campaign(ending_text := "") -> bool:
 		Game.meta["abyss_unlocked"] = had_unlock
 		return false
 	campaign_complete = true
+	_write_zheng_lu(choice_name, ending_text)   # SPR74 票3・征录落卷（独立文件・⛔ 动 meta 字段/结算文案/布局）
 	var settle_text := _settle_meta()
 	Game.playing = false
 	_game_over = true
@@ -5264,6 +5327,48 @@ func complete_campaign(ending_text := "") -> bool:
 			hud.banner("主线完结 · 深渊已解锁")
 			hud.game_over(settle_text)
 	return true
+
+
+## SPR74 票3・征录（通关记录史书化最小切片・实施单 c814e346・设计依据 S48 §二-bis）：
+##   一局通关成功＝生成一份纯文本征录，字段全取现成源（⛔ 新数值 ⛔ 新 rng ⛔ 改 Game.meta 字段——独立文件不入存档），
+##   落 `user://zheng_lu/<seed>.txt`；SMOKE 下走隔离目录（照 `_smoke_meta.cfg`／codex_path 先例・⛔ 污染作者真档）。
+##   失败局「残卷」本轮不做（S48：机制实稿另件再钉）・结算屏不加提示行（⛔ 动既有结算文案/布局）。
+##   灭种账（本局逐型余数）机制尚未落地＝正典无现成源，此处以图鉴在册快照承担「已灭种快照」口径（简报写明）。
+func _write_zheng_lu(choice_name: String, ending_text: String) -> void:
+	var path := Game.zheng_lu_path(Game.run_seed)
+	var dir := path.get_base_dir()
+	if not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		print("[ZHENG-LU] FAIL err=%d path=%s" % [DirAccess.get_open_error(), path])
+		return
+	var st := _run_stats()
+	var relics: Array = player.relics if is_instance_valid(player) else []
+	var cd: Dictionary = Game.codex
+	var seen_e: Array = cd.get("enemies", [])
+	var lines := PackedStringArray()
+	lines.append("征录 · seed %d" % Game.run_seed)
+	lines.append("最深层：%d" % int(st.get("max_floor", 0)))
+	lines.append("用时：%s" % Game.fmt_time())
+	lines.append("击杀：%d" % int(st.get("kills", 0)))
+	lines.append("残响（累计结晶・同主菜单复盘口径）：%d" % int(st.get("diamonds", 0)))
+	lines.append("拾取遗物：%d 件：%s" % [relics.size(), "、".join(PackedStringArray(relics))])
+	lines.append("图鉴余数：敌 %d/%d・Boss %d/%d・遗物 %d/%d・词缀 %d/%d・主题 %d/%d・圣所 %d/%d" % [
+		(cd.get("enemies", []) as Array).size(), Data.ENEMIES.size(),
+		(cd.get("bosses", []) as Array).size(), Data.codex_bosses_total(),
+		(cd.get("relics", []) as Array).size(), Relics.POOL.size(),
+		(cd.get("suffixes", []) as Array).size(), Data.RELIC_SUFFIXES.size(),
+		(cd.get("themes", []) as Array).size(), Data.FLOOR_THEMES.size(),
+		(cd.get("shrine", []) as Array).size(), Data.SHRINE_OFFERS.size()])
+	lines.append("已见于图鉴（本局在册快照）：%s" % "、".join(PackedStringArray(seen_e)))
+	lines.append("通关档位：%s" % (choice_name if choice_name != "" else "未留名"))
+	if ending_text != "":
+		lines.append("终局：%s" % ending_text)
+	f.store_string("\n".join(lines) + "\n")
+	f.close()
+	print("[ZHENG-LU] wrote %s floor=%d t=%.1f kills=%d" % [
+		path, Game.max_floor, Game.time, Game.kills])
 
 
 func _fade_to(action: Callable) -> void:
@@ -8160,6 +8265,14 @@ func _on_player_died() -> void:
 	hud.game_over(settle_text)
 	if _smoke:
 		print("[SMOKE] player died — floor=%d kills=%d t=%.1f" % [Game.floor_num, Game.kills, Game.time])
+		if _smoke_controller_mode == "campaign_real":
+			# SPR74 票1・实战局死亡＝终局：⛔ smoke 自动重开（reload 会重跑新一局），死因现场随本行＋该房 stall dump 上账
+			print("[SMOKE-CAMPAIGN-REAL] death_ctx kind=%s alive=%d pos=%s" % [
+				String(dungeon.room(dungeon.current).get("kind", "")) if dungeon != null else "?",
+				_smoke_alive_enemies(), str(player.global_position.round())])
+			_smoke_controller_finish("CAMPAIGN-REAL", "died floor=%d kills=%d t=%.1f" % [
+				Game.floor_num, Game.kills, Game.time])
+			return
 		Game.safe_delay(1.0, self, false, func() -> void: Game.reset(); get_tree().reload_current_scene())
 
 
