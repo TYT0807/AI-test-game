@@ -358,14 +358,17 @@ func show_page(page: String, back := "") -> void:
 		_decor.queue_free()
 	_decor = null
 	# S68 T082：标题图层随页释放（⛔ 加成员变量＝会动 :68 等在册指针・故按名取・与上面 _decor 同族手法）
+	# S71 票1A：k2 同形撞名病修——queue_free 帧末才放名牌・同帧再进 main 重建时新 TitleArt 会撞名被自动改名
+	#   ⇒ 按名取第二投失踪。照 PageArt 修法先 remove_child 腾名牌再释放（⛔ 动视觉：alpha 0.5/COVERED/z 序照旧）。
 	var old_art := _root.get_node_or_null("TitleArt")
 	if old_art != null and is_instance_valid(old_art):
 		old_art.visible = false
+		_root.remove_child(old_art)
 		old_art.queue_free()
 	# S70 票1A：页级背景层（codex／weapon_pick・进仓件 codex_bg.png／loadout_bg.png）。
 	# 同 S68 TitleArt 形制：按名取＋queue_free（⛔ 加成员变量＝动在册指针）、落点 _center 之前地窖板之上；
 	#   缺件守卫＝load 不到整块不建＋一条 WARNING・页照旧可玩・⛔ ERROR。
-	# ⚠ 与 TitleArt 先例的一处差（k2 实测病例）：queue_free 帧末才放名牌・同帧 add_child 新件会撞名被自动改名
+	# ⚠ k2 实测病例（S71 票1A 已把上方 TitleArt 同病同修）：queue_free 帧末才放名牌・同帧 add_child 新件会撞名被自动改名
 	#   ⇒ 第二次进 codex/weapon_pick 就取不到 PageArt。故先 remove_child 腾名牌再 queue_free。
 	var old_page := _root.get_node_or_null("PageArt")
 	if old_page != null and is_instance_valid(old_page):

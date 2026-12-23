@@ -48,6 +48,24 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(shade)
 
+	# S71 票1B：圣所面板全屏背景层（进仓件＝resources/texture/bg/shrine_bg.png・三卡之下）。
+	# 形制照 S70 PageArt：FULL_RECT＋EXPAND_IGNORE_SIZE＋COVERED＋mouse_filter=IGNORE・alpha 0.5（可读性由离屏复拍交主窗目视）；
+	# 落点＝遮罩之上、内容（cc）之下＝子件序自然落位（构造序 shade→本层→cc・⛔ move_child）；
+	# 缺件守卫＝load 不到整块不建＋一条 WARNING・面板照旧可选・⛔ ERROR・⛔ 新成员变量。
+	var bg_tex = load("res://resources/texture/bg/shrine_bg.png")
+	if bg_tex != null:
+		var bg := TextureRect.new()
+		bg.name = "ShrineArt"
+		bg.texture = bg_tex
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.modulate = Color(1, 1, 1, 0.5)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_root.add_child(bg)
+	else:
+		push_warning("shrine_panel: 圣所背景图读不到＝背景层跳过・面板照旧可玩（res://resources/texture/bg/shrine_bg.png）")
+
 	var cc := CenterContainer.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(cc)

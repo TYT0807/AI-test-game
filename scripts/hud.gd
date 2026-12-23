@@ -336,6 +336,25 @@ func _ready() -> void:
 			Game.main.to_main_menu())
 	_gameover_box.add_child(to_menu)
 
+	# S71 票1B：结算屏背景层（进仓件＝resources/texture/bg/result_bg.png・⛔ 动 _overlay 本体＝暂停页同件共用・视觉不变）。
+	# 形制照 S70 PageArt：FULL_RECT＋EXPAND_IGNORE_SIZE＋COVERED＋mouse_filter=IGNORE・alpha 0.5；
+	# 落点＝_overlay 遮罩（0.62）之上、内容 cc 之下＝move_child 到序 1（holder 构造序在册＝[shade, cc]）；
+	# 缺件守卫＝load 不到整块不建＋一条 WARNING・结算屏照旧・⛔ ERROR・⛔ 新成员变量。
+	var rs_tex = load("res://resources/texture/bg/result_bg.png")
+	if rs_tex != null:
+		var rbg := TextureRect.new()
+		rbg.name = "ResultArt"
+		rbg.texture = rs_tex
+		rbg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rbg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rbg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		rbg.modulate = Color(1, 1, 1, 0.5)
+		rbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_gameover_holder.add_child(rbg)
+		_gameover_holder.move_child(rbg, 1)
+	else:
+		push_warning("hud: 结算背景图读不到＝背景层跳过・结算屏照旧（res://resources/texture/bg/result_bg.png）")
+
 	var ps := _overlay(root, "已暂停", Color(0.9, 0.8, 0.5))
 	_pause_holder = ps["holder"]
 	_pause_box = ps["box"]
