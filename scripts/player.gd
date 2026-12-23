@@ -2940,13 +2940,13 @@ func _autopilot_move(delta: float) -> Vector2:
 			var o2_move := o2_aim.orthogonal() * o2_side
 			if d < 70.0:
 				o2_move += away * 0.5
-			if n_threat >= 2:
+			if n_threat >= 1:  # SPR83 甲-1（裁定件 0e71bb6b）：逃生阀门槛与只数无关・⛔ 数值・⛔ 动边带判据
 				_ap_edge_dash(away, n_threat)
 			return o2_move.limit_length(1.0)
 	_ap_eco_note("fight", away, n_threat)
 	var move := away * (1.0 if d < 100.0 else (0.0 if d < 150.0 else -0.5))
 	move += away.orthogonal() * 0.5 * sin(Game.time * 2.2)
-	if n_threat >= 2:
+	if n_threat >= 1:  # SPR83 甲-1（裁定件 0e71bb6b）：同上・三道门同一判据
 		_ap_edge_dash(away, n_threat)
 	return move.limit_length(1.0)
 
@@ -2961,9 +2961,9 @@ func _ap_eco_note(s: String, away: Vector2, n_threat: int) -> void:
 
 
 func _ap_edge_dash(esc: Vector2, n_threat: int) -> void:
-	# SPR76 乙3・被压场边（60px 内）且≥2 威胁时切突进穿缝：现成 dash_dodge（CD 内置・⛔ 输入链・
+	# SPR76 乙3・被压场边（60px 内）且场上有威胁（150px 内 ≥1・SPR83 甲-1 裁定件 0e71bb6b：与只数无关・⛔ 数值）时切突进穿缝：现成 dash_dodge（CD 内置・⛔ 输入链・
 	#   ⛔ 所有权闸是现码形状——手打 _update_relic_input 同样不查拥有＝非特权）；⛔ 零 rng。
-	if n_threat < 2 or _dash_t > 0.0 or Game.main == null:
+	if n_threat < 1 or _dash_t > 0.0 or Game.main == null:
 		return
 	if control_locked or relic_suppress_t > 0.0:
 		return

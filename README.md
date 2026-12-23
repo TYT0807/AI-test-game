@@ -36,6 +36,7 @@
 **S65 批已收官（12-22・小修三票：① T077 validate.gd `1dd9a558` `:5182` 同形 `get_meta("source_node",null)` 第二处（`has_meta` 守卫・+1/−1）② T078 R5 房型漂根因现读 ③ T079 validate.gd `2fe45872` R5 口径 ①＋③ 修（去 `enter` 过滤／回房后按本房记录位对／复读 `dungeon.current` 自证・+4/−4）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十取 `0fa43299` 39/39）。**
 **S66 批已收官（12-22・通用招名 linkage 只读提案（`7842a33c`）：12 枚在 class 轴有归属／ENEMIES signature 7 行有 attack 字段 ⇒ 裁「皆不做」12 枚照旧留白；冻结表仍三十取 `0fa43299`）。**
 **S68 批已收官（12-22・标题图进仓接主菜单：`resources/texture/bg/title_main.png` 50c5a620（bg png 8→9）＋menu.gd f77cf4c4（+24 主菜单背景层・字面 load・COVERED・art 在 `_center` 之下・缺件守卫）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十一取 `c81bef4d` 39/39）。**
+**S83 批（12-23・票1 AP 逃生阀（player 4a1cd5e8・三门门槛 >=2→>=1）→ edge_dash 2→13、threats=1 指纹 13（改前 0）；复测 r5 t=303.6／r6 t=68.9 仍停第 1 层 → 裁数值档 ogre dmg 4→2；冻结表四十四取 `1050bdec` 39/39）。**
 **S82 批（12-23・票1 AP 威胁识别（零改动定位）：threats 非漏计；真答案＝精英 hp 慢啃（0.23–0.36 hp/s・一枚 225–352s）＋ogre dmg 4＞玩家 hp 3 一击致死＋断供链；r3 已打胜精英推进到 f1 boss 房（kills=23）；裁 AP 逃生阀（_ap_edge_dash 门槛与只数无关））。**
 **S81 批（12-23・票1 f1 精英 ogre×2→×1（game_main 80a29a5c・player 6fa2dd6a 注释同步）→ ogre 峰值 2→1、kills 15 仍死第 1 层；观测 hp=3/3 满血・mana=0・threats=0 而 alive=1 → 裁 AP 威胁识别；冻结表四十三取 `4180d2c6` 39/39）。**
 **S80 批（12-23・票1 灵光拾取 +8→+12（pickup LING_GAIN e219c89e）＋game_main 97cb5e92 动态推导同步 → 复测仍死第 1 层 kills=14 → 裁 f1 精英 ogre×2→×1；冻结表四十二取 `9f606cef` 39/39）。**
