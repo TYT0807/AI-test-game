@@ -1527,7 +1527,7 @@ func _strip_comments(text: String) -> String:
 ## 而 0 蓝耗在屏上表现完全正常（照样能开火）——一条写错 key 的武器表项会让蓝条形同虚设，
 ## 运行期的 V-03 探针只抽 `zhushan` 一把，测不到其余 23 把。所以这里全表遍历。
 ## ⛔ 不写死「24 把／28 把」这种分母（GUARD-1 同型缺陷）：增删一把武器不该把这道门判红。
-const LING_COST_MIN := 2	# V-03 基准区间下沿（裁-144 初稿标定）
+const LING_COST_MIN := 1	# V-03 基准区间下沿（裁-144 初稿标定 2→**1**・SPR77 甲-1 联动＝裁定件 828b44b 采 A・zhushan 起手特例）
 const LING_COST_MAX := 14	# V-03 基准区间上沿
 
 

@@ -5058,6 +5058,9 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 			else:
 				room_state = "combat"
 				_room_budget = int((5 + Game.floor_num * 3) * (1.6 if kind == "elite" else 1.0))
+				# SPR77 甲-2（裁定件 828b44b）：第 1 层精英房预算封顶 8 枚（f==1 专项・⛔ 动通用 1.6 系数）
+				if kind == "elite" and Game.floor_num == 1:
+					_room_budget = mini(_room_budget, 8)
 				if kind == "challenge":
 					_room_damaged = false
 					# SMOKE 默认无敌，掉血分支永远走不到；用探针强制复现失败结算
@@ -11439,9 +11442,11 @@ func _smoke_ling_probe() -> void:
 	var cost_z: int = Weapons.ling_cost("zhushan")
 	var sh0: int = int(player.slot_shots.get("zhushan", 0))
 	player._fire()
-	_la(cost_z == 2 and player.mana == 98.0 and int(player.slot_shots.get("zhushan", 0)) == sh0 + 1,
+	# SPR77 甲-1 联动（裁定件 828b44b＋停报采 A）：期望按表值动态推导＝100−cost・⛔ 恒真——
+	# 扣蓝恰等于 cost（余量逐字等）、发数 +1、cost≥1（免费枪仍红）三牙全留
+	_la(cost_z >= 1 and player.mana == 100.0 - float(cost_z) and int(player.slot_shots.get("zhushan", 0)) == sh0 + 1,
 		"V-03 zhushan 开一枪扣蓝=ling_cost", "cost=%d mana=%s shots=%d" % [cost_z, player.mana,
-		int(player.slot_shots.get("zhushan", 0))], "2 / 98.0 / +1")
+		int(player.slot_shots.get("zhushan", 0))], ">=1 / %s / +1" % str(100.0 - float(cost_z)))
 
 	# ---- #05 B-01 蓝量不足一发：开不了枪、不为负、不计为一发 ----
 	# 🔴 裁-178：B-01「蓝量不足开不了枪」经 裁-169 已定**技能期不适用**——技能期开火免蓝
@@ -11452,12 +11457,14 @@ func _smoke_ling_probe() -> void:
 	#    指针（裁-175至183 §三／§八），⛔ 不做无谓扰动。守卫仍是独立一条、独立标注（AGENTS §5 第二类），
 	#    ⛔ 不并进 B-01 的判据里冒充效果证据。
 	var b01_skill_active: bool = player.skill_active()   # 🔴 显式标注：`skill_active()` 无返回类型，`:=` 推不出（实测 Parse Error 9666）。捕获必须在改 mana / 开火之前
-	player.mana = 1.0   # < zhushan 的 2
+	# SPR77 甲-1 联动（裁定件 828b44b＋采 A）：旧 1.0 系 cost=2 标定；现按表值动态取「严格小于 cost」
+	var b01_mana_lo: float = float(Weapons.ling_cost("zhushan")) - 0.5
+	player.mana = b01_mana_lo
 	var sh1: int = int(player.slot_shots.get("zhushan", 0))
 	player._fire()
-	_la(player.mana == 1.0 and int(player.slot_shots.get("zhushan", 0)) == sh1,
+	_la(player.mana == b01_mana_lo and int(player.slot_shots.get("zhushan", 0)) == sh1,
 		"B-01 蓝量不足开不了枪且不为负", "mana=%s shots_delta=%d" % [player.mana,
-		int(player.slot_shots.get("zhushan", 0)) - sh1], "1.0 / 0")
+		int(player.slot_shots.get("zhushan", 0)) - sh1], "%s / 0" % str(b01_mana_lo))
 
 	# ---- #06 A-09 技能期连续开火：蓝量变化 = 0 且确实开火 ----
 	player.mana = 0.0
@@ -11650,14 +11657,17 @@ func _smoke_ling_probe() -> void:
 
 	# ---- #20 V-11 打到蓝空不触转换弹（`_reload_t` 未被弹幕侧拉起）----
 	give_player_weapon("zhushan")
-	player.mana = 3.0
+	# SPR77 甲-1 联动（裁定件 828b44b＋采 A）：旧 3.0＝cost+1 的 cost=2 标定；现按表值动态推
+	# 期望余量＝fmod(cost+1, cost)（cost=2 时逐字复现旧判据 1.0）・牙全留＝打到门槛下后 _reload_t 不被拉起
+	player.mana = float(cost_z) + 1.0
+	var v11_m0: float = player.mana
 	player._reload_t = 0.0
 	var rt0: float = player._reload_t
 	for _k in 6:
 		player._fire()
-	_la(player._reload_t == rt0 and player.mana == 1.0,
+	_la(player._reload_t == rt0 and player.mana == fmod(v11_m0, float(cost_z)),
 		"V-11 打到蓝空不触转换弹（_reload_t 不动）", "reload_t=%s mana=%s" % [player._reload_t, player.mana],
-		"0.0 / 1.0")
+		"0.0 / %s" % str(fmod(v11_m0, float(cost_z))))
 
 	# ---- #21 B-01p 前提守卫型（裁-178）：#05 当时确实处在非技能期 ----
 	# 判据取 #05 段头捕获的 `b01_skill_active`，⛔ 取现值——#06 起技能态合法地变过，现值证不了

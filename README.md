@@ -36,6 +36,7 @@
 **S65 批已收官（12-22・小修三票：① T077 validate.gd `1dd9a558` `:5182` 同形 `get_meta("source_node",null)` 第二处（`has_meta` 守卫・+1/−1）② T078 R5 房型漂根因现读 ③ T079 validate.gd `2fe45872` R5 口径 ①＋③ 修（去 `enter` 过滤／回房后按本房记录位对／复读 `dungeon.current` 自证・+4/−4）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十取 `0fa43299` 39/39）。**
 **S66 批已收官（12-22・通用招名 linkage 只读提案（`7842a33c`）：12 枚在 class 轴有归属／ENEMIES signature 7 行有 attack 字段 ⇒ 裁「皆不做」12 枚照旧留白；冻结表仍三十取 `0fa43299`）。**
 **S68 批已收官（12-22・标题图进仓接主菜单：`resources/texture/bg/title_main.png` 50c5a620（bg png 8→9）＋menu.gd f77cf4c4（+24 主菜单背景层・字面 load・COVERED・art 在 `_center` 之下・缺件守卫）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十一取 `c81bef4d` 39/39）。**
+**S77 批（12-23・票1 甲调平：朱砂笔 ling_cost 2→1（weapons eec5ee8d）＋f1 精英房封顶 8（game_main 71d9b246）＋采A同步（validate 37adbbb6 LING_COST_MIN 2→1／#04・B-01・V-11 动态推导）→ 复测 r6 清第一间精英房 t=152s（kills=16）仍死第 1 层；冻结表三十九取 `78663f2d` 39/39）。**
 **S76 批（12-23・票1 autopilot 乙1+乙3 修补（player.gd d77048db）＋复测两趟仍死第 1 层（kills 10/12）→ 裁甲（朱砂笔 ling_cost 2→1＋f1 精英房封顶 8 枚）；冻结表三十八取 `1e74c95a` 39/39）。**
 **S75 批（12-23・票1 实战死局诊断（只读）：第 1 层精英房种子固定（budget 12・ogre×2 表定）・强度账明显不搭（供给 50–70 伤/层 vs 等效数百发）→ 裁乙先行）。**
 **S74 批（12-23・票1 实战通关验证（新 env `SMOKE_CAMPAIGN_REAL=1`・autopilot 真打无 force-clear）→ **不作弊打不通**：两趟死第 1 层精英房 (0,2)；票2 左上角 HUD 体检＝现状 OK；票3 征录 `_write_zheng_lu` 落 user://zheng_lu；game_main c746105f・game_state 43c7b65a；冻结表三十七取 `b2605203` 39/39）。**

@@ -46,7 +46,7 @@ static func ling_cost(id: String) -> int:
 const DEFS := {
 	"zhushan": {
 		"kind": "projectile",
-		"ling_cost": 2,
+		"ling_cost": 1,  # SPR77 甲-1（裁定件 828b44b）：2→1＝起手 100 灵光可开火 100 发・⛔ 其它武器
 		"name": "朱砂笔", "desc": "一笔一划，点到为止",
 		"dmg": 1.0, "interval": 0.30, "count": 1, "spread": 4.0,
 		"speed": 250.0, "pierce": 0,
