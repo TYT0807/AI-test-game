@@ -94,8 +94,9 @@ var relic_shield_t := 0.0
 var _dash_t := 0.0
 var _dash_dir := Vector2.ZERO
 # SPR76 票1・乙 组账具（⛔ 判据・只活在 autopilot 分支・切换沿才印）
-var _ap_eco := ""       # 灵光经济态名（""/idle/grab/away/fight）
+var _ap_eco := ""       # 灵光经济态名（""/idle/grab/away/fight/flank・flank＝SPR78 乙2）
 var _ap_dash_n := 0     # 贴边切突进触发次数（本局）
+var _ap_nade_n := 0     # SPR78 乙4・缺蓝贴脸强制投雷次数（行为账・仅供 [SMOKE-AP] 行）
 var _relic_shield_orbit: Node2D = null
 # F2/A 反应式词缀（Sprint 11 §三）：relic id → 附着词缀 id（每遗物 1 条）；效果由数据表驱动
 var relic_suffixes := {}
@@ -1483,12 +1484,21 @@ func _start_reload() -> void:
 func _update_bomb_input() -> void:
 	var replay_bomb := _r106_replay_bomb
 	var want_bomb := false
+	var ap_nade_forced := false
 	var target := global_position + _aim * 90.0
 	if autopilot:
-		if _nearest_enemy() != null and bombs > 0 and Game.rng.randf() < 0.004:
-			want_bomb = true
-			var t := _nearest_enemy()
-			target = t.global_position if t else target
+		var ap_t := _nearest_enemy()
+		if ap_t != null and bombs > 0:
+			target = ap_t.global_position
+			# ── SPR78 乙4（裁定件同上）：缺蓝贴脸强制投雷——旧法每帧 0.004 掷骰＝见底态常不响。
+			#    强制支 ⛔ 零耗 rng・旧掷骰原样保留在 else・⛔ 动雷伤/半径数值 ──
+			var ap_c4 := float(WeaponsClass.ling_cost(cur_weapon()))
+			if not skill_active() and mana < ap_c4 \
+					and ap_t.global_position.distance_to(global_position) <= 96.0:
+				want_bomb = true
+				ap_nade_forced = true
+			elif Game.rng.randf() < 0.004:
+				want_bomb = true
 	else:
 		want_bomb = Input.is_action_just_pressed("bomb") or replay_bomb
 		if want_bomb:
@@ -1502,6 +1512,10 @@ func _update_bomb_input() -> void:
 		var bomb := BombScript.new()
 		bomb.setup(global_position, target, 46.0 + 8.0 * bomb_level, 6.0 + 2.0 * bomb_level)
 		Game.main.entities.add_child(bomb)
+		if ap_nade_forced:
+			_ap_nade_n += 1
+			print("[SMOKE-AP] nade forced n=%d mana=%.0f t=%.1f" % [
+				_ap_nade_n, mana, Game.time])
 	elif replay_bomb:
 		Game.r106_note_buffer_blocked()
 
@@ -2911,6 +2925,24 @@ func _autopilot_move(delta: float) -> Vector2:
 			var esc := away if away != Vector2.ZERO else Vector2.UP
 			_ap_edge_dash(esc, n_threat)
 			return (esc + esc.orthogonal() * 0.35 * sin(Game.time * 1.7)).limit_length(1.0)
+	# ── SPR78 乙2（裁定件 SPR77_主理人裁定…v1・FZ 78663f2d）：armor>0.5 目标且弹道正吃正面甲
+	#    （slug.gd:1235 `from_dir.dot(_face) < -0.35 ⇒ ×(1−armor)`）⇒ 绕向侧背轨道＝dot 拉过 −0.35 外，
+	#    消正面甲税。只改退向策略・⛔ 动数值・⛔ 零耗 rng・⛔ 非 slug 目标（_cfg/_face 取不到）自然跳过 ──
+	var o2_cfg: Variant = target.get("_cfg")
+	var o2_facev: Variant = target.get("_face")
+	if o2_cfg is Dictionary and o2_facev is Vector2:
+		var o2_ar: float = float((o2_cfg as Dictionary).get("armor", 0.0))
+		var o2_face: Vector2 = o2_facev as Vector2
+		var o2_aim := (target.global_position - global_position).normalized()
+		if o2_ar > 0.5 and o2_face != Vector2.ZERO and o2_aim.dot(o2_face) < -0.35:
+			_ap_eco_note("flank", away, n_threat)
+			var o2_side: float = 1.0 if o2_face.cross(o2_aim) >= 0.0 else -1.0
+			var o2_move := o2_aim.orthogonal() * o2_side
+			if d < 70.0:
+				o2_move += away * 0.5
+			if n_threat >= 2:
+				_ap_edge_dash(away, n_threat)
+			return o2_move.limit_length(1.0)
 	_ap_eco_note("fight", away, n_threat)
 	var move := away * (1.0 if d < 100.0 else (0.0 if d < 150.0 else -0.5))
 	move += away.orthogonal() * 0.5 * sin(Game.time * 2.2)
