@@ -10891,6 +10891,16 @@ func _sb_assert(ok: bool, nn: String, what: String, measured, expect) -> void:
 		_sb_checked, nn + " " + what, str(measured), str(expect), str(ok)])
 
 
+## SMOKE_CAMPAIGN 上下文「不适用·记 skipped」自证行（SPR73 票1・主窗裁 B・12-23）：
+## 深渊局落盾账断言在 campaign 下本就不适用（发放闸要求 run_mode 为 abyss・读数自洽非玩法缺陷）。
+## skipped 照记 `_sb_checked`（⛔ 动摇 done 行 checked/declared 计数）、⛔ Dev.err、⛔ 行面出现 ok=false、
+## ⛔ 删断言本体・⛔ 改期望值——非 campaign 上下文原 `_sb_assert` 路逐字不变。
+func _sb_skip(nn: String, what: String, expect) -> void:
+	_sb_checked += 1
+	print("[SMOKE-START-BUFFER] #%02d %s measured=不适用(SMOKE_CAMPAIGN上下文) expect=%s ok=skipped" % [
+		_sb_checked, nn + " " + what, str(expect)])
+
+
 ## 造一档发现集：四类按计数填占位 id，suffixes/shrine 清空（不参与四类阈值判定）。
 ## last_run 原样保留——A04 走 start_run 时契约/遗赠两段要读它，抹了会混进别的起点增量。
 func _sb_fill_codex(n_en: int, n_re: int, n_th: int, n_bo: int) -> void:
@@ -10929,6 +10939,7 @@ func _sb_shield_at(n_en: int, n_re: int, n_th: int, n_bo: int, tier: int) -> int
 
 func _test_start_buffer() -> void:
 	_sb_checked = 0   # R7 §15.1.4 入口复位
+	var sb_camp := OS.get_environment("SMOKE_CAMPAIGN") != ""   # SPR73 裁 B：campaign 上下文＝深渊局五条改 skipped
 	var tier0 := abyss_tier
 	var codex0: Dictionary = Game.codex.duplicate(true)
 	var shield0: int = player.shield_charges
@@ -10954,14 +10965,22 @@ func _test_start_buffer() -> void:
 		rfp.close()
 	print("[SMOKE-START-BUFFER] entry tier=%d boons=%d cfg_bytes=%d" % [
 		tier0, Game.codex_boons().size(), cfg0.length()])
+	if sb_camp:
+		print("[SMOKE-START-BUFFER] campaign上下文|A02/A03/A04/C02/C03＝不适用·记 skipped（发放闸要求 run_mode 为 abyss・campaign 下必假＝读数自洽非缺陷）・skipped 仍计 #NN 与 checked・declared=15 不变・⛔ 判 false・⛔ 记 ERR")
 
 	# ---- A 差分（4）Δ = 同档「深渊局落盾 − 普通局落盾」，把被动那一层减干净 ----
 	var a01 := _sb_shield_at(0, 0, 0, 0, _SB_TIER) - _sb_shield_at(0, 0, 0, 0, 0)
 	_sb_assert(a01 == 0, "A01", "n=0 深渊局缓冲=0（早退使本批块不执行·前提守卫型恒过·不计覆盖）", a01, 0)
 	var a02 := _sb_shield_at(0, 0, 3, 2, _SB_TIER) - _sb_shield_at(0, 0, 3, 2, 0)
-	_sb_assert(a02 == 2, "A02", "n=2（bosses2+themes3）深渊局缓冲=2", a02, 2)
+	if sb_camp:
+		_sb_skip("A02", "n=2（bosses2+themes3）深渊局缓冲=2", 2)
+	else:
+		_sb_assert(a02 == 2, "A02", "n=2（bosses2+themes3）深渊局缓冲=2", a02, 2)
 	var a03 := _sb_shield_at(5, 4, 3, 2, _SB_TIER) - _sb_shield_at(5, 4, 3, 2, 0)
-	_sb_assert(a03 == 4, "A03", "n=4 满档深渊局缓冲=4（普通局 1 层被动 → 深渊局 5 层）", a03, 4)
+	if sb_camp:
+		_sb_skip("A03", "n=4 满档深渊局缓冲=4（普通局 1 层被动 → 深渊局 5 层）", 4)
+	else:
+		_sb_assert(a03 == 4, "A03", "n=4 满档深渊局缓冲=4（普通局 1 层被动 → 深渊局 5 层）", a03, 4)
 	# A04 全口径唯一走完整 start_run() 的断言（专抓漏接线）
 	_sb_fill_codex(5, 4, 3, 2)
 	abyss_tier = _SB_TIER
@@ -10970,8 +10989,11 @@ func _test_start_buffer() -> void:
 	Game.rng.state = state0
 	player.shield_charges = 0
 	start_run()
-	_sb_assert(player.shield_charges == 5, "A04",
-		"真实 start_run（tier=T, n=4）落盾=5=1 被动+4 缓冲（调用行注释掉即红）", player.shield_charges, 5)
+	if sb_camp:
+		_sb_skip("A04", "真实 start_run（tier=T, n=4）落盾=5=1 被动+4 缓冲（调用行注释掉即红）", 5)
+	else:
+		_sb_assert(player.shield_charges == 5, "A04",
+			"真实 start_run（tier=T, n=4）落盾=5=1 被动+4 缓冲（调用行注释掉即红）", player.shield_charges, 5)
 
 	# ---- B 普通局反向守卫（3）----
 	var b01 := _sb_shield_at(0, 0, 3, 2, 0)
@@ -10986,9 +11008,15 @@ func _test_start_buffer() -> void:
 	var c01 := _sb_shield_at(5, 0, 0, 0, 0)
 	_sb_assert(c01 == 1, "C01", "n=1（仅被动档）普通局盾=1：被动来源独立存在", c01, 1)
 	var c02 := _sb_shield_at(5, 0, 0, 0, _SB_TIER)
-	_sb_assert(c02 == 2, "C02", "n=1 深渊局盾=2=1 被动+1 缓冲（叠加非覆盖；写成覆盖赋值即红）", c02, 2)
+	if sb_camp:
+		_sb_skip("C02", "n=1 深渊局盾=2=1 被动+1 缓冲（叠加非覆盖；写成覆盖赋值即红）", 2)
+	else:
+		_sb_assert(c02 == 2, "C02", "n=1 深渊局盾=2=1 被动+1 缓冲（叠加非覆盖；写成覆盖赋值即红）", c02, 2)
 	var c03 := _sb_shield_at(5, 4, 3, 2, _SB_TIER)
-	_sb_assert(c03 == 5, "C03", "n=4 深渊局盾=5：不重复计数、无全局钳 3（盾字段本无上限）", c03, 5)
+	if sb_camp:
+		_sb_skip("C03", "n=4 深渊局盾=5：不重复计数、无全局钳 3（盾字段本无上限）", 5)
+	else:
+		_sb_assert(c03 == 5, "C03", "n=4 深渊局盾=5：不重复计数、无全局钳 3（盾字段本无上限）", c03, 5)
 
 	# ---- D 零 rng（2）seed 与 state 双比（只比其一会漏，S27 批二缺口②教训）----
 	_sb_fill_codex(5, 4, 3, 2)

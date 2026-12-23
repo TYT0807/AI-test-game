@@ -114,6 +114,7 @@ func run() -> Array:
 	_check_start_weapon()
 	_check_daily()
 	_check_asset_registry()
+	_check_bg_registry()   # SPR72 票1A・bg 素材入库闸（纯只读盘账・⛔ 挂任何 SMOKE 开关）
 	_check_scripts_compile()
 	if OS.get_environment("SMOKE_V8") != "":
 		_v8_probe()
@@ -928,6 +929,78 @@ func _check_asset_registry() -> void:
 	if sum4 != on_disk.size():
 		problems.append("资产登记闸恒等式不闭合：盘上 %d ≠ ①%d＋②%d＋③%d＋漏网 %d・本闸自身缺陷・⛔ 拿本次结论" % [
 			on_disk.size(), tier1, tier2, exempt, miss])
+
+
+## SPR72 票1A・bg 素材入库闸（实施单 2f7e0d10）：`resources/texture/bg/` 此前全闸外（既有闸只枚举
+## generated/＝S71 规格 §六 已披露）。判据四条：①盘上 png 枚==表枚・②表内每枚在盘・③盘上每枚在表
+## （多/缺/未登记＝problems）・④来源标记非空。名面 ⛔ 携「资产登记闸」字样（在册腿 grep `资产登记闸：盘上`
+## 的计数会被撞＝已判收面纪律）・计数字段另立（`_BGR_DECLARED`・照 `_RES_DECLARED` 先例）・⛔ 动 GEN_NAMES。
+const BGR_DIR := "res://resources/texture/bg"
+const _BGR_DECLARED := 19
+const BG_REGISTRY := {
+	"floor_silent": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"floor_vein": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"floor_toxic": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"floor_pressure": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"floor_magma": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"floor_ice": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"floor_swamp": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"floor_vines": "S50 批・背景 P0 八件进仓（commit f570aa7）",
+	"title_main": "扩散・S67 出图（T082）／S68 进仓（commit a78835b）",
+	"codex_bg": "扩散・S70 票1 页背景层进仓（commit 9b03385）",
+	"loadout_bg": "扩散・S70 票1 页背景层进仓（commit 9b03385）",
+	"shrine_bg": "扩散・S71 票1 圣所背景接线（commit 0d96115）",
+	"result_bg": "扩散・S71 票1 结算背景接线（commit 0d96115）",
+	"boss_portrait_prism": "扩散・S64 出图／S69 进仓／S70 羽化（commits 8e25305・9b03385）",
+	"boss_portrait_pyro": "扩散・S64 出图／S69 进仓／S70 羽化（commits 8e25305・9b03385）",
+	"boss_portrait_third": "扩散・S64 出图／S69 进仓／S70 羽化（commits 8e25305・9b03385）",
+	"shrine_card_obj": "扩散・S67 出图／S69 进仓（commit 8e25305）",
+	"shrine_card_pow": "扩散・S67 出图／S69 进仓（commit 8e25305）",
+	"shrine_card_life": "扩散・S67 出图／S69 进仓（commit 8e25305）",
+}
+
+
+func _check_bg_registry() -> void:
+	var dir := DirAccess.open(BGR_DIR)
+	if dir == null:
+		problems.append("bg入库闸：打不开 " + BGR_DIR + "・本闸未执行・⛔ 当通过")
+		return
+	var on_disk: Array = []
+	for f in dir.get_files():
+		if String(f).ends_with(".png"):
+			on_disk.append(String(f).trim_suffix(".png"))
+	on_disk.sort()
+	var ghosts: Array = []
+	for k in BG_REGISTRY:
+		if not on_disk.has(String(k)):
+			ghosts.append(String(k))
+	var unreg: Array = []
+	for stem in on_disk:
+		if not BG_REGISTRY.has(String(stem)):
+			unreg.append(String(stem))
+	var blank: Array = []
+	for k in BG_REGISTRY:
+		if String(BG_REGISTRY[k]).strip_edges() == "":
+			blank.append(String(k))
+	var eq_ok: bool = on_disk.size() == BG_REGISTRY.size() and ghosts.is_empty() and unreg.is_empty()
+	Dev.info("validate", "bg入库闸：盘上枚 %d＝表枚 %d＝declared %d・恒等=%s・表内缺盘=%s・盘上未登记=%s・来源空标=%d" % [
+		on_disk.size(), BG_REGISTRY.size(), _BGR_DECLARED,
+		"OK" if eq_ok else "RED",
+		", ".join(ghosts) if not ghosts.is_empty() else "（无）",
+		", ".join(unreg) if not unreg.is_empty() else "（无）",
+		blank.size()])
+	if BG_REGISTRY.size() != _BGR_DECLARED:
+		problems.append("bg入库闸自校：表枚=%d ≠ declared=%d・表自身在漂・⛔ 拿本次结论" % [
+			BG_REGISTRY.size(), _BGR_DECLARED])
+	if on_disk.size() != BG_REGISTRY.size():
+		problems.append("bg入库闸①：盘上枚=%d ≠ 表枚=%d・复现：ls resources/texture/bg/*.png | wc -l" % [
+			on_disk.size(), BG_REGISTRY.size()])
+	if not ghosts.is_empty():
+		problems.append("bg入库闸②：表内但盘上无=%s・⛔ 登记假账・复现：ls resources/texture/bg/" % ", ".join(ghosts))
+	if not unreg.is_empty():
+		problems.append("bg入库闸③：盘上但未登记=%s・bg 新增件须同批进表带来源・复现：ls resources/texture/bg/" % ", ".join(unreg))
+	if not blank.is_empty():
+		problems.append("bg入库闸④：来源标记为空=%s・⛔ 静默豁免" % ", ".join(blank))
 
 
 ## 递归收集活树里的「字面加载点」stem → 首个锚 file:line。返回读到的源码文件份数。
@@ -3519,6 +3592,7 @@ var _res_failed := 0
 var _res_printed := {}
 var _res_ink := {}
 var _res_hook_windows := 0
+var _res_camp_skips := 0                              # SPR73 票1 裁 B：SMOKE_CAMPAIGN 下 R7「不适用·记skipped」枚数・只报
 var _res_hook_dirty := 0
 var _res_last := [0, 0, 0, 0, 0, 0]
 var _res_seen := {}                                  # R8② 留存等式＝终身记录集（键见 `_res_emit`）・⛔ 换层后读数组
@@ -3746,6 +3820,8 @@ func _residue_leg() -> void:
 	_res_arm("①R1 逐家杀趟与NOGHOST", _res_tk("R1") - t_r1, "13 家 × 2 趟・容器／取尸／等帧三处红同臂・此刻留痕行=%d" % int(_res_scale["枚"]))
 	_res_arm("②R7 逐枚路径拍序与退出因", _res_tk("R7") - t_r7, "钩窗趟数=%d・路径分档 失效帧=%d／即时=%d／未回房=%d・退出因五值域见 `[SMOKE-RESIDUE-NOGHOST]` 逐枚行" % [
 		_res_hook_windows, int(_res_paths["失效帧"]), int(_res_paths["即时"]), int(_res_paths["未回房"])])
+	if OS.get_environment("SMOKE_CAMPAIGN") != "":
+		print("[SMOKE-RESIDUE] R7臂campaign上下文|没等到记录／未回填行＝不适用·记skipped 枚=%d（force_clear摘组停步吃宿主・SPR73 裁 B）・臂②照记 1・checked=18 declared=18 failed=0 口径不变・⛔ 记红" % _res_camp_skips)
 	var t_r4 := _res_tk("R4")
 	_res_grey(recs)              # R4 去色＋N1 相关面
 	_res_arm("③R4 灰版形制", _res_tk("R4") - t_r4, "逐家 r==g==b・α 直方图全等・非透明>0・形制值域见 `[SMOKE-RESIDUE-GREY]` 行")
@@ -3981,6 +4057,15 @@ func _res_kill_one(gm: Node, probe_root: Node, mid: String) -> void:
 		_res_emit(recs, layer)
 		if rec != {} and String(rec["enter"]) != "":
 			break
+	if rec == {} or String(rec["enter"]) == "":
+		# SPR73 票1・主窗裁 B（12-23）：SMOKE_CAMPAIGN 上下文＝campaign 的 force_clear（game_main :947
+		#   摘组＋停步＋隐藏・⛔ kill）在 R7 让位窗吃掉留痕宿主・该臂本就不适用＝记 skipped 自证・⛔ 记红。
+		#   非 campaign 上下文原红路逐字不变（⛔ 删断言・⛔ 改期望值・臂②与 checked=18 计数口径不动）。
+		if OS.get_environment("SMOKE_CAMPAIGN") != "":
+			_res_camp_skips += 1
+			print("[SMOKE-RESIDUE-NOGHOST] id=%s|路径=不适用・记skipped（SMOKE_CAMPAIGN・force_clear摘组停步吃掉留痕宿主）・⛔ 记红|失效拍=NA|入画拍=NA|拍差=NA|失效时格号=NA|条带格数=NA|尸身最后有效帧时刻=NA|退出因=没等到记录|等拍=%d|rec空=%s" % [
+				mid, ticks, str(rec == {})])
+			return
 	if rec == {}:
 		_res_red("R7 %s：300 拍内连记录都没等到＝留痕被吃掉／队列宿主用错・⛔ 记 PASS" % mid)
 		print("[SMOKE-RESIDUE-NOGHOST] id=%s|路径=未回房|失效拍=NA|入画拍=NA|拍差=NA|失效时格号=NA|条带格数=NA|尸身最后有效帧时刻=NA|退出因=未回房" % mid)

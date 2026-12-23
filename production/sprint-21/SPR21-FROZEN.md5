@@ -15,10 +15,10 @@ e10b4dcc5f7d1ae547212f101b688fcd *scripts/dev_overlay.gd
 96d44e6beafd5ba20f44baa09aea7943 *scripts/dungeon.gd
 9248ff72854c353576134c1979b844ab *scripts/explosion.gd
 f5a3e74f5a173a8e5e8dc4fd2aac839f *scripts/faceless.gd
-4bf7e4cb0bdd404409a63d486edd742e *scripts/game_main.gd
+5dee79d9a86dc7278a147bc1e337efd0 *scripts/game_main.gd
 44b1d3fc774025a96f00d759b2fae6f5 *scripts/game_state.gd
 c6bfc5fb3affbadeaa0f1d403b6eac5e *scripts/hud.gd
-09a1b20e0282c20c07df905eb53709f2 *scripts/menu.gd
+017ce1069e63af6e4a08e8dfe6d23154 *scripts/menu.gd
 92242d0669a7eadbf2aec2376928e6a3 *scripts/merchant.gd
 003da5b41522cf072c56edadb26a783f *scripts/merchant_ledger.gd
 d065748b51f415e08edc1e561acc2cae *scripts/meta.gd
@@ -35,5 +35,5 @@ abfb0a9eb4d6cc7cf48617cfa6aaaf2e *scripts/prop.gd
 ed0857bbc0fad891f877b3b84d956669 *scripts/turret.gd
 7768f40e2a606d2debbe1fb32e7660d5 *scripts/upgrade_panel.gd
 6360f9163af1233df963192b79a0e99c *scripts/upgrades.gd
-2fe458722fc8e3272f0c5b1291860fd7 *scripts/validate.gd
+9d84dfb540e881d799140ad16ea1f9b3 *scripts/validate.gd
 7e29ae463a8b6cddff5f936c460b6ec1 *scripts/weapons.gd

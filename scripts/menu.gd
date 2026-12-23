@@ -168,7 +168,7 @@ func _build_main_page() -> void:
 	build_daily_share_widgets(left)
 
 	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 14)
+	right.add_theme_constant_override("separation", 6)   # SPR72 票1B・27.5 上裁修法：14→6（9 钮×50＋9×6＋脚注≈523≤540・钮高与文案不动）
 	right.custom_minimum_size = Vector2(268, 0)
 	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hbox.add_child(right)
