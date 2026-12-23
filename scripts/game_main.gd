@@ -204,7 +204,7 @@ var _calamity_speed_mult_applied := 1.0   # S31：frenzy 施加时实际倍率�
 ## 裁-112 把灾祸改绑到灵光回复量，弹匣/配额不再受灾祸影响。
 var _calamity_ling_mult_applied := 1.0
 ## SPR44：灵光回复系数（灾祸 `scarce_ling` 生效时 = 0.7）。pickup.gd 拾取灵光时读它。
-## 🔴 V-14／A-07 钉死「生效时回蓝 5.6 = 8 × 0.7」⇒ 系数取**平 0.7**，
+## 🔴 V-14／A-07 钉死「生效时回蓝 = LING_GAIN × 0.7」（SPR80 再档后 8.4・原 5.6＝8×0.7）⇒ 系数取**平 0.7**，
 ##    原弹匣时代的岩浆 0.7 / 藤 0.65 / 默认 0.5 三档主题变体**不再保留**（见交付报告）。
 var ling_mult := 1.0
 var _calamity_forced := false  # SMOKE_CALAMITY：跳过 15% 概率强制触发
@@ -2321,9 +2321,9 @@ func _apply_calamity() -> void:
 			# S31：存写进效果通道的那个数（施加时快照）——文案只读它，抗后续 live 漂移
 			_calamity_speed_mult_applied = Game.calamity_speed_mult
 		"scarce_ling":
-			# SPR44 裁-112／V-14／A-07：系数平 0.7（回蓝 8 × 0.7 = 5.6）。
+			# SPR44 裁-112／V-14／A-07・SPR80 再档：系数平 0.7（回蓝 12 × 0.7 = 8.4・原 8 × 0.7 = 5.6）。
 			# 🔴 原弹匣时代的岩浆 0.7 / 藤 0.65 / 默认 0.5 三档主题变体**不再保留**——
-			#    V-14「生效时回蓝 5.6」与 A-07 是平值判据，留变体会让非岩浆层回 4.0 而非 5.6。
+			#    V-14「生效时回蓝 8.4」与 A-07 是平值判据，留变体会让非岩浆层回 6.0 而非 8.4。
 			ling_mult = 0.7
 			# S31：施加时快照实际系数（文案只读它）
 			_calamity_ling_mult_applied = ling_mult
@@ -2456,7 +2456,7 @@ func _ct_cleared_value(id: String) -> float:
 func _ct_baseline_pair(id: String) -> Array:
 	# 无主题层基线 [施加期望, 还原期望]（max_hp=10 构造下 frail cut=2 / 还原 10）
 	# 🔴 SPR44 裁-112／裁-170：`scarce_ling` 系数由旧弹匣时代的**默认档 0.5** 改为**平值 0.7**
-	#    （回蓝 8 × 0.7 = 5.6，V-14／A-07 逐字钉）。此处**改值不删格**——「灾祸施加一个确定系数」
+	#    （回蓝 12 × 0.7 = 8.4，V-14／A-07 逐字钉・SPR80 再档前为 8×0.7=5.6）。此处**改值不删格**——「灾祸施加一个确定系数」
 	#    这条规则还在，只是数值变了；删格会让 ①②④c⑤1 五条同时失去覆盖（它们都读这张表）。
 	match id:
 		"frail": return [2.0, 10.0]
@@ -11442,7 +11442,7 @@ func _smoke_ling_probe() -> void:
 		await get_tree().physics_frame
 		# 🔴 隔离面（首轮实测 mana 40→72＝+32＝4 颗灵光被吃）：探针把 autopilot 关掉只保证
 		#    "本探针不开枪"，⛔ 保证不了"窗口里没人死"——起跑前自机已经打出去的弹幕还在飞，
-		#    命中 → `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(8)`（`pickup.gd:155`）。
+		#    命中 → `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(LING_GAIN)`（`pickup.gd:155`・SPR80=12）。
 		#    那是**掉落回蓝**，不是 V-02 要证的**时间自然回复**，两回事。所以窗口内每帧把场上
 		#    灵光清干净，让本条只可能因"随时间涨蓝"而红。
 		# 🔴 收尾轮改口径：查场用 `_ling_all_count()`（扫 `entities` 全部子节点）——旧 `ling_field_count()`
@@ -11526,15 +11526,15 @@ func _smoke_ling_probe() -> void:
 		int(player.slot_shots.get("zhushan", 0)) - sh2, str(player.skill_active())], "0.0 / +12 / true")
 	player.skill_t = 0.0   # 技能窗口出栈，后续条目按非技能态判定
 
-	# ---- #07 A-04 拾取 1 颗灵光 = +8 精确 ----
+	# ---- #07 A-04 拾取 1 颗灵光 = +LING_GAIN 精确（SPR80 采 A・动态推导・票前 +8/58.0）----
 	ling_mult = 1.0
 	player.mana = 50.0
 	var pk7 := _ling_spawn(6.0, Vector2.RIGHT)
 	var gone7 := await _ling_wait_gone(pk7)
-	_la(gone7 and is_equal_approx(player.mana, 58.0), "A-04 拾取灵光 +8",
-		"g拾取=%s mana=%s" % [str(gone7), player.mana], "true / 58.0")
+	_la(gone7 and is_equal_approx(player.mana, 50.0 + PickupScript.LING_GAIN * ling_mult), "A-04 拾取灵光 +%d" % int(round(PickupScript.LING_GAIN)),
+		"g拾取=%s mana=%s" % [str(gone7), player.mana], "true / %s" % str(50.0 + PickupScript.LING_GAIN * ling_mult))
 
-	# ---- #08 B-04 蓝量 95 拾取 → 封顶 100（不是 103）----
+	# ---- #08 B-04 蓝量 95 拾取 → 封顶 100（不是 107・SPR80 再档前为「不是 103」）----
 	# 🔴 SPR44 单α（裁-293／裁-299）：**探针侧隔离件**，⛔ 不改玩法——`drop_ling` 带场上上限回收，
 	#    本段自 A-02 静置窗结束到 V-07 起量之间⛔ 无清场，遗留 ling 会在本拍等待窗里被吃掉。`#08`／`#09` 只是被 `add_mana` 封顶吃平（巧合遮蔽，⛔ 隔离正确），`#10`／`#11` 直接红 ⇒ 四拍各补一次。
 	#    覆盖面：`_clear_ling_field()` 与 `_ling_all_count()` 都**只认 `kind == "ling"`** ⇒ 本件只保证「**ling 类已清**」，⛔ 写「场上已清空」（diamond 等非 ling 遗留看不见也清不掉，另议）。
@@ -11542,7 +11542,7 @@ func _smoke_ling_probe() -> void:
 	player.mana = 95.0
 	var pk8 := _ling_spawn(6.0, Vector2.RIGHT)
 	var gone8 := await _ling_wait_gone(pk8)
-	_la(gone8 and player.mana == 100.0, "B-04 95+8 封顶 100", "mana=%s ling_left=%s" % [player.mana, _ling_all_count()], "100.0")
+	_la(gone8 and player.mana == 100.0, "B-04 95+%d 封顶 100" % int(round(PickupScript.LING_GAIN)), "mana=%s ling_left=%s" % [player.mana, _ling_all_count()], "100.0")
 
 	# ---- #09 B-05 满蓝拾取：灵光消失且蓝量不溢出 ----
 	_clear_ling_field()   # 隔离件（裁-293／裁-299）：本拍起量前清 ling 类
@@ -11560,14 +11560,14 @@ func _smoke_ling_probe() -> void:
 	_la(gone10 and player.mana == 60.0, "A-05 拾取 diamond 蓝量不变",
 		"gone=%s mana=%s ling_left=%s" % [str(gone10), player.mana, _ling_all_count()], "true / 60.0")
 
-	# ---- #11 A-07 scarce_ling 生效（ling_mult=0.7）回蓝 5.6 ----
+	# ---- #11 A-07 scarce_ling 生效（ling_mult=0.7）回蓝=LING_GAIN×0.7（SPR80 采 A・动态推导・票前 55.6）----
 	ling_mult = 0.7
 	_clear_ling_field()   # 隔离件（裁-293／裁-299）：本拍起量前清 ling 类
 	player.mana = 50.0
 	var pk11 := _ling_spawn(6.0, Vector2.RIGHT)
 	var gone11 := await _ling_wait_gone(pk11)
-	_la(gone11 and is_equal_approx(player.mana, 55.6), "A-07 灾祸生效回蓝 5.6",
-		"mult=%s mana=%s ling_left=%s" % [ling_mult, player.mana, _ling_all_count()], "0.7 / 55.6")
+	_la(gone11 and is_equal_approx(player.mana, 50.0 + PickupScript.LING_GAIN * ling_mult), "A-07 灾祸生效回蓝 %s" % str(PickupScript.LING_GAIN * 0.7),
+		"mult=%s mana=%s ling_left=%s" % [ling_mult, player.mana, _ling_all_count()], "0.7 / %s" % str(50.0 + PickupScript.LING_GAIN * ling_mult))
 	ling_mult = 1.0
 
 	# ---- #12 V-07 40 像素内吸附（逐帧距离严格变小）----
@@ -11671,7 +11671,7 @@ func _smoke_ling_probe() -> void:
 	# ---- #19 B-03 蓝量 = 0：静置仍为 0，HUD 空条不隐藏不崩溃 ----
 	# 隔离口径补齐到 #02 同款三件套（⛔ 出怪 / ⛔ 场上灵光 / ⛔ 自机开火）。首轮双跑本条
 	# 第 2 次红（mana 0.0→8.0）：只清灵光、不冻出怪，窗口里前段残留弹幕打死人 →
-	# `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(8)`，那是**掉落回蓝**，
+	# `on_slug_killed` → `drop_ling` → 48px 吸附 → `add_mana(LING_GAIN)`，那是**掉落回蓝**，
 	# 不是本条要证的**不会随时间自己涨**。⚠️ 判据自 裁-185 起加了「隔离面零击杀」（`mana == 0.0` 那半逐字未动）。
 	var s_spawn_cd19 := _spawn_cd
 	_spawn_cd = 1.0e9

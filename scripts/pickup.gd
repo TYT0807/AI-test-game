@@ -19,8 +19,8 @@ const TEX_KEY := {
 ## 等于把回蓝的**有效收集范围**交给一条与蓝条无关的升级卡，**变相提高蓝条上限**，
 ## 直接绕过裁-128 的数值标定。所以灵光走自己的常量，⛔ 不读 `_player.magnet_radius`。
 const LING_MAGNET_RADIUS := 48.0
-## SPR44 V-06：每颗灵光回蓝 8（灾祸 `scarce_ling` 生效时 ×0.7 = 5.6，见 game_main.ling_mult）
-const LING_GAIN := 8.0
+## SPR44 V-06 立档／SPR80 数值再档（7d9080e9）：每颗灵光回蓝 **12**（原 8）・灾祸 `scarce_ling` ×0.7 = 8.4（见 game_main.ling_mult・V-14／A-07 平值判据不变）
+const LING_GAIN := 12.0
 
 var kind := "diamond"
 var value := 1
@@ -146,9 +146,9 @@ func _on_body_entered(body: Node) -> void:
 func _apply(player: Node) -> void:
 	match kind:
 		"ling":
-			# SPR44 V-06：拾取 1 颗 +8；灾祸 scarce_ling 生效时 ×0.7 = 5.6（V-14／A-07）。
+			# SPR80 数值再档：拾取 1 颗 +12（原 +8・V-06）；灾祸 scarce_ling 生效时 ×0.7 = 8.4（V-14／A-07）。
 			# 满蓝时灵光**直接消失**、蓝量不溢出——`_on_body_entered` 已无条件 queue_free，
-			# `add_mana` 内部封顶（边界态 A/B：100→100、95→100 而非 103）。
+			# `add_mana` 内部封顶（边界态 A/B：100→100、95→100 而非 107・SPR80 再档前为 103）。
 			var mult := 1.0
 			if Game.main != null and is_instance_valid(Game.main):
 				mult = float(Game.main.ling_mult)
