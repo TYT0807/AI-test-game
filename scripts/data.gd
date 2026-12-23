@@ -66,7 +66,7 @@ const ENEMIES := {
 		"hp": 20.0, "speed": 34.0, "dmg": 3, "xp": 7, "score": 110, "scale": 1.35,
 		"desc": "正面减伤，绕后打"},
 	"ogre": {"name": "食人魔", "tex": "ogre", "ai": "chase", "armor": 0.85,
-		"hp": 52.0, "speed": 26.0, "dmg": 4, "xp": 10, "score": 150, "scale": 1.5,
+		"hp": 52.0, "speed": 26.0, "dmg": 2, "xp": 10, "score": 150, "scale": 1.5,
 		"desc": "厚甲近战"},
 	"minotaur": {"name": "牛头人", "tex": "minotaur", "ai": "leap",
 		"hp": 44.0, "speed": 32.0, "dmg": 3, "xp": 10, "score": 150, "scale": 1.45,
