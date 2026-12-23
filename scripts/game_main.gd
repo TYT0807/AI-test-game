@@ -178,6 +178,9 @@ var _room_spawned := 0
 var _spawn_cd := 0.0
 var _doors: Array = []
 var auto_door_dir := Vector2i.ZERO  # 自动驾驶当前选定的过门方向（贴身卡住时兜底直触）
+var _yi5_key := ""      # SPR79 乙5・绕未清精英房行为账边沿去重键（层+被绕格）
+var _yi5_n := 0         # SPR79 乙5・绕行走廊次数（[SMOKE-AP] elite bypass 账）
+var _yi5_forced_n := 0  # SPR79 乙5・必经还原进房次数（[SMOKE-AP] elite forced 账）
 var _room_nodes: Array = []  # 门/装饰等房间级节点，换房时统一回收
 var _squad_queue: Array = []  # F3 当前房的编队成员队列（空 = 走随机池）
 var _squad_id := ""
@@ -5391,21 +5394,65 @@ func _fade_to(action: Callable) -> void:
 ## 2) 全图清空 → 走向 Boss 房（楼梯在 Boss 倒下后才落地，必须回去踩）
 ## 3) 兜底 → 任意开着的门
 func autopilot_door_target() -> Vector2:
-	var found: Array = _bfs_find(func(c: Vector2i) -> bool:
+	# ── SPR79 乙5（裁定件 SPR78_主理人裁定_票1判收与下一档乙5_v1・FZ 四十取 4365a08e）：
+	#    「未清精英房」既不当目标、也不当走廊——r9 首稿红账：只在 pred1 跳目标会被 BFS 把精英房
+	#    当通路穿过去（绕账+2 照样进房战），故 blocked 硬墙不入 prev 不入队・另路（普通未清／
+	#    Boss）都在 ⇒ 真绕；pred1 空 ⇒ pred2 Boss 路（墙解除＝必经穿房照进）⇒ pred3 还原旧口径。
+	#    ⛔ 改房间生成・⛔ 改数值——只动「选目标/选路」层，过门/门锁/清场判定逐字未动 ──
+	var yi5_seen: Array = []   # 本轮 pred1 搜索被硬墙挡在前沿的未清精英格＝真被绕的格
+	var yi5_wall := func(c: Vector2i) -> bool:
+		var r: Dictionary = dungeon.room(c)
+		return String(r.get("kind", "")) == "elite" and not bool(r.get("cleared", false))
+	var yi5_blocked := func(c: Vector2i) -> bool:
+		if yi5_wall.call(c):
+			yi5_seen.append(c)
+			return true
+		return false
+	var yi5_pred1 := func(c: Vector2i) -> bool:
 		var r: Dictionary = dungeon.room(c)
 		if not bool(r.get("cleared", false)):
-			return true
+			return String(r.get("kind", "")) != "elite"   # 乙5：未清精英房不当目标（墙先到・双保险）
 		# 已炸开的秘密房/超级秘密房也要去一趟（拿奖励）
 		var rk: String = String(r.get("kind", ""))
 		if (rk == "secret" or rk == "super_secret") and bool(r.get("revealed", false)) \
 				and not bool(r.get("visited", false)):
 			return true
-		return false)
+		return false
+	var found: Array = _bfs_find(yi5_pred1, yi5_blocked)
+	var yi5_forced := false
 	if found[0] == Vector2i(99, 99):
 		found = _bfs_find(func(c: Vector2i) -> bool:
 			return String(dungeon.room(c).get("kind", "")) == "boss")
+	if found[0] == Vector2i(99, 99):
+		# 乙5 必经还原：非精英目标与 Boss 路都寻不到 ⇒ 退回旧口径（含精英），⛔ 永绕致整层卡死
+		yi5_forced = true
+		found = _bfs_find(func(c: Vector2i) -> bool:
+			return not bool(dungeon.room(c).get("cleared", false)))
 	var goal: Vector2i = found[0]
 	var prev: Dictionary = found[1]
+	# ── 乙5 行为账（过渡边沿去重・仅 _smoke）・必经＝goal 落在精英或路径（pred2/pred3 的 prev）穿墙格 ──
+	if _smoke and goal != Vector2i(99, 99):
+		var yi5_path_hit := false
+		var yi5_c: Vector2i = goal
+		while yi5_c != dungeon.current and prev.has(yi5_c):
+			if yi5_wall.call(yi5_c):
+				yi5_path_hit = true
+				break
+			yi5_c = prev[yi5_c]
+		yi5_seen.sort()
+		var yi5_k := "%d|%s|%s" % [Game.floor_num, str(yi5_seen), str(goal)]
+		if yi5_forced or yi5_path_hit or yi5_wall.call(goal):
+			if yi5_k != _yi5_key:
+				_yi5_key = yi5_k
+				_yi5_forced_n += 1
+				print("[SMOKE-AP] elite forced n=%d goal=(%d,%d) t=%.1f" % [
+					_yi5_forced_n, goal.x, goal.y, Game.time])
+		elif not yi5_seen.is_empty():
+			if yi5_k != _yi5_key:
+				_yi5_key = yi5_k
+				_yi5_n += 1
+				print("[SMOKE-AP] elite bypass n=%d skip=%d goal=(%d,%d) t=%.1f" % [
+					_yi5_n, yi5_seen.size(), goal.x, goal.y, Game.time])
 	if goal != Vector2i(99, 99):
 		var step: Vector2i = goal
 		while prev.get(step, dungeon.current) != dungeon.current:
@@ -5438,14 +5485,16 @@ func autopilot_door_target() -> Vector2:
 	return Vector2.ZERO
 
 
-## BFS：只穿过已清房间，返回第一个满足 pred 的房间 → [goal, prev]
-func _bfs_find(pred: Callable) -> Array:
+## BFS：默认只按 pred 停；blocked(c)=true 的格＝硬墙（不入 prev 不入队・⛔ 当走廊）
+func _bfs_find(pred: Callable, blocked: Callable = Callable()) -> Array:
 	var prev := {dungeon.current: Vector2i(99, 99)}
 	var queue: Array[Vector2i] = [dungeon.current]
 	while not queue.is_empty():
 		var c: Vector2i = queue.pop_front()
 		for n in dungeon.neighbors(c):
 			if prev.has(n):
+				continue
+			if blocked.is_valid() and blocked.call(n):
 				continue
 			prev[n] = c
 			if pred.call(n):
