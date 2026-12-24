@@ -1349,6 +1349,7 @@ func _r106_try_contact_parry(attack_id: String, from_node: Node) -> bool:
 	_arm_k3_borrow(attack_id, from_node.global_position)
 	_parry_hit_cd = PARRY_HIT_CD
 	Game.main.spawn_muzzle_spark(from_node.global_position, (global_position - from_node.global_position).x < 0.0)
+	_parry_feedback()		# SPR97 票1：白色近战盾反与敌弹侧同一套呈现层（⛔ 两条入口手感分叉）
 	return true
 
 
@@ -1431,12 +1432,15 @@ func _update_shield_scan() -> void:
 ## S41 A-2（V-A4 档位输入定义唯一）：k ＝ 本次 RAISE 内实际走了 PARRY 分支的颗数。
 ## ⛔ 改写成「同帧敌弹总数」：八向环 8 颗同帧入盾那一拍，实测＝1 颗走 PARRY＋1 颗走 BLOCK＋6 颗因负号冷却本拍不处理（证据面 P-K8 #81/#82），k 只能等于 1。
 ## A-2 只递不用：本函数行为一字不变（计数、置冷却、迸星、queue_free），返还表落地前 k 仅作可观测入参。
+## SPR97 票1：只加**呈现层**一拍 `_parry_feedback()`（顿帧／震屏／专属音）・🔴 上面那句「行为一字不变」是 A-2 批次对
+##    结算算术的口径（计数／冷却／迸星／free 四件逐字未动）・⛔ 读成「本函数永不新增任何一行」。
 func _settle_parry(b: Node, k: int) -> void:
 	var attack_id := "" if b.get("attack_id") == null else String(b.get("attack_id"))
 	_arm_k3_borrow(attack_id, b.global_position)
 	parry_count += 1
 	_parry_hit_cd = PARRY_HIT_CD
 	_shield_spark(b)
+	_parry_feedback()
 	b.queue_free()
 
 
@@ -1458,6 +1462,23 @@ func _settle_block(b: Node) -> void:
 func _shield_spark(b: Node) -> void:
 	var back: Vector2 = -b.vel.normalized()
 	Game.main.spawn_muzzle_spark(b.global_position, back.x < 0.0)
+
+
+## SPR97 票1（防反手感）：盾反成功那一刻的**呈现层**三拍——顿帧・震屏・专属音效。两条盾反入口
+## （敌弹侧 `_settle_parry`／接触侧 `_r106_try_contact_parry`）共用此一件，⛔ 两处各写一遍副本常数。
+## 🔴 零结算改动：⛔ 判定／数值／概率／窗口帧数（令面硬条款）・⛔ `Game.rng` 与本函数体零 `rand`
+##    （P6 源级反证 game_main.gd:9776 取本函数所在文件的 `_settle_parry` 段，段内出现 `rand` 即红）・
+##    ⛔ `Game.fx_rng` 抖程（在册虽属呈现层合法面，本票一律定值音高，免得烟测多一条呈现层取数）・
+##    ⛔ `create_timer`（hitstop 冻结期计时器照走＝截尾，教训逐字见 slug.gd:240）。
+## 🟡 档位：顿帧取 `HITSTOP_STEPS_HEAVY`（6 步＝现读最高档＝令面「≤ 重击档」的等号档）・🔴 ⛔ 顺手动
+##    `Game.hitstop_heavy`——那是近战首击的**命中强度携带件**（SPR44 裁-300），与盾反无归属关系，
+##    且 slug.gd:1251 只在 `hitstop_t <= 0.0` 的空档才读它，本拍不回写即无污染。
+## 🟡 `_tick_hitstop` 在 `_smoke` 全程旁路（game_main.gd:1047）⇒ 顿帧那条在烟测里只置位、不真冻结
+##    ＝运行面 UNEXECUTED・⛔ 拿烟测绿当「冻结手感已实测」。
+func _parry_feedback() -> void:
+	Game.hitstop_t = Game.HITSTOP_STEPS_HEAVY * Game.FIXED_DT
+	Game.shake(0.45)
+	Game.sfx("parry_ok", 1.0, -2.0)
 
 
 func _start_reload() -> void:

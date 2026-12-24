@@ -269,6 +269,8 @@ func _update_reroll_label() -> void:
 func _pick(index: int) -> void:
 	if _choices.is_empty() or index >= _choices.size():
 		return
+	# SPR97 票2：确认拍在 `chosen.emit` **之前**响——下游早退也该听到「这一下按到了」（原零音效）。
+	Game.sfx("upgrade_pick", 1.0, -2.0)
 	var id: String = _choices[index]["id"]
 	_choices = []
 	_root.visible = false

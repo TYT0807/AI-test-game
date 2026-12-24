@@ -39,6 +39,12 @@ const SFX := {
 	# footstep＝原孤儿件 sfx_footstep.wav 首次接线；调用点在 player.gd 的 _tick_footsteps()。
 	"suffix": preload("res://resources/audio/sfx_suffix.wav"),
 	"footstep": preload("res://resources/audio/sfx_footstep.wav"),
+	# SPR97 票2：盾反反馈链专属音（票1 `_parry_feedback()` 两条入口共用）・boss 击破（原为 `boss_phase`
+	# 别名复用，与三阶段切换同音＝听不出「打死了」）・升级选择（原 `upgrade_panel._pick()` 零音效）・
+	# 形制逐字承 SPR96 票1：stdlib 程序化合成・PCM 16-bit 立体声 44100・RMS -18.00 dBFS・dBTP <= -1.0。
+	"parry_ok": preload("res://resources/audio/sfx_parry_ok.wav"),
+	"boss_die": preload("res://resources/audio/sfx_boss_die.wav"),
+	"upgrade_pick": preload("res://resources/audio/sfx_upgrade_pick.wav"),
 }
 
 const MUSIC := [

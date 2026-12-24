@@ -895,7 +895,7 @@ func _die() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	velocity = Vector2.ZERO
-	Game.sfx("boss_phase", 0.8)
+	Game.sfx("boss_die", 1.0)	# SPR97 票2：击破独立件（原 `boss_phase` 别名复用＝与阶段切换同音）
 	# 死亡碎裂 VFX：death_shard 四散 + 主题 tint（按 codex 取数＝`DEATH_TEXTURES`・⛔ 写死单枚・仍禁新粒子图）
 	for i in 6:
 		var s := Sprite2D.new()
