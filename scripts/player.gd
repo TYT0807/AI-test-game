@@ -185,6 +185,21 @@ static var punish_state_counts := {}
 var _break_control_frames_left := 0
 var _parry_frames_left := 0
 var _parry_hit_cd := 0
+# SPR98 票1 令①＝第四拍（闪白）：时长取**步数量纲**而非秒，与同一条反馈链的顿帧（`HITSTOP_STEPS_HEAVY
+# × FIXED_DT`・见 `_parry_feedback()`）同尺——否则两个数各说各话，顿帧档位一改这一拍就脱拍。
+# 🔴 可见拍长＝`PARRY_FLASH_STEPS − 1` **物理拍**（递减排在赋值之前・见 `_update_anim()`），取 5 ⇒
+#    亮 4 拍。时钟换算在册现成：`_physics_process` 恒 60.1 拍/真实秒（headless 且 `time_scale=2.0`
+#    下仍不变・见 `game_state.gd` 的 S41-R99-H 墙钟注）⇒ 4 拍 ≈ **0.0667 真实秒**，落在令面
+#    0.05–0.08s 中段・⛔ 把本常数当可见拍数读（差一拍）、⛔ 拿画面帧换算（headless 画面帧是物理拍的
+#    两倍速・S98B 实测）・实拍上还叠着顿帧的可见时长，见简报 §4。
+# 🔴 ⛔ 用喂进 `_update_anim()` 的 raw `delta` 递减（实测＝1/60×`Engine.time_scale`2.0・E6 在册口径）、
+#    ⛔ `create_timer`（hitstop 冻结期计时器照走＝把这一拍截尾，教训同 `_parry_feedback()` 题注）、
+#    ⛔ `Game.rng`（本拍零取数＝禁止事项 #7 射程内）。
+const PARRY_FLASH_STEPS := 5
+# 过亮白金・形制承现仓已有的 >1 modulate 先例（`_update_anim()` 技能分支的暖色
+# `Color(1.3, 1.05, 0.85)`）・⛔ 纯 `Color.WHITE`：与受击/resting 态撞色，挡下那一下读不出来。
+const PARRY_FLASH_TINT := Color(1.80, 1.72, 1.42, 1.0)
+var _parry_flash_t := 0.0
 # S40-c／C6 **占位常数**（🔴 作者保留域②未点头）：取主理人推荐的 0.5，且按同一条裁定的后半句
 # 推荐**允许硬格免伤到 0**（⛔ `maxi(1,…)`）。作者点头后单次替换，替换不算越权（裁定件 §1-C6 放行记录）。
 const BLOCK_MULT := 0.5
@@ -749,7 +764,20 @@ func _facing_hysteresis(raw: String, v: Vector2) -> String:
 
 
 func _update_anim(delta: float) -> void:
-	if skill_active():
+	# SPR98 票1 令① 第四拍：闪白**排在技能暖色之前**（同帧重叠时读作「刚挡下」而不是「开着技能」），
+	# 递减一律走 `Game.FIXED_DT`・⛔ 吃形参 `delta`（E6：实测喂进来的＝1/60×time_scale 2.0）。
+	if _parry_flash_t > 0.0:
+		# 🔴 归零判**减完之后**的值・⛔ 判减之前：`STEPS × FIXED_DT` 连减到末拍留**浮点残量**（S98B 现读
+		#    ≈2.3e-9）・按"当前值 <= 阈值"判的话残量那一拍仍 `> 0.0`＝像素再多涂一拍（链＝0.08333→0.06667
+		#    →0.05→0.03333→0.01667→**0.00000 仍是 tint**→白＝可见 5 拍＝0.0833s・越令面上界 0.08s）。
+		#    阈值取在下一拍上＝末拍直接归零・可见拍恰＝`STEPS − 1`＝4 拍 ≈ 0.0667s・⛔ 靠调小常数补。
+		var _pnext := _parry_flash_t - Game.FIXED_DT
+		_parry_flash_t = 0.0 if _pnext <= Game.FIXED_DT * 0.5 else _pnext
+		# 🔴 收拍由**本支自己**写白・⛔ 交给下面 `elif _invuln_t <= 0.0`：受击后 0.9s 无敌帧里三支都不写
+		#    modulate，tint 会一路赖到无敌结束（≈0.9s ≫ 令面上界 0.08s＝第四拍变成"挡下后长亮"）。
+		#    代价＝归零那一帧技能暖色被压 1 帧（下一帧原样接管）・⛔ 为省这一帧再加一个状态位。
+		sprite.modulate = PARRY_FLASH_TINT if _parry_flash_t > 0.0 else Color.WHITE
+	elif skill_active():
 		sprite.modulate = Color(1.3, 1.05, 0.85) if fmod(skill_t, 0.3) > 0.15 else Color.WHITE
 	elif _invuln_t <= 0.0:
 		sprite.modulate = Color.WHITE
@@ -1464,7 +1492,8 @@ func _shield_spark(b: Node) -> void:
 	Game.main.spawn_muzzle_spark(b.global_position, back.x < 0.0)
 
 
-## SPR97 票1（防反手感）：盾反成功那一刻的**呈现层**三拍——顿帧・震屏・专属音效。两条盾反入口
+## SPR97 票1（防反手感）：盾反成功那一刻的**呈现层**三拍——顿帧・震屏・专属音效。SPR98 票1 令①
+##   把它补成**四拍**（＋闪白 `_parry_flash_t`・时长与色见常数块注）。两条盾反入口
 ## （敌弹侧 `_settle_parry`／接触侧 `_r106_try_contact_parry`）共用此一件，⛔ 两处各写一遍副本常数。
 ## 🔴 零结算改动：⛔ 判定／数值／概率／窗口帧数（令面硬条款）・⛔ `Game.rng` 与本函数体零 `rand`
 ##    （P6 源级反证 game_main.gd:9776 取本函数所在文件的 `_settle_parry` 段，段内出现 `rand` 即红）・
@@ -1479,6 +1508,9 @@ func _parry_feedback() -> void:
 	Game.hitstop_t = Game.HITSTOP_STEPS_HEAVY * Game.FIXED_DT
 	Game.shake(0.45)
 	Game.sfx("parry_ok", 1.0, -2.0)
+	# 第四拍＝闪白置位（递减与让位在 `_update_anim()`・⛔ 在本函数里写 `sprite.modulate`＝
+	# 同一拍两处写，谁后跑谁说了算，读者看不出来）。
+	_parry_flash_t = PARRY_FLASH_STEPS * Game.FIXED_DT
 
 
 func _start_reload() -> void:

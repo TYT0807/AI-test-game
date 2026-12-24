@@ -186,6 +186,20 @@ var _squad_queue: Array = []  # F3 当前房的编队成员队列（空 = 走随
 var _squad_id := ""
 var _shot_frames: Array = []
 var _shot_idx := 0
+# SPR98 票1 令③＝盾反瞬间钩子的三个私有计数（⛔ 进存档／E1 指纹・纯观测面）・形制逐字承 `_shot_frames`
+var _ps_hot: Array = []		# 待拍队列・元素 = [due_physics_frame, parry_n, offset]
+var _ps_last := 0			# 上一次看到的 `Player.parry_count`（沿变＝一次盾反）
+var _ps_seq := 0			# 落盘序号（⛔ 靠它认"这张对应哪一拍"）
+# 🔴 档位单位＝**物理拍**・⛔ 画面帧：闪白在 `_update_anim()`（物理路径）里每拍减 `FIXED_DT`，
+#    而 headless 实测 `_smoke_frame`（画面帧）跑在物理拍的**两倍速**（edge proc=12/phys=14・
+#    末档 proc=86/phys=44・S98B 现读）⇒ 拿画面帧排档会拍在一把别的尺上（v1 实测 off=8 那一拍
+#    `flash` 还剩 0.01667＝档没走完）。`PARRY_FLASH_STEPS=5` ⇒ 可见 4 拍，取到 6 覆盖"亮→收"。
+var _parry_shot_hook := ""	# 空＝钩子醒着（⛔ 删）・非空＝本件被谁接管
+# 🔴 采样点＝game_main 自己的物理拍・**冲刷晚一拍**（`phys = due + 1`・见 `_parry_shot_tick()` 头注）：
+#    本函数跑在 `player._physics_process` →`_update_anim()` **之前**（父先于子）・到点即读会拿到
+#    "计时器已变、像素还停在上一拍"的早读态（v2 实测两种假象都有）・晚一拍才读到画完的呈现场。
+#    ⛔ 拿本档表当"第几帧"读・档值是**排程拍**・落盘拍在行里的 `phys=`。
+var _ps_offs := [0, 1, 2, 3, 4, 6]	# 沿变后第几**物理拍**取一张（末档须已过收拍点）
 var _stall_last_kills := 0
 var _stall_t := 0.0
 var _scholar_floor_done := -1  # 博学印记：本层已发过首次清场奖励
@@ -556,7 +570,14 @@ func _smoke_s43_audio_probe() -> void:
 		str(_ad_src.get("wall")), str(_ad_src.get("line")), _smoke_frame, Engine.get_physics_frames(), _ad_walk])
 	var ad_checked := 0
 	var ad_failed := 0
-	var ad_declared := 9   # 门形补票 改点二（裁 I／D′）・步频门拆①②＝8→9・自校验句随动
+	# SPR98 票1 令②（键集逐键验）・🔴 措辞差照记：令面写「declared 键集 9→22」，但现读在册
+	#   `declared=9` 是**断言枚数**、不是键枚数（`Assets.SFX` 一直有 22 枚键・在册只逐键验了
+	#   suffix／footstep **两枚**，其余 20 枚只有"文件在盘＋有调用点"的源码面证据）。
+	#   ⇒ 本窗落「每键一枚」＝9 枚在册 + 1 枚键数自锁 + 22 枚逐键＝**32**・⛔ 为凑"22"删在册断言
+	#   ＝改判据（裁②点头的是断言覆盖面，不是那个数字本身）。
+	var ad_declared := 32   # 门形补票 改点二（裁 I／D′）・步频门拆①②＝8→9・SPR98 令② 逐键＝9→32・自校验句随动
+	var ad_keys: Array = Assets.SFX.keys()
+	ad_keys.sort()	# ⛔ 依赖字典插入序＝键一挪位置，legs 的失败定位就漂
 	var ad_suffix_res: Resource = Assets.SFX.get("suffix") as Resource
 	var ad_power_res: Resource = Assets.SFX.get("powerup") as Resource
 	var ad_step_res: Resource = Assets.SFX.get("footstep") as Resource
@@ -597,19 +618,46 @@ func _smoke_s43_audio_probe() -> void:
 			"每步至少隔满一个步幅且无同帧叠声：gap_min=%d ≥ 周期帧 %d-1、suppressed=%d（gap=%d—%d plays=%d）" % [
 				player._step_gap_min, ad_cycle_frames, player._step_suppressed,
 				player._step_gap_min, player._step_gap_max, player._step_plays]],
+		# 令② 自锁：⛔ 拿 `ad_keys.size()` 当 declared＝键掉一枚 declared 跟着变小・自校验照样绿＝空心。
+		[ad_keys.size() == 22,
+			"V-C9 注册键枚数 == 22（现读 %d・逐键覆盖条数的分母前提・实测键=%s）" % [ad_keys.size(), str(ad_keys)]],
 	]
 	for ad_c in ad_cases:
 		ad_checked += 1
 		if not Dev.check(bool(ad_c[0]), "s43audio", str(ad_c[1])):
 			ad_failed += 1
+	# ── 令② 逐键一枚（22 枚）・谓词四件＝非空／在 `resources/audio/` 下／扩展名是音容器／
+	#    **路径独占**（两键共用一支＝别名复用回潮＝SPR96 票1 退役掉的那件事・运行面从没拦过）。
+	var ad_seen := {}
+	var ad_perkey_fail := 0
+	for ad_k in ad_keys:
+		var ad_key := str(ad_k)
+		var ad_r: Resource = Assets.SFX.get(ad_key) as Resource
+		var ad_p := "" if ad_r == null else str(ad_r.resource_path)
+		var ad_ext := ad_p.get_extension().to_lower()
+		var ad_dup := ad_p != "" and ad_seen.has(ad_p)
+		if ad_p != "" and not ad_dup:
+			ad_seen[ad_p] = ad_key
+		var ad_ok: bool = ad_r != null and ad_p.begins_with("res://resources/audio/") \
+				and (ad_ext == "wav" or ad_ext == "mp3") and not ad_dup
+		ad_checked += 1
+		if not Dev.check(ad_ok, "s43audio", (
+			"V-C9 逐键 %s・res=%s・path=%s・ext=%s・独占=%s（⛔ 别名复用＝两键同一支件）" % [
+				ad_key, "null" if ad_r == null else ad_r.get_class(), ad_p, ad_ext,
+				("撞键于 %s" % str(ad_seen.get(ad_p, ""))) if ad_dup else "是"])
+		):
+			ad_failed += 1
+			ad_perkey_fail += 1
 	print(("[SMOKE-S43-AUDIO] done checked=%d declared=%d failed=%d walk_sec=%.4f expect_plays=%d expect_delta=%d missing_hits=%d missing_keys=%s "
 		+ "step_plays=%d walk_ticks=%d moving_ticks=%d hz_ceiling=%.2f hz_walk=%.2f hz_moving=%.2f "
-		+ "cycle=%.4fs/%df gap=%d—%d suppressed=%d vol_db=-9.0 time_scale=%.1f frame=%d self_consistent=%s") % [
+		+ "cycle=%.4fs/%df gap=%d—%d suppressed=%d vol_db=-9.0 time_scale=%.1f frame=%d self_consistent=%s "
+		+ "sfx_keys=%d distinct_paths=%d perkey_fail=%d") % [
 			ad_checked, ad_declared, ad_failed, ad_walk_sec, int(ad_walk_sec / ad_cycle) if ad_cycle > 0.0 else -1, absi(player._step_plays - int(ad_walk_sec / ad_cycle)) if ad_cycle > 0.0 else -1, Game.sfx_missing_hits, str(Game.sfx_missing_keys),
 			player._step_plays, player._step_walk_ticks, player._step_moving_ticks,
 			ad_hz_ceiling, ad_hz_walk, ad_hz_moving, ad_cycle, ad_cycle_frames,
 			player._step_gap_min, player._step_gap_max, player._step_suppressed,
-			Engine.time_scale, _smoke_frame, str(ad_checked == ad_declared)])
+			Engine.time_scale, _smoke_frame, str(ad_checked == ad_declared),
+			ad_keys.size(), ad_seen.size(), ad_perkey_fail])
 
 
 ## SPR58 T051・乙＝收口收据（票面 `7ca057ee` §三 裁①「乙 先立」＋裁② 准印 `physics_frames`／`playing` 假值拍数・实施单 §二.2）。
@@ -682,6 +730,10 @@ func _physics_process(delta: float) -> void:
 	_tick_break_use_probe(delta)   # SPR51 C1・新腿探针（`SMOKE_BREAK_USE` 门内自驱・空件即返・⛔ 复用 SMOKE_ARENA）；闸外＝照 :606 `_arena_event_tick()` 三拍的理由不吞收口行
 	_tick_cal_break_probe(delta)   # T026・钩一・新腿探针（`SMOKE_CAL_BREAK` 门内自驱・⛔ 复用 `SMOKE_BREAK_USE`／`SMOKE_ARENA`・H4）；闸外与计数独立同 :607 理由
 	if _smoke:
+		# SPR98 票1 令③：盾反瞬间钩子的**采样**挂在本块（＝与 `_parry_flash_t` 同一条时钟）・
+		# ⛔ 留在 `_process`：headless 下 idle 比物理拍慢约一倍・档位会在**同拍批量冲刷**
+		# （S98B v1 实测 n=2 的五档全落 `proc=27 phys=20`＝档没落在自己的拍上）・实拍同理漂。
+		_parry_shot_tick()
 		# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
 		_smoke_campaign_controller(delta)
 
@@ -746,6 +798,8 @@ func _process(delta: float) -> void:
 				img.save_png("D:/Create/Game/_tools/dungeon_shot_%d.png" % _shot_idx)
 				_shot_idx += 1
 				print("[SMOKE] shot saved at frame ", _smoke_frame)
+		# SPR98 票1 令③：钩子的**采样**已搬到 `_physics_process` 的 `_smoke` 块（＝与拍子同钟・
+		# ⛔ 留两处＝同一拍翻两次档＝双驱动・照 `_tick_hitstop`／`_smoke_campaign_controller` 在册先例）。
 		_smoke_shop_tick()
 		_smoke_secret_tick()
 		# BUG-001 断言：清场后坐标长时间几乎不动（纯 print，不产生 ERROR 行）
@@ -2192,6 +2246,13 @@ func _smoke_abyss_check() -> void:
 		var shield0: int = player.shield_charges
 		var inv0: float = player._invuln_t
 		var kin0: bool = player.has_kinetic
+		# SPR98 票1 令①：第四拍是**有寿命的状态**，探针出口须像别的字段一样原样回给・⛔ 出口硬写 0
+		# ＝探针吃掉一次闪白（＝探针改了被probe的行为）・也⛔ 无条件写 WHITE（下一帧 tint 又涂回来）。
+		var pflash0: float = player._parry_flash_t
+		# 🔴 S98B 实测：出口按 `pflash0 > 0` **反推**颜色＝探针自己造出「计时器已归零、像素还涂着 tint」
+		#    的自相矛盾态（`grab n=3/n=4 off≥… flash=0.00000 mod=(1.8,1.72,1.42)`・S98B 现读）・
+		#    且把玩法常数抄进了观测件。改成**paint 与计时器同源自快照**＝两者永远互洽・⛔ 反推。
+		var pmod0: Color = (player.sprite.modulate if is_instance_valid(player.sprite) else Color.WHITE)
 		var hits0: int = int(_oath_counters.get("hits_taken", 0))
 		var room_dmg0: bool = _room_damaged
 		# 抬高 hp 避开濒死/死亡分支；清空会改写或抵挡 dmg 的守卫，制造纯净单一入口语境
@@ -2218,8 +2279,11 @@ func _smoke_abyss_check() -> void:
 		player._invuln_t = inv0
 		player.has_kinetic = kin0
 		player._knock = Vector2.ZERO
+		player._parry_flash_t = pflash0
 		if is_instance_valid(player.sprite):
-			player.sprite.modulate = Color.WHITE
+			# SPR98 令①＝本行原为**无条件** `Color.WHITE`・S98B 再改成**回快照**（⛔ 由计时器反推＝
+			# 探针造出自相矛盾态・见入口 `pmod0` 注）・快照值本身即"探针前长什么样，出口就什么样"。
+			player.sprite.modulate = pmod0
 		player.hp_changed.emit(hp0, player.max_hp)
 		_oath_counters["hits_taken"] = hits0
 		_room_damaged = room_dmg0
@@ -11118,6 +11182,8 @@ func _test_start_buffer() -> void:
 	var inv0: float = player._invuln_t
 	var kin0: bool = player.has_kinetic
 	var lock0: bool = player.control_locked
+	var pflash0: float = player._parry_flash_t	# SPR98 票1 令①（同 ABYSS 探针口径・⛔ 出口硬写 0）
+	var pmod0: Color = (player.sprite.modulate if is_instance_valid(player.sprite) else Color.WHITE)	# SPR98 S98B・同 ABYSS 出口回快照口径
 	var counters0: Dictionary = _oath_counters.duplicate()
 	var seed0: int = Game.rng.seed
 	var state0: int = Game.rng.state
@@ -11285,8 +11351,9 @@ func _test_start_buffer() -> void:
 	player.has_kinetic = kin0
 	player.control_locked = lock0
 	player._knock = Vector2.ZERO
+	player._parry_flash_t = pflash0
 	if is_instance_valid(player.sprite):
-		player.sprite.modulate = Color.WHITE
+		player.sprite.modulate = Player.PARRY_FLASH_TINT if pflash0 > 0.0 else Color.WHITE	# SPR98 令①・与 ABYSS 探针出口同形制
 	_oath_counters = counters0
 	Game.daily_mode = daily0
 	Game.rng.seed = seed0
@@ -11873,6 +11940,72 @@ func _ling_shot(tag: String) -> void:
 	var e := img.save_png(path)
 	print("[SMOKE-LING-SHOT] tag=%s mana=%s bar=%s save_err=%d size=%dx%d -> %s" % [
 		tag, str(player.mana), str(hud._mana_bar.value), e, img.get_width(), img.get_height(), path])
+
+
+## SPR98 票1 令③＝盾反瞬间的**状态事实＋实拍**（口径承 `_ling_shot`）。在册 `SMOKE_SHOTS` 吃的是
+## 固定帧号表，而"哪一帧盾反"不可预知 ⇒ 本件按 `Player.parry_count` 沿变自取。两态门：
+##   `SMOKE_PARRY_SHOT` 非空     ＝逐拍打事实行（headless 同样跑＝数字面・⛔ 拿它当"拍到图了"）
+##   `SMOKE_PARRY_SHOT_DIR` 非空＝另存 PNG 到**腿件给的目录**（⛔ 无头拍不出图・见 `_ling_shot` 题注；
+##                                ⛔ 往仓库外落盘＝`SMOKE_SHOTS` 写死 `D:/Create/Game/_tools/` 的在册病例）
+## 🔴 纯情报・⛔ 任何判定（⛔ 进硬门）・⛔ 写游戏状态・⛔ 抽 rng・两门皆空时对在册腿零影响。
+func _parry_shot_tick() -> void:
+	if OS.get_environment("SMOKE_PARRY_SHOT") == "":
+		return
+	if not is_instance_valid(player) or not is_instance_valid(player.sprite):
+		return
+	var n: int = Player.parry_count
+	var phys: int = Engine.get_physics_frames()
+	if n != _ps_last:
+		var d := n - _ps_last
+		_ps_last = n
+		print("[SMOKE-PARRY-SHOT] edge n=%d d=%d proc=%d phys=%d flash=%.5f mod=%s hitstop=%.5f" % [
+			n, d, _smoke_frame, phys, player._parry_flash_t,
+			str(player.sprite.modulate), Game.hitstop_t])
+		for off in _ps_offs:
+			# 排程走**物理拍**（与 `_parry_flash_t` 递减同一条时钟）・⛔ `_smoke_frame`
+			_ps_hot.append([phys + int(off), n, int(off)])
+		# 🔴 入队后**按 due 重排**・⛔ 只靠"每条沿各自递增"：盾反成串时新沿的早档会排在旧沿的晚档**之后**・
+		#    队首一挡住整串就退化成"同拍冲刷"（S98B v2 实测 n=4 的 due=24 把 n=5 的 due=19..23 全堵到
+		#    phys=24 一次吐＝五档读的是同一拍・条子看着齐了却全是重复采样）。
+		_ps_hot.sort_custom(func(a, b): return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
+	var dir := OS.get_environment("SMOKE_PARRY_SHOT_DIR")
+	# 🔴 排程**晚一拍**冲刷（`>` 而非 `>=`）・⛔ 到点即读：本函数在 game_main 的物理步里跑・而 parent
+	#    先于 child ⇒ 读点在 `player._physics_process` →`_update_anim()` **之前**＝同拍早读（v2 实测
+	#    沿 n=10 off=6＝`flash=0.00000 mod=(1.8,…)`＝计时器已归零而像素还停在上一拍色・下一拍即归白）。
+	#    这个"早读窗"同时造出 `flash>0 却仍白`（n=6 off=0）与 `flash=0 却仍 tint`（n=10 off=6）两种假象・
+	#    ⛔ 为此给腿开豁免＝拿判据迁就采样・改成晚一拍读**已画完**的状态（`phys = due + 1` 恒成立・可核）。
+	while not _ps_hot.is_empty() and Engine.get_physics_frames() > int(_ps_hot[0][0]):
+		var e: Array = _ps_hot[0]
+		_ps_hot.pop_front()
+		# 🔴 `cnt`＝取样**那一刻**的活计数・⛔ 与 `n` 恒等：盾反成串时（S98B 实测 n=1..5 落
+		#    phys 14-19 五拍内）后一次置拍会把 `flash` 重新抬起・腿件按 `cnt==n` 分「还是我这拍」
+		#    与「被更新的一拍接管」两类・⛔ 拿"沿内必须单调降"当硬门（v1 的错前提）。
+		#    `frozen`＝玩家此刻是否被顿帧冻住（`_tick_hitstop` 关 `entities`）：headless 恒 0
+		#    （本件 `_smoke` 旁路）・真窗为 1 时**拍子不递减＝可见时长被顿帧拉长**・S98C 实拍按它解释帧差。
+		print("[SMOKE-PARRY-SHOT] grab n=%d cnt=%d off=%d due=%d proc=%d phys=%d flash=%.5f mod=%s hitstop=%.5f frozen=%s png=%s" % [
+			int(e[1]), Player.parry_count, int(e[2]), int(e[0]), _smoke_frame, Engine.get_physics_frames(),
+			player._parry_flash_t, str(player.sprite.modulate), Game.hitstop_t,
+			"1" if (entities != null and entities.process_mode == Node.PROCESS_MODE_DISABLED) else "0",
+			"off" if dir == "" else "on"])
+		if dir != "":
+			_parry_shot_png(dir, int(e[1]), int(e[2]))
+
+
+## 等 `RenderingServer.frame_post_draw` 再取＝吃**本帧画完**的像（同步取会拿到上一张呈现场）・
+## 报 `save_png` 返回码与图像尺寸（⛔ 只说"存了"＝无头下回空图也照样"成功"＝在册 G2 空心病例形）。
+func _parry_shot_png(dir: String, n: int, off: int) -> void:
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(player) or not is_instance_valid(player.sprite):
+		print("[SMOKE-PARRY-SHOT] drop n=%d off=%d・player/sprite 已失效" % [n, off])
+		return
+	_ps_seq += 1
+	DirAccess.make_dir_recursive_absolute(dir)
+	var img: Image = get_viewport().get_texture().get_image()
+	var path := "%s/s98_parry_n%d_off%d_seq%d.png" % [dir, n, off, _ps_seq]
+	var e := img.save_png(path)
+	print("[SMOKE-PARRY-SHOT] saved n=%d off=%d seq=%d err=%d size=%dx%d flash=%.5f mod=%s -> %s" % [
+		n, off, _ps_seq, e, img.get_width(), img.get_height(), player._parry_flash_t,
+		str(player.sprite.modulate), path])
 
 
 ## 清掉场上灵光（本件多条要"场上无残留"起量）
