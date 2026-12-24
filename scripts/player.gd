@@ -670,7 +670,7 @@ func _physics_process(delta: float) -> void:
 	_update_skill_input()
 	_update_relic_input()
 
-	if autopilot and skill_cd <= 0.0 and _nearest_enemy() != null:
+	if autopilot and skill_cd <= 0.0 and _ap_target() != null:
 		activate_skill()
 	if autopilot and not _auto_swapped and weapon_slots[1] != "":
 		_auto_swapped = true
@@ -1035,7 +1035,7 @@ func _update_aim_and_fire(delta: float) -> void:
 	var replay_shoot := _r106_replay_shoot
 	var want_shoot := false
 	if autopilot:
-		var target := _nearest_enemy()
+		var target := _ap_target()
 		if target:
 			var tv: Vector2 = target.velocity if "velocity" in target else Vector2.ZERO
 			var flight := global_position.distance_to(target.global_position) / maxf(250.0, 1.0)
@@ -1487,7 +1487,7 @@ func _update_bomb_input() -> void:
 	var ap_nade_forced := false
 	var target := global_position + _aim * 90.0
 	if autopilot:
-		var ap_t := _nearest_enemy()
+		var ap_t := _ap_target()
 		if ap_t != null and bombs > 0:
 			target = ap_t.global_position
 			# ── SPR78 乙4（裁定件同上）：缺蓝贴脸强制投雷——旧法每帧 0.004 掷骰＝见底态常不响。
@@ -2855,6 +2855,35 @@ func _nearest_enemy() -> Node2D:
 	return best
 
 
+## SPR96 票2・AP 目标选择（⛔ 动 `_nearest_enemy()` 本体——:1683 relic 探针与 ally/bullet 各有一份）：
+## boss 在场优先本体，否则退回最近。判据全取现成正典：棱镜守望者系走 group "boss"（`boss.gd:139`・
+## `boss2/3.gd` 同 `_ready`），巨岩虫之王系走 `Data.ENEMIES[variant].ai == "boss"`（口径逐字承
+## `game_main.gd:7000` 的 spawn 日志门）・⛔ 新组・⛔ 新字段・⛔ 数值。
+func _ap_is_boss(e: Node2D) -> bool:
+	if e.is_in_group("boss"):
+		return true
+	var v: Variant = e.get("variant")
+	return v is String and String(Data.enemy(String(v)).get("ai", "")) == "boss"
+
+
+func _ap_target() -> Node2D:
+	var boss: Node2D = null
+	var bd := INF
+	var near: Node2D = null
+	var nd := INF
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var d: float = e.global_position.distance_squared_to(global_position)
+		if d < nd:
+			nd = d
+			near = e
+		if _ap_is_boss(e) and d < bd:
+			bd = d
+			boss = e
+	return boss if boss != null else near
+
+
 ## 直线朝目标走；若 0.4 秒内几乎没位移（被石柱/墙角顶住），横向绕半秒再继续
 func _nav_steer(dir: Vector2, delta: float) -> Vector2:
 	if _avoid_t > 0.0:
@@ -2889,7 +2918,7 @@ func _autopilot_move(delta: float) -> Vector2:
 			else:
 				_door_wait = 0.0
 			return _nav_steer((door_pos - global_position).normalized(), delta)
-	var target := _nearest_enemy()
+	var target := _ap_target()
 	if target == null:
 		_ap_eco_note("idle", Vector2.ZERO, 0)
 		_wander_t -= delta
@@ -2920,7 +2949,14 @@ func _autopilot_move(delta: float) -> Vector2:
 		if ling != null:
 			_ap_eco_note("grab", away, n_threat)
 			return _nav_steer((ling.global_position - global_position).normalized(), delta)
-		if skill_cd > 6.0:
+		# ── SPR96 票2・零蓝期行为（裁定链＝SPR94 票面 §4.2④・§六「要动的是目标选择与零蓝期行为」）──
+		#    旧法只在 `skill_cd > 6.0`（技能窗还远）才脱离；窗前的 0–6 s 直接落进下面 flank/fight＝
+		#    站在 100–150 px 危险带里绕圈，而 `mana < cost` 已被 B-01（:1119 `if mana < cost: return`）
+		#    判死＝一发都打不出去（SPR94 §2.2 r2 全窗 mana=0・eco 只 in away/flank/fight）。
+		#    现改成：见底到一发都打不出时**无条件脱离**，直到踩到灵光或技能窗打开（窗内 `skill_active()`
+		#    短路整条闸・照常进 fight）⇒ 用走位换掉白挨的打。⛔ 数值（cost／阈值／CD 一字未动）・
+		#    ⛔ 动 1 ≤ mana < 2 这一档（还打得出一发・维持 SPR78 乙1 原判定）。
+		if skill_cd > 6.0 or mana < cost:
 			_ap_eco_note("away", away, n_threat)
 			var esc := away if away != Vector2.ZERO else Vector2.UP
 			_ap_edge_dash(esc, n_threat)

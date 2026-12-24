@@ -5,7 +5,7 @@
 ## 项目概况
 
 - 引擎：Godot 4.7.2，单场景 `scene/game.tscn`，GDScript，**39 个脚本**
-- 战斗与构筑：11 种房型（含抉择圣所）、9 枚地窖印记、7 种敌人编队、8 条反应词缀、4 件主动遗物、8 种楼层主题、3 位主题 Boss
+- 战斗与构筑：12 种房型（含答案房与抉择圣所・房种白名单 `KNOWN_ROOM_KINDS` 现读 `scripts/validate.gd:7`）、9 枚地窖印记、7 种敌人编队、8 条反应词缀、4 件主动遗物、8 种楼层主题、3 位主题 Boss
 - 局内变数：灾祸层、挑战因子、每日挑战、图鉴发现度被动
 - 信息层：层签（主题 + 灾祸 + 本层房型概况 + 主题手记）、地窖低语、上局誓约回顾、圣所熟客手记
 - 长线目标：通关后解锁**深渊难度档**（逐档解锁，t1..t10）
@@ -36,6 +36,7 @@
 **S65 批已收官（12-22・小修三票：① T077 validate.gd `1dd9a558` `:5182` 同形 `get_meta("source_node",null)` 第二处（`has_meta` 守卫・+1/−1）② T078 R5 房型漂根因现读 ③ T079 validate.gd `2fe45872` R5 口径 ①＋③ 修（去 `enter` 过滤／回房后按本房记录位对／复读 `dungeon.current` 自证・+4/−4）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十取 `0fa43299` 39/39）。**
 **S66 批已收官（12-22・通用招名 linkage 只读提案（`7842a33c`）：12 枚在 class 轴有归属／ENEMIES signature 7 行有 attack 字段 ⇒ 裁「皆不做」12 枚照旧留白；冻结表仍三十取 `0fa43299`）。**
 **S68 批已收官（12-22・标题图进仓接主菜单：`resources/texture/bg/title_main.png` 50c5a620（bg png 8→9）＋menu.gd f77cf4c4（+24 主菜单背景层・字面 load・COVERED・art 在 `_center` 之下・缺件守卫）；ENVBASE E1 a67ff557 不漂・done 11 段全绿・冻结表三十一取 `c81bef4d` 39/39）。**
+**S96 批（12-24・三票：① 音频扩容——9 个别名键各造独立 wav（assets 27872291，sfx_missing_hits=0）② AP 策略层（boss 优先＋零蓝期行为，player df59eb02；仍停 f1）③ 口径小票（房型统一 12 类；README dcb0cd5b／玩法说明 f41e4049）；game_main 60b1434e；冻结表四十九取 `1e59cb1e` 39/39）。**
 **S88–S91 批（12-24・文档与测试面清账：SPR88 票1 玩法说明现盘同步票面（3942cd4a）→ S89 票1 apply（玩法说明 507ac2c7・两腿钉改）＋票2 ogre_hold 母本修（f99975f7）→ S90 三枚改钉（leg_t88_debt f2b01862／t045 8c1297a1／t046 95893f84）→ S91 debt 腿叙述段更正＋抽件面活钉（aa66e422）；S88 票2 清账小票（hud SKILL_CD 门／硬牙⑤域闸／ogre_hold 机检）。冻结表仍四十八取 7c6572a2 39/39）。**
 **S87 批（12-23・票1 zhushan dmg 1.0→1.5（weapons 27a57588）＋散文刷 → 复测 r5 死 boss 房 kills=21／r6 死精英 kills=14 仍停 f1；定位：20 趟 boss 本体血量未动＝墙在进 boss 房的交换；冻结表四十八取 `7c6572a2` 39/39）。**
 **S86 批（12-23・票1 LING_GAIN 12→16（pickup 6f3dc7e3）→ 硬牙 ≥13 上升沿 5/8 vs 改前 0；两趟仍停 f1（kills 28 最高・死于 boss）；零蓝 45.7%→34.6%% → 裁 zhushan dmg 1.0→1.5；冻结表四十七取 `e4451a8b` 39/39）。**

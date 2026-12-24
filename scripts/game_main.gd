@@ -561,6 +561,7 @@ func _smoke_s43_audio_probe() -> void:
 	var ad_power_res: Resource = Assets.SFX.get("powerup") as Resource
 	var ad_step_res: Resource = Assets.SFX.get("footstep") as Resource
 	var ad_step_path := "" if ad_step_res == null else str(ad_step_res.resource_path)
+	var ad_suffix_path := "" if ad_suffix_res == null else str(ad_suffix_res.resource_path)
 	# 步频账（口径 §五 新条：两个分母同条并印，⛔ 只报一个让读者自己对）：
 	#   walk_ticks＝时钟真推进的拍（移动且动画是 walk_*）；moving_ticks＝所有移动拍（含开火时动画切到
 	#   attack 而被冻结相位的拍）。hz_walk 是构造步频（≈1/周期），hz_moving 是玩家实际听到的密度。
@@ -573,11 +574,11 @@ func _smoke_s43_audio_probe() -> void:
 	var ad_hz_ceiling := 1.0 / ad_cycle if ad_cycle > 0.0 else 0.0
 	var ad_cycle_frames := int(round(ad_cycle * 60.0))
 	var ad_cases := [
-		[Assets.SFX.has("suffix"), "V-C9 suffix 已注册（单 §一 取甲：别名复用 sfx_powerup.wav）"],
-		[ad_suffix_res != null and ad_suffix_res == ad_power_res,
-			"V-C9 suffix 与 powerup 指向同一 Resource（实测 %s）%s" % [
-				"null" if ad_suffix_res == null else str(ad_suffix_res.resource_path),
-				"" if ad_suffix_res != null and ad_suffix_res == ad_power_res else "⇒ 别名断链"]],
+		[Assets.SFX.has("suffix"), "V-C9 suffix 已注册（SPR96 票1：独立件 sfx_suffix.wav・别名已退役）"],
+		[ad_suffix_res != null and ad_suffix_path.ends_with("resources/audio/sfx_suffix.wav") and ad_suffix_res != ad_power_res,
+			"V-C9 suffix 放的是自己那支件且不再与 powerup 同 Resource（实测 %s）%s" % [
+				"null" if ad_suffix_res == null else ad_suffix_path,
+				"" if ad_suffix_res != null and ad_suffix_path.ends_with("resources/audio/sfx_suffix.wav") and ad_suffix_res != ad_power_res else "⇒ 独立件断链"]],
 		[Assets.SFX.has("footstep"), "V-C9 footstep 已注册（单 §二 取甲：孤儿件首次接线）"],
 		[ad_step_path.ends_with("resources/audio/sfx_footstep.wav"),
 			"footstep 放的是那支孤儿件本身（实测 %s）" % ad_step_path],

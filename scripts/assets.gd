@@ -23,21 +23,21 @@ const SFX := {
 	"pickup": preload("res://resources/audio/sfx_pickup.wav"),
 	"powerup": preload("res://resources/audio/sfx_powerup.wav"),
 	"secret": preload("res://resources/audio/sfx_secret.wav"),
-	# Sprint 11 B：Boss 音效别名（走注册表，复用既有 wav——audio-director 口径）
-	"boss_intro": preload("res://resources/audio/sfx_secret.wav"),
-	"boss_phase": preload("res://resources/audio/sfx_powerup.wav"),
-	"boss_skill": preload("res://resources/audio/sfx_reload.wav"),
-	# Sprint 13 E：圣所 / 灾祸事件别名（同口径复用既有 wav）
-	"shrine": preload("res://resources/audio/sfx_secret.wav"),
-	"calamity": preload("res://resources/audio/sfx_boom.wav"),
-	# [S41-R99-S] melee_sw/melee_hit/melee_heavy＝别名复用既有 wav（音频导演先例），播放只经 Game.sfx(name, fx_rng 抖程, vol)；空挥路径零音效（mag()<=0 分支不播）；引用先于注册＝静默失败隐患族，V-C3 闸＝三键在 Assets.SFX.keys() 现读集合内。
-	"melee_sw": preload("res://resources/audio/sfx_shoot.wav"),
-	"melee_hit": preload("res://resources/audio/sfx_hit.wav"),
-	"melee_heavy": preload("res://resources/audio/sfx_hit.wav"),
+	# Sprint 11 B：Boss 音效（原为别名复用；SPR96 票1 起为独立合成件，⛔ 别名）
+	"boss_intro": preload("res://resources/audio/sfx_boss_intro.wav"),
+	"boss_phase": preload("res://resources/audio/sfx_boss_phase.wav"),
+	"boss_skill": preload("res://resources/audio/sfx_boss_skill.wav"),
+	# Sprint 13 E：圣所 / 灾祸事件（同上，SPR96 票1 起独立件）
+	"shrine": preload("res://resources/audio/sfx_shrine.wav"),
+	"calamity": preload("res://resources/audio/sfx_calamity.wav"),
+	# [S41-R99-S] melee_sw/melee_hit/melee_heavy＝原别名复用，SPR96 票1 起独立件；播放只经 Game.sfx(name, fx_rng 抖程, vol)；空挥路径零音效（mag()<=0 分支不播）；引用先于注册＝静默失败隐患族，V-C3 闸＝三键在 Assets.SFX.keys() 现读集合内。
+	"melee_sw": preload("res://resources/audio/sfx_melee_sw.wav"),
+	"melee_hit": preload("res://resources/audio/sfx_melee_hit.wav"),
+	"melee_heavy": preload("res://resources/audio/sfx_melee_heavy.wav"),
 	# SPR43 音频接线 P0（单：SPR43_实施单_编程侧_音频接线缺口两则与正向清单.md §一／§二，均取甲）：
-	# suffix＝词缀触发，注册为 powerup 的别名（获得族）；⛔ 复用 secret（空间发现族，会让玩家找不存在的密道）。
+	# suffix＝词缀触发（原为 powerup 别名，SPR96 票1 起独立件）；⛔ 复用 secret（空间发现族，会让玩家找不存在的密道）。
 	# footstep＝原孤儿件 sfx_footstep.wav 首次接线；调用点在 player.gd 的 _tick_footsteps()。
-	"suffix": preload("res://resources/audio/sfx_powerup.wav"),
+	"suffix": preload("res://resources/audio/sfx_suffix.wav"),
 	"footstep": preload("res://resources/audio/sfx_footstep.wav"),
 }
 
