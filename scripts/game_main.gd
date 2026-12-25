@@ -120,6 +120,7 @@ var _boost_ticked := false  # 本局引导加成是否已递减（防止结算 +
 var _telegraphs := 0
 var _smoke := false
 var _smoke_frame := 0
+var _bg_mip_probe := 0	# SPR99 票1b・`[SMOKE-BG-MIPS]` 的交卷帧号（0＝未交卷）・⛔ 每帧重打
 var _s43_audio_done := false	# SPR43 音频接线探针只跑一次（单 §三 P0 判据），⛔ 每报一次染一行日志形状
 var _smoke_door_repeat: Dictionary = {}   # BUG-001：按层记录同一过门重复次数
 # ── SPR58 T051・headless 物理拍预算（甲）＋收口收据（乙）・依据＝票面 `7ca057ee` §三＋实施单 `93ecbdc7` §二 ──
@@ -791,6 +792,22 @@ func _process(delta: float) -> void:
 				var enemy_dead: bool = bool(e.get("dead")) if e.get("dead") != null else false
 				print("[SMOKE-STALL]   %s hp=%.1f pos=%s dead=%s" % [
 					enemy_variant, enemy_hp, e.global_position.round(), enemy_dead])
+		# SPR99 票1b・两条腿各有自己的视力范围・各钉各的（S99F 实测：boot 处 `[SMOKE-BG-SAMPLE]` 在
+		# `head=Windows` 下仍 `mips=0`・病因**不是**「没上传」也**不是**「赋值晚」＝**该字段压根不携带信息**：
+		# `_probe_mips3.gd` 同进程造一个 CPU 侧确定有 8 级链的 `ImageTexture`・它照报 `mips=0 has=false`）：
+		#   ・`img_mips=`＝`get_image()` 走**解码路径**＝CPU 侧・headless **也有视力**・1536×1024 的链
+		#     ＝底图之外 **10 级**（0..10 共 11 级）・对照物 hero128／`瓦片`＝0・见 `_probe_mips2.gd`；
+		#   ・`mips=`／`has_mip=`＝`Texture2D` **基类默认实现**・任何状态恒 0＝坏尺・⛔ 判红也 ⛔ 判绿（只登记・判定见 S99F-RJ）。
+		# 本行只跑一次・`_bg_mip_probe` 非 0 即已交卷・⛔ 每帧染一行日志形状（`get_image()` 解一次底图）。
+		if _bg_mip_probe == 0 and _smoke_frame >= 30 and is_instance_valid(_bg_layer) and _bg_layer.texture != null:
+			_bg_mip_probe = _smoke_frame
+			var _bg_img_probe: Image = _bg_layer.texture.get_image()
+			print("[SMOKE-BG-MIPS] frame=%d filter=%d mips=%d has_mip=%s img_mips=%d img_has=%s head=%s" % [
+				_smoke_frame, _bg_layer.texture_filter, _bg_layer.texture.get_mipmap_count(),
+				_bg_layer.texture.has_mipmaps(),
+				_bg_img_probe.get_mipmap_count() if _bg_img_probe != null else -1,
+				_bg_img_probe.has_mipmaps() if _bg_img_probe != null else false,
+				DisplayServer.get_name()])
 		if OS.get_environment("SMOKE_SHOTS") != "" and not _shot_frames.is_empty():
 			if _smoke_frame >= int(_shot_frames[0]):
 				_shot_frames.pop_front()
@@ -12671,6 +12688,11 @@ func _bg_apply(th: Dictionary) -> void:
 		_bg_layer.centered = true
 		add_child(_bg_layer)
 		_bg_layer.modulate = Color(1, 1, 1, BG_STEADY_A)	# SPR99 票1：稳态融合度（⛔ 用 modulate 做淡入・淡入走 self 见 _bg_crossfade）
+		# SPR99 票1b（主窗裁①）＝bg 层**单独**改采样：1536×1024 的绘制图被 cover 0.4583 **非整数**缩小・
+		# 而 `project.godot:51 default_texture_filter=0`(Nearest)＋`mipmaps/generate=false` ⇒ 点采样丢 54% 列＝
+		# 锯齿＋再 ×3 放大＝与 16px×3 整数瓦片两套采样（＝作者说的「突兀／脱节」最大数值来源）。
+		# ⛔ 动全局 default（SPR 像素全糊）・⛔ 动地板层与墙（它们吃的就是整数 3×・Nearest 才对）。
+		_bg_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_bg_rule = ""
 	if not _bg_tex.has(rule):
 		var tex: Texture2D = load("res://resources/texture/bg/floor_" + rule + ".png")
@@ -12696,4 +12718,16 @@ func _bg_apply(th: Dictionary) -> void:
 		print("[SMOKE-BG] floor=%d rule=%s img=%dx%d scale=%.4f draw=%.0fx%.0f arena=%dx%d lru=%s" % [
 			Game.floor_num, rule, t.get_width(), t.get_height(), s,
 			t.get_width() * s, t.get_height() * s, ARENA_W * TILE, ARENA_H * TILE, ",".join(_bg_lru)])
+		# SPR99 票1b 自证行（**新族**・⛔ 动上一行在册形制）：证**赋值那一刻**采样器真的挂上了・
+		# ⛔ 拿「.import 改了」当「运行时用了 mipmap」＝空心绿。
+		# 🔴 本行的 `mips=` **恒不携带信息**（S99F 实测 `head=Windows` 仍 0）：`get_mipmap_count()`／`has_mipmaps()`
+		#    在本引擎 4.7.2 只由**基类** `Texture2D` 声明（`ClassDB` 现读）・`CompressedTexture2D`／`ImageTexture`
+		#    均无自己的实现・连 CPU 侧确定有 8 级链的 `ImageTexture` 也报 0（`_probe_mips3.gd`）＝⛔ 判红也⛔ 判绿。
+		#    有视力的读数＝**另一行** `[SMOKE-BG-MIPS]` 的 `img_mips`／`img_has`（`get_image()` 解码路径・首帧后）。
+		#    ⛔ 也别拿 `RenderingServer.get_current_rendering_method()` 当视力表：S99E 实测 headless 照报
+		#    `gl_compatibility`（只是 project.godot 配的渲染方法名・不反映上传）。
+		# 文件侧的独立证据（不依赖渲染器）・`_tools/spr99/_mk_mipflag.py`：`.ctex` 头 byte[18] 与
+		# `mipmaps/generate` **全库零例外**相关（8 枚 bg＝`0x80`・103 枚其它＝`0x00`）・体积 ×1.326（满链理论 4/3）。
+		print("[SMOKE-BG-SAMPLE] rule=%s filter=%d mips=%d head=%s" % [
+			rule, _bg_layer.texture_filter, t.get_mipmap_count(), DisplayServer.get_name()])
 
