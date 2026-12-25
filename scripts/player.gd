@@ -93,6 +93,12 @@ var _trail_t := 0.0
 var relic_shield_t := 0.0
 var _dash_t := 0.0
 var _dash_dir := Vector2.ZERO
+# SPR99 票3・受击动帧计时（hurt 行 6＝4 格 @12fps ⇒ 时长恰 `4.0 / 12.0`＝0.3333s・与 walk 同周期）。
+# 🔴 E6：递减一律走 `Game.FIXED_DT`，⛔ 吃 `_update_anim()` 的形参 `delta`（实测＝1/60×`Engine.time_scale`2.0）。
+const HURT_ANIM_SEC := 4.0 / 12.0
+var _hurt_t := 0.0
+var _anim_play_probe := OS.get_environment("SMOKE") != ""	# 只为 [SMOKE-ANIM-PLAY] 自证行存在・⛔ 参与任何判据
+var _anim_play_n := {"hurt": 0, "dash": 0}	# 本局「真播次数」账（只在切换沿 +1）・⛔ 参与任何判据
 # SPR76 票1・乙 组账具（⛔ 判据・只活在 autopilot 分支・切换沿才印）
 var _ap_eco := ""       # 灵光经济态名（""/idle/grab/away/fight/flank・flank＝SPR78 乙2）
 var _ap_dash_n := 0     # 贴边切突进触发次数（本局）
@@ -325,6 +331,8 @@ func _ready() -> void:
 		_daily_share_probe.call_deferred()
 	if OS.get_environment("SMOKE_LAYOUT") != "":
 		_layout_probe.call_deferred()
+	if OS.get_environment("SMOKE_ANIM_PROBE") != "":
+		_anim_play_probe_run.call_deferred()
 
 
 # ---------------- 武器 ----------------
@@ -803,6 +811,7 @@ func _update_anim(delta: float) -> void:
 	#    只有拦截次数不为 0，leaks=0 才是证据而不是空转（实施单禁止事项 16）。
 	# 🔴 采样排在两处切口**之后**：判据要看的正是「这一帧的切换有没有把没挥完的一刀切走」。
 	_stance_t = maxf(0.0, _stance_t - Game.FIXED_DT)
+	_hurt_t = maxf(0.0, _hurt_t - Game.FIXED_DT)	# SPR99 票3・E6：FIXED_DT・⛔ raw delta（形参被 time_scale 放大）
 
 	var swing := _swing_open()
 	if sprite.animation.begins_with("attack") and not sprite.is_playing():
@@ -811,7 +820,32 @@ func _update_anim(delta: float) -> void:
 				_sp_blocks_idle += 1     # 想回 idle 而被窗口按住＝守卫真有活干
 		else:
 			sprite.play(_hero_anim("idle"))
-	if moving:
+	# SPR99 票3・hurt／dash 的优先级（自上而下）＝die 在播不动 ＞ swing／attack 在播保住 ＞ dash ＞ hurt ＞ walk／idle。
+	# 🔴 前三条任一成立 ⇒ 压根不进 hurt／dash：⛔ 把没挥完的一刀切走（`_sample_stance()` 按探针自己的 `_sp_hold_t`
+	#    记 `_sp_leaks`＝守卫失效・见上面 B2a 那两处切口），die 更⛔ 被受击／冲刺盖掉（正常进不来＝`_physics_process`
+	#    死亡分支已 return，这条只兜「同帧先掉血后动画」）。
+	# 🔴 `frame = 0` 只在**切换沿**一次，同族后续拍不重起（⛔ 每帧 `play()`＋`frame=0`＝冻在第一格）。
+	# 🔴 下面 walk／idle 两支各挂一腿 `not prio_held`＝**让路**：少了它，hurt／dash 播完停格的下一拍就被切回 idle（静止态被吞）。
+	# ⚠ 占位回退（无图集＝20 槽・没这两族）⇒ `has_animation()` 挡住后照旧走 walk／idle・⛔ 报错崩。
+	var prio_held := false
+	if not swing and not sprite.animation.begins_with("die") and not (sprite.animation.begins_with("attack") and sprite.is_playing()):
+		var prio := ""
+		if _dash_t > 0.0:
+			prio = "dash"
+		elif _hurt_t > 0.0:
+			prio = "hurt"
+		if prio != "":
+			var pa := _hero_anim(prio)
+			if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(pa):
+				prio_held = true
+				if sprite.animation != pa:
+					sprite.play(pa)
+					sprite.frame = 0
+					_anim_play_n[prio] += 1
+					if _anim_play_probe:
+						print("[SMOKE-ANIM-PLAY] fam=%s n=%d anim=%s t=%.2f" % [
+							prio, int(_anim_play_n[prio]), pa, Game.time])
+	if moving and not prio_held:
 		var anim := _hero_anim("walk")
 		var want_walk := sprite.animation != anim and not (sprite.animation.begins_with("attack") and sprite.is_playing())
 		if want_walk:
@@ -821,7 +855,7 @@ func _update_anim(delta: float) -> void:
 			else:
 				sprite.play(anim)
 				sprite.frame = 0
-	elif not sprite.animation.begins_with("idle") and not sprite.animation.begins_with("attack"):
+	elif not prio_held and not sprite.animation.begins_with("idle") and not sprite.animation.begins_with("attack"):
 		sprite.play(_hero_anim("idle"))
 
 	if _stance_probe:
@@ -3136,6 +3170,7 @@ func take_damage(dmg: int, from_pos: Vector2, _from_node: Node = null, _attack_i
 		buff("kinetic", 1.4, 2.0)
 	_invuln_t = 0.9 + invuln_bonus
 	_knock = (global_position - from_pos).normalized() * 130.0
+	_hurt_t = HURT_ANIM_SEC	# SPR99 票3：置位**只在掉血成功这一支**（与 `_knock` 同段）・上面 dead／_immortal／无敌／sigil_ward／护盾各 return 都不算受击
 	hp_changed.emit(hp, max_hp)
 	damaged.emit(dmg)
 	_dispatch_punish_state(_attack_id, _from_node)
@@ -3508,3 +3543,141 @@ func _scan_codex_label(prefix: String) -> String:
 		if c is Label and not c.is_queued_for_deletion() and String(c.text).begins_with(prefix):
 			return String(c.text)
 	return ""
+
+
+## SPR99 票3・`SMOKE_ANIM_PROBE=1` 的自证小探针。
+## 🔴 为什么需要它：ENVBASE 烟测里 hurt／dash **一次都不触发**——`game_main.gd:409` 把冒烟默认设成
+##    `_immortal = SMOKE_DEATH == ""`＝true ⇒ `take_damage()` 在 `_immortal` 那一支就 return（掉血段
+##    走不到），dash 又要 relic 上身才置 `_dash_t`。所以这两族都在本探针里**直接造**，用完逐样还原。
+## 形制＝现场快照＋出口统一还原（口径同 `game_main.gd:1509`・`_abyss_probe()`）：连 `Game.rng.state`
+##    一起还——`take_damage` 会走 `Game.sfx`／`Game.shake`，吃掉抽数就把后续层图漂了 ⇒ E1 假红。
+## ⛔ 本探针不改任何既有判据形制：只在 `SMOKE_ANIM_PROBE` 门后跑・ENVBASE 三趟里这段代码一次都不执行。
+func _anim_play_probe_run() -> void:
+	await get_tree().create_timer(0.6, true, true).timeout
+	var declared := 9
+	var checked := 0
+	var failed := 0
+	if not is_instance_valid(sprite) or sprite.sprite_frames == null:
+		Dev.check(false, "anim-play", "P0 主角 sprite／sprite_frames 不在场＝探针空心・⛔ 当绿")
+		print("[SMOKE-ANIM-PLAY] done checked=0 declared=%d failed=1 hurt_n=0 dash_n=0 cut=0" % declared)
+		return
+	# ---- 快照（出口统一还原）----
+	var s_imm := _immortal
+	var s_lock := control_locked
+	var s_inv := _invuln_t
+	var s_hp := hp
+	var s_shield := shield_charges
+	var s_ward := sigil_ward
+	var s_dash := _dash_t
+	var s_hurt := _hurt_t
+	var s_stance := _stance_t
+	var s_probe := _stance_probe
+	var s_flash := _parry_flash_t
+	var s_turn := _turn_t
+	var s_vel := velocity
+	var s_anim := String(sprite.animation)
+	var s_frames: SpriteFrames = sprite.sprite_frames
+	var s_rng: int = Game.rng.state
+	_stance_probe = false	# 探针自己造的切换态不许混进 STANCE 账（两门互不依赖・⛔ 拿本探针冒充 V-G2）
+	shield_charges = 0
+	sigil_ward = false
+	control_locked = false
+	velocity = Vector2.ZERO	# 🔴 全程静止⇒`moving`=false・⛔ 顺带动 `_step_t` 的步声相位（AUDIO 门在册）
+	# ---- P0・在册图集真有这两族（否则后面全是空心绿）----
+	var has_hurt: bool = s_frames.has_animation(_hero_anim("hurt"))
+	var has_dash: bool = s_frames.has_animation(_hero_anim("dash"))
+	checked += 1
+	if not Dev.check(has_hurt and has_dash, "anim-play",
+			"P0 图集侧缺族＝hurt:%s dash:%s（现读 animation=%s）" % [str(has_hurt), str(has_dash), s_anim]):
+		failed += 1
+	# ---- P1・掉血成功 ⇒ 置 `_hurt_t` ＋ 下一拍真播 hurt ----
+	_immortal = false
+	_invuln_t = 0.0
+	hp = maxi(3, hp)
+	_hurt_t = 0.0
+	take_damage(1, global_position + Vector2.RIGHT * 40.0)
+	checked += 1
+	if not Dev.check(_hurt_t > 0.0, "anim-play", "P1 掉血成功却没置 `_hurt_t`（=%f）" % _hurt_t):
+		failed += 1
+	_update_anim(Game.FIXED_DT)
+	checked += 1
+	if not Dev.check(String(sprite.animation).begins_with("hurt_"), "anim-play",
+			"P1 hurt 没真播＝animation=%s・hurt_n=%d" % [String(sprite.animation), int(_anim_play_n["hurt"])]):
+		failed += 1
+	# ---- P2・hurt 没播完的静止态 ⛔ 被 idle 吞（walk／idle 两支的让路腿）----
+	_update_anim(Game.FIXED_DT)
+	checked += 1
+	if not Dev.check(_hurt_t > 0.0 and String(sprite.animation).begins_with("hurt_"), "anim-play",
+			"P2 静止态被切走＝animation=%s・剩 _hurt_t=%f" % [String(sprite.animation), _hurt_t]):
+		failed += 1
+	# ---- P3・dash ＞ hurt（同帧都在时冲刺赢）・⛔ 每帧重起＝切换沿之后格号不回 0 ----
+	_dash_t = 0.2
+	_hurt_t = HURT_ANIM_SEC
+	_update_anim(Game.FIXED_DT)
+	checked += 1
+	if not Dev.check(String(sprite.animation).begins_with("dash_"), "anim-play",
+			"P3 dash 没压过 hurt＝animation=%s" % String(sprite.animation)):
+		failed += 1
+	# 🔴 第二拍同族再走一遍：切换沿**不该**再触发（再触发＝每帧 `play()`＋`frame=0`＝动画冻在第一格）。
+	#    探针是同步调 `_update_anim()`，⛔ 拿 `sprite.frame` 当尺（同一进程帧内格号本来就不推进）。
+	var dash_n_before := int(_anim_play_n["dash"])
+	_update_anim(Game.FIXED_DT)
+	checked += 1
+	if not Dev.check(String(sprite.animation).begins_with("dash_") and int(_anim_play_n["dash"]) == dash_n_before, "anim-play",
+			"P3 同族重复起播＝切换沿每帧都走（n %d→%d）・冻在第一格" % [
+				dash_n_before, int(_anim_play_n["dash"])]):
+		failed += 1
+	# ---- P4・swing／attack 在播 ⇒ 优先级最高的让路・⛔ 被 hurt／dash 切走（STANCE `_sp_leaks` 会咬）----
+	_dash_t = 0.0
+	_hurt_t = HURT_ANIM_SEC
+	_stance_t = 0.2
+	sprite.play(_hero_anim("attack"))
+	_update_anim(Game.FIXED_DT)
+	checked += 1
+	if not Dev.check(String(sprite.animation).begins_with("attack_"), "anim-play",
+			"P4 窗口没走完就被 hurt 切走＝animation=%s" % String(sprite.animation)):
+		failed += 1
+	# ---- P5・占位回退（无图集＝20 槽・没这两族）⇒ `has_animation` 挡住・照旧落回 idle・⛔ 报错崩 ----
+	_stance_t = 0.0
+	var sf: SpriteFrames = s_frames.duplicate(true) as SpriteFrames
+	var cut := 0
+	for nm in sf.get_animation_names():
+		if String(nm).begins_with("hurt") or String(nm).begins_with("dash"):
+			sf.remove_animation(String(nm))
+			cut += 1
+	checked += 1
+	if not Dev.check(cut >= 2, "anim-play", "P5 剥槽没剥到东西＝cut=%d・守卫那条路根本没走" % cut):
+		failed += 1
+	sprite.animation = _hero_anim("idle")
+	sprite.sprite_frames = sf
+	sprite.play(_hero_anim("walk"))
+	_hurt_t = HURT_ANIM_SEC
+	var n5_h := int(_anim_play_n["hurt"])
+	var n5_d := int(_anim_play_n["dash"])
+	_update_anim(Game.FIXED_DT)
+	checked += 1
+	if not Dev.check(String(sprite.animation).begins_with("idle_") \
+			and int(_anim_play_n["hurt"]) == n5_h and int(_anim_play_n["dash"]) == n5_d, "anim-play",
+			"P5 缺族时没让路回旧行为＝animation=%s・n=%d/%d（须 %d/%d）" % [
+				String(sprite.animation), int(_anim_play_n["hurt"]), int(_anim_play_n["dash"]), n5_h, n5_d]):
+		failed += 1
+	# ---- 出口统一还原 ----
+	Game.rng.state = s_rng
+	sprite.sprite_frames = s_frames
+	_immortal = s_imm
+	control_locked = s_lock
+	_invuln_t = s_inv
+	hp = s_hp
+	shield_charges = s_shield
+	sigil_ward = s_ward
+	_dash_t = s_dash
+	_hurt_t = s_hurt
+	_stance_t = s_stance
+	_stance_probe = s_probe
+	_parry_flash_t = s_flash
+	_turn_t = s_turn
+	velocity = s_vel
+	if s_frames.has_animation(s_anim):
+		sprite.animation = s_anim
+	print("[SMOKE-ANIM-PLAY] done checked=%d declared=%d failed=%d hurt_n=%d dash_n=%d cut=%d" % [
+		checked, declared, failed, int(_anim_play_n["hurt"]), int(_anim_play_n["dash"]), cut])
