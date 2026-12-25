@@ -12603,9 +12603,60 @@ func _smoke_hero_atlas_probe() -> void:
 # 挂位＝Main 直接子节点 z_index=-11（地板 -10／墙 -9 之下）；⛔ 进 _room_nodes、⛔ 挂 _floor_layer：
 # 那两层每进一房都 queue_free 重建（见 _build_arena 头部），本节点须跨房存活。
 # ⛔ 动 scripts/assets.gd 冻结面 ⇒ 沿用 menu.gd 的 cellar_bg 直 load() 先例，不进 Assets 注册表。
+# SPR99 票1・背景过渡两常数（令面「0.3–0.5s 过渡」取中值 0.4s・融合度 0.78＝压住写实底图的抢戏・
+# ⛔ 与 §H500 裁甲① 的地板 alpha 0.55 混为一谈（那是**地板层**透背景的程度・这是**背景自身**的不透明度））
+const BG_FADE_SEC := 0.4
+const BG_STEADY_A := 0.78
 var _bg_layer: Sprite2D
 var _bg_tex: Dictionary = {}   # rule -> Texture2D・懒载（D-5）＋LRU 上限 2 枚（≈12 MiB 常驻，⛔ 八枚全载 ≈48 MiB）
 var _bg_lru: Array[String] = []
+var _bg_rule := ""			# SPR99 票1：当前底图键・同键重复调用＝只刷位姿・⛔ 重起 tween
+var _bg_ghost: Sprite2D = null	# SPR99 票1：交叉淡出的旧底（挂在更下层・淡完即 queue_free）
+var _bg_tw: Tween = null		# SPR99 票1：在飞的淡出・⛔ 让两条 tween 同时写同一个 modulate（连跳两层＝旧 tween 还指着已 queue_free 的 ghost）
+
+
+## SPR99 票1＝换 theme/bg 的**交叉淡入淡出**（令面 0.3–0.5s・取 0.4s）。
+## 手法＝旧 texture 挪到 z=-12 的 ghost 上原样亮着・新底盖在它上面从 alpha 0 抬到 1 ⇒ 真交叉・
+## ⛔ 中途露清屏底色（v 病例：只给新底淡入而不留旧底＝淡入前半段是一片空底・比硬切更突兀）。
+## ⛔ 动 `Game.rng`／`fx_rng`（E1 指纹）・⛔ 动数值／玩法・⛔ 换素材・⛔ 动 §H500 裁甲① 的地板 alpha。
+func _bg_crossfade(new_tex: Texture2D) -> void:
+	var old_tex: Texture2D = _bg_layer.texture
+	_bg_layer.texture = new_tex
+	_bg_layer.position = _arena_center()
+	var s := maxf(float(ARENA_W * TILE) / float(maxi(1, new_tex.get_width())),
+			float(ARENA_H * TILE) / float(maxi(1, new_tex.get_height())))
+	_bg_layer.scale = Vector2.ONE * s
+	if old_tex == null or old_tex == new_tex:
+		# 首帧（还没有旧底）／同图＝没有可交叉的对象・直接落到稳态融合度・⛔ 起 tween（空转）
+		_bg_layer.modulate = Color(1, 1, 1, BG_STEADY_A)
+		return
+	if is_instance_valid(_bg_ghost):
+		_bg_ghost.queue_free()
+	if _bg_tw != null and _bg_tw.is_valid():
+		_bg_tw.kill()	# 连跳两层（SMOKE_JUMP_FLOOR／灾难重算）时旧淡出还在飞・⛔ 两条 tween 写同一字段
+	_bg_tw = null
+	_bg_ghost = Sprite2D.new()
+	_bg_ghost.z_index = -12
+	_bg_ghost.centered = true
+	_bg_ghost.texture = old_tex
+	_bg_ghost.position = _bg_layer.position
+	_bg_ghost.scale = _bg_layer.scale
+	_bg_ghost.modulate = Color(1, 1, 1, BG_STEADY_A)
+	add_child(_bg_ghost)
+	_bg_layer.modulate = Color(1, 1, 1, 0.0)
+	_bg_tw = create_tween()
+	_bg_tw.set_parallel(true)
+	_bg_tw.tween_property(_bg_layer, "modulate:a", BG_STEADY_A, BG_FADE_SEC)
+	_bg_tw.tween_property(_bg_ghost, "modulate:a", 0.0, BG_FADE_SEC)
+	_bg_tw.chain().tween_callback(func() -> void:
+		_bg_layer.modulate = Color(1, 1, 1, BG_STEADY_A)
+		if is_instance_valid(_bg_ghost):
+			_bg_ghost.queue_free()
+		_bg_ghost = null
+		_bg_tw = null)
+	if _smoke:
+		print("[SMOKE-BG-FADE] rule=%s ghost=%s dur=%.2f steady_a=%.3f" % [
+			_bg_rule, "on" if _bg_ghost != null else "none", BG_FADE_SEC, BG_STEADY_A])
 
 
 ## 按当前主题铺楼层背景。th 空（1–3 层）＝回落 silent 默认底（§H500 裁甲③・D-4 修订）。
@@ -12619,6 +12670,8 @@ func _bg_apply(th: Dictionary) -> void:
 		_bg_layer.z_index = -11
 		_bg_layer.centered = true
 		add_child(_bg_layer)
+		_bg_layer.modulate = Color(1, 1, 1, BG_STEADY_A)	# SPR99 票1：稳态融合度（⛔ 用 modulate 做淡入・淡入走 self 见 _bg_crossfade）
+		_bg_rule = ""
 	if not _bg_tex.has(rule):
 		var tex: Texture2D = load("res://resources/texture/bg/floor_" + rule + ".png")
 		if tex == null:
@@ -12631,11 +12684,14 @@ func _bg_apply(th: Dictionary) -> void:
 	_bg_lru.erase(rule)
 	_bg_lru.append(rule)
 	var t: Texture2D = _bg_tex[rule]
-	_bg_layer.texture = t
-	_bg_layer.position = _arena_center()
-	var s := maxf(float(ARENA_W * TILE) / float(maxi(1, t.get_width())),
-			float(ARENA_H * TILE) / float(maxi(1, t.get_height())))
-	_bg_layer.scale = Vector2.ONE * s
+	if rule == _bg_rule and _bg_layer.texture == t:
+		# `_apply_floor_theme()` 有 30+ 处调用（灾难／modifier／探针重算）・同图重入＝只刷位姿・
+		# ⛔ 每次都重起一次淡入＝淡还没走完被重置・看着像闪（＝把"加了过渡"做成"加了闪烁"）。
+		_bg_layer.position = _arena_center()
+	else:
+		_bg_rule = rule
+		_bg_crossfade(t)
+	var s := float(_bg_layer.scale.x)	# 缩放由 _bg_crossfade（或首帧分支）落定・⛔ 在这儿再算一遍＝两处口径会漂
 	if _smoke:
 		print("[SMOKE-BG] floor=%d rule=%s img=%dx%d scale=%.4f draw=%.0fx%.0f arena=%dx%d lru=%s" % [
 			Game.floor_num, rule, t.get_width(), t.get_height(), s,
