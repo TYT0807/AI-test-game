@@ -12078,37 +12078,38 @@ func _smoke_facing8_probe() -> void:
 	var f8: SpriteFrames = Assets.hero_frames()
 	var f8_page: Image = Assets._hero_placeholder_tex(true).get_image()
 	var f8_facs := ["down", "downright", "right", "upright", "up"]
-	var f8_fams := ["idle", "walk", "attack", "die"]
+	var f8_fams := ["idle", "walk", "attack", "die"]	# 🔴 C1／C2b／C3-a 腿＝**占位页**口径・4 族 70 格（票2 ⛔ 扩占位页・此表⛔ 跟着图集变 6 族）
+	var f8_fams6 := ["idle", "walk", "attack", "die", "hurt", "dash"]	# 🔴 SPR99 票2＝真图集 6 族（B1／B2／C3-b 用）・⛔ 从 HERO_ATLAS_ROW 反推
 
-	# ---- B1：20 槽齐备且帧数钉死；左侧三向零槽 ----
-	var f8_b1: bool = f8 != null and f8.get_animation_names().size() == 20
+	# ---- B1：30 槽齐备且帧数钉死；左侧三向零槽（🔴 SPR99 票2＝6 族 × 5 朝向・帧数写死⛔ 从 HERO_ATLAS_ANIMS 反推）----
+	var f8_b1: bool = f8 != null and f8.get_animation_names().size() == 30
+	var f8_nwant := {"idle": 4, "walk": 6, "attack": 4, "die": 4, "hurt": 4, "dash": 4}
 	for f8_f in f8_facs:
-		for f8_m in f8_fams:
+		for f8_m in f8_fams6:
 			var f8_n := "%s_%s" % [f8_m, f8_f]
-			var f8_w := 2 if f8_m == "idle" else 4
-			if not f8.has_animation(f8_n) or f8.get_frame_count(f8_n) != f8_w:
+			if not f8.has_animation(f8_n) or f8.get_frame_count(f8_n) != int(f8_nwant[f8_m]):
 				f8_b1 = false
 	for f8_lf in ["left", "downleft", "upleft"]:
-		for f8_lm in f8_fams:
+		for f8_lm in f8_fams6:
 			if f8.has_animation("%s_%s" % [f8_lm, f8_lf]):
 				f8_b1 = false
 	f8_checked += 1
-	if not Dev.check(f8_b1, "facing8", "B1 恰 20 槽／帧数 idle2·walk4·attack4·die4／左侧三向零槽（实测槽数=%d）" % (f8.get_animation_names().size() if f8 != null else -1)):
+	if not Dev.check(f8_b1, "facing8", "B1 恰 30 槽／帧数 idle4·walk6·attack4·die4·hurt4·dash4／左侧三向零槽（实测槽数=%d）" % (f8.get_animation_names().size() if f8 != null else -1)):
 		f8_failed += 1
 
-	# ---- B2：fps／loop 逐项不变 ----
+	# ---- B2：fps／loop 逐项不变（🔴 SPR99 票2＝6 族・walk 12.0→**18.0**・新增 hurt 12.0／dash 16.0）----
+	#      期望值写死在 `f8_spec`・⛔ 从 `Assets.HERO_ATLAS_ANIMS` 反推（反推＝接线表被改也照样绿・同 S4 规矩）
 	var f8_b2 := true
+	var f8_spec := {"idle": [3.0, true], "walk": [18.0, true], "attack": [12.0, false], "die": [6.0, false], "hurt": [12.0, false], "dash": [16.0, false]}
 	for f8_f2 in f8_facs:
-		if not is_equal_approx(f8.get_animation_speed("idle_" + f8_f2), 3.0) or not f8.get_animation_loop("idle_" + f8_f2):
-			f8_b2 = false
-		if not is_equal_approx(f8.get_animation_speed("walk_" + f8_f2), 12.0) or not f8.get_animation_loop("walk_" + f8_f2):
-			f8_b2 = false
-		if not is_equal_approx(f8.get_animation_speed("attack_" + f8_f2), 12.0) or f8.get_animation_loop("attack_" + f8_f2):
-			f8_b2 = false
-		if not is_equal_approx(f8.get_animation_speed("die_" + f8_f2), 6.0) or f8.get_animation_loop("die_" + f8_f2):
-			f8_b2 = false
+		for f8_m2b in f8_fams6:
+			var f8_an2: String = "%s_%s" % [f8_m2b, f8_f2]
+			var f8_want: Array = f8_spec[f8_m2b]
+			var f8_lp: bool = bool(f8_want[1])
+			if not is_equal_approx(f8.get_animation_speed(f8_an2), float(f8_want[0])) or f8.get_animation_loop(f8_an2) != f8_lp:
+				f8_b2 = false
 	f8_checked += 1
-	if not Dev.check(f8_b2, "facing8", "B2 fps／loop 逐项同值（idle 3.0/true・walk 12.0/true・attack 12.0/false・die 6.0/false）"):
+	if not Dev.check(f8_b2, "facing8", "B2 fps／loop 逐项同值（idle 3.0/true・walk 18.0/true・attack 12.0/false・die 6.0/false・hurt 12.0/false・dash 16.0/false）"):
 		f8_failed += 1
 
 	# ---- B5：借命三档同对象 ----
@@ -12203,7 +12204,7 @@ func _smoke_facing8_probe() -> void:
 
 	# ---- C3：🔴 拆成两腿量两件事（主理人 台账 §四十六 裁定・原 SPR45 v3 §三-1 那份单已物理删除）・仍只计 1 条（F8_DECLARED 不变）----
 	# C3-a 占位页腿＝回退路径的镜像轴（口径与旧文一字不动：32×32・%32 对齐・轴 16px・70 对）
-	# C3-b 图集腿＝`hero_frames()` 实际帧的几何（region 128×128・%128 对齐・轴 64px・r3/r4 八格互不相同）
+	# C3-b 图集腿＝`hero_frames()` 实际帧的几何（region 128×128・%128 对齐・轴 64px・r3/r4 用格两两不同）
 	#      ⛔ 断任何 `left*`／`downleft`／`upleft` 动画名——生产里不存在（现依 **v4 §一·五** 的 flip_h 口径・我 台账 §四十六 那句已作废）
 	var f8_pairs := 0
 	var f8_ok3a := true
@@ -12235,7 +12236,7 @@ func _smoke_facing8_probe() -> void:
 	var f8_atlas_tex: Texture2D = Assets._hero_atlas_tex()
 	var f8_apage: Image = f8_atlas_tex.get_image() if f8_atlas_tex != null else null
 	for f8_f3 in f8_facs:
-		for f8_m3b in f8_fams:
+		for f8_m3b in f8_fams6:
 			var f8_an := "%s_%s" % [f8_m3b, f8_f3]
 			for f8_kb in f8.get_frame_count(f8_an):
 				var f8_at: AtlasTexture = f8.get_frame_texture(f8_an, f8_kb) as AtlasTexture
@@ -12247,7 +12248,7 @@ func _smoke_facing8_probe() -> void:
 				if int(f8_at.region.size.x) / 2 != 64:
 					f8_axis_ok = false
 				var f8_cr := Vector2i(int(f8_at.region.position.x) / 128, int(f8_at.region.position.y) / 128)
-				if f8_cr.x > 3 or f8_cr.y > 5:
+				if f8_cr.x > 5 or f8_cr.y > 7:
 					f8_ok3b = false
 				if (f8_cr.y == 3 or f8_cr.y == 4) and not f8_cells.has(f8_cr):
 					f8_cells[f8_cr] = f8_apage.get_region(Rect2i(f8_cr.x * 128, f8_cr.y * 128, 128, 128)) \
@@ -12261,7 +12262,7 @@ func _smoke_facing8_probe() -> void:
 			if f8_ia == null or f8_ib == null or f8_ia.get_data() == f8_ib.get_data():
 				f8_ok3b = false
 	f8_checked += 1
-	if not Dev.check(f8_ok3a and f8_pairs == 70 and f8_ok3b and f8_axis_ok and f8_frames_b == 70, "facing8",
+	if not Dev.check(f8_ok3a and f8_pairs == 70 and f8_ok3b and f8_axis_ok and f8_frames_b == 130, "facing8",
 			"C3 本件量两件事・C3-a 占位页腿（回退路径）＝70 对 32×32 格对齐・格心镜像轴 16px 逐像素全等（实测对数=%d・%s）・C3-b 图集腿＝70 帧 region 128×128・%%128 对齐・轴 64px・r3/r4 用格 %d 枚两两不同（实测帧=%d・几何=%s・轴=%s）" % [
 				f8_pairs, "ok" if f8_ok3a else "RED", f8_cells.size(), f8_frames_b,
 				"ok" if f8_ok3b else "RED", "ok" if f8_axis_ok else "RED"]):
@@ -12387,7 +12388,7 @@ func _smoke_facing8_probe() -> void:
 	player.sprite.animation = player._hero_anim("walk")
 	f8_b3 = f8_b3 and is_equal_approx(player._walk_cycle_len(), 4.0 / 12.0)
 	f8_checked += 1
-	if not Dev.check(f8_b3, "facing8", "B3 帧数工具同值：attack 时长=4/12・末帧=3・walk 周期=4/12"):
+	if not Dev.check(f8_b3, "facing8", "B3 帧数工具同值：attack 时长=4/12・末帧=3・walk 周期=6/18（🔴 票2 图集 walk＝6 格÷18fps・与占位期 4÷12 等值＝步声周期不漂）"):
 		f8_failed += 1
 
 	# ---- A2：边界 ±3° 往返 20 次 ⇒ 朝向变化次数 ≤2（跨物理帧・走 `_update_anim` 状态机） ----
@@ -12482,18 +12483,19 @@ func _smoke_facing8_probe() -> void:
 
 
 ## SPR45 **v4 §四**・hero128 图集接线探针（不与 facing8 混计・自有 declared/done 行）・原 v3 §三-3 那份单已物理删除
-## 五条判据来源：§4-1 S1 在册＋512×768／S2 帧数 70＋回退在册・§4-2 S3 两类分级（**v5 §二 换档＝真 13／静 7**・
-##                **S47-R 件二 换档＝真 15／静 5**・静帧逐字点名）
-##                §4-3 S4 名单制退化判红・§4-4 S5 尺自检（活体对照 R-45-65）・§4-0 无条件调用（⛔ 静默无覆盖）
+## 五条判据来源：§4-1 S1 在册＋尺寸／S2 帧数＋回退在册・§4-2 S3 两类分级（v5＝真 13／静 7・S47-R 件二＝真 15／静 5・
+##                **🔴 SPR99 票2 v3＝真 30／静 0**）・§4-3 S4 名单制退化判红・§4-4 S5 尺自检（R-45-65）・§4-0 无条件调用（⛔ 静默无覆盖）
 const _HA_DECLARED := 5
 # 🔴 v4 §4-3・名单写死（⛔ 运行时从 `HERO_ATLAS_ROW` 反推：反推会让映射表的改动悄悄把红变成绿）
-#    v5 §二（`0bd9acc6`）＝图集置换 v3b 后 die 行改逐格 c0→c3 ⇒ die 5 槽从静帧名单移入真逐帧名单
-#    🔴 S47-R 件二（12-12）＝图集再置换为 v3 靴色版（md5-8 `852447ea`）・`HERO_ATLAS_SPREAD_ROWS` 加 r1／r2
-#    ⇒ walk_down／walk_up 从静帧名单移入真逐帧名单（盘上依据＝assets.gd 台账行的 r1／r2 逐格 md5 四格互异）
+#    🔴 SPR99 票2（12-25）＝图集 v3（md5-8 `2d96e35f`／768×1024＝6 列 8 行）・行表加 hurt＝r6／dash＝r7 ⇒ **30 槽全属真逐帧**（idle 转 r0 四格）・⛔ 拿 `get_animation_names()` 自生名单充数。
 const _HA_REAL_SLOTS := ["attack_down", "attack_downright", "attack_right", "attack_up", "attack_upright",
-		"walk_down", "walk_downright", "walk_right", "walk_up", "walk_upright",
-		"die_down", "die_downright", "die_right", "die_up", "die_upright"]
-const _HA_STATIC_SLOTS := ["idle_down", "idle_downright", "idle_right", "idle_up", "idle_upright"]
+		"dash_down", "dash_downright", "dash_right", "dash_up", "dash_upright",
+		"die_down", "die_downright", "die_right", "die_up", "die_upright",
+		"hurt_down", "hurt_downright", "hurt_right", "hurt_up", "hurt_upright",
+		"idle_down", "idle_downright", "idle_right", "idle_up", "idle_upright",
+		"walk_down", "walk_downright", "walk_right", "walk_up", "walk_upright"]
+# 🔴 静帧名单＝**空表**（票2 起八行全属真逐帧行・依据＝assets.gd 台账 v3 行＋`probe_hero30.txt` 现读 anims=30 frames=130）・留常量清空表体＝S4 静帧腿恒 0 条＝**故意的**
+const _HA_STATIC_SLOTS: Array[String] = []
 var _ha_checked := 0
 var _ha_failed := 0
 
@@ -12501,26 +12503,25 @@ func _smoke_hero_atlas_probe() -> void:
 	_ha_checked = 0
 	_ha_failed = 0
 	var facs := ["down", "downright", "right", "upright", "up"]
-	var fams := ["idle", "walk", "attack", "die"]
+	# 🔴 票2＝6 族（hurt／dash 首轮入场）・本表只决定「遍历谁」・帧数／fps 期望另写死・⛔ 由本表反推判据
+	var fams := ["idle", "walk", "attack", "die", "hurt", "dash"]
 	var f: SpriteFrames = Assets.hero_frames()
 	var atlas: Texture2D = Assets._hero_atlas_tex()
 	var on_disk := ResourceLoader.exists(Assets.HERO_ATLAS_PATH)
-
-	# S1 图集在册＋尺寸＋格对齐
+	# S1 图集在册＋尺寸＋格对齐（🔴 票2＝768×1024＝6 列 × 8 行・上一代 512×768 判据作废）
 	var s1 := on_disk and atlas != null
 	var a_img: Image = null
 	if s1:
 		a_img = atlas.get_image()
-		s1 = a_img != null and a_img.get_width() == 512 and a_img.get_height() == 768
+		s1 = a_img != null and a_img.get_width() == 768 and a_img.get_height() == 1024
 	_ha_checked += 1
 	if not Dev.check(s1, "hero-atlas",
-			"S1 图集在册＝%s・取到=%s・IHDR=%s（应为 512×768・来源 %s）" % [
+			"S1 图集在册＝%s・取到=%s・IHDR=%s（应为 768x1024＝6 列 8 行・来源 %s）" % [
 				on_disk, atlas != null,
 				"%dx%d" % [a_img.get_width(), a_img.get_height()] if a_img != null else "NULL",
 				Assets.HERO_ATLAS_PATH]):
 		_ha_failed += 1
-
-	# S2 取图失败不静默：在册却仍拿到 32px 占位帧 ⇒ 红；不在册时本条必红（⛔ 拿回退路径充绿）
+	# S2 取图失败不静默（在册却拿到 32px 占位帧⇒红）・🔴 票2＝30 槽 130 帧＝(idle4+walk6+attack4+die4+hurt4+dash4) × 5 朝向＝26 × 5
 	var s2 := atlas != null
 	var n_frame := 0
 	var n_128 := 0
@@ -12536,17 +12537,13 @@ func _smoke_hero_atlas_probe() -> void:
 					n_128 += 1
 				arr.append(at2)
 			frames_by_anim[an] = arr
-	s2 = s2 and n_frame == 70 and n_128 == 70 and Assets._cache.has("hero_ph")
+	s2 = s2 and frames_by_anim.size() == 30 and n_frame == 130 and n_128 == 130 and Assets._cache.has("hero_ph")
 	_ha_checked += 1
 	if not Dev.check(s2, "hero-atlas",
-			"S2 帧源＝图集（非占位回退）・70 帧全为 128×128 region・且已缓存＝%s（实测帧=%d・128 帧=%d）・取图失败时本条判红不退回" % [
-				Assets._cache.has("hero_ph"), n_frame, n_128]):
+			"S2 帧源＝图集（非占位回退）・30 槽 130 帧全为 128×128 region・且图集臂已入缓存＝%s（实测槽=%d・帧=%d・128 帧=%d）・取图失败时本条判红不退回" % [
+				Assets._cache.has("hero_ph"), frames_by_anim.size(), n_frame, n_128]):
 		_ha_failed += 1
-
-	# S3 两类分级（v4 §4-2・判据＝相邻帧 region）・静帧 5 条槽名**逐字点名**（＝「如实标注」的落盘形态）
-	#    v5 §二：die 行在 v3b 里 c0→c3 已是四张不同图 ⇒ 分级从「真 8／静 12」换成「**真 13／静 7**」
-	#    🔴 S47-R 件二（12-12）：图集换 v3 靴色版＋`HERO_ATLAS_SPREAD_ROWS` 加 r1／r2 ⇒ walk_down／walk_up 转真逐帧
-	#       ⇒ 分级换成「**真 15／静 5**」（＝主理人裁定书 §裁定-2 的预测值・实测不等则本条判红、⛔ 迁就数字）
+	# S3 两类分级（v4 §4-2・判据＝相邻帧 region）・静帧槽**逐字点名**（＝「如实登记不计入绿」的落盘形态）・🔴 票2 换档＝**真 30／静 0**・实测不等则本条判红・⛔ 迁就数字
 	var n_real := 0
 	var n_static := 0
 	var static_names: Array[String] = []
@@ -12568,17 +12565,18 @@ func _smoke_hero_atlas_probe() -> void:
 			n_static += 1
 			static_names.append(String(an3))
 	static_names.sort()
-	var s3 := n_real == 15 and n_static == 5 and n_real + n_static == 20
+	var s3 := n_real == 30 and n_static == 0 and n_real + n_static == 30
 	_ha_checked += 1
 	if not Dev.check(s3, "hero-atlas",
-			"S3 两类分级＝真逐帧 %d（r1／r2／r3／r4／r5 系）・静帧 %d（**如实登记、不计入绿**）＝%s" % [
+			"S3 两类分级＝真逐帧 %d（r0..r7 八行全逐帧）・静帧 %d（**如实登记、不计入绿**）＝%s" % [
 				n_real, n_static, ", ".join(static_names)]):
 		_ha_failed += 1
-
-	# S4 退化判红（v4 §4-3・名单**写死**・⛔ 从 HERO_ATLAS_ROW 运行时反推——反推会让映射改动把红变成绿）
+	# S4 退化判红（v4 §4-3・名单**写死**）・🔴 票2 补「名单内槽缺帧」一腿＝少注册一族会从「0 条退化」变成判红
 	var degenerate: Array[String] = []
 	for dr in _HA_REAL_SLOTS:
 		var frd: Array = frames_by_anim.get(dr, [])
+		if frd.size() < 2:
+			degenerate.append("%s 槽缺帧＝%d（名单内槽须存在且 >=2 帧）" % [dr, frd.size()])
 		for i4 in frd.size() - 1:
 			var d0: AtlasTexture = frd[i4]
 			var d1: AtlasTexture = frd[i4 + 1]
@@ -12593,24 +12591,27 @@ func _smoke_hero_atlas_probe() -> void:
 				degenerate.append("%s f%d→f%d 静帧槽出现异 region（映射表被改）" % [ds, i5, i5 + 1])
 	_ha_checked += 1
 	if not Dev.check(degenerate.is_empty(), "hero-atlas",
-			"S4 名单制退化判红＝%d 条（真 15 槽须相邻异 region・静 5 槽须相邻同 region）・静帧行同 region **不判红**（素材现状・由 S3 点名）%s" % [
+			"S4 名单制退化判红＝%d 条（真 30 槽须相邻异 region・静帧名单现为空表＝票2 起盘上无静帧槽）%s" % [
 				degenerate.size(), "" if degenerate.is_empty() else " → " + " | ".join(degenerate)]):
 		_ha_failed += 1
-
-	# S5 尺自检・活体对照（R-45-65）：已知「同图」对照物 vs 已知「真逐帧」对照物
-	var r0: Array = frames_by_anim["idle_down"]
-	var r3: Array = frames_by_anim["walk_right"]
-	var ctl_same := r0.size() >= 2 and r0[0] != null and r0[1] != null \
-			and (r0[0] as AtlasTexture).region == (r0[1] as AtlasTexture).region
+	# S5 尺自检・活体对照（R-45-65）：🔴 票2 起盘上**没有**真实「同图槽」可当对照物（idle 转真逐帧）⇒ 同图对照物改**合成**・另加**负向**合成对照・异图对照物仍走活体 walk_right c0/c1
+	var ctl_a := AtlasTexture.new()
+	ctl_a.region = Rect2(0, 128, 128, 128)
+	var ctl_b := AtlasTexture.new()
+	ctl_b.region = Rect2(0, 128, 128, 128)
+	var ctl_c := AtlasTexture.new()
+	ctl_c.region = Rect2(0, 256, 128, 128)
+	var r3: Array = frames_by_anim.get("walk_right", [])
+	var ctl_same := atlas != null and ctl_a.region == ctl_b.region
+	var ctl_neg := atlas != null and ctl_a.region != ctl_c.region
 	var ctl_diff := r3.size() >= 4 and r3[0] != null and r3[1] != null \
 			and (r3[0] as AtlasTexture).region != (r3[1] as AtlasTexture).region
-	var s5 := ctl_same and ctl_diff
+	var s5 := ctl_same and ctl_neg and ctl_diff
 	_ha_checked += 1
 	if not Dev.check(s5, "hero-atlas",
-			"S5 尺自检（活体对照）・同图对照物 idle_down c0/c1 同 region＝%s・真逐帧对照物 walk_right c0/c1 异 region＝%s（两者必须一真一假，否则尺失效）" % [
-				ctl_same, ctl_diff]):
+			"S5 尺自检（合成同 region＝%s・合成异 region＝%s・活体 walk_right c0/c1 异＝%s）・三者须真真真・否则尺失效" % [
+				ctl_same, ctl_neg, ctl_diff]):
 		_ha_failed += 1
-
 	Dev.check(_ha_checked == _HA_DECLARED, "hero-atlas", "自校验失败: checked(%d) != declared(%d)" % [_ha_checked, _HA_DECLARED])
 	print("[SMOKE-HERO-ATLAS] done checked=%d declared=%d failed=%d real=%d static=%d degenerate=%d static_names=%s" % [
 		_ha_checked, _HA_DECLARED, _ha_failed, n_real, n_static, degenerate.size(), ",".join(static_names)])

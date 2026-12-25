@@ -401,7 +401,7 @@ func slug_rect(col: int, row: int) -> Rect2:
 
 ## 主角占位块（作者令：三张 拾痕者 图全废，新主角尺寸未裁，先放占位）。
 ## 颜色⛔ 新造：骨白 220,213,196 填 + 近黑 26,26,31 描 1px 边，取现网 16 色板（`_tools/spr25_art_gen.py:32,36`）。
-## 六动画名／每动画帧数／fps／loop 逐字沿用旧图集口径：`player.gd:681-687` 的步行周期按「帧数 ÷ fps」反推，步声节拍挂在它上面。
+## 两套口径（SPR99 票2）＝图集侧见 `HERO_ATLAS_ANIMS`（6 族・walk 6@18）・**占位页侧逐字沿用旧图集口径**（4 族・walk 4@12・⛔ 跟着改）：步行周期按「帧数 ÷ fps」反推（`player.gd:834 _walk_cycle_len()`・步声挂点 `:856`）・两口径同为 0.3333s＝步声节拍不动。
 const HERO_CELL := 32
 const HERO_FILL := Color8(220, 213, 196, 255)
 const HERO_EDGE := Color8(26, 26, 31, 255)
@@ -426,19 +426,19 @@ const _HERO_MARK := {
 ## `production/sprint-45/SPR45_实施单_编程侧_hero128接线v5.md`（md5-8 0bd9acc6）＋其前置
 ## `SPR45_实施单_编程侧_hero128接线v4.md`（md5-8 f63fe5cb）・其余一律沿用 v4
 ## 20 槽映射契约见 **v4 §一·五**（自含表）・v2／v3 两份施工单已由主理人 `rm`＝当作从来没有，⛔ 引旧号旧章
-## 盘上事实（刀＝`_tools/s47_r2/atlas_census_r1.py`（12-12 逐格现读）・更早＝
-## `_tools/spr44_scene/logs/_s45r67_v3b_check_v1.py` 与 12-08 那把 `_s45r47_silent_gate_v1.py`・
-## 尺＝逐格 128×128 RGBA 区域字节 md5）：
-## 🔴 **S47-R5**（12-12）现图集＝**腿脚铜锈＋新攻击行版**（md5-8 `ce6f7409`／85 459 B・来源＝`_tools/s47_r5/paste_atlas_r5.py` 把 18 枚已判收源件逐枚贴进件二那版・⛔ 缩放 ⛔ 改色）・其上一代＝**S47-R 件二**（12-12）**v3 靴色版**（md5-8 `852447ea`／89 189 B・来源
-## `_tools/spr47_art/s47_walk_v3/walk_h1_boots_v3_atlas.png`・由 v3b 只改 r1／r2 脚部带 y110..117 的靴像素而来）・
-## r1（正面 walk）／r2（背面 walk）／r3（侧身 walk）／r4（attack）／**r5（die）** 五行真逐帧・
-## r0＝idle 单格（`cc3e6b0b` 两遍＋c2／c3 全透 `fcd6bcb5`＝设计）・⇒ 全图唯一帧 **21** 枚（剔全透＝20・旧 v3b 是 14／13）。
-## 🔴 **S47-R5 换 18 格**＝r0c0／r0c1・r2 全行（c0..c3）・r3 全行・r4 全行・r5 全行（r1 整行与 r0c2／c3 ⛔ 动・现读逐格 hash 未变）・⛔ 把下行当现盘事实（下行＝**件二那一代**的逐格 hash・本轮 r2 已换）・
-## r1＝`7200ba97／73bc9b2e／cdf81d47／0177f669`・r2＝`ced39867／e5879ccc／57032833／95916876`（各四格互异）。
-## （🔴 **本轮回退路径＝`_tools/s47_r5/hero128_atlas_PRE_852447ea.png`**（＝件二版逐字节备份・`852447ea`／89 189 B）・更早一代 v3b＝md5-8 `c8e6dc5f`／49 317 B・12-12 前的落点・备份在 `_tools/s47_r2/hero128_atlas_PRE_c8e6dc5f.png`＝**更早一代・⛔ 当本轮回退路径）・
-##  ⚠️ 本图集**不在 git 版本控制内**（`git status` 显 `??`）・上面那份 R5 备份才是唯一回退路径。上一代 v2 图集＝唯一帧 10 枚）
+## 盘上事实（尺＝逐格 128×128 RGBA 区域字节 md5・v3 逐格台账＝`_tools/spr42_gemini_inbox/ailine/s99_hero_frames/r5_build/hero128_atlas_v3.json`（a752b5b4・status FINAL_v3）＝
+## 🔴 **SPR99 票6 判收＋票2 接线（12-25）・现图集＝v3**：md5-8 **`2d96e35f`**／120 211 B／**768×1024 RGBA**＝**6 列 × 8 行**（行序 r0 idle／r1 walk_down／r2 walk_up／r3 walk_side／r4 attack／r5 die／r6 hurt／r7 dash）。
+##    逐格现读＝唯一帧 **38** 枚・空格 **10** 枚（r0／r4／r5／r6／r7 的 c4／c5＝`fcd6bcb5` 全透＝**设计**・非缺件）；r5（die）c2→c3 仍是主理人允许的**定格重复**（`663955e9`×2）、其余各行 c0.. 互异。
+##    ⇒ **八行全属真逐帧行**（＝下表 `HERO_ATLAS_SPREAD_ROWS` 取 0..7 的盘上依据）・探针 C3-b 的「r3／r4 用格两两不同」口径续用（新图 r3 六格全互异・r4 四格全互异＝json `regions`）。
+## 🔴 上一代＝**S47-R5**（12-12・md5-8 `ce6f7409`／85 459 B／512×768＝4 列 6 行・全图唯一帧 21／剔全透 20・r0＝idle 单格＋c2／c3 全透・真逐帧只有 r1..r5・换 18 格明细见该代 台账）・
+##    **本轮回退路径＝`_tools/spr42_gemini_inbox/ailine/s99_hero_frames/hero128_atlas_PRE_ce6f7409.png`**（＝上一代逐字节备份・12-25 票2 开工前现读逐字节等 `ce6f7409`／85 459 B）。
+##    其上一代＝**S47-R 件二** v3 靴色版（`852447ea`／89 189 B・来源 `_tools/spr47_art/s47_walk_v3/walk_h1_boots_v3_atlas.png`・由 v3b 只改 r1／r2 脚部带 y110..117 的靴像素而来）・
+##    再上一代 v3b＝md5-8 `c8e6dc5f`／49 317 B（12-12 前的落点・备份 `_tools/s47_r2/hero128_atlas_PRE_c8e6dc5f.png`＝**更早一代・⛔ 当本轮回退路径）・再上一代 v2 图集＝唯一帧 10 枚。
+##    ⚠️ 本图集**不在 git 版本控制内**（`git status` 显 `??`）・上面那份 PRE_ce6f7409 才是本轮唯一回退路径。
+##    历轮逐格侦查刀存档＝`_tools/s47_r2/atlas_census_r1.py`（12-12）・`_tools/spr44_scene/logs/_s45r67_v3b_check_v1.py`・`_s45r47_silent_gate_v1.py`（12-08）＝只作**上一代台账的出处**・⛔ 当现盘事实。
+##    v5／件二两代写死的「r1＝7200ba97…・r2＝ced39867…」逐格 hash 属**旧盘**（r2 自 S47-R5 起已换、v3 又整行换）・⛔ 拿它们判 present 帧身份＝现读一律指 json `regions`。🔴 但本尺**只在 PNG 侧成立**：边车 `process/fix_alpha_border=true`＋导入期把透明像素的 RGB 扩张（实测工程内现读：实心像素 a>0 共 101 006 枚与源图**逐字节等**、alpha 通道 md5 也等、而 a==0 但 RGB 非零的像素 1 421→115 191 枚）⇒ **引擎侧逐格全 RGBA md5 ≠ json 值**（唯一相等的是全透格 `fcd6bcb5`）；证件＝`_tools/spr99/logs/probe_hero30.txt` 的 DELTA 行＋`_mk_delta.py`。⇒ ⛔ 探针拿逐格 md5 判帧身份（只判 region 几何＋非全透；可视像素未被换＝实心 RGB 流 md5 等）。
 ## ⇒ `AtlasTexture` **没有 `offset`**（4.7.2 自有属性只有 `atlas`／`region`／`margin`／`filter_clip`）・
-##    所以**图集侧不存在逐帧位移机制**：静帧行（自 S47-R 件二起只剩 **r0＝idle**）就**如实静止**、由探针 S3 逐槽点名登记，
+##    所以**图集侧不存在逐帧位移机制**：静帧行（⛔ 旧话「只剩 r0＝idle」自 **v3（SPR99 票2）**起作帯＝八行全逐帧、静帧行数＝**0**）就**如实静止**、由探针 S3 逐槽点名登记，
 ##    ⛔ 拿位移假装动画。将来若真有位移，只可能来自**图集格内烘好的像素**（拼装侧・v5 钩子），不来自代码。
 ##    🔴 r5（die）自 **v5 §二**（图集置换为 v3b）起改逐格 c0→c3＝真逐帧・不再属静帧行。
 ## ⛔ 生成位移过的像素副本・⛔ 碰 `HERO_CELL`／`_hero_placeholder_tex()`／`_hero_disp()`（回退路径要原样活着）。
@@ -446,21 +446,34 @@ const HERO_ATLAS_CELL := 128
 const HERO_ATLAS_PATH := "res://resources/texture/hero128_atlas.png"
 ## 族×朝向 → 图集行。🔴 斜向一律借 r3（唯一带腿动的 walk 行）：借它＝3 槽有真动画，
 ## 按视角忠实映射到 r1/r2 会让斜向退化成静帧。代价（明写）＝3/4 视角看着像纯侧身＝素材现状。
+## 🔴 v3（SPR99 票2・12-25）加两行＝`hurt`→r6／`dash`→r7（新图集把这两族做成真逐帧・各 4 格）。
 const HERO_ATLAS_ROW := {
 	"idle": {"_": 0},
 	"walk": {"down": 1, "up": 2, "downright": 3, "right": 3, "upright": 3},
 	"attack": {"_": 4},
 	"die": {"_": 5},
+	"hurt": {"_": 6},
+	"dash": {"_": 7},
 }
-## 真逐帧行＝逐格取 c0..c3；其余行的各帧共用 c0（同 region＝同一张图・如实静止）。
-## 🔴 v5 §二（单 md5-8 `0bd9acc6`）把 r5 加入＝die 行在 v3b 里 c0→c3 已非同一张图（盘上依据＝逐格 region
-##    字节 md5 `3090de68／d5a5cb42／3607d55f／3607d55f`・c2→c3 是主理人允许的**定格重复**）。
-##    ⛔ 本表若回退成 [3, 4]，探针 S3 的 real=13／static=7 立即不可达（die 恒 c0＝四帧同 region）。
-## 🔴 **S47-R 件二**（12-12）把 r1／r2 加入＝图集换成 v3 靴色版后・正面／背面 walk 行各自 c0→c3 已是四张不同图
-##    （盘上依据＝上行 r1／r2 的逐格 md5・⛔ 与旧图集「r0＝r1 同一张图／r2 复制四遍」的形态已不同）。
-##    连带＝`_HA_REAL_SLOTS`／`_HA_STATIC_SLOTS` 换档・探针 S3 断言由「真 13／静 7」改「**真 15／静 5**」・
-##    ⛔ 本表若回退成 [3, 4, 5]，walk_down／walk_up 恒 c0＝四帧同 region＝S4 名单制会当场判退化红。
-const HERO_ATLAS_SPREAD_ROWS := [1, 2, 3, 4, 5]
+## 真逐帧行＝逐格取 c0..；不在表内的行各帧共用 c0（同 region＝同一张图・如实静止）。
+## 🔴 v3（`2d96e35f`・SPR99 票6 判收）＝**八行全属真逐帧**（盘上依据＝json `regions` 逐格 md5・上行台账）・
+##    旧两代的换档史（v5 §二 加 r5＝真 13／静 7・S47-R 件二 加 r1／r2＝真 15／静 5）到此作废：
+##    idle 行 r0 的 c0..c3 在 v3 里已是四张不同图 ⇒ **0 也入表**、静帧槽归零、`_HA_STATIC_SLOTS := []`。
+##    ⛔ 本表若回退成 [1..5]，idle 恒 c0＝四帧同 region＝S4 名单制（30 槽全列・写死）当场判退化红；
+##    ⛔ 反过来多取一格（idle／attack／die／hurt／dash 取到 c4／c5）＝吃到 `fcd6bcb5` 全透空格＝画面空心帧。
+const HERO_ATLAS_SPREAD_ROWS := [0, 1, 2, 3, 4, 5, 6, 7]
+## 🔴 **图集侧专用**族×动画表（＝槽序・帧数・fps・loop・SPR99 票2 §B）：与占位页的 `HERO_FAMS`（4 族）
+## 是**两套口径**・⛔ 混用＝有图集 6 族×5 朝向＝**30 槽**、无图集（回退路径）仍 4 族×20 槽（`HERO_ROWS`=20
+## 的占位页只画得下四族・⛔ 扩 30 页）。数值逐条照令面写死、⛔ 从 `HERO_ATLAS_ROW` 反推（反推会让映射改动把红变绿）。
+## walk 6@18＝0.3333s＝与旧 4@12 **同周期**（步声挂 `player.gd:_walk_cycle_len()` 的「帧数÷fps」・自动跟）。
+const HERO_ATLAS_ANIMS := {
+	"idle": {"n": 4, "fps": 3.0, "loop": true},
+	"walk": {"n": 6, "fps": 18.0, "loop": true},
+	"attack": {"n": 4, "fps": 12.0, "loop": false},
+	"die": {"n": 4, "fps": 6.0, "loop": false},
+	"hurt": {"n": 4, "fps": 12.0, "loop": false},
+	"dash": {"n": 4, "fps": 16.0, "loop": false},
+}
 
 
 func _hero_atlas_row(fam: String, facing: String) -> int:
@@ -561,27 +574,39 @@ func hero_frames(_stage := "youth") -> SpriteFrames:
 	var tex: Texture2D = atlas if use_atlas else _hero_placeholder_tex()
 	var f := SpriteFrames.new()
 	f.remove_animation("default")
+	# 🔴 两套口径（SPR99 票2）＝有图集时走 `HERO_ATLAS_ANIMS`（6 族×5 朝向＝**30 槽**）・
+	#   无图集时逐字照旧走 `HERO_FAMS`（4 族×5 朝向＝20 槽・回退路径只保证不崩）。
+	#   行号 `fi * HERO_FAMS.size() + mi` 属**占位页**几何（图集侧的格由 `_hero_atlas_frames` 按行表定）・
+	#   ⛔ 改成 `fams.size()`＝回退页 20 行会被 6 族撑歪。
+	var fams: Array = HERO_ATLAS_ANIMS.keys() if use_atlas else HERO_FAMS
 	for fi in HERO_FACINGS.size():
-		for mi in HERO_FAMS.size():
-			var fam: String = HERO_FAMS[mi]
+		for mi in fams.size():
+			var fam: String = fams[mi]
 			var row: int = fi * HERO_FAMS.size() + mi
-			var cols: int = 2 if fam == "idle" else HERO_COLS
+			var cols: int = HERO_COLS
+			var fps := 3.0
+			var looped := true
+			if use_atlas:
+				var spec: Dictionary = HERO_ATLAS_ANIMS[fam]
+				cols = int(spec["n"])
+				fps = float(spec["fps"])
+				looped = bool(spec["loop"])
+			else:
+				cols = 2 if fam == "idle" else HERO_COLS
+				if fam == "walk":
+					fps = 12.0
+				elif fam == "attack":
+					fps = 12.0
+					looped = false
+				elif fam == "die":
+					fps = 6.0
+					looped = false
 			var rects: Array = []
 			if use_atlas:
 				rects = _hero_atlas_frames(tex, fam, HERO_FACINGS[fi], cols)
 			else:
 				for col in cols:
 					rects.append(Rect2(col * HERO_CELL, row * HERO_CELL, HERO_CELL, HERO_CELL))
-			var fps := 3.0
-			var looped := true
-			if fam == "walk":
-				fps = 12.0
-			elif fam == "attack":
-				fps = 12.0
-				looped = false
-			elif fam == "die":
-				fps = 6.0
-				looped = false
 			_add_anim(f, tex, "%s_%s" % [fam, HERO_FACINGS[fi]], rects, fps, looped)
 	if use_atlas:
 		_cache["hero_ph"] = f
