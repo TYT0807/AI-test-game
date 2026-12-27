@@ -99,6 +99,9 @@ const HURT_ANIM_SEC := 4.0 / 12.0
 var _hurt_t := 0.0
 var _anim_play_probe := OS.get_environment("SMOKE") != ""	# 只为 [SMOKE-ANIM-PLAY] 自证行存在・⛔ 参与任何判据
 var _anim_play_n := {"hurt": 0, "dash": 0}	# 本局「真播次数」账（只在切换沿 +1）・⛔ 参与任何判据
+# SPR100 票2・欠一次「回 attack 槽」的账：hurt／dash 在挥击窗内**抢**走了还在挥的一刀时置位・
+# 让位那一拍若窗还开着就重播一次 attack（⛔ 每拍重播＝一刀无限重挥）。见 `_update_anim()` 优先级块。
+var _anim_prio_resume := false
 # SPR76 票1・乙 组账具（⛔ 判据・只活在 autopilot 分支・切换沿才印）
 var _ap_eco := ""       # 灵光经济态名（""/idle/grab/away/fight/flank・flank＝SPR78 乙2）
 var _ap_dash_n := 0     # 贴边切突进触发次数（本局）
@@ -242,6 +245,10 @@ var _sp_moving_window := 0
 var _sp_leaks := 0
 var _sp_leak_first := ""
 var _sp_leaks_dead := 0
+# SPR100 票2・窗内被 hurt／dash 抢占＝**合法打断**（作者 12-25 裁 §七-1）：各记各的账・
+# 🔴 ⛔ 计入 `_sp_leaks`（那条只留给"守卫失效"・leaks=0 不许破）・结算口径同 die 款。
+var _sp_leaks_hurt := 0
+var _sp_leaks_dash := 0
 var _sp_len := 0.0
 var _sp_delta_sum := 0.0
 var _sp_samples := 0
@@ -820,15 +827,20 @@ func _update_anim(delta: float) -> void:
 				_sp_blocks_idle += 1     # 想回 idle 而被窗口按住＝守卫真有活干
 		else:
 			sprite.play(_hero_anim("idle"))
-	# SPR99 票3・hurt／dash 的优先级（自上而下）＝die 在播不动 ＞ swing／attack 在播保住 ＞ dash ＞ hurt ＞ walk／idle。
-	# 🔴 前三条任一成立 ⇒ 压根不进 hurt／dash：⛔ 把没挥完的一刀切走（`_sample_stance()` 按探针自己的 `_sp_hold_t`
-	#    记 `_sp_leaks`＝守卫失效・见上面 B2a 那两处切口），die 更⛔ 被受击／冲刺盖掉（正常进不来＝`_physics_process`
-	#    死亡分支已 return，这条只兜「同帧先掉血后动画」）。
+	# SPR100 票2・优先级＝**die ＞ dash ＞ hurt ＞ attack ＞ walk／idle**（作者 12-25 裁 §七-1 采 (c)）：
+	# 受击／冲刺**可在挥击窗内**抢占 attack（真伤修复・SPR100 票1 真窗实拍 `hp 3→2→1` 而 ANIM-PLAY 0 行＝
+	# 旧序把 hurt 整族挡在门外・S44 下 `fire_rate_mult=3.0` 挥击窗几乎常开）。合法性仿 die 打断。
+	# 🔴 旧序那条「swing／attack 在播保住」⛔ 回来＝本票要修的洞本身。`_swing_open()` 对 walk／idle 的
+	#    「按住」（下面两支）一字⛔ 动：按住的是**切走**（⛔ 把没挥完的一刀交给 idle／walk），本条让的是
+	#    **抢入**（受击反馈盖过挥击）——两件事、两个方向，⛔ 混成一根守卫。
+	# 🔴 die 仍最高：⛔ 被受击／冲刺盖掉（正常进不来＝`_physics_process` 死亡分支已 return，这条兜「同帧先掉血后动画」）。
 	# 🔴 `frame = 0` 只在**切换沿**一次，同族后续拍不重起（⛔ 每帧 `play()`＋`frame=0`＝冻在第一格）。
 	# 🔴 下面 walk／idle 两支各挂一腿 `not prio_held`＝**让路**：少了它，hurt／dash 播完停格的下一拍就被切回 idle（静止态被吞）。
+	# 🔴 抢走的正是一刀 ⇒ 欠 `_anim_prio_resume`（只在从在挥的 attack 上切走时置位・idle／walk 上切过来不欠）；
+	#    让位那一拍窗还开着就回 attack 槽**重播一次**，已被开火自己捡回 attack 则不欠（⛔ 重启手上这一刀）。
 	# ⚠ 占位回退（无图集＝20 槽・没这两族）⇒ `has_animation()` 挡住后照旧走 walk／idle・⛔ 报错崩。
 	var prio_held := false
-	if not swing and not sprite.animation.begins_with("die") and not (sprite.animation.begins_with("attack") and sprite.is_playing()):
+	if not sprite.animation.begins_with("die"):
 		var prio := ""
 		if _dash_t > 0.0:
 			prio = "dash"
@@ -839,12 +851,22 @@ func _update_anim(delta: float) -> void:
 			if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(pa):
 				prio_held = true
 				if sprite.animation != pa:
+					_anim_prio_resume = _anim_prio_resume or (swing and sprite.animation.begins_with("attack"))
 					sprite.play(pa)
 					sprite.frame = 0
 					_anim_play_n[prio] += 1
 					if _anim_play_probe:
-						print("[SMOKE-ANIM-PLAY] fam=%s n=%d anim=%s t=%.2f" % [
-							prio, int(_anim_play_n[prio]), pa, Game.time])
+						# 🔴 `swing=`＝本拍 `_swing_open()` 的现读值（:823）・`swing=true` 那一枚才是
+						#    「受击／冲刺在**挥击窗内**抢走 attack」的正身（SPR100 票2・⛔ 拿「有播」冒充「窗内抢」）。
+						print("[SMOKE-ANIM-PLAY] fam=%s n=%d anim=%s t=%.2f swing=%s" % [
+							prio, int(_anim_play_n[prio]), pa, Game.time, str(swing)])
+		elif _anim_prio_resume:
+			_anim_prio_resume = false
+			if swing and not sprite.animation.begins_with("attack"):
+				var aa := _hero_anim("attack")
+				if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(aa):
+					sprite.play(aa)
+					sprite.frame = 0
 	if moving and not prio_held:
 		var anim := _hero_anim("walk")
 		var want_walk := sprite.animation != anim and not (sprite.animation.begins_with("attack") and sprite.is_playing())
@@ -1002,6 +1024,15 @@ func _sample_stance(delta: float, moving: bool) -> void:
 		if sprite.animation.begins_with("die"):
 			_sp_leaks_dead += 1   # 死亡打断＝合法切断：⛔ 记成守卫失效，也⛔ 静默吞掉
 			_sp_pending = false
+		elif sprite.animation.begins_with("hurt") or sprite.animation.begins_with("dash"):
+			# SPR100 票2・受击／冲刺抢占＝**合法打断**（作者 12-25 裁 §七-1）：口径逐字仿 die 款——各记各的账・
+			# ⛔ 计入 `_sp_leaks`（那条仍是「守卫把没挥完的一刀切走了」专用）・`_sp_pending` 当场结算，
+			# ⛔ 让 hurt 停格的后续拍反复记账（一次抢占＝一条账）。
+			if sprite.animation.begins_with("hurt"):
+				_sp_leaks_hurt += 1
+			else:
+				_sp_leaks_dash += 1
+			_sp_pending = false
 		else:
 			# 规格窗口内动画已不是 attack ⇒ 这一刀被真的切走了。判据只看探针自己的账（_sp_hold_t），
 			# 与被测实现（_stance_t／_swing_open()）无耦合——否则反证刀一砍判据就跟着失效。
@@ -1072,9 +1103,10 @@ func _stance_probe_report() -> void:
 			_sp_samples, int(waited), _sp_leaks_dead])
 	Dev.check(checked == _STANCE_DECLARED, "stance",
 		"自校验失败: checked(%d) != declared(%d)——有断言被跳过" % [checked, _STANCE_DECLARED])
-	print("[SMOKE-STANCE] shots=%d len=%.4f window=%d moving_window=%d leaks=%d blocks(idle/walk)=%d/%d released=%d 死亡打断=%d 闩锁未结算=%d done checked=%d declared=%d" % [
+	print("[SMOKE-STANCE] shots=%d len=%.4f window=%d moving_window=%d leaks=%d blocks(idle/walk)=%d/%d released=%d 死亡打断=%d hurt_preempt=%d dash_preempt=%d 闩锁未结算=%d done checked=%d declared=%d" % [
 		_sp_shots, _sp_len, _sp_window, _sp_moving_window, _sp_leaks,
 		_sp_blocks_idle, _sp_blocks_walk, _sp_released, _sp_leaks_dead,
+		_sp_leaks_hurt, _sp_leaks_dash,
 		1 if _sp_pending else 0, checked, _STANCE_DECLARED])
 	# 帧账：把「窗口为什么只摊上几帧」写在同一条日志里，⛔ 留给下一轮猜。
 	# 实测 mean_delta=0.0333（1/60 × time_scale 2.0）、len=0.3333 ⇒ 单发预算 10 帧；
@@ -3576,6 +3608,7 @@ func _anim_play_probe_run() -> void:
 	var s_turn := _turn_t
 	var s_vel := velocity
 	var s_anim := String(sprite.animation)
+	var s_resume := _anim_prio_resume	# SPR100 票2・P4 抢占会欠一次回槽・⛔ 把探针造的欠账留给实战
 	var s_frames: SpriteFrames = sprite.sprite_frames
 	var s_rng: int = Game.rng.state
 	_stance_probe = false	# 探针自己造的切换态不许混进 STANCE 账（两门互不依赖・⛔ 拿本探针冒充 V-G2）
@@ -3627,15 +3660,19 @@ func _anim_play_probe_run() -> void:
 			"P3 同族重复起播＝切换沿每帧都走（n %d→%d）・冻在第一格" % [
 				dash_n_before, int(_anim_play_n["dash"])]):
 		failed += 1
-	# ---- P4・swing／attack 在播 ⇒ 优先级最高的让路・⛔ 被 hurt／dash 切走（STANCE `_sp_leaks` 会咬）----
+	# ---- P4・swing／attack 在播 ⇒ hurt **可以**在窗内把 attack 抢走（SPR100 票2・作者 12-25 裁 §七-1）----
+	# 🔴 本条口径是**反过来**的：SPR99 票3 原断言「窗口没走完 ⇒ ⛔ 被 hurt 切走」正是真窗里受击动画
+	#    一次都不播的病因（`hp 3→2→1` 而 `[SMOKE-ANIM-PLAY]` 0 行），现改判「抢得到才算修好」。
+	#    守卫还在的位置＝下面 walk／idle 两支的 `swing` 让路腿・STANCE `_sp_leaks`（leaks=0 仍须成立）。
 	_dash_t = 0.0
 	_hurt_t = HURT_ANIM_SEC
 	_stance_t = 0.2
 	sprite.play(_hero_anim("attack"))
 	_update_anim(Game.FIXED_DT)
 	checked += 1
-	if not Dev.check(String(sprite.animation).begins_with("attack_"), "anim-play",
-			"P4 窗口没走完就被 hurt 切走＝animation=%s" % String(sprite.animation)):
+	if not Dev.check(String(sprite.animation).begins_with("hurt_") and _anim_prio_resume, "anim-play",
+			"P4 挥击窗内 hurt 没抢占 attack＝animation=%s・回槽欠账=%s（须 hurt_*・true）" % [
+				String(sprite.animation), str(_anim_prio_resume)]):
 		failed += 1
 	# ---- P5・占位回退（无图集＝20 槽・没这两族）⇒ `has_animation` 挡住・照旧落回 idle・⛔ 报错崩 ----
 	_stance_t = 0.0
@@ -3677,6 +3714,7 @@ func _anim_play_probe_run() -> void:
 	_parry_flash_t = s_flash
 	_turn_t = s_turn
 	velocity = s_vel
+	_anim_prio_resume = s_resume
 	if s_frames.has_animation(s_anim):
 		sprite.animation = s_anim
 	print("[SMOKE-ANIM-PLAY] done checked=%d declared=%d failed=%d hurt_n=%d dash_n=%d cut=%d" % [
