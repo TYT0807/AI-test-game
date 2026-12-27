@@ -201,6 +201,16 @@ var _parry_shot_hook := ""	# 空＝钩子醒着（⛔ 删）・非空＝本件�
 #    "计时器已变、像素还停在上一拍"的早读态（v2 实测两种假象都有）・晚一拍才读到画完的呈现场。
 #    ⛔ 拿本档表当"第几帧"读・档值是**排程拍**・落盘拍在行里的 `phys=`。
 var _ps_offs := [0, 1, 2, 3, 4, 6]	# 沿变后第几**物理拍**取一张（末档须已过收拍点）
+# SPR100 票3・hurt／dash **事件驱动**抓帧的私有计数（纯观测・⛔ 进存档／E1 指纹）・形制逐字承 `_ps_*`。
+# 🔴 排程单位＝**物理拍**（同 `_ps_offs` 的理由）・档位沿变自 `player._anim_shot_edge.phys`（＝印
+#    `[SMOKE-ANIM-PLAY]` 那一拍）・冲刷同样**晚一拍**（`phys = due + 1`）。
+var _as_hot: Array = []		# 待拍队列・元素 = [due, seq, fam, anim, n, swing, t, off]
+var _as_edge_phys := -1		# 上一次看到的沿戳 phys（沿变＝一次抢占）
+var _as_seq := 0			# 事件序号（一张图对应哪一次抢占）・⛔ 拿文件名下标反推
+var _as_saved := 0			# 落盘枚（⛔ 靠它认"这张是第几张"）
+var _as_fams: Array = []		# 由 `SMOKE_SHOT_ON_ANIM=hurt,dash` 现读・空＝本件不醒
+var _as_taken := {}			# 每族已排枚数（⛔ 无上限＝33 枚事件 ×3 档＝99 张图）
+var _as_max := -1			# 每族上限・首拍现读 `SMOKE_SHOT_ON_ANIM_MAX`（缺省 2）
 var _stall_last_kills := 0
 var _stall_t := 0.0
 var _scholar_floor_done := -1  # 博学印记：本层已发过首次清场奖励
@@ -735,6 +745,9 @@ func _physics_process(delta: float) -> void:
 		# ⛔ 留在 `_process`：headless 下 idle 比物理拍慢约一倍・档位会在**同拍批量冲刷**
 		# （S98B v1 实测 n=2 的五档全落 `proc=27 phys=20`＝档没落在自己的拍上）・实拍同理漂。
 		_parry_shot_tick()
+		# SPR100 票3・hurt／dash 事件驱动抓帧（同一条物理拍时钟・同 `_parry_shot_tick` 的"⛔ 留 `_process`"
+		# 理由）・`SMOKE_SHOT_ON_ANIM` 空即返＝对在册腿零影响。
+		_anim_shot_tick()
 		# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
 		_smoke_campaign_controller(delta)
 
@@ -12023,6 +12036,93 @@ func _parry_shot_png(dir: String, n: int, off: int) -> void:
 	print("[SMOKE-PARRY-SHOT] saved n=%d off=%d seq=%d err=%d size=%dx%d flash=%.5f mod=%s -> %s" % [
 		n, off, _ps_seq, e, img.get_width(), img.get_height(), player._parry_flash_t,
 		str(player.sprite.modulate), path])
+
+
+## SPR100 票3・令面「事件驱动抓帧」＝哪一拍 `[SMOKE-ANIM-PLAY]` 打出 fam∈清单，就按 +0/+1/+2 **物理拍**
+## 排定格（钟与排序口径承 `_parry_shot_tick()`：沿变按物理拍判・入队后按 due 重排・冲刷晚一拍・图门另置一枚
+## env）・**比它紧一档**＝每拍只冲一条（见下方 🔴）。两态门：
+##   `SMOKE_SHOT_ON_ANIM=hurt,dash`        非空＝逐沿打事实行（headless 同样跑＝数字面・⛔ 拿它当"拍到图了"）
+##   `SMOKE_SHOT_ON_ANIM_DIR=<仓库内目录>`  非空＝另存 PNG（⛔ 无头拍不出真图・⛔ 往仓库外落盘＝`SMOKE_SHOTS`
+##                                          写死 `D:/Create/Game/_tools/` 的在册病例）
+##   `SMOKE_SHOT_ON_ANIM_MAX`（缺省 2）＝每族最多排几枚沿・⛔ 无上限＝真窗一趟 33 枚沿 ×3 档＝99 张。
+## 🔴 纯情报・⛔ 任何判定（⛔ 进硬门）・⛔ 写游戏状态・⛔ 抽 rng・门皆空时对在册腿零影响。
+func _anim_shot_tick() -> void:
+	if _as_fams.is_empty():
+		var raw := OS.get_environment("SMOKE_SHOT_ON_ANIM")
+		if raw == "":
+			return
+		for s in raw.split(","):
+			if String(s).strip_edges() != "":
+				_as_fams.append(String(s).strip_edges())
+		_as_max = 2
+		if OS.get_environment("SMOKE_SHOT_ON_ANIM_MAX") != "":
+			_as_max = maxi(1, int(OS.get_environment("SMOKE_SHOT_ON_ANIM_MAX")))
+	if is_instance_valid(player) and is_instance_valid(player.sprite):
+		var e: Dictionary = player._anim_shot_edge
+		# 🔴 沿变＝`phys` 换了一拍（同拍多条 print 只取最后一条・沿戳与 `[SMOKE-ANIM-PLAY]` 同源同拍）・
+		#    ⛔ 在这里 `return`：v1 把冲刷挂在"沿无效／沿未变／族封顶"三个早退**之后**・结果封顶那拍起
+		#    队列就再没人冲（s100e T3 实测 taken=2／expect_grab=6 而 grab=2＝图门开着也只落前两档）・
+		#    冲刷改成**无条件每拍跑一条**（见 `_anim_shot_flush`）、沿逻辑只在沿变那拍跑。
+		if not e.is_empty() and int(e.get("phys", -1)) != _as_edge_phys:
+			_as_edge_phys = int(e.get("phys", -1))
+			var fam := String(e.get("fam", ""))
+			var anim := String(e.get("anim", ""))
+			var n := int(e.get("n", 0))
+			var sw: bool = bool(e.get("swing", false))
+			var t: float = float(e.get("t", 0.0))
+			var cnt := int(_as_taken.get(fam, 0))
+			var take := (fam in _as_fams) and (cnt < _as_max)
+			print("[SMOKE-ANIM-SHOT] edge seq=%d fam=%s n=%d anim=%s t=%.2f swing=%s proc=%d phys=%d take=%s taken=%d/%d queue=%d" % [
+				_as_seq + (1 if take else 0), fam, n, anim, t, str(sw), _smoke_frame, _as_edge_phys,
+				"1" if take else "0", cnt, _as_max, _as_hot.size()])
+			if take:
+				_as_taken[fam] = cnt + 1
+				_as_seq += 1
+				for off in [0, 1, 2]:
+					_as_hot.append([_as_edge_phys + off, _as_seq, fam, anim, n, sw, t, int(off)])
+				# 🔴 入队后按 due 重排（承 `_ps_hot` 的理由：成串沿的早档会排在晚档之后・队首一堵整串退化成同拍冲刷）
+				_as_hot.sort_custom(func(a, b): return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
+	_anim_shot_flush()
+
+
+## 冲刷＝**每拍最多一条**・⛔ 与沿逻辑同进同退（封顶那拍也要把队里的旧档冲掉）。
+func _anim_shot_flush() -> void:
+	var dir := OS.get_environment("SMOKE_SHOT_ON_ANIM_DIR")
+	# 🔴 **每拍最多冲一条**（承 `_parry_shot_tick` 的排序理由・但收紧一档）：一条 `while` 排空会把 overdue
+	#    的多档挤在**同一拍**读＝三档看着齐了实际全是同一张像（S98B v2 在册病例）・逐拍一条才让 +0/+1/+2
+	#    落在三个不同的拍上。⛔ 因此"晚一拍"只能是下界 `phys >= due+1` 而非恒等 `phys == due+1`：
+	#    `_physics_process` 顶部有顿帧／非 playing 的早退路・那些拍根本走不到本钩子＝冲刷自然延后。
+	#    审计件按 **下界**判红、把 `phys-due` 直方图登记出来（⛔ 拿恒等判红＝拿判据迁就采样・也 ⛔ 判绿放宽）。
+	if _as_hot.is_empty() or Engine.get_physics_frames() <= int(_as_hot[0][0]):
+		return
+	var it: Array = _as_hot[0]
+	_as_hot.pop_front()
+	# 🔴 `cur=`／`curframe=`／`swing_now=`＝**采样那一刻**的现场（与沿戳 `anim`／`swing` 并列印）・
+	#    ⛔ 拿它们当同一值：hurt 只有 4 格 @12fps＝0.3333s≈20 物理拍・档间必然在变・差几拍是常态。
+	print("[SMOKE-ANIM-SHOT] grab seq=%d fam=%s n=%d anim=%s off=%d due=%d proc=%d phys=%d t=%.2f cur=%s curframe=%d swing_now=%s png=%s" % [
+		int(it[1]), String(it[2]), int(it[4]), String(it[3]), int(it[7]), int(it[0]),
+		_smoke_frame, Engine.get_physics_frames(), float(it[6]),
+		String(player.sprite.animation), int(player.sprite.frame), str(player._swing_open()),
+		"off" if dir == "" else "on"])
+	if dir != "":
+		_anim_shot_png(dir, int(it[1]), String(it[2]), int(it[4]), int(it[7]))
+
+
+## 等 `RenderingServer.frame_post_draw` 再取＝吃**本帧画完**的像（承 `_parry_shot_png`）・报 `save_png`
+## 返回码与图像尺寸（⛔ 只说"存了"＝无头下回空图也照样"成功"＝在册 G2 空心病例形）。
+func _anim_shot_png(dir: String, seq: int, fam: String, n: int, off: int) -> void:
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(player) or not is_instance_valid(player.sprite):
+		print("[SMOKE-ANIM-SHOT] drop seq=%d off=%d・player/sprite 已失效" % [seq, off])
+		return
+	_as_saved += 1
+	DirAccess.make_dir_recursive_absolute(dir)
+	var img: Image = get_viewport().get_texture().get_image()
+	var path := "%s/s100d_%s_n%d_off%d_seq%d.png" % [dir, fam, n, off, seq]
+	var e := img.save_png(path)
+	print("[SMOKE-ANIM-SHOT] saved seq=%d fam=%s n=%d off=%d err=%d size=%dx%d anim=%s frame=%d hp=%d -> %s" % [
+		seq, fam, n, off, e, img.get_width(), img.get_height(),
+		String(player.sprite.animation), int(player.sprite.frame), player.hp, path])
 
 
 ## 清掉场上灵光（本件多条要"场上无残留"起量）

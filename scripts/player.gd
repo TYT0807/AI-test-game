@@ -99,6 +99,11 @@ const HURT_ANIM_SEC := 4.0 / 12.0
 var _hurt_t := 0.0
 var _anim_play_probe := OS.get_environment("SMOKE") != ""	# 只为 [SMOKE-ANIM-PLAY] 自证行存在・⛔ 参与任何判据
 var _anim_play_n := {"hurt": 0, "dash": 0}	# 本局「真播次数」账（只在切换沿 +1）・⛔ 参与任何判据
+# SPR100 票3・事件驱动抓帧的**沿戳**：在印 `[SMOKE-ANIM-PLAY]` 的那一拍把该行字段原样钉下来，供
+# `game_main._anim_shot_tick()` 按沿排队・⛔ 让读点自己反推（parent 先于 child・晚一拍读到的是**下一拍**
+# 的 `sprite.animation`／`_swing_open()`＝拿判据迁就采样）。门＝`SMOKE`＋`SMOKE_SHOT_ON_ANIM` 皆非空。
+var _anim_shot_gate := OS.get_environment("SMOKE") != "" and OS.get_environment("SMOKE_SHOT_ON_ANIM") != ""
+var _anim_shot_edge := {}	# {fam, n, anim, t, swing, phys}・⛔ 参与任何判据・⛔ 写游戏状态
 # SPR100 票2・欠一次「回 attack 槽」的账：hurt／dash 在挥击窗内**抢**走了还在挥的一刀时置位・
 # 让位那一拍若窗还开着就重播一次 attack（⛔ 每拍重播＝一刀无限重挥）。见 `_update_anim()` 优先级块。
 var _anim_prio_resume := false
@@ -860,6 +865,10 @@ func _update_anim(delta: float) -> void:
 						#    「受击／冲刺在**挥击窗内**抢走 attack」的正身（SPR100 票2・⛔ 拿「有播」冒充「窗内抢」）。
 						print("[SMOKE-ANIM-PLAY] fam=%s n=%d anim=%s t=%.2f swing=%s" % [
 							prio, int(_anim_play_n[prio]), pa, Game.time, str(swing)])
+					if _anim_shot_gate:
+						# 🔴 与上面那行**同源同拍**（同一批变量）・`phys`＝这一拍的物理帧号＝排程的唯一钥匙。
+						_anim_shot_edge = {"fam": prio, "n": int(_anim_play_n[prio]), "anim": pa,
+							"t": Game.time, "swing": swing, "phys": Engine.get_physics_frames()}
 		elif _anim_prio_resume:
 			_anim_prio_resume = false
 			if swing and not sprite.animation.begins_with("attack"):
