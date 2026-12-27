@@ -211,6 +211,8 @@ var _as_saved := 0			# 落盘枚（⛔ 靠它认"这张是第几张"）
 var _as_fams: Array = []		# 由 `SMOKE_SHOT_ON_ANIM=hurt,dash` 现读・空＝本件不醒
 var _as_taken := {}			# 每族已排枚数（⛔ 无上限＝33 枚事件 ×3 档＝99 张图）
 var _as_max := -1			# 每族上限・首拍现读 `SMOKE_SHOT_ON_ANIM_MAX`（缺省 2）
+var _as_dir := ""			# SPR100 票4 件①・`SMOKE_SHOT_ON_ANIM_DIR` 的**首拍缓存**（⛔ 每拍查表）
+var _as_dir_read := false	# 上条已读标志・false＝还没真要冲过一条
 var _stall_last_kills := 0
 var _stall_t := 0.0
 var _scholar_floor_done := -1  # 博学印记：本层已发过首次清场奖励
@@ -750,6 +752,19 @@ func _physics_process(delta: float) -> void:
 		_anim_shot_tick()
 		# 裁-236 #8：自动驾驶计数器改按物理拍累加（本行从 `_process` 搬来；⛔ 两处都调＝双驱动）
 		_smoke_campaign_controller(delta)
+		# SPR100 票4 件③：以下三条从 `_process` **搬来**（⛔ 两处都调＝双驱动・承同块里
+		#   `_tick_hitstop`／`_smoke_campaign_controller` 的在册先例）・`delta` 由此＝定长拍。
+		_smoke_shop_tick()
+		_smoke_secret_tick()
+		# BUG-001 断言：清场后坐标长时间几乎不动（纯 print，不产生 ERROR 行）
+		if room_state == "cleared" and is_instance_valid(player):
+			_smoke_stall_t += delta
+			if _smoke_stall_t >= 10.0:
+				if player.global_position.distance_to(_smoke_stall_pos) < 8.0:
+					print("[SMOKE-LOOP] position nearly unchanged room=%s pos=%s" % [
+						dungeon.current, player.global_position.round()])
+				_smoke_stall_pos = player.global_position
+				_smoke_stall_t = 0.0
 
 
 func _process(delta: float) -> void:
@@ -830,17 +845,10 @@ func _process(delta: float) -> void:
 				print("[SMOKE] shot saved at frame ", _smoke_frame)
 		# SPR98 票1 令③：钩子的**采样**已搬到 `_physics_process` 的 `_smoke` 块（＝与拍子同钟・
 		# ⛔ 留两处＝同一拍翻两次档＝双驱动・照 `_tick_hitstop`／`_smoke_campaign_controller` 在册先例）。
-		_smoke_shop_tick()
-		_smoke_secret_tick()
-		# BUG-001 断言：清场后坐标长时间几乎不动（纯 print，不产生 ERROR 行）
-		if room_state == "cleared" and is_instance_valid(player):
-			_smoke_stall_t += delta
-			if _smoke_stall_t >= 10.0:
-				if player.global_position.distance_to(_smoke_stall_pos) < 8.0:
-					print("[SMOKE-LOOP] position nearly unchanged room=%s pos=%s" % [
-						dungeon.current, player.global_position.round()])
-				_smoke_stall_pos = player.global_position
-				_smoke_stall_t = 0.0
+		# SPR100 票4 件③：两条 tick 与 BUG-001 停滞探针已**搬**进 `_physics_process` 的 `_smoke` 块
+		#   （与拍子同钟・⛔ 留两处＝同一拍翻两次＝双驱动）・`_smoke_frame` 本体仍留在本函数＝它在
+		#   本块 `SMOKE_REPRO_TRACE`／`SMOKE_DUMP`／`% 150` 报告／BG 探针那批 idle 门里当尺・本票⛔ 动那批门
+		#   （超出票面射程＝照记候后）。
 
 
 func _smoke_controller_start() -> void:
@@ -8321,7 +8329,11 @@ func give_player_relic(id: String) -> void:
 
 ## SMOKE：发现相邻未揭示秘密房/超级秘密房就逐帧逐个炸开（走真实 explode→bomb_hit→reveal 链路）
 func _smoke_secret_tick() -> void:
-	if _smoke and OS.get_environment("SMOKE_DUMP") != "" and _smoke_frame % 180 == 0:
+	# SPR100 票4 件③：本函数已搬物理拍・取样门若**仍吃 `_smoke_frame`（画面帧号）**＝每拍只看一次・
+	#   而 idle:phys 实测 2.1～2.4・大部分 180 的倍数会被**跳过**＝把帧率依赖从时长挪到相位（在册
+	#   旧病形＝本文件 `_process` 里裁-234 那段换算注释）・故门的**钟**跟着搬、模数 180 逐字不动。枚数账（TBUD=1500）：
+	#   旧 19 枚（3467//180）・新 8 枚（1500//180）・两枚俱实测（s100f_pre 与 s100f p1）・见简报 §四。
+	if _smoke and OS.get_environment("SMOKE_DUMP") != "" and Engine.get_physics_frames() % 180 == 0:
 		print("[SMOKE-DOORS] props=%d n=%d %s state=%s pos=%s" % [get_tree().get_nodes_in_group("props").size(), _doors.size(),
 			_doors.map(func(d): return [d.dir, d.locked]), room_state, player.global_position.round()])
 	if not _smoke or dungeon == null:
@@ -12087,7 +12099,6 @@ func _anim_shot_tick() -> void:
 
 ## 冲刷＝**每拍最多一条**・⛔ 与沿逻辑同进同退（封顶那拍也要把队里的旧档冲掉）。
 func _anim_shot_flush() -> void:
-	var dir := OS.get_environment("SMOKE_SHOT_ON_ANIM_DIR")
 	# 🔴 **每拍最多冲一条**（承 `_parry_shot_tick` 的排序理由・但收紧一档）：一条 `while` 排空会把 overdue
 	#    的多档挤在**同一拍**读＝三档看着齐了实际全是同一张像（S98B v2 在册病例）・逐拍一条才让 +0/+1/+2
 	#    落在三个不同的拍上。⛔ 因此"晚一拍"只能是下界 `phys >= due+1` 而非恒等 `phys == due+1`：
@@ -12095,6 +12106,14 @@ func _anim_shot_flush() -> void:
 	#    审计件按 **下界**判红、把 `phys-due` 直方图登记出来（⛔ 拿恒等判红＝拿判据迁就采样・也 ⛔ 判绿放宽）。
 	if _as_hot.is_empty() or Engine.get_physics_frames() <= int(_as_hot[0][0]):
 		return
+	# SPR100 票4 件①：**空队先返**（上面那条）・DIR 只在真要冲的那拍首读一次并缓存。旧形把
+	#   `OS.get_environment(...)` 放在早退**之前**＝每条物理拍一次环境查表（钩子关着也查）・
+	#   病形在册＝本文件 SMOKE-ANIM 段那条「headless 的 idle:phys 比值随负载漂」记录・
+	#   ⛔ 让日志形状吃查表节拍。
+	if not _as_dir_read:
+		_as_dir_read = true
+		_as_dir = OS.get_environment("SMOKE_SHOT_ON_ANIM_DIR")
+	var dir := _as_dir
 	var it: Array = _as_hot[0]
 	_as_hot.pop_front()
 	# 🔴 `cur=`／`curframe=`／`swing_now=`＝**采样那一刻**的现场（与沿戳 `anim`／`swing` 并列印）・

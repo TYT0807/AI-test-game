@@ -43,7 +43,11 @@ func _ready() -> void:
 	z_index = 3
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	# SPR100 票4 件②：尖刺的**冷却衰减＋触伤判定**从 `_process` 搬来（先例＝`player.gd:3333` 的
+	#   `_invuln_t` 在 `_physics_process` 吃 delta）。旧形吃墙钟 delta・世界吃定长拍・负载一变两条
+	#   钟就分家＝同一段站位在不同帧率下落不掉落・病形在册＝本仓 `_smoke_frame` 系列（见 s100f）。
+	#   🔴 量值 `1.2`／距离 `16.0`／伤害 `1` 逐字不动＝本件只换钟・⛔ 改手感。
 	if kind != "spike" or _broken:
 		return
 	_hit_cd = maxf(0.0, _hit_cd - delta)
@@ -55,6 +59,13 @@ func _process(delta: float) -> void:
 		_sprite.modulate = Color(2.2, 1.2, 1.2)
 		if _flash <= 0.0:
 			_flash = 0.12
+
+
+func _process(delta: float) -> void:
+	# SPR100 票4 件②：受击余晖的回收＝纯表现层（票面许留 `_process`）・掉不回也只影响颜色・
+	#   ⛔ 与判定面混在一条钟上（那会把墙钟抖动喂回玩法）。判定面已在上面 `_physics_process`。
+	if kind != "spike" or _broken:
+		return
 	if _flash > 0.0:
 		_flash -= delta
 		if _flash <= 0.0 and is_instance_valid(_sprite):
