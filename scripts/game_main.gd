@@ -7064,7 +7064,25 @@ func _build_camera() -> void:
 	_pcam.follow_target = player
 	_pcam.follow_damping = false  # 即时跟随：竞技场射击不需要漂移镜头
 	_pcam.zoom = Vector2(ZOOM, ZOOM)  # pcam 会接管 Camera2D 的 zoom
+	# SPR101 票1・场外黑块修：`camera.limit_*`（上面四行）单独设**不够**——镜头实际由 `_pcam` 接管，
+	#   host 每帧拿 `_active_pcam_2d.get_transform_output()` 写 `camera_2d.global_transform`
+	#   （addon `phantom_camera_host.gd:343/:886`），而 pcam 的界只在 `_limit_inactive_pcam` 为真时
+	#   才夹（`phantom_camera_2d.gd:1040-1041`・该标志由 `_check_limit_is_not_default()` :1107-1112 置）・
+	#   且 host 还会把 pcam 的界**反向覆写**回 `camera_2d.set_limit()`（:1247-1249・`update_limit_all_sides()`
+	#   尾段 :1285-1288）⇒ pcam 的默认 ±10,000,000（:445-461）会把手设的 0/0/704/448 冲掉＝贴边时视域
+	#   越出 arena・露出 clear 色（作者 12-30 反馈的「黑块」）。故这里给 `_pcam` 设**同源同值**的四界。
+	#    setter 走 `update_limit_all_sides()`（:1806-1845）・`_is_active` 那步在 `add_child` 前 return＝
+	#   只更新 `_limit_sides`・⛔ 依赖 host 在场。⛔ 动 zoom／follow 参数（令面禁）・视口 960×540 ÷
+	#   zoom 3.0＝320×180 可见框 < arena 704×448 ⇒ 夹位区间 `x∈[160,544] y∈[90,358]` 非空・不会
+	#   出现「可见框比界还宽」时 `clampf(v, lo>hi)` 退化钉边的旧坑。
+	_pcam.limit_left = 0
+	_pcam.limit_top = 0
+	_pcam.limit_right = ARENA_W * TILE
+	_pcam.limit_bottom = ARENA_H * TILE
 	add_child(_pcam)
+	if _smoke:
+		print("[SMOKE-CAM-LIMIT] l=%d t=%d r=%d b=%d" % [
+			int(_pcam.limit_left), int(_pcam.limit_top), int(_pcam.limit_right), int(_pcam.limit_bottom)])
 
 
 # ---------------- 出怪/奖励 ----------------
