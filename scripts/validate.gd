@@ -3025,6 +3025,8 @@ func _cell_remain_judge(fam: String, strip_h: int, tex: Texture2D) -> Dictionary
 		if strip_h == 64:
 			if _NO_REMAIN_IDS.has(fam):
 				rep.append("家=%s・条带高=64 且 remains 缺位＝消解型豁免（§H393 作者亲裁・§H421）・只报" % fam)
+			elif _REMAINS_PENDING_IDS.has(fam):
+				rep.append("家=%s・条带高=64 且 remains 缺位＝待补票（SPR104 票3 令：本批仅 knight 落 remains・⛔ 给其它 6 家新建）・只报不红" % fam)
 			else:
 				red.append("家=%s・条带高=64 且 remains 缺位＝回落 body 顶替（§十 甲・裁②「同趟进仓」被破）" % fam)
 		else:
@@ -3135,6 +3137,17 @@ func _cell_leg(walk_pngs: Array, die_pngs: Array, pngs: Array) -> Dictionary:
 	Dev.check(rot_miss.is_empty(), "cell",
 		"G2 rot 闸・消解豁免名册腐烂：豁免 ⊄ _DIE_IDS（§H421・⛔ 窗自加名）・越界=%s・ids=%d" % [
 			", ".join(rot_miss), _DIE_IDS.size()])
+	# SPR104 票3・待补名册闸（只报待补的那 6 家仍须是 64 代条带家；补 remains 后名册不删＝红）
+	var pend_bad: Array = []
+	for x1 in _REMAINS_PENDING_IDS:
+		var pf := String(x1)
+		if _NO_REMAIN_IDS.has(pf) or not strip_h.has(pf) or int(strip_h.get(pf, 0)) != 64:
+			pend_bad.append(pf)
+		elif Assets.call("_monster_attach", pf, "remains") != null:
+			pend_bad.append(pf + "(remains 已在盘＝名册该删名)")
+	Dev.check(pend_bad.is_empty(), "cell",
+		"G2 待补名册闸（SPR104 票3）・_REMAINS_PENDING_IDS 须 ⊂ (64 代条带家 − _NO_REMAIN_IDS) 且盘上无 remains・越界=%s・ids=%d" % [
+			", ".join(pend_bad), _REMAINS_PENDING_IDS.size()])
 	# ── ③ N-A＝128×32 件按 64 请求（§三-A・全局常量当条带格宽）⇒ 门必红且打印 cells=2 ──
 	var na_tex := ImageTexture.create_from_image(Image.create(128, 32, false, Image.FORMAT_RGBA8))
 	var na_w := int(na_tex.get_width())
@@ -3364,6 +3377,9 @@ const _DIE_IDS := ["goblin", "wraith", "orc", "imp", "skeleton", "plant", "dou_z
 # ＝负例面随波三另议（未入架家一律不进 _DIE_IDS）・本表恒空即是票 §二 5 的期望态・⛔ 为它新开判定分支
 const _DIE_FALLBACK_IDS := []
 const _NO_REMAIN_IDS := ["beholder", "slime", "faerie"]  # §H393 作者亲裁消解型・§H421 补票＝G2 缺位豁免名册・⛔ 窗自加名（改此表须主理人票）
+# SPR104 票3 令（7 家升 64 格径・本批仅 knight 落 remains・⛔ 给其它 6 家新建 _remains）＝这 6 家非消解型缺位「待补票」只报不红；
+# 补 remains 票后须删名（下方 G2 待补名册闸自证：⊂ 64 代条带家 − _NO_REMAIN_IDS 且盘上无 remains）。
+const _REMAINS_PENDING_IDS := ["demon", "dragon", "shadow", "skeleton_king", "vampire", "zombie"]
 const _DIE_DECLARED := 19
 const _GS_DECLARED := 19
 const _DIE_BEAT1 := 0.10
