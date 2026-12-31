@@ -788,7 +788,7 @@ func _pulse_theme(rule: String, k: int) -> void:
 				if pd < 200.0:
 					Game.main.player.apply_blast_push(
 						(Game.main.player.global_position - global_position).normalized() * 260.0)
-			Game.shake(0.5)
+			Game.shake(Game.SHAKE_BOSS_PRESSURE)
 			Game.sfx("boss_skill", 1.0, -4.0)
 		"silent":
 			# 静默层：能力压制 2 秒（F4 silent 仅影响生成 → 按规格降级为遗物压制 + 视觉压迫）

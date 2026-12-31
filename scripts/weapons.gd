@@ -16,6 +16,10 @@ const MELEE_FIELDS := ["dmg", "interval", "reach", "arc_deg", "mag", "reload"]
 ## · melee / spear / shieldbash 才是口径 V-A2 说的「真·非弹幕」，一条都不许碰 spawn_player_bullet。
 const KIND_PROJECTILE := ["projectile", "throw", "wand"]
 const KIND_MELEE := ["melee", "spear", "shieldbash"]
+## SPR101 票5・腿一 C2 名册登记的击退档（**纯命名**・⛔ 调大调小）：`DEFS.ml_frostbite.knock` 的面值。
+## 它在 `const DEFS` 字典里＝须编译期常数・进不了 `game_state.gd` 那张表（那件 `:35` 已 `preload` 本件・
+## 反向再指回去即成环），故真源留在本件、名册只登记名与落点。面值逐字照抄 HEAD（⛔ 改数）。
+const KNOCK_FROSTBITE := 55.0
 
 
 static func kind(id: String) -> String:
@@ -316,7 +320,7 @@ const DEFS := {
 		"name": "寒髓杵·霜枝", "desc": "一杵沉重，撞得骨飞",
 		"dmg": 1.95, "interval": 0.585, "reach": 44, "arc_deg": 96,
 		"mag": 4, "reload": 0.95,
-		"knock": 55.0, "slow_on_hit": {"mult": 0.5, "dur": 1.0},
+		"knock": KNOCK_FROSTBITE, "slow_on_hit": {"mult": 0.5, "dur": 1.0},
 		"tint": Color(0.66, 0.84, 0.94), "icon": "wpn_ml_cleaver",
 	},
 	"wd_cinnifuse": {

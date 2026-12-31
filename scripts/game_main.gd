@@ -114,6 +114,12 @@ var _bgm_track := -1
 var _bgm_cur := 0
 
 var _trauma := 0.0
+var _shake_clip_n := 0		# SPR101 票5 追加腿・震屏 offset 被界余量夹过的**拍数**（纯观测・⛔ 参与任何判据）
+var _shake_clip_max := 0.0	# 被夹掉的最大一截（world px・同上）
+var _shake_lo := Vector2.ZERO	# 本拍夹 offset 用的界盒下沿（现读・喂 `[SMOKE-SHOT-CAM]`・⛔ 手抄 160×90）
+var _shake_hi := Vector2.ZERO	# 同上・上沿
+var _off_live_n := 0		# 票5 追加腿・机理观测：`_process` 侧读到 `camera.offset` 非零的**帧数**（0 窗判"夹子写进去的值有没有活到渲染相"・纯观测）
+var _off_live_max := 0.0	# 同上・非零 offset 的最大 L1（world px）
 var _game_over := false
 var _run_settled := false   # 本局是否已结算（防止死亡→重开交错导致重复入账）
 var _boost_ticked := false  # 本局引导加成是否已递减（防止结算 + 回主菜单双减）
@@ -734,7 +740,30 @@ func _physics_process(delta: float) -> void:
 	_trauma = maxf(0.0, _trauma - 2.4 * delta)
 	if camera:
 		var s := _trauma * _trauma * 12.0
-		camera.offset = Vector2(Game.fx_rng.randf_range(-s, s), Game.fx_rng.randf_range(-s, s))
+		# SPR101 票5・追加腿（主窗 12-30 裁③＝**采 A**・按「钉位到界的余量」夹）・⛔ 采 B（内缩四界）：
+		#   `limit_*` 夹的是相机**位置**、`offset` 是夹完之后再叠的（`_tools/spr101/probe/_cam_probe.gd`
+		#   实测・headless・0 枚窗额度：B 组 `pos=(160,90) off=(-8,-6)` ⇒ center=`(152,84)` 已越出界盒
+		#   [160,544]×[90,358]；C 组 `pos=(50,40) off=0` ⇒ center=`(160,90)`＝夹的确实是 pos；
+		#   D 组 off=(9,9) ⇒ center=(169,99)＝**1 world px 对 1**・⛔ 无 zoom 系数）。
+		#   ⇒ 贴边／贴角时震屏把视域推出 arena・露 clear 色（票1 实拍那张 7 行 left 竖条＝同一根因・
+		#   `_mk_s101_clamp.py` 的 witness 样本 `camera=(336,89)` 越顶界恰 1 world px）。
+		#   本腿只夹**越界的那一截**・每轴独立・余量内照原样抖・⛔ 改 `12.0`／`2.4`・
+		#   ⛔ 动 rng＝两次 `randf_range` 仍按原次序先抽后夹（消费数不变 ⇒ E1 与 fx 流逐字不漂）。
+		var off := Vector2(Game.fx_rng.randf_range(-s, s), Game.fx_rng.randf_range(-s, s))
+		var half := camera.get_viewport_rect().size / camera.zoom / 2.0	# 现读・⛔ 手抄 160×90
+		_shake_lo = Vector2(camera.limit_left, camera.limit_top) + half
+		_shake_hi = Vector2(camera.limit_right, camera.limit_bottom) - half
+		# 基准取**引擎夹过的 pos**（探针 C 组＝pos 出界时先夹回 lo/hi 再加 off）・⛔ 拿原始 pos 算余量
+		#   （pos 已在界外时那样算会把余量算成负／放行越界方向）。本仓 pos 由 `_pcam` 同值四界夹过＝通常等值。
+		var cp := Vector2(clampf(camera.position.x, _shake_lo.x, _shake_hi.x),
+			clampf(camera.position.y, _shake_lo.y, _shake_hi.y))
+		var clipped := Vector2(clampf(off.x, _shake_lo.x - cp.x, _shake_hi.x - cp.x),
+			clampf(off.y, _shake_lo.y - cp.y, _shake_hi.y - cp.y))
+		if clipped != off:
+			_shake_clip_n += 1
+			_shake_clip_max = maxf(_shake_clip_max,
+				maxf(absf(clipped.x - off.x), absf(clipped.y - off.y)))
+		camera.offset = clipped
 	if not _game_over:
 		_tick_room(delta)
 		_tick_floor_theme(delta)
@@ -771,6 +800,16 @@ func _process(delta: float) -> void:
 	_residue_tick()   # SPR48 留痕入画巡检＝事件驱动・⛔ 新定时器・⛔ 门在 _smoke 内（玩家局也要入画）
 	if _smoke:
 		_smoke_frame += 1
+		# SPR101 票5 追加腿・机理观测（⛔ 参与生产判定・⛔ 任何状态写）：addon
+		# `phantom_camera_host.gd:341/:842` 每帧把 `camera_2d.offset` 归零＋叠 pcam 噪声（`:864`），
+		# 故本计数在**渲染相**取 `camera.offset`＝证"physics 相夹过的值有没有活到这一帧"。
+		# `live_n=0 而 clip_n>0` ⇒ 夹子写在被覆盖的那一相＝追加腿在本 build 里是**机理惰性**的（写进简报）・
+		# `live_n>0` ⇒ 值真到了渲染相＝夹生效＝`over` 才有意义・⛔ 拿 `over=0` 单枚当已过。
+		if camera != null:
+			var live := absf(camera.offset.x) + absf(camera.offset.y)
+			if live > 0.001:
+				_off_live_n += 1
+				_off_live_max = maxf(_off_live_max, live)
 		# SPR43 音频接线探针：一车只印一行（⛔ 进 `% 150` 报告块，那会染 `[SMOKE] t=` 的日志形状）。
 		# SPR44 裁-234 ＋ 裁-251 ＋ 裁-252 ＋ 裁-268：门条件 **idle 帧 → 物理拍**，取 **500**。换算⛔ 不取单点：
 		#   旧门 `_smoke_frame >= 1200` 挂在 idle 墙，而 idle:phys 比**随机器与负载漂**——本机盘上本批前
@@ -791,6 +830,17 @@ func _process(delta: float) -> void:
 			_dump_entities()
 		if _smoke_frame == 3000 and OS.get_environment("SMOKE_SAVE") != "":
 			_test_save_roundtrip()
+		# SPR101 票5・腿二 C4 时基电文（**新族一行**・⛔ 动在册任何族形制）：把「本拍 `_process` delta
+		#   ÷ 定长 `Game.FIXED_DT`」摊开。立这行的理由＝作者反馈的"手感忽快忽慢"有两种病因・症状一样・
+		#   现有族分不开：① 渲染拍本身漂（负载 ⇒ `delta` 抖）・② 拍子稳但仿真钟跳（`Game.time` 吃**物理**
+		#   delta・而 smoke 把 `Engine.time_scale` 顶到 2.0 ⇒ 一条 `t=` 行同时被两件事染）。本行只读不写・
+		#   ⛔ rng・⛔ 状态写・⛔ `get_tree()` 之外的引擎调用；采点＝首拍＋每 300 拍（⛔ 每拍一行＝染日志形状）・
+		#   计数器 `_smoke_frame` 与 `[SMOKE] t=` 同一条 idle 钟（`+= 1` 在本块首行 ⇒ 首拍值＝1）。
+		#   ⚠ 令面期望"ENVBASE 趟 k=2.000"＝按 `--fixed-fps 60` 的窗算的・headless 不锁帧 ⇒ 实测 k 会 <1
+		#   （账与两趟实测都进简报 §C4・⛔ 拿"没到 2.000"判产品红＝这是尺的口径不是代码的错）。
+		if _smoke_frame == 1 or _smoke_frame % 300 == 0:
+			print("[SMOKE-TIME-BASE] delta=%.5f fixed=%.5f k=%.3f time_scale=%.1f" % [
+				delta, Game.FIXED_DT, delta / Game.FIXED_DT, Engine.time_scale])
 		if _smoke_frame % 150 == 0:
 			print("[SMOKE] t=%.1f floor=%d room=(%d,%d) %s state=%s doors=%d kills=%d enemies=%d" % [
 				Game.time, Game.floor_num, dungeon.current.x, dungeon.current.y,
@@ -840,6 +890,7 @@ func _process(delta: float) -> void:
 			if _smoke_frame >= int(_shot_frames[0]):
 				_shot_frames.pop_front()
 				var img := get_viewport().get_texture().get_image()
+				_smoke_shot_cam(_shot_idx, "fix")   # SPR101 票5 追加腿・归因行（⛔ 动上面在册那行与下面的 `SMOKE` print）
 				img.save_png("D:/Create/Game/_tools/dungeon_shot_%d.png" % _shot_idx)
 				_shot_idx += 1
 				print("[SMOKE] shot saved at frame ", _smoke_frame)
@@ -5321,7 +5372,7 @@ func reveal_secret(dir: Vector2i) -> void:
 	var nk: String = String(dungeon.rooms[nc].get("kind", "secret"))
 	dungeon.rooms[nc]["revealed"] = true
 	Game.sfx("secret")
-	add_shake(0.4)
+	add_shake(Game.SHAKE_SECRET_REVEAL)
 	var reveal_text := "炸开一道暗门 —— 超级秘密房！" if nk == "super_secret" else "炸开一道暗门 —— 秘密房！"
 	hud.flash_toast(reveal_text)
 	_build_arena(dungeon.current)
@@ -6848,7 +6899,7 @@ func _build_arena(coord: Vector2i) -> void:
 	add_child(_wall_layer)
 	var tint: Color = FLOOR_TINTS[(Game.floor_num - 1) % FLOOR_TINTS.size()]
 	_floor_layer.modulate = Color(tint.r, tint.g, tint.b, 0.55)   # SPR50 §H500 裁甲①・k=0.55・⛔ 动色值（只补 alpha・否则背景被全不透明地板遮死＝§H498 停报 b9b33c8d）
-	_wall_layer.modulate = tint   # SPR50 §H500 裁甲②：墙层保持不透明当边框・⛔ 加 alpha
+	_wall_layer.modulate = tint.darkened(0.3)   # SPR50 §H500 裁甲②（墙层保持不透明当边框・⛔ 加 alpha）＋SPR101 票4 P2（美术窗§二・主窗裁「准」＝墙压暗一档补「墙/地」明度阶梯）・⛔ 写成 `tint * 0.7`（那会连 alpha 一起乘＝墙由不透明变 0.7 半透＝裁甲② 被推翻）・档位＝令面首档 0.2（×0.8）真窗实拍墙地 Δ 只有 25.8／26.1（② 须 ≥30）・令面授权「可调 P2 系数直到达标」⇒ 收到 0.3（×0.7・⛔ 更暗的档＝0.25 在 gamma 模型下只剩 29.7＝贴线）
 
 	# 门位：朝向相邻房间的墙中央开 3 格豁口
 	var gaps := {}
@@ -7344,7 +7395,7 @@ func on_slug_killed(slug) -> void:
 			drop_pickup(slug.global_position, "chest")
 		"boss":
 			drop_pickup(slug.global_position, "chest")
-			add_shake(0.8)
+			add_shake(Game.SHAKE_BOSS_KILL)
 	# SPR44 裁-106／V-05：击杀必掉灵光——普通 1 颗 / 精英 3 颗 / BOSS **回满**。
 	# ⚠️ 放在所有 `Game.rng` 抽取**之后**，且灵光自身走 fx_rng（见 drop_ling 注释），
 	#    ⛔ 不改动既有随机流的消耗顺序。
@@ -7581,7 +7632,7 @@ func explode(pos: Vector2, radius: float, dmg: float, hurt_player: bool, attack_
 	ex.scale = Vector2.ONE * (radius / 20.0)
 	entities.add_child(ex)
 	Game.sfx("boom")
-	add_shake(0.55)
+	add_shake(Game.SHAKE_EXPLODE)
 	for slug in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(slug) or slug.dead:
 			continue
@@ -8436,7 +8487,7 @@ func _on_player_died() -> void:
 	_clear_life_borrow_state()
 	Game.playing = false
 	Game.sfx("player_die")
-	add_shake(0.9)
+	add_shake(Game.SHAKE_PLAYER_DIED)
 	# 结算必须在任何 Game.reset() 之前取数：reset 只发生在 _ready / SMOKE 定时器 / restart
 	var settle_text := _settle_meta()
 	hud.game_over(settle_text)
@@ -12160,6 +12211,29 @@ func _anim_shot_png(dir: String, seq: int, fam: String, n: int, off: int) -> voi
 	print("[SMOKE-ANIM-SHOT] saved seq=%d fam=%s n=%d off=%d err=%d size=%dx%d anim=%s frame=%d hp=%d -> %s" % [
 		seq, fam, n, off, e, img.get_width(), img.get_height(),
 		String(player.sprite.animation), int(player.sprite.frame), player.hp, path])
+	_smoke_shot_cam(seq, fam)
+
+
+## SPR101 票5・追加腿的**实拍归因行**（新族 `[SMOKE-SHOT-CAM]`）。为什么要有它＝像素尺只看得见图、
+##   看不见"这帧相机钉在哪条界上・震屏 offset 夹没夹"・没这行就证不了某张图是「贴边＋正在抖」的帧
+##   ＝`void_lines=0` 会退化成"根本没抖"的空心绿（票1 §九-2 上缘像素证缺＝同一个坑的另一种形态）。
+##   两条抓帧路共用（`SMOKE_SHOTS` 定帧＝`fam=fix`・`SMOKE_SHOT_ON_ANIM` 沿驱动＝`fam=hurt|dash`）。
+##   ・`over=`＝本帧**已应用**的视域中心越出界盒的最大一截（world px）＝夹生效即恒 0・`>0`＝追加腿没夹住＝红；
+##   ・`clip_n`／`clip_max`＝从开局到这帧累计夹了几回、最狠夹掉几 px＝证"这一帧确实越界过"；
+##   ・`live_n`／`live_max`＝到这一帧为止**渲染相**（`_process`）读到非零 offset 的帧数与最大 L1＝
+##     证"physics 相夹过的值有没有活下来"（addon 每帧归零）・`live_n=0` 时 `over=0` 属**平凡真**・⛔ 单拿它当已过；
+##   ・`pos`／`box` 都给原值＝归因（哪条界钉着）由调用方现算・⛔ 在本件里判收。
+## ⛔ rng・⛔ 任何状态写（只读 `camera`・`_shake_*` 四个观测量在 `_process` 那侧维护）・⛔ 动在册族形制。
+func _smoke_shot_cam(seq: int, fam: String) -> void:
+	if not camera:
+		return
+	var cen := camera.get_screen_center_position()
+	var over_x := maxf(maxf(_shake_lo.x - cen.x, cen.x - _shake_hi.x), 0.0)
+	var over_y := maxf(maxf(_shake_lo.y - cen.y, cen.y - _shake_hi.y), 0.0)
+	print("[SMOKE-SHOT-CAM] seq=%d fam=%s proc=%d phys=%d pos=%s off=%s center=%s box=%s,%s over=%.3f clip_n=%d clip_max=%.2f live_n=%d live_max=%.2f" % [
+		seq, fam, _smoke_frame, Engine.get_physics_frames(), str(camera.position), str(camera.offset),
+		str(cen), str(_shake_lo), str(_shake_hi), maxf(over_x, over_y), _shake_clip_n, _shake_clip_max,
+		_off_live_n, _off_live_max])
 
 
 ## 清掉场上灵光（本件多条要"场上无残留"起量）

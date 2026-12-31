@@ -1581,7 +1581,7 @@ func _shield_spark(b: Node) -> void:
 ##    ＝运行面 UNEXECUTED・⛔ 拿烟测绿当「冻结手感已实测」。
 func _parry_feedback() -> void:
 	Game.hitstop_t = Game.HITSTOP_STEPS_HEAVY * Game.FIXED_DT
-	Game.shake(0.45)
+	Game.shake(Game.SHAKE_PARRY)
 	Game.sfx("parry_ok", 1.0, -2.0)
 	# 第四拍＝闪白置位（递减与让位在 `_update_anim()`・⛔ 在本函数里写 `sprite.modulate`＝
 	# 同一拍两处写，谁后跑谁说了算，读者看不出来）。
@@ -3215,7 +3215,7 @@ func take_damage(dmg: int, from_pos: Vector2, _from_node: Node = null, _attack_i
 	hp_changed.emit(hp, max_hp)
 	damaged.emit(dmg)
 	_dispatch_punish_state(_attack_id, _from_node)
-	Game.shake(0.35)
+	Game.shake(Game.SHAKE_PLAYER_HURT)
 	Game.sfx("hit", 0.7, -2.0)
 	sprite.modulate = Color(1.0, 0.4, 0.4)
 	get_tree().create_timer(0.15, false, true).timeout.connect(func() -> void:

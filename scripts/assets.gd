@@ -89,7 +89,7 @@ const DYN_SCREEN := [Rect2(0, 64, 32, 16), Rect2(32, 64, 32, 16)]
 
 # ---- 瓦片：64x64，4×4 格 16px ----
 const TILE_FLOORS := [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(0, 1), Vector2i(0, 2)]
-const TILE_FLOOR_WEIGHTS := [4, 2, 2, 2, 1]
+const TILE_FLOOR_WEIGHTS := [5, 2, 2, 1, 1]	# SPR101 票4 P1（美术窗票面 §二・主窗裁「准」）：内嵌「亮屏板」高对比格 (0,1) 2→1・⛔ total 须仍 11（`_pick_floor` 的 `randi_range(0, total-1)` 消费数一变＝E1 指纹漂）
 const TILE_HAZARD := Vector2i(2, 1)
 const TILE_CABLE := Vector2i(2, 2)
 const TILE_TRIM := Vector2i(2, 3)

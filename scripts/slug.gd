@@ -13,6 +13,10 @@ const SHORTEN := 60
 const MAX_SHORTEN := 3
 ## 停走切档阈值（世界像素/秒）：move_and_slide 之后现读 velocity，撞墙顶死即归零。
 const LOCOMOTION_STOP_EPS := 0.5
+## SPR101 票5・腿一 C2 名册登记的击退缺省档（**纯命名**・⛔ 调大调小）：`take_damage()` 的默认参值
+## ＝编译期常数・进不了 `game_state.gd` 那张表（autoload 实例名不是常数・反向引用又成环），
+## 故真源留在本件、名册只登记名与落点。面值＝HEAD 那行默认参的 `60.0` 逐字照抄（⛔ 改数）。
+const KNOCK_DEFAULT := 60.0
 
 signal life_borrow_started(source, frames)
 signal life_borrow_shortened(source, frames, count)
@@ -1196,7 +1200,7 @@ func _boss_volley(dir: Vector2) -> void:
 	Game.sfx("shoot", 0.5, -8.0)
 
 
-func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := 60.0) -> void:
+func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := KNOCK_DEFAULT) -> void:
 	if dead:
 		return
 	# M2 痕阶：不过 gate 视同「不产生命中事件」（实稿 §1.4）——无掉血／无数字／无受击闪／无音效

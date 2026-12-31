@@ -965,6 +965,27 @@ func sfx(name: String, pitch := 1.0, volume_db := 0.0) -> void:
 	_sfx_pool[0].play()
 
 
+## ── SPR101 票5・腿一 C2 手感档位名册（**纯命名**・⛔ 调大调小）────────────────────────
+## 令面＝`production/sprint-52/SPR101_主理人令_票5_手感打磨_C2名册与C4时基电文_编程侧_v1.md`：
+##   震屏 7 枚裸浮点收进命名常数表・逐字保留现值・调用点改引名。立名册的理由不是好看——这 7 枚
+##   散在 3 个文件里，调手感时没人知道总量级（`add_shake` 落 `_trauma` 是 `clampf(+,0,1)` 的**累加**，
+##   所以"哪一档最响"要跨文件比大小才看得出来）。名字按**触发事件**取（⛔ 按幅度排序取 a1..a7）。
+## 值一律与 `git show HEAD:` 的调用点逐字同（`0.4` 不写成 `0.40`、`0.9` 不写成 `0.90`）＝
+##   账在 S101E 层一的「面值逐枚等值」闸里（改前调用点串 0 枚・改后引名串 1 枚・const 声明行 1 枚）。
+## 🔴 击退两枚**不在这里定义**（不是偷懒・是 GDScript 编译期约束）：
+##   ・`slug.gd` 的 `knock_in := 60.0` 是**默认参值**＝须编译期常数・`Game.KNOCK_*`（autoload 实例）进不了那个位置；
+##   ・`weapons.gd` 的 `"knock": 55.0` 在 `const` 字典里＝同上；
+##   ・而反向引用会成环：本件 `:35` 已 `preload(weapons.gd)`・`slug.gd` 又运行期反指 `Game`。
+##   ⇒ 真源留在调用点所在文件（`slug.gd:KNOCK_DEFAULT`／`weapons.gd:KNOCK_FROSTBITE`）・本处只登记不双写字面量。
+const SHAKE_PLAYER_HURT := 0.35		# player.gd:3218・掉血成功那一支（与 `_hurt_t`／红闪同段）
+const SHAKE_PARRY := 0.45			# player.gd:1584・盾反反馈四拍（顿帧＋震屏＋音效＋闪白）
+const SHAKE_SECRET_REVEAL := 0.4	# game_main.gd:5324・炸开暗门揭示秘密房
+const SHAKE_BOSS_PRESSURE := 0.5	# boss.gd:791・boss「pressure」范围压迫脉冲
+const SHAKE_EXPLODE := 0.55			# game_main.gd:7584・`explode()` 爆炸（炸弹／爆破弹共用）
+const SHAKE_BOSS_KILL := 0.8		# game_main.gd:7347・boss 击杀掉宝箱那一支
+const SHAKE_PLAYER_DIED := 0.9		# game_main.gd:8439・玩家阵亡结算
+
+
 func shake(amount: float) -> void:
 	if main and main.has_method("add_shake"):
 		main.add_shake(amount * clampf(float(settings.get("shake", 1.0)), 0.0, 2.0))
