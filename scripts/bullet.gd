@@ -21,6 +21,14 @@ var cluster := 0           # 集束榴弹 mw_cluster：爆炸时分裂的小弹�
 var attack_id := ""       # R106 攻击语义；不进入 setup 的 17 个行为参位
 var _life := 1.4
 var _prev_pos := Vector2.ZERO
+## SPR105 票1 B：弹体视觉参数（setup 入参真正生效；⛔ 不动速度/伤害/碰撞半径/寿命任何数值）
+var _tint := Color.WHITE
+var _scale_f := 1.0
+## SPR105 票1 B：确定性小像素弹体纹理缓存（键＝敌我＋tint 8bit 色；同色同向仅几档，跨子弹跨场景复用 ImageTexture）
+static var _tex_cache: Dictionary = {}
+## 敌弹统一识别色：深紫描边＋品红环＋亮芯（芯色随 tint 微调；朱砂笔橘红 (1.0,0.62,0.25) 同屏一眼可分）
+const _ENEMY_RIM := Color(0.92, 0.28, 0.88)
+const _ENEMY_OUTLINE := Color(0.16, 0.06, 0.19)
 
 
 func setup(pos: Vector2, dir: Vector2, speed: float, dmg_v: float, friendly_v: bool,
@@ -41,6 +49,8 @@ func setup(pos: Vector2, dir: Vector2, speed: float, dmg_v: float, friendly_v: b
 	homing = homing_v
 	arc = arc_v
 	cluster = cluster_v
+	_tint = tint
+	_scale_f = scale_f if scale_f > 0.0 else 1.0
 	rotation = dir.angle()
 	_life = life_v if life_v > 0.0 else 1.4
 
@@ -72,10 +82,60 @@ func _ready() -> void:
 	add_child(shape)
 
 	var s := Sprite2D.new()
-	s.texture = Assets.at(Assets.T_TURRET, Assets.TURRET_SHOT_RECT)
-	s.scale = Vector2.ONE * 0.9
+	s.texture = _bullet_texture(friendly, _tint)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.scale = Vector2.ONE * _scale_f
+	# 敌弹＝正菱形珠：sprite 反向抵消节点 rotation（⛔ 旋转成方块/斜相框）；我方圆形珠旋转无碍
+	s.rotation = -rotation
 	add_child(s)
 	body_entered.connect(_on_body_entered)
+
+
+## SPR105 票1 B：确定性逐像素弹体（缓存复用）。
+## 尺寸以碰撞圆（radius 3.0 世界 px ⇒ D=6 世界 px）为准：我方 8×8 圆珠（描边外径 8px=1.333D・主色体径 6px=1.00D・2×2 亮芯），
+## 敌方 9×9 同心菱形（scale_f 0.85 ⇒ 描边外径 7.65px=1.275D・品红环+亮芯对径 5.95px≈0.99D）。
+static func _bullet_texture(friendly_v: bool, tint: Color) -> ImageTexture:
+	var key := ("F" if friendly_v else "E") + tint.to_html(false)
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var img: Image
+	if friendly_v:
+		img = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		var body := Color(tint.r, tint.g, tint.b, 1.0)
+		var core := tint.lerp(Color(1, 1, 1), 0.72)
+		core.a = 1.0
+		var edge := Color(tint.r * 0.30, tint.g * 0.22, tint.b * 0.20, 1.0)
+		for y in 8:
+			for x in 8:
+				var dx := float(x) - 3.5
+				var dy := float(y) - 3.5
+				var r := sqrt(dx * dx + dy * dy)
+				if r <= 1.5:
+					img.set_pixel(x, y, core)
+				elif r <= 3.2:
+					img.set_pixel(x, y, body)
+				elif r <= 4.1:
+					img.set_pixel(x, y, edge)
+	else:
+		img = Image.create(9, 9, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		var ecore := tint.lerp(Color(1, 1, 1), 0.55)
+		ecore.a = 1.0
+		var rim := Color(_ENEMY_RIM.r, _ENEMY_RIM.g, _ENEMY_RIM.b, 1.0)
+		var outl := Color(_ENEMY_OUTLINE.r, _ENEMY_OUTLINE.g, _ENEMY_OUTLINE.b, 1.0)
+		for y in 9:
+			for x in 9:
+				var md := absi(x - 4) + absi(y - 4)
+				if md <= 1:
+					img.set_pixel(x, y, ecore)
+				elif md <= 3:
+					img.set_pixel(x, y, rim)
+				elif md <= 4:
+					img.set_pixel(x, y, outl)
+	var tex := ImageTexture.create_from_image(img)
+	_tex_cache[key] = tex
+	return tex
 
 
 func _physics_process(delta: float) -> void:

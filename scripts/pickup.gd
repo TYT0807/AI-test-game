@@ -86,10 +86,15 @@ func _ready() -> void:
 			_sprite = Sprite2D.new()
 			_sprite.texture = Assets.icon("diamond")
 			_sprite.modulate = Color(0.35, 0.75, 1.0)   # 蓝，与钻石（钱）区分开
-			_sprite.scale = Vector2(0.75, 0.75)
+			_sprite.scale = Vector2(0.7, 0.7)   # SPR105 票2 §三C：0.75→0.7 微收（纯表现・磁吸/寿命/碰撞不动）
 		_:
 			_sprite = Sprite2D.new()
 			_sprite.texture = Assets.icon(TEX_KEY.get(kind, "diamond"))
+
+	# SPR105 票2 §三C：钻石＝暖铜金小钱（黑白贴纸降噪）・只匹配 diamond・其余 kind 不进
+	if kind == "diamond":
+		_sprite.modulate = Color(0.95, 0.82, 0.55)
+		_sprite.scale = Vector2(0.7, 0.7)
 
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()

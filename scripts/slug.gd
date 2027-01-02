@@ -398,7 +398,8 @@ func setup(id: String, wave: int, floor_num := 1, affix_id := "") -> void:
 		ic.scale = Vector2(0.7, 0.7) * _vis_scale
 		ic.z_index = 6
 		add_child(ic)
-	if variant == "boss":
+	# SPR105 票1 A：slug 系 Boss（Data.ENEMIES[id].ai == "boss"：旧 boss＋新 skeleton_king/demon/dragon）出生即发血条信号
+	if String(_cfg.get("ai", "")) == "boss":
 		Game.boss_hp_changed.emit(hp, max_hp)
 
 
@@ -1198,6 +1199,7 @@ func _boss_volley(dir: Vector2) -> void:
 		_:
 			_fire_burst(dir, int(_cfg.get("ai_burst", 3)), float(_cfg.get("ai_spread", 0.2)))
 	Game.sfx("shoot", 0.5, -8.0)
+	_set_act("skill")   # SPR105 票2 §三D 可选：齐射也走一次动作置闩（只播动画・⛔ 改 ai_cd／抽数・E1 漂即剥）
 
 
 func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := KNOCK_DEFAULT) -> void:
@@ -1244,7 +1246,8 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := KNOCK
 	Game.damage_number(global_position, final, crit)
 	Game.sfx("hit", Game.fx_rng.randf_range(1.1, 1.3), -10.0)
 	_knock += from_dir * knock_in
-	if variant == "boss":
+	if String(_cfg.get("ai", "")) == "boss":
+		# SPR105 票1 A：slug 系 Boss（ai=="boss"）受击均发血条信号；下方顿帧仍只给旧 boss 变体（⛔ 本票不改新 Boss 手感）
 		# R99 §C-1／补裁 §J4·I-2：Boss 命中同样触发但减半（普 4 步→3 步・重 6 步→5 步）——正形判据＝variant == "boss"
 		# （裁件原句所指旧判据盘面零枚・已由补裁 §I-2 作废）。slug 收不到 heavy 形参，旧写法是从刚置位的 `Game.hitstop_t` 除回步数再换档——SPR44 裁-300 判那是**自证腿**（正确性建在「除法刚好凑对」上：6-A 把 drain 搬进物理墙后，同拍先后序一变就拿到 3／5，而 3／5 正是 BOSS 档合法值・值域撞档不可区分）⇒ 改读调用侧显式携带的 `Game.hitstop_heavy`，⛔ 除法。
 		# 🔴 守卫＝**空档才置位**闩（裁-432）：`hitstop_t <= 0.0` 才进置位分支。顿帧只由 player 的近战首击**新建**，
@@ -1252,7 +1255,7 @@ func take_damage(amount: float, from_dir: Vector2, crit: bool, knock_in := KNOCK
 		#    顶替 α 的 `steps ∈ {4,6}`，那条件同时放行「新建」与「耗尽中回满」两条路（可达性见 裁-432 表），故判补。
 		#    ⚠ 与 α 有一处**已知语义差**・⛔ 当等价：同一物理帧内两次命中，α 是**最后一次**定档（steps 仍为整档），
 		#    本闩是**第一次**定档（首击定档）。档位改读调用侧携带件 `Game.hitstop_heavy`・⛔ 除法（裁-300）。
-		if Game.hitstop_t <= 0.0:
+		if variant == "boss" and Game.hitstop_t <= 0.0:
 			Game.hitstop_t = (Game.HITSTOP_STEPS_BOSS_HEAVY if Game.hitstop_heavy else Game.HITSTOP_STEPS_BOSS) * Game.FIXED_DT
 		Game.boss_hp_changed.emit(maxf(hp, 0.0), max_hp)
 	# [S41-R99-V] 受击方向＝from_dir 入参既有面复用：sprite.scale 沿打击轴压扁 0.8、0.08s 与闪白同回调还原；⛔ 动 collision_shape；boss 只闪不扁。击退＝_knock += from_dir * knock_in（缺省 60.0＝老装备轨迹逐字不变）；⛔ apply_blast_push（player.gd:770 dash 196—210px 纠缠禁令）。
@@ -1364,6 +1367,9 @@ func _die() -> void:
 	if _r106_attack_token != "":
 		Game.main._end_attack_tell(_r106_attack_token)
 		_r106_attack_token = ""
+	# SPR105 票1 微修：毒 dot 等绕过 take_damage 的死法在此收口血条（普通击杀已发 0＝hud 隐盒幂等）
+	if String(_cfg.get("ai", "")) == "boss":
+		Game.boss_hp_changed.emit(0.0, max_hp)
 	dead = true
 	collision_layer = 0
 	collision_mask = 0

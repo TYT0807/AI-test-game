@@ -200,7 +200,7 @@ func _ready() -> void:
 	root.add_child(_boss_box)
 	_boss_name_label = Label.new()
 	_boss_name_label.name = "BossNameLabel"
-	_boss_name_label.text = "巨岩虫之王"
+	_boss_name_label.text = ""   # SPR105 票1 A：建盒不带恒名初值（隐→显时由 _current_boss_display_name 取真名）
 	_boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_name_label.add_theme_font_size_override("font_size", _fs(13))
 	_boss_box.add_child(_boss_name_label)
@@ -380,9 +380,9 @@ func _ready() -> void:
 		# 层数标签由 set_room_info 维护，这里只刷新计数，避免清房后被"第 N 波"覆盖
 		_refresh_counters())
 	Game.boss_hp_changed.connect(func(hp: float, max_hp: float) -> void:
-		# SPR55・V13：血条盒由隐→显＝新 Boss 入场 ⇒ 名复位「巨岩虫之王」，防上一场 Boss 名残留
+		# SPR55・V13：血条盒由隐→显＝新 Boss 入场 ⇒ 名复位（SPR105 票1 A：按当前有效 Boss 实体取真名；无实体回落 _actual_boss_name），防上一场 Boss 名残留
 		if not _boss_box.visible and hp > 0.0:
-			_boss_name_label.text = "巨岩虫之王"
+			_boss_name_label.text = _current_boss_display_name()
 			_boss_phase_label.text = ""
 		_boss_box.visible = hp > 0.0
 		_boss_bar.max_value = max_hp
@@ -1059,7 +1059,7 @@ func flash_toast(text: String) -> void:
 
 
 func _process(_delta: float) -> void:
-	_time_label.text = Game.fmt_time()
+	_time_label.text = Game.fmt_run_clock()
 	if Game.main and is_instance_valid(Game.main.player):
 		var p = Game.main.player
 		var total: float = p.SKILL_CD if p.skill_cd > 0.0 else 1.0
@@ -1163,6 +1163,43 @@ func _boss_phase_cn(k: int) -> String:
 	return "一二三"[clampi(k, 0, 2)]
 
 
+## SPR105 票1 A：当前有效 Boss 实体真名（血条由隐→显时取名）。
+## slug 系 Boss（Data.ENEMIES[variant].ai == "boss"：boss/skeleton_king/demon/dragon）⇒ Data.ENEMIES[variant].name；
+## boss.gd／boss2／boss3 系（有 boss_name）⇒ 实体 boss_name；找不到实体（自检合成 emit 等）⇒ 回落 _actual_boss_name()。
+func _current_boss_display_name() -> String:
+	if Game.main != null and is_instance_valid(Game.main):
+		var ents = Game.main.get("entities")
+		if ents != null and is_instance_valid(ents):
+			for c in ents.get_children():
+				if c == null or not is_instance_valid(c) or c.is_queued_for_deletion():
+					continue
+				var bn = c.get("boss_name")
+				if bn != null and String(bn) != "":
+					if bool(c.get("dead")):
+						continue
+					return String(bn)
+				var vr = c.get("variant")
+				if vr != null:
+					var vid := String(vr)
+					if Data.ENEMIES.has(vid) and String(Data.ENEMIES[vid].get("ai", "")) == "boss":
+						if bool(c.get("dead")):
+							continue
+						return String(Data.ENEMIES[vid].get("name", vid))
+		if Game.main.has_method("_actual_boss_name"):
+			return String(Game.main._actual_boss_name())
+	return "巨岩虫之王"
+
+
+## SPR105 票1 A：Boss 血条盒／立绘／文案全复位（`_ready` 自检后／`start_run`／`_enter_room` 清场共用）。
+func reset_boss_hud() -> void:
+	_boss_box.visible = false
+	_boss_portrait.visible = false
+	_boss_name_label.text = ""
+	_boss_phase_label.text = ""
+	_boss_bar.value = 0.0
+	_boss_bar.max_value = 1.0
+
+
 ## S69 票3・立绘取数＝单源现读（⛔ 手抄 id・⛔ 从 boss_name 反查中文显示名）：
 ## `Game.main._codex_boss_at_floor(Game.floor_num)` 与掉落／横幅同一支取数口（game_main.gd:4836／:4852）。
 ## 缺件守卫：非三键 或 load() 拿不到图 ⇒ 不显影・⛔ 报 ERROR・血条与弹幕一律照旧。
@@ -1235,7 +1272,7 @@ func game_over(extra: String = "", ending: String = "") -> void:
 	_boss_box.visible = false
 	_boss_portrait.visible = false   # S69 票3・结算屏 ⛔ 留立绘
 	_stats_label.text = "存活 %s   ·   击杀 %d   ·   第 %d 层\n最终得分 %d\n本局复盘 · 最深 %d 层 · 残响 %d" % [
-		Game.fmt_time(), Game.kills, Game.floor_num, Game.score, Game.max_floor, int(Game.run_diamonds_earned)]
+		Game.fmt_run_clock(), Game.kills, Game.floor_num, Game.score, Game.max_floor, int(Game.run_diamonds_earned)]
 	if ending != "":
 		_stats_label.text = ending + "\n\n" + _stats_label.text
 	# 结算文案由 game_main 提供（串本身冻结不动），这里只取两个数用于 5 行排版

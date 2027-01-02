@@ -67,8 +67,8 @@ const CABLE_COORD := Vector2i(2, 2)
 const ZOOM := 3.0
 const FLOOR_TINTS := [
 	Color(1, 1, 1),
-	Color(0.82, 0.9, 1.14),
-	Color(1.16, 0.85, 0.82),
+	Color(0.98, 0.99, 1.0),   # SPR105 票2 §三A：2 层蓝强偏色→中性微冷（主窗令面定值）
+	Color(1.0, 0.97, 0.94),   # SPR105 票2 §三A：3 层红强偏色→中性微暖（1 层与 4/5 层不动）
 	Color(1.04, 1.04, 1.06),
 	Color(1.12, 1.05, 0.8),
 ]
@@ -108,10 +108,16 @@ var _fade_rect: ColorRect
 
 var _floor_layer: TileMapLayer
 var _wall_layer: TileMapLayer
+# ── SPR105 票2 §三B：门洞门槛垫容器（z=-9・墙同层但豁口格无墙格）＋场外压暗收边容器（z=-10・
+#    在 _bg_layer(-11) 之上・中心 704×448 严格透明不遮场内）＝固定 Node2D・跨房复用・⛔ 进 _room_nodes／entities ──
+var _arena_trim_layer: Node2D = null
+var _offmap_veil_layer: Node2D = null
+var _offmap_veil_tex: ImageTexture = null
 var _bgm: Array[AudioStreamPlayer] = []
 var menu: CanvasLayer
 var _bgm_track := -1
 var _bgm_cur := 0
+var _bgm_tw: Tween = null   # SPR105 票1 C：在飞的 BGM 淡出 tween（连切先 kill，防旧链尾 cur.stop 停掉新路）
 
 var _trauma := 0.0
 var _shake_clip_n := 0		# SPR101 票5 追加腿・震屏 offset 被界余量夹过的**拍数**（纯观测・⛔ 参与任何判据）
@@ -319,6 +325,9 @@ func _ready() -> void:
 
 	# 启动自检：注册表/贴图/房间映射；F3 面板可随时看日志
 	var problems := Validate.run()
+	# SPR105 票1 A：自检期探针 Boss 的 boss_hp_changed 会点亮真 HUD 血条（V13/V14 后残留 val=180/max=360）⇒ 自检完毕即复位
+	if is_instance_valid(hud):
+		hud.reset_boss_hud()
 	if _smoke:
 		print("[SMOKE] validate problems=%d" % problems.size())
 	add_child(DevOverlayScript.new())
@@ -2227,6 +2236,7 @@ func start_run() -> void:
 		abyss_speed_mult = float(at["speed"])
 		abyss_dmg_mult = float(at["dmg"])
 	if is_instance_valid(hud):
+		hud.reset_boss_hud()   # SPR105 票1 A：新局复位 Boss 血条盒（自检/上一局残留不带入）
 		hud.set_abyss_tier(abyss_tier if Game.run_mode == "abyss" else 0)
 	# E 灾祸层（Sprint 12 §6.3）：在 modifier 之后滚（scarce_ore 的 diamond_mult
 	# 不会被 challenge factor 的重置抹掉）
@@ -4534,6 +4544,25 @@ func _milestone(id: String) -> void:
 		print("[SMOKE] milestone: %s" % id)
 
 
+## SPR105 票2 §三A：房 tint 唯一出处＝主题层 th.tint（th 非空且有 tint 键）否则 FLOOR_TINTS 轮值。
+## _build_arena 与 _apply_floor_theme 两处赋值一律走这组纯函数＝先后顺序与重入不再影响结果。
+func _room_tint_now() -> Color:
+	var th: Dictionary = Data.theme_for_floor(Game.floor_num)
+	if not th.is_empty() and th.has("tint"):
+		var c: Color = th["tint"]
+		return c
+	return FLOOR_TINTS[(Game.floor_num - 1) % FLOOR_TINTS.size()]
+
+
+func _floor_modulate_now() -> Color:
+	var t := _room_tint_now()
+	return Color(t.r, t.g, t.b, 1.0)   # alpha 恒 1.0（S105 覆盖 SPR50 §H500 裁甲① k=0.55）
+
+
+func _wall_modulate_now() -> Color:
+	return _room_tint_now().darkened(0.38)   # alpha 恒 1.0・⛔ 写成 t*0.62（会连 alpha 乘）
+
+
 ## 应用当前楼层主题：环境规则倍率 + 地板色调 + HUD 提示
 func _apply_floor_theme() -> void:
 	_theme_rule = ""
@@ -4544,6 +4573,12 @@ func _apply_floor_theme() -> void:
 	diamond_mult = _mod_diamond_mult
 	var th: Dictionary = Data.theme_for_floor(Game.floor_num)
 	_bg_apply(th)   # SPR50 §H500 裁甲④／§H498 D-10：换图钩・键于 rule 字符串・⛔ 挪到下面早退之后（1–3 层 th 空＝要走 silent 默认底＝§H500 裁甲③）
+	# SPR105 票2 §三A：地/墙色刷新前移到 th.is_empty() 早退之前＝1–3 层重入本函数也不再冲掉
+	# _build_arena 的 tint（两处赋值同源 _floor_modulate_now/_wall_modulate_now・墙不再被提亮）
+	if is_instance_valid(_floor_layer):
+		_floor_layer.modulate = _floor_modulate_now()
+	if is_instance_valid(_wall_layer):
+		_wall_layer.modulate = _wall_modulate_now()
 	if th.is_empty():
 		if is_instance_valid(hud):
 			hud.refresh_meta()
@@ -4565,11 +4600,6 @@ func _apply_floor_theme() -> void:
 		"swamp":
 			if is_instance_valid(player):
 				player.terrain_speed_mult = 0.7
-	var tint: Color = th.get("tint", Color.WHITE)
-	if is_instance_valid(_floor_layer):
-		_floor_layer.modulate = tint
-	if is_instance_valid(_wall_layer):
-		_wall_layer.modulate = tint.lerp(Color.WHITE, 0.35)
 	if is_instance_valid(hud):
 		hud.refresh_meta()
 		hud.set_minimap_hidden(_theme_rule == "silent")
@@ -5065,15 +5095,16 @@ func _codex_boss_at_floor(n: int) -> String:
 ## SPR55：「实际 Boss 名」单一取数口（Boss 房入场横幅／击溃横幅共用・纯函数零 rng 零树依赖）。
 ## 取数链与生成侧逐字同源：`_codex_boss_at_floor`（上注自证「与生成侧 third > sovereign > warden 对齐」）
 ## ⇒ `Data.CODEX_BOSS_NAMES` 取名；campaign F7 无面神官不在该链（生成侧同一支 `elif` 判定）；
-## 常规守关层＝「巨岩虫之王」——⛔ 用 `Data.boss_for_floor` 的主题名（那是 skeleton_king/demon/dragon，
-## 与三主题 Boss 无交集，正是原横幅恒「巨岩虫之王」的成因）。
+## SPR105 票1 A：非主题层真身＝生成侧同源 `Data.boss_for_floor`（1 层 boss／2 层 skeleton_king／3 层 demon／余者回退 dragon）
+## ⇒ 取 `Data.ENEMIES[id]["name"]` 真名（1 层「巨岩虫之王」不变）；主题层与 campaign F7 字面逐字不变（V15 在册）。
 func _actual_boss_name() -> String:
 	var cid := _codex_boss_at_floor(Game.floor_num)
 	if cid != "":
 		return String(Data.CODEX_BOSS_NAMES.get(cid, "Boss"))
 	if Game.run_mode == "campaign" and Game.floor_num == 7:
 		return "无面神官·半残"
-	return "巨岩虫之王"
+	var bid := Data.boss_for_floor(Game.floor_num)
+	return String(Data.ENEMIES.get(bid, {}).get("name", "巨岩虫之王"))
 
 
 ## SPR55：Boss 房入场横幅文本（抽成函数 ⇒ 探针可同步复算真文本，不必真进房）。
@@ -5105,6 +5136,9 @@ func _enter_room(coord: Vector2i, arrive_dir: Vector2i) -> void:
 	for c in entities.get_children():
 		if c != player and c != turret:
 			c.queue_free()
+	# SPR105 票1 A：换房清场同步收 Boss 血条（无残条跨房；新房有 Boss 由其出生/受击信号在新房重新点亮）
+	if is_instance_valid(hud):
+		hud.reset_boss_hud()
 	_residue_rebuild(coord)   # SPR48 留痕＝记录常在、节点随房（实稿决定三）・⛔ 套延迟
 
 	_build_arena(coord)
@@ -5510,7 +5544,7 @@ func _write_zheng_lu(choice_name: String, ending_text: String) -> void:
 	var lines := PackedStringArray()
 	lines.append("征录 · seed %d" % Game.run_seed)
 	lines.append("最深层：%d" % int(st.get("max_floor", 0)))
-	lines.append("用时：%s" % Game.fmt_time())
+	lines.append("用时：%s" % Game.fmt_run_clock())
 	lines.append("击杀：%d" % int(st.get("kills", 0)))
 	lines.append("残响（累计结晶・同主菜单复盘口径）：%d" % int(st.get("diamonds", 0)))
 	lines.append("拾取遗物：%d 件：%s" % [relics.size(), "、".join(PackedStringArray(relics))])
@@ -6897,9 +6931,11 @@ func _build_arena(coord: Vector2i) -> void:
 	_wall_layer.z_index = -9
 	add_child(_floor_layer)
 	add_child(_wall_layer)
-	var tint: Color = FLOOR_TINTS[(Game.floor_num - 1) % FLOOR_TINTS.size()]
-	_floor_layer.modulate = Color(tint.r, tint.g, tint.b, 0.55)   # SPR50 §H500 裁甲①・k=0.55・⛔ 动色值（只补 alpha・否则背景被全不透明地板遮死＝§H498 停报 b9b33c8d）
-	_wall_layer.modulate = tint.darkened(0.3)   # SPR50 §H500 裁甲②（墙层保持不透明当边框・⛔ 加 alpha）＋SPR101 票4 P2（美术窗§二・主窗裁「准」＝墙压暗一档补「墙/地」明度阶梯）・⛔ 写成 `tint * 0.7`（那会连 alpha 一起乘＝墙由不透明变 0.7 半透＝裁甲② 被推翻）・档位＝令面首档 0.2（×0.8）真窗实拍墙地 Δ 只有 25.8／26.1（② 须 ≥30）・令面授权「可调 P2 系数直到达标」⇒ 收到 0.3（×0.7・⛔ 更暗的档＝0.25 在 gamma 模型下只剩 29.7＝贴线）
+	# 旧档（SPR50 §H500 裁甲①・k=0.55＝只补 alpha・⛔ 动色值・§H498 停报 b9b33c8d／裁甲②＝墙层不透明当边框
+	# ＋SPR101 票4 P2 darkened 0.3 档位沿革）已由 S105 票2 覆盖：作者明确要求场景与背景融洽⇒floor alpha 恒 1.0、
+	# 墙档 0.3→0.38；地砖格坐标与 Game.rng 抽数不变（下面 roll/_pick_floor 段逐字未动）。
+	_floor_layer.modulate = _floor_modulate_now()
+	_wall_layer.modulate = _wall_modulate_now()
 
 	# 门位：朝向相邻房间的墙中央开 3 格豁口
 	var gaps := {}
@@ -6908,6 +6944,41 @@ func _build_arena(coord: Vector2i) -> void:
 	for d in Dungeon.DIRS:
 		if dungeon.has_room(coord + d):
 			gaps[d] = true
+
+	# ── SPR105 票2 §三B：门洞门槛垫（独立固定容器・只清 children 重填・不进 _room_nodes／entities／_floor_layer）──
+	# 地垫＝新瓦片 (0,0) 无缝砖 16×16・centered=false 对齐格左顶点 (cell*TILE)・modulate 走 _floor_modulate_now()
+	if _arena_trim_layer == null:
+		_arena_trim_layer = Node2D.new()
+		_arena_trim_layer.z_index = -9	# 与墙同层但豁口格无墙格（if skip: continue）＝高于地板 -10・低于实体 0
+		add_child(_arena_trim_layer)
+	else:
+		for c0 in _arena_trim_layer.get_children():
+			c0.queue_free()
+	# 场外压暗收边（静态图・生成一次跨房复用・中心 704×448 严格 alpha=0＝不遮场内任何像素）
+	if _offmap_veil_layer == null:
+		_offmap_veil_layer = Node2D.new()
+		_offmap_veil_layer.z_index = -10	# _bg_layer(-11) 之上（-12 处遮罩压不暗 bg＝层级坑・令面已核）
+		add_child(_offmap_veil_layer)
+		var veil := Sprite2D.new()
+		veil.centered = true
+		veil.texture = _offmap_veil_texture()
+		veil.position = _arena_center()
+		_offmap_veil_layer.add_child(veil)
+	var trim_tex: Texture2D = Assets.at(Assets.T_TILES, Rect2(0, 0, 16, 16))
+	var trim_mod := _floor_modulate_now()
+	for dg: Vector2i in gaps:
+		if dg == Vector2i(0, -1):
+			for gx in range(mid_w - 1, mid_w + 2):
+				_add_trim_mat(trim_tex, trim_mod, Vector2i(gx, 0))
+		elif dg == Vector2i(0, 1):
+			for gx in range(mid_w - 1, mid_w + 2):
+				_add_trim_mat(trim_tex, trim_mod, Vector2i(gx, ARENA_H - 1))
+		elif dg == Vector2i(-1, 0):
+			for gy in range(mid_h - 1, mid_h + 2):
+				_add_trim_mat(trim_tex, trim_mod, Vector2i(0, gy))
+		elif dg == Vector2i(1, 0):
+			for gy in range(mid_h - 1, mid_h + 2):
+				_add_trim_mat(trim_tex, trim_mod, Vector2i(ARENA_W - 1, gy))
 
 	for y in ARENA_H:
 		for x in ARENA_W:
@@ -7045,28 +7116,8 @@ func _pick_floor() -> Vector2i:
 
 
 func _spawn_decor() -> void:
-	var corners := [
-		Vector2i(1, 1), Vector2i(ARENA_W - 3, 1),
-		Vector2i(1, ARENA_H - 3), Vector2i(ARENA_W - 3, ARENA_H - 3),
-	]
-	for c in corners:
-		var a := AnimatedSprite2D.new()
-		a.sprite_frames = Assets.alarm_frames()
-		a.animation = "blink"
-		a.play()
-		a.position = Vector2(c * TILE) + Vector2(16, 16)
-		a.z_index = -1
-		add_child(a)
-		_room_nodes.append(a)
-	for i in range(6, ARENA_W - 6, 7):
-		var s := AnimatedSprite2D.new()
-		s.sprite_frames = Assets.screen_frames()
-		s.animation = "flicker"
-		s.play()
-		s.position = Vector2(i * TILE + 16, TILE + 16)
-		s.z_index = -1
-		add_child(s)
-		_room_nodes.append(s)
+	# SPR105 票2 判收尾微修②：撤除科幻小屏与闪烁报警灯装饰（纯视觉无碰撞无 rng），保留接口防空引用
+	pass
 
 
 func _crate_cell_pos() -> Vector2:
@@ -7880,18 +7931,25 @@ func add_shake(amount: float) -> void:
 func _switch_bgm(track: int, instant := false) -> void:
 	if track == _bgm_track:
 		return
+	if track < 0 or track >= Assets.MUSIC.size():
+		return
 	_bgm_track = track
 	var dur := 0.2 if instant else 1.0
 	var cur := _bgm[_bgm_cur]
 	var nxt := _bgm[1 - _bgm_cur]
+	# SPR105 票1 C：连切（上次淡出未毕）先杀旧 tween——旧链尾 `cur.stop` 回调迟到会停掉本次刚起播的新路
+	# （两路皆停＝BGM 全哑；切房连过两门即触发，探针已复现）
+	if _bgm_tw != null and _bgm_tw.is_valid():
+		_bgm_tw.kill()
+	_bgm_tw = null
 	nxt.stream = Assets.MUSIC[track]
 	nxt.volume_db = -80.0
 	nxt.play()
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(nxt, "volume_db", _bgm_target_db(), dur)
-	tw.tween_property(cur, "volume_db", -80.0, dur)
-	tw.chain().tween_callback(cur.stop)
+	_bgm_tw = create_tween()
+	_bgm_tw.set_parallel(true)
+	_bgm_tw.tween_property(nxt, "volume_db", _bgm_target_db(), dur)
+	_bgm_tw.tween_property(cur, "volume_db", -80.0, dur)
+	_bgm_tw.chain().tween_callback(cur.stop)
 	_bgm_cur = 1 - _bgm_cur
 
 
@@ -7901,13 +7959,20 @@ func _bgm_target_db() -> float:
 
 
 ## 设置里改了 BGM 音量时立刻生效
+## SPR105 票1 C：先收集在播目标，非空才建 tween——两路皆未 playing（暂停期 playing 读 false／连切哑掉等）时
+## 旧写法建出零 tweener 的空 tween，引擎逐条报 `Tween (bound to /root/Main): started with no Tweeners.`（探针已复现）
 func apply_audio_settings() -> void:
 	var target: float = _bgm_target_db()
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var targets: Array = []
 	for p in _bgm:
 		if p.playing:
-			tw.tween_property(p, "volume_db", target, 0.15)
+			targets.append(p)
+	if targets.is_empty():
+		return
+	var tw := create_tween()
+	tw.set_parallel(true)
+	for p in targets:
+		tw.tween_property(p, "volume_db", target, 0.15)
 
 
 ## 设置里的精简 HUD 开关
@@ -12836,12 +12901,49 @@ func _smoke_hero_atlas_probe() -> void:
 # ⛔ 与 §H500 裁甲① 的地板 alpha 0.55 混为一谈（那是**地板层**透背景的程度・这是**背景自身**的不透明度））
 const BG_FADE_SEC := 0.4
 const BG_STEADY_A := 0.78
+const BG_COVER_MARGIN := 192.0   # SPR105 票2 §三B：bg cover 目标框由 704×448 外扩为 1088×832（越界保险＝常规视域看不到）
 var _bg_layer: Sprite2D
 var _bg_tex: Dictionary = {}   # rule -> Texture2D・懒载（D-5）＋LRU 上限 2 枚（≈12 MiB 常驻，⛔ 八枚全载 ≈48 MiB）
 var _bg_lru: Array[String] = []
 var _bg_rule := ""			# SPR99 票1：当前底图键・同键重复调用＝只刷位姿・⛔ 重起 tween
 var _bg_ghost: Sprite2D = null	# SPR99 票1：交叉淡出的旧底（挂在更下层・淡完即 queue_free）
 var _bg_tw: Tween = null		# SPR99 票1：在飞的淡出・⛔ 让两条 tween 同时写同一个 modulate（连跳两层＝旧 tween 还指着已 queue_free 的 ghost）
+
+
+## SPR105 票2 §三B：门洞门槛地垫单枚（centered=false・世界位置＝格左上角 cell*TILE・与 skip 语法逐字对齐）
+func _add_trim_mat(tex: Texture2D, mod: Color, cell: Vector2i) -> void:
+	var sp := Sprite2D.new()
+	sp.centered = false
+	sp.texture = tex
+	sp.position = Vector2(float(cell.x) * TILE, float(cell.y) * TILE)
+	sp.modulate = mod
+	_arena_trim_layer.add_child(sp)
+
+
+## SPR105 票2 §三B：场外收边静态图（1088×832 世界 px＝704/448＋2×192・生成一次缓存复用・无 tween 无呼吸）。
+## 场地 Rect2(0,0,704,448)（画布内 192..895 × 192..639）严格 alpha=0；界外（判收尾微修①）
+## d_out>0 即整档 Color(0.14,0.13,0.12,0.86)——⛔ 0–48px smoothstep 渐入（低 alpha 段把亮山水底透成白环）。
+func _offmap_veil_texture() -> ImageTexture:
+	if _offmap_veil_tex != null:
+		return _offmap_veil_tex
+	var w := ARENA_W * TILE + 2 * int(BG_COVER_MARGIN)
+	var h := ARENA_H * TILE + 2 * int(BG_COVER_MARGIN)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var x0 := int(BG_COVER_MARGIN)
+	var y0 := int(BG_COVER_MARGIN)
+	var x1 := x0 + ARENA_W * TILE - 1
+	var y1 := y0 + ARENA_H * TILE - 1
+	for py in h:
+		for px in w:
+			var dx := maxi(maxi(x0 - px, px - x1), 0)
+			var dy := maxi(maxi(y0 - py, py - y1), 0)
+			var d_out := maxi(dx, dy)
+			if d_out <= 0:
+				img.set_pixel(px, py, Color(0.0, 0.0, 0.0, 0.0))
+			else:
+				img.set_pixel(px, py, Color(0.14, 0.13, 0.12, 0.86))
+	_offmap_veil_tex = ImageTexture.create_from_image(img)
+	return _offmap_veil_tex
 
 
 ## SPR99 票1＝换 theme/bg 的**交叉淡入淡出**（令面 0.3–0.5s・取 0.4s）。
@@ -12852,8 +12954,8 @@ func _bg_crossfade(new_tex: Texture2D) -> void:
 	var old_tex: Texture2D = _bg_layer.texture
 	_bg_layer.texture = new_tex
 	_bg_layer.position = _arena_center()
-	var s := maxf(float(ARENA_W * TILE) / float(maxi(1, new_tex.get_width())),
-			float(ARENA_H * TILE) / float(maxi(1, new_tex.get_height())))
+	var s := maxf(float(ARENA_W * TILE + 2 * int(BG_COVER_MARGIN)) / float(maxi(1, new_tex.get_width())),
+			float(ARENA_H * TILE + 2 * int(BG_COVER_MARGIN)) / float(maxi(1, new_tex.get_height())))
 	_bg_layer.scale = Vector2.ONE * s
 	if old_tex == null or old_tex == new_tex:
 		# 首帧（还没有旧底）／同图＝没有可交叉的对象・直接落到稳态融合度・⛔ 起 tween（空转）

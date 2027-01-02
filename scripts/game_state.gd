@@ -60,6 +60,9 @@ var fx_rng := RandomNumberGenerator.new()
 
 # 跑局统计（reset() 清空）
 var time := 0.0
+## SPR105 票1 D：非暂停玩家用时钟（秒）。`start_run()/reset()` 归零；仅 `playing && !get_tree().paused` 时按物理 delta 累加。
+## ⛔ 与 `time`（物理钟/E1/探针仿真钟）分开：`time` 一字不动，本钟只喂玩家可见的 3 处用时文本。
+var run_clock := 0.0
 var kills := 0
 var score := 0
 var wave := 0
@@ -200,6 +203,9 @@ func _physics_process(delta: float) -> void:
 	if not playing:
 		return
 	time += delta  # SPR44 裁-237：累加改吃物理 delta（= 仿真秒），⛔ 不再用 `FIXED_DT` 常数
+	# SPR105 票1 D：非暂停玩家用钟（⛔ 动上一行 `time` 物理钟）——暂停/升级选卡/主菜单（paused=true）期不累加
+	if not get_tree().paused:
+		run_clock += delta
 	# SPR44 单β 6-A（裁-236 #6／裁-257）：下面两簇从 `_process` **搬来**（⛔ 复制・两处都减＝计时跑双倍速），
 	# 递减基准由常数 `FIXED_DT` 改吃本回调的 `delta`＝仿真秒（实测 (1/60) × `Engine.time_scale`・每拍 min=max，
 	# 裁-241）⇒ 连击窗口／打击停顿不再随渲染帧率漂（旧写法每**渲染帧**扣一个 FIXED_DT，idle:phys ≈2.41 ⇒ 高刷快 2.4 倍）。
@@ -409,6 +415,7 @@ func reset() -> void:
 	hitstop_t = 0.0
 	hitstop_heavy = false  # SPR44 裁-300：携带件与 `hitstop_t` 同复位（漏一处＝脏态跨局）
 	time = 0.0
+	run_clock = 0.0
 	kills = 0
 	score = 0
 	wave = 0
@@ -1481,4 +1488,10 @@ func _slow_back() -> void:
 
 func fmt_time() -> String:
 	var t := int(time)
+	return "%02d:%02d" % [t / 60, t % 60]
+
+
+## SPR105 票1 D：玩家用时钟格式化（与 `fmt_time()` 同形；⛔ 改动 `fmt_time()` 本体）
+func fmt_run_clock() -> String:
+	var t := int(run_clock)
 	return "%02d:%02d" % [t / 60, t % 60]
